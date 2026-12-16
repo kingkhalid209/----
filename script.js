@@ -1,5 +1,5 @@
-/* جرّس — Service Worker v5.3 */
-const CACHE_NAME = 'jarres-shell-v5-7';
+/* جرّس — Service Worker v5.8 */
+const CACHE_NAME = 'jarres-shell-v5-8';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
