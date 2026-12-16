@@ -1,40 +1,146 @@
+/* جرّس — Service Worker v5.3 */
+const CACHE_NAME = 'jarres-shell-v5-3';
+
 self.addEventListener('install', (event) => {
-    self.skipWaiting();
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
-self.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'notify') {
-        const options = {
-            body: event.data.body,
-            icon: event.data.icon,
-            tag: event.data.tag || 'jarres-notification',
-            vibrate: event.data.vibrate || [300, 100, 300],
-            requireInteraction: true,
-            data: { url: event.data.url }
-        };
-        self.registration.showNotification(event.data.title, options);
-    }
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+  }
 });
 
-self.addEventListener('notificationclick', function(event) {
-    event.notification.close();
-    if (event.notification.data && event.notification.data.url) {
-        event.waitUntil(
-            clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
-                for (let i = 0; i < clientList.length; i++) {
-                    let client = clientList[i];
-                    if (client.url.includes('jarres') && 'focus' in client) {
-                        return client.focus();
-                    }
-                }
-                if (clients.openWindow) {
-                    return clients.openWindow(event.notification.data.url);
-                }
-            })
-        );
+function buildNotificationOptions(d, level) {
+  const tag = d.tag || 'jarres-notification';
+  const data = {
+    url: d.url || './',
+    orderNum: d.orderNum || null,
+    storeId: d.storeId || null
+  };
+  const isHttpIcon = typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon);
+
+  if (level === 0) {
+    const opts = {
+      body: d.body || '',
+      tag: tag,
+      renotify: true,
+      vibrate: d.vibrate || [350, 120, 350, 120, 450],
+      requireInteraction: true,
+      silent: false,
+      data: data
+    };
+    if (Array.isArray(d.actions) && d.actions.length) {
+      opts.actions = d.actions;
     }
+    if (isHttpIcon) {
+      opts.icon = d.icon;
+      opts.badge = d.badge || d.icon;
+    }
+    return opts;
+  }
+  if (level === 1) {
+    return {
+      body: d.body || '',
+      tag: tag,
+      renotify: true,
+      vibrate: d.vibrate || [300, 120, 300],
+      data: data
+    };
+  }
+  return {
+    body: d.body || '',
+    tag: tag,
+    data: data
+  };
+}
+
+function jarresNotify(title, d) {
+  const safeTitle = title || 'جرّس';
+  const payload = d || {};
+  return self.registration
+    .showNotification(safeTitle, buildNotificationOptions(payload, 0))
+    .catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 1)))
+    .catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 2)))
+    .catch(() => {});
+}
+
+self.addEventListener('message', (event) => {
+  if (!event.data) return;
+  if (event.data.type === 'notify') {
+    event.waitUntil(jarresNotify(event.data.title, event.data));
+  }
+});
+
+self.addEventListener('push', (event) => {
+  let d = {};
+  try {
+    d = event.data ? event.data.json() : {};
+  } catch (e) {
+    try {
+      d = { body: event.data ? event.data.text() : '' };
+    } catch (_) {}
+  }
+  event.waitUntil(jarresNotify(d.title || '🔔 طلبك جاهز!', d));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const notifData = event.notification.data || {};
+  const url = notifData.url || './';
+  const targetBase = url.split('#')[0];
+  const isAck = event.action === 'ack_done';
+
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      let matched = null;
+      for (let i = 0; i < clientList.length; i++) {
+        const c = clientList[i];
+        if (c.url && c.url.split('#')[0] === targetBase) {
+          matched = c;
+          break;
+        }
+      }
+      if (!matched && clientList.length > 0) {
+        matched = clientList[0];
+      }
+      if (isAck && matched) {
+        try {
+          matched.postMessage({
+            type: 'jarres_ack_done',
+            orderNum: notifData.orderNum || null,
+            storeId: notifData.storeId || null
+          });
+        } catch (_) {}
+        return 'focus' in matched ? matched.focus().catch(() => {}) : null;
+      }
+      if (matched && 'focus' in matched) {
+        return Promise.resolve('navigate' in matched ? matched.navigate(url).catch(() => {}) : null)
+          .then(() => matched.focus());
+      }
+      if (clients.openWindow) {
+        return clients.openWindow(url);
+      }
+    })
+  );
 });
