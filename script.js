@@ -1,5 +1,5 @@
 /* جرّس — Service Worker v5.3 */
-const CACHE_NAME = 'jarres-shell-v5-6';
+const CACHE_NAME = 'jarres-shell-v5-7';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
@@ -38,8 +38,7 @@ function buildNotificationOptions(d, level) {
     orderNum: d.orderNum || null,
     storeId: d.storeId || null
   };
-  const fallbackIcon = new URL('./icon-192.png', self.registration.scope).href;
-  const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : fallbackIcon;
+  const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : '';
   const isHttpIcon = /^https?:\/\//i.test(iconUrl);
 
   if (level === 0) {
