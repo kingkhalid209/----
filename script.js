@@ -1,8 +1,13 @@
-/* جرّس — Service Worker v5.8 */
-const CACHE_NAME = 'jarres-shell-v5-8';
+/* جرّس — Service Worker v6.0 */
+const CACHE_NAME = 'jarres-shell-v6-0';
+const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((c) => c.addAll(SHELL_ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -18,7 +23,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json')) {
     event.respondWith(
       fetch(req).then((res) => {
         if (res && res.ok) {
@@ -27,6 +32,18 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       }).catch(() => caches.match(req))
+    );
+    return;
+  }
+  if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png')) {
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }))
     );
   }
 });
@@ -38,12 +55,14 @@ function buildNotificationOptions(d, level) {
     orderNum: d.orderNum || null,
     storeId: d.storeId || null
   };
-  const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : '';
-  const isHttpIcon = /^https?:\/\//i.test(iconUrl);
+  const defaultIcon = new URL('./icon-192.png', self.registration.scope).href;
+  const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
 
   if (level === 0) {
     const opts = {
       body: d.body || '',
+      icon: iconUrl,
+      badge: d.badge || iconUrl,
       tag: tag,
       renotify: true,
       vibrate: d.vibrate || [350, 120, 350, 120, 450],
@@ -54,15 +73,12 @@ function buildNotificationOptions(d, level) {
     if (Array.isArray(d.actions) && d.actions.length) {
       opts.actions = d.actions;
     }
-    if (isHttpIcon) {
-      opts.icon = iconUrl;
-      opts.badge = d.badge || iconUrl;
-    }
     return opts;
   }
   if (level === 1) {
     return {
       body: d.body || '',
+      icon: iconUrl,
       tag: tag,
       renotify: true,
       vibrate: d.vibrate || [300, 120, 300],
