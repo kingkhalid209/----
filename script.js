@@ -1,6 +1,6 @@
 
-/* جرّس — Service Worker v9.9 */
-const CACHE_NAME = 'jarres-shell-v9-9';
+/* جرّس — Service Worker v10.0 */
+const CACHE_NAME = 'jarres-shell-v10-0';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
