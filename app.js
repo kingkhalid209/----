@@ -1,3 +1,4 @@
+
 const BASE_TITLE='جرّس | نظام البيجر الذكي';
 
 let titleFlashTimer=null;
@@ -997,14 +998,19 @@ const Transport={
         this.bc.postMessage(en)
       }catch(_){
       }
-    }this.clients.forEach(e=>{
+    }let sentMqtt=false;
+    this.clients.forEach(e=>{
       if(e.ok){
         try{
-          e.client.publish(this.topic(),json)
+          e.client.publish(this.topic(),json);
+          sentMqtt=true;
         }catch(_){
         }
       }
-    })
+    });
+    if(!sentMqtt&&!m._fromQueue&&typeof OfflineQueue!=='undefined'&&State.role==='merchant'){
+      OfflineQueue.push(m);
+    }
   },announce(){
     if(!State.storeId)return;
     const readyList=State.orders.filter(o=>o.status==='ready').map(o=>o.num);
@@ -1985,12 +1991,35 @@ function closeGuide(){$('guideModal').classList.remove('on')}
 function guideNext(){if(guideStep<guideSteps.length-1){guideStep++;renderGuide()}else closeGuide()}
 function guidePrev(){if(guideStep>0){guideStep--;renderGuide()}}
 const INSTALL_GUIDE={android:'<b>🤖 أندرويد (جوال / تابلت):</b><br><br><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية:</b><br>1. افتح الرابط في Chrome.<br>2. قائمة ⋮ → «إضافة إلى الشاشة الرئيسية».<br>3. أيقونة 🔔 تفتح بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — تثبيت كامل:</b><br>1. اضغط «📲 تثبيت التطبيق» فوق يسار أو ⋮ → تثبيت.<br>2. وافق.<br>3. تطبيق مستقل + إشعارات نظام أثناء فتح الصفحة أو بالخلفية حسب إعدادات الجهاز.<br><br><b>💡 للإشعارات:</b> فعّل التنبيه، و عطّل تحسين البطارية لهذا الموقع إذا تقدر، و لا تقفل التطبيق من الخلفية إذا تبي جرس فوري.',apple:'<b>🍎 آيفون / آيباد (Safari):</b><div class="ios-visual-steps"><div class="ios-vstep"><div class="ico">⬆️</div>1. مشاركة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico">➕</div>2. إضافة للشاشة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico bell">🔔</div>3. افتح جرس</div></div><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية (= تثبيت):</b><br>1. افتح في Safari.<br>2. مشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → إضافة.<br>3. أيقونة 🔔 بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — داخل Safari بدون تثبيت:</b><br>اترك التبويب مفتوحا؛ يعمل الجرس داخل الصفحة، لكن الإشعارات محدودة.<br><br><b>💡:</b> بعد الإضافة افتح من الأيقونة و فعّل التنبيه. إشعارات النظام من أيقونة التطبيق تحتاج iOS 16.4 أو أحدث.',tablet:'<b>📟 تابلت أندرويد / آيباد:</b><br><br><b>🟠 إضافة للشاشة الرئيسية:</b><br>• أندرويد: Chrome → ⋮ → إضافة للشاشة الرئيسية.<br>• آيباد: Safari → ⬆️ → إضافة للشاشة الرئيسية.<br><br><b>🟢 تثبيت كامل:</b><br>• أندرويد: زر التثبيت أو ⋮ → تثبيت.<br>• آيباد: الإضافة = التثبيت.<br><br><b>📐:</b> الواجهة تتكيف تلقائيا (عمودي/أفقي).',pc:'<b>💻 كمبيوتر (Windows / Mac):</b><br><br><b>🟠 إنشاء اختصار:</b><br>1. Chrome/Edge → ⋮ → أدوات إضافية → إنشاء اختصار.<br>2. علّم «فتح كنافذة».<br><br><b>🟢 تثبيت كامل:</b><br>أيقونة ⊕ بشريط العنوان أو زر التثبيت → وافق.<br><br><b>📐:</b> يتكيف مع أي دقة شاشة.',tv:'<b>📺 تلفزيون / شاشة عرض:</b><br><br><b>🟠 حفظ بالمفضلة:</b><br>1. افتح متصفح التلفزيون → الصق رابط الشاشة (⚙️ → نسخ رابط الشاشة).<br>2. أضف للمفضلة.<br>3. اضغط مرة (أو OK بالريموت) لتفعيل الصوت + ملء الشاشة.<br><br><b>🟢 تثبيت (إن دعم):</b><br>إن ظهر زر تثبيت ثبّته، وإلا المفضلة + ملء الشاشة.<br><br><b>📐:</b> الأرقام تكبر تلقائيا للتلفزيون.'};
-function showInstall(d){$$('.inst-tab').forEach(el=>el.classList.toggle('on',el.dataset.d===d));const note='<div style="margin-bottom:12px;padding:10px 12px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:10px;font-size:12px;color:#93c5fd;line-height:1.6">📐 <b>تناسق تلقائي:</b> الواجهة تتكيف وحدها مع حجم شاشتك — آيفون، آيباد، تابلت، أندرويد، كمبيوتر، تلفزيون.</div>';$('installBody').innerHTML=(location.protocol==='file:'?'<div style="margin-bottom:10px;padding:10px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fbbf24;border-radius:10px;font-size:12px;font-weight:700">⚠️ التثبيت كتطبيق يتطلب رفع الملفات على رابط HTTPS (https://jarres.starsworld0.com/) وليس فتح الملف محلياً.</div>':(deferredPrompt?'<button class="btn btn-ok" style="width:100%;margin-bottom:10px" onclick="installPWA()">📲 تثبيت التطبيق الآن على جهازك</button>':''))+note+(INSTALL_GUIDE[d]||INSTALL_GUIDE.android);$('installModal').classList.add('on')}
+function showInstall(d){
+  $$('.inst-tab').forEach(el=>el.classList.toggle('on',el.dataset.d===d));
+  const logoPreview='<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);border-radius:14px"><img src="./icon-192.png" alt="شعار جرّس" style="width:48px;height:48px;border-radius:12px;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.25)"><div style="text-align:right"><div style="font-weight:800;font-size:15px;color:#fff">جرّس | نظام البيجر الذكي</div><div style="font-size:12px;color:#cbd5e1">هذا هو الشعار الذي سيظهر على شاشة جهازك</div></div></div>';
+  const choiceBox=location.protocol==='file:'
+    ?'<div style="margin-bottom:10px;padding:10px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fbbf24;border-radius:10px;font-size:12px;font-weight:700">⚠️ التثبيت كتطبيق يتطلب رفع الملفات على رابط HTTPS (https://jarres.starsworld0.com/) وليس فتح الملف محلياً.</div>'
+    :(deferredPrompt
+      ?'<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"><button class="btn btn-ok" style="width:100%" onclick="triggerNativeInstall()">📲 تثبيت التطبيق كامل (مستقل)</button><button class="btn btn-g sm" style="width:100%" onclick="toast(\'اتبع خطوات الإضافة العادية بالأسفل ⬇️\')">🏠 إضافة عادية للشاشة الرئيسية (اختصار)</button></div>'
+      :'<div style="margin-bottom:10px;padding:10px 12px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:10px;font-size:12px;color:#93c5fd;line-height:1.6">يمكنك اختيار <b>الإضافة العادية للشاشة الرئيسية</b> أو <b>التثبيت الكامل</b> من قائمة متصفحك بالخطوات الموضحة بالأسفل.</div>');
+  $('installBody').innerHTML=logoPreview+choiceBox+(INSTALL_GUIDE[d]||INSTALL_GUIDE.android);
+  $('installModal').classList.add('on');
+}
 function openInstallHelp(){const ua=navigator.userAgent;let d='pc';if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';else if(/smart-?tv|tizen|webos|bravia|aquos/i.test(ua))d='tv';showInstall(d)}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=$('ibar');if(b){b.textContent='📲 تثبيت التطبيق الآن';b.classList.remove('hide')};updateInstallBtn()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;updateInstallBtn();toast('✅ تم تثبيت التطبيق')});
-function installPWA(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;updateInstallBtn()})}else openInstallHelp()}
+function triggerNativeInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(()=>{
+      deferredPrompt=null;
+      updateInstallBtn();
+    });
+  }else{
+    toast('اتبع خطوات الإضافة بالأسفل لجهازك');
+  }
+}
+function installPWA(){
+  openInstallHelp();
+}
 updateInstallBtn();
 [['sname',()=>createSession()],['quickNum',()=>createQuickOrder()],['quickNote',()=>createQuickOrder()],['nextnum',()=>{if(createOrder(true))switchTab('orders')}],['newNote',()=>{if(createOrder(true))switchTab('orders')}],['tvcode',()=>openTv()],['recoverNum',()=>recoverOrder()],['editName',()=>updateStoreName()],['editTvTicker',()=>updateTvTicker()],['noteModalInp',()=>saveOrderNote()]].forEach(([id,fn])=>{const el=$(id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}})});
 
@@ -2156,7 +2185,7 @@ const OfflineQueue = {
     this.save([]);
     let sent = 0;
     q.forEach(item => {
-      try { if (item && item.pkt) { Transport.send(item.pkt); sent++; } } catch (_) {}
+      try { if (item && item.pkt) { Transport.send({ ...item.pkt, _fromQueue: true }); sent++; } } catch (_) {}
     });
     if (sent > 0) toast('🔄 تمت مزامنة ' + sent + ' تحديثات بعد عودة الاتصال');
     return sent;
@@ -2184,3 +2213,4 @@ function checkOwnerPin(actionLabel) {
   }
   return true;
 }
+
