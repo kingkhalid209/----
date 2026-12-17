@@ -2266,3 +2266,15 @@ details.cust-more .cust-more-body {
 .ios-vstep .ico.bell { background: linear-gradient(135deg,#fb923c,#ea580c); color: #fff; }
 .ios-varr { font-size: 16px; color: var(--accent); font-weight: 800; }
 
+
+
+/* === v9.7: Car Screens & Ultra-Wide Landscape Support === */
+@media (max-height: 540px) and (orientation: landscape) {
+  .wrap { padding-top: 16px; padding-bottom: 16px; max-width: 96vw; }
+  .hero { padding: 1vh 0; }
+  .hero .ic { font-size: 40px; }
+  .led .lednum { font-size: clamp(48px, 14vh, 88px); }
+  #view-tv .tvmain { gap: 8px; }
+  #view-tv .tvnow { font-size: clamp(56px, 22vh, 140px); }
+  .btn { min-height: 44px; }
+}
