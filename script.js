@@ -1,153 +1,389 @@
-/* جرّس — Service Worker v7.0 */
-const CACHE_NAME = 'jarres-shell-v8-0';
-const SHELL_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', (event) => {
-event.waitUntil(
-caches.open(CACHE_NAME)
-.then((c) => c.addAll(SHELL_ASSETS).catch(() => {}))
-.then(() => self.skipWaiting())
-);
-});
-self.addEventListener('activate', (event) => {
-event.waitUntil(
-caches.keys()
-.then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-.then(() => self.clients.claim())
-);
-});
-self.addEventListener('fetch', (event) => {
-const req = event.request;
-if (req.method !== 'GET') return;
-const url = new URL(req.url);
-if (url.origin !== self.location.origin) return;
-if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json')) {
-event.respondWith(
-fetch(req).then((res) => {
-if (res && res.ok) {
-const copy = res.clone();
-caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-}
-return res;
-}).catch(() => caches.match(req))
-);
-return;
-}
-if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png')) {
-event.respondWith(
-caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-if (res && res.ok) {
-const copy = res.clone();
-caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-}
-return res;
-}))
-);
-}
-});
-function buildNotificationOptions(d, level) {
-const tag = d.tag || 'jarres-notification';
-const data = {
-url: d.url || './',
-orderNum: d.orderNum || null,
-storeId: d.storeId || null
-};
-const defaultIcon = new URL('./icon-192.png', self.registration.scope).href;
-const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
-if (level === 0) {
-const opts = {
-body: d.body || '',
-icon: iconUrl,
-badge: d.badge || iconUrl,
-tag: tag,
-renotify: true,
-vibrate: d.vibrate || [350, 120, 350, 120, 450],
-requireInteraction: true,
-silent: false,
-data: data
-};
-if (Array.isArray(d.actions) && d.actions.length) {
-opts.actions = d.actions;
-}
-return opts;
-}
-if (level === 1) {
-return {
-body: d.body || '',
-icon: iconUrl,
-tag: tag,
-renotify: true,
-vibrate: d.vibrate || [300, 120, 300],
-data: data
-};
-}
-return {
-body: d.body || '',
-tag: tag,
-data: data
-};
-}
-function jarresNotify(title, d) {
-const safeTitle = title || 'جرّس';
-const payload = d || {};
-return self.registration
-.showNotification(safeTitle, buildNotificationOptions(payload, 0))
-.catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 1)))
-.catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 2)))
-.catch(() => {});
-}
-self.addEventListener('message', (event) => {
-if (!event.data) return;
-if (event.data.type === 'notify') {
-event.waitUntil(jarresNotify(event.data.title, event.data));
-}
-});
-self.addEventListener('push', (event) => {
-let d = {};
-try {
-d = event.data ? event.data.json() : {};
-} catch (e) {
-try {
-d = { body: event.data ? event.data.text() : '' };
-} catch (_) {}
-}
-event.waitUntil(jarresNotify(d.title || '🔔 طلبك جاهز!', d));
-});
-self.addEventListener('notificationclick', (event) => {
-event.notification.close();
-const notifData = event.notification.data || {};
-const url = notifData.url || './';
-const targetBase = url.split('#')[0];
-const isAck = event.action === 'ack_done';
-event.waitUntil(
-clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-let matched = null;
-for (let i = 0; i < clientList.length; i++) {
-const c = clientList[i];
-if (c.url && c.url.split('#')[0] === targetBase) {
-matched = c;
-break;
-}
-}
-if (!matched && clientList.length > 0) {
-matched = clientList[0];
-}
-if (isAck && matched) {
-try {
-matched.postMessage({
-type: 'jarres_ack_done',
-orderNum: notifData.orderNum || null,
-storeId: notifData.storeId || null
-});
-} catch (_) {}
-return 'focus' in matched ? matched.focus().catch(() => {}) : null;
-}
-if (matched && 'focus' in matched) {
-return Promise.resolve('navigate' in matched ? matched.navigate(url).catch(() => {}) : null)
-.then(() => matched.focus());
-}
-if (clients.openWindow) {
-return clients.openWindow(url);
-}
-})
-);
-});
+/* جرّس — ملف الإصلاح النهائي */
+(function () {
+  if (typeof State === 'undefined' || typeof Transport === 'undefined') {
+    console.error('جرّس: الملف الأصلي لم يشتغل بشكل صحيح. تأكد أن ملف index.html ليس فيه خطأ SyntaxError.');
+    return;
+  }
+
+  function safeLocalDateKey(ts) {
+    const d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  window.localDateKey = safeLocalDateKey;
+
+  window.getDateKey = function (ts) {
+    const d = new Date(ts);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const target = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const diff = Math.floor((today - target) / 86400000);
+
+    if (diff === 0) return 'today';
+    if (diff === 1) return 'yesterday';
+
+    return safeLocalDateKey(ts);
+  };
+
+  window.goHome = function () {
+    explicitHomeNav = true;
+
+    try {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    } catch (_) {}
+
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+      enterHome();
+    } catch (e) {
+      try {
+        if (location.hash) location.hash = '';
+      } catch (_) {}
+
+      try {
+        enterHome();
+      } catch (_) {}
+    }
+  };
+
+  window.openTv = function () {
+    let c = $('tvcode').value.trim();
+    if (!c) return toast('أدخل الكود');
+
+    if (c.indexOf('#tv/') >= 0) {
+      const after = c.split('#tv/')[1];
+      location.hash = '#tv/' + after;
+      return;
+    }
+
+    location.hash = '#tv/' + encodeURIComponent(c);
+  };
+
+  window.requestWakeLock = async function () {
+    if (!('wakeLock' in navigator)) {
+      if (State.role === 'customer') updateBgStatus('صمت تام — التنبيه عند الجهوزية فقط', false);
+      return false;
+    }
+
+    if (wakeLock) {
+      if (State.role === 'customer') updateBgStatus('✅ الشاشة يقظة — صمت حتى يجهز طلبك', true);
+      return true;
+    }
+
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+
+      wakeLock.addEventListener('release', () => {
+        wakeLock = null;
+      });
+
+      if (State.role === 'customer') {
+        updateBgStatus('✅ الشاشة يقظة — صمت حتى يجهز طلبك', true);
+      }
+
+      return true;
+    } catch (e) {
+      if (State.role === 'customer') {
+        updateBgStatus('صمت تام — التنبيه عند الجهوزية فقط', false);
+      }
+
+      return false;
+    }
+  };
+
+  window.requestTvWakeLock = async function () {
+    if (!('wakeLock' in navigator)) return;
+    if (wakeLock) return;
+
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+
+      wakeLock.addEventListener('release', () => {
+        wakeLock = null;
+      });
+    } catch (e) {}
+  };
+
+  window.enterTV = function (h) {
+    State.role = 'tv';
+    stopTimers();
+
+    State.storeId = h.split('/')[1].split('?')[0];
+    State.storeName = decodeURIComponent((h.split('store=')[1] || '').split('&')[0] || 'المحل');
+
+    State.tv = { waiting: [], ready: [], current: null, ticker: '', notes: {} };
+
+    $('tvstore').textContent = State.storeName;
+
+    hideAll();
+
+    $('view-tv').classList.add('on');
+    $('tvunlock').style.display = 'flex';
+
+    document.body.classList.remove('cust');
+
+    applyTvTheme();
+
+    if (typeof updateTvMuteBtn === 'function') {
+      updateTvMuteBtn();
+    }
+
+    Transport.subscribe();
+    Transport.send({ t: 'tvhi' });
+
+    startClock();
+    renderTV();
+    Transport._upd();
+    updateInstallBtn();
+
+    clearInterval(tvSyncTimer);
+
+    tvSyncTimer = setInterval(() => {
+      if (State.role === 'tv') Transport.send({ t: 'tvhi' });
+    }, 15000);
+  };
+
+  window.customerDone = function (notify = true) {
+    if (State.customer.done) return;
+
+    State.customer.done = true;
+
+    clearInterval(customerRetryTimer);
+    clearInterval(custWaitTimer);
+
+    stopBgWorker();
+    stopBgKeepAlive();
+    stopTitleFlash();
+
+    if (State.alertInterval) {
+      clearInterval(State.alertInterval);
+      State.alertInterval = null;
+    }
+
+    vibrate(0);
+
+    if (notify) Transport.send({ t: 'done', num: State.customer.num });
+
+    LastOrder.clear();
+    SharedRoute.clear();
+
+    setStep(4);
+    setCustomerDoneAt();
+
+    DoneReceipt.save(
+      State.customer.num,
+      State.storeId,
+      State.storeName,
+      State.customer.note,
+      State.customer.doneAt || Date.now()
+    );
+
+    $('ov').classList.remove('on');
+
+    const prow = $('prow');
+    if (prow) prow.style.display = 'none';
+
+    const pd = $('pdone');
+    if (pd) pd.style.display = 'none';
+
+    const pm = $('pmute');
+    if (pm) pm.style.display = 'none';
+
+    $('custMain').style.display = 'none';
+    $('doneCard').style.display = 'block';
+
+    setTimeout(() => {
+      releaseWakeLock();
+    }, 1000);
+  };
+
+  const oldRevertCustomerToWait = window.revertCustomerToWait;
+
+  if (typeof oldRevertCustomerToWait === 'function') {
+    window.revertCustomerToWait = function () {
+      if (State.customer.done) return;
+      return oldRevertCustomerToWait.apply(this, arguments);
+    };
+  }
+
+  const oldStartCustomerRetry = window.startCustomerRetry;
+
+  if (typeof oldStartCustomerRetry === 'function') {
+    window.startCustomerRetry = function () {
+      if (State.customer.done) return;
+      return oldStartCustomerRetry.apply(this, arguments);
+    };
+  }
+
+  window.clearLastOrder = function () {
+    askConfirm('⚠️ سيتم حذف طلبك المحفوظ من هذا الجهاز. هل أنت متأكد؟', () => {
+      LastOrder.clear();
+      SharedRoute.clear();
+      showReturnBanner();
+      toast('✅ تم مسح الطلب المحفوظ');
+    });
+  };
+
+  window.cancelOrder = function (num) {
+    const o = State.orders.find((x) => x.num === num);
+    if (!o) return;
+
+    askConfirm('⚠️ سيتم إلغاء الطلب #' + num + ' نهائياً بدون تسجيله في السجل. هل أنت متأكد؟', () => {
+      State.orders = State.orders.filter((x) => x !== o);
+
+      Persist.save();
+
+      Transport.send({ t: 'cancel', num });
+      setTimeout(() => Transport.send({ t: 'cancel', num }), 300);
+
+      renderOrders();
+
+      toast('✖ تم إلغاء الطلب #' + num);
+    });
+  };
+
+  window.dailyReset = function () {
+    askConfirm('⚠️ سيتم:\n• مسح كل الطلبات النشطة\n• مسح السجل\n• إعادة العداد للرقم 1\nهل أنت متأكد؟', () => {
+      State.orders = [];
+      State.history = [];
+      State.seq = 0;
+
+      $('nextnum').value = 1;
+
+      if ($('quickNum')) $('quickNum').value = 1;
+
+      Persist.clear(State.storeId);
+      Persist.save();
+
+      Transport.send({ t: 'reset' });
+
+      renderOrders();
+      renderHist();
+
+      closeSettings();
+
+      toast('✅ يوم جديد من #1');
+    });
+  };
+
+  window.logoutStore = function () {
+    askConfirm('⚠️ مسح نهائي لكل البيانات. هل أنت متأكد؟', () => {
+      Transport.send({ t: 'reset' });
+
+      Persist.clear(State.storeId);
+
+      lsDel('jr3:store');
+      lsDel('jr3:guide_seen');
+
+      State.orders = [];
+      State.history = [];
+      State.seq = 0;
+      State.storeId = null;
+      State.storeName = '';
+      State.tvTicker = '';
+
+      updateMerchantHeader();
+      closeSettings();
+
+      $('m-setup').style.display = 'block';
+      $('m-dash').style.display = 'none';
+
+      goHome();
+
+      toast('تم الخروج');
+    });
+  };
+
+  window.regenerateCode = function () {
+    askConfirm('⚠️ سيتم تغيير كود المحل. هل أنت متأكد؟', () => {
+      const old = State.storeId;
+
+      Transport.send({ t: 'reset' });
+
+      Persist.clear(old);
+
+      State.storeId = generateStoreId();
+      qrCache = {};
+
+      lsSet('jr3:store', JSON.stringify({ id: State.storeId, name: State.storeName }));
+
+      State.orders = [];
+      State.history = [];
+      State.seq = 0;
+
+      Persist.save();
+
+      Transport.unsubscribe(old);
+      Transport.subscribe();
+
+      $('codeTxt').textContent = State.storeId;
+      $('modalCode').textContent = State.storeId;
+      $('nextnum').value = 1;
+
+      renderOrders();
+      renderHist();
+
+      toast('تم توليد كود جديد ✅');
+    });
+  };
+
+  window.exportData = function () {
+    try {
+      const data = {
+        storeId: State.storeId,
+        storeName: State.storeName,
+        tvTicker: State.tvTicker,
+        orders: State.orders,
+        history: State.history,
+        seq: State.seq,
+        estWait: State.estWait || 0,
+        exportedAt: Date.now()
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'jarres-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      toast('✅ تم التصدير');
+    } catch (e) {
+      toast('فشل التصدير');
+    }
+  };
+
+  Transport.onMessage(function (msg) {
+    if (!msg) return;
+
+    if (State.role === 'customer' && msg.t === 'cancel') {
+      try {
+        LastOrder.clear();
+        SharedRoute.clear();
+      } catch (_) {}
+    }
+
+    if (State.role === 'merchant' && msg.t === 'reset') {
+      State.orders = [];
+      State.history = [];
+      State.seq = 0;
+
+      Persist.save();
+
+      renderOrders();
+      renderHist();
+
+      if (typeof $ === 'function') {
+        if ($('nextnum')) $('nextnum').value = 1;
+        if ($('quickNum')) $('quickNum').value = 1;
+      }
+    }
+  });
+
+  if (State.role === 'tv' && typeof updateTvMuteBtn === 'function') {
+    updateTvMuteBtn();
+  }
+})();
