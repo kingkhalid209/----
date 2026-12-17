@@ -834,12 +834,12 @@ function toggleMerchantSound(){
 let wakeLock=null;
 
 async function requestWakeLock(){
-  if(!('wakeLock'in navigator)){
+  if(!navigator.wakeLock||!navigator.wakeLock.request){
     if(State.role==='customer')updateBgStatus('صمت تام — التنبيه عند الجهوزية فقط',false);
     return false
   }try{
     wakeLock=await navigator.wakeLock.request('screen');
-    wakeLock.addEventListener('release',()=>{
+    if(wakeLock&&wakeLock.addEventListener)wakeLock.addEventListener('release',()=>{
       wakeLock=null
     });
     if(State.role==='customer')updateBgStatus('✅ الشاشة يقظة — صمت حتى يجهز طلبك',true);
@@ -850,10 +850,10 @@ async function requestWakeLock(){
   }
 }
 async function requestTvWakeLock(){
-  if(!('wakeLock'in navigator))return;
+  if(!navigator.wakeLock||!navigator.wakeLock.request)return;
   try{
     wakeLock=await navigator.wakeLock.request('screen');
-    wakeLock.addEventListener('release',()=>{
+    if(wakeLock&&wakeLock.addEventListener)wakeLock.addEventListener('release',()=>{
       wakeLock=null
     })
   }catch(e){
@@ -924,7 +924,8 @@ const Transport={
             c.subscribe(this.topic())
           }catch(_){
           }
-        }this._onConn()
+        }this._onConn();
+        if(typeof OfflineQueue!=='undefined'&&State.role==='merchant'){setTimeout(()=>OfflineQueue.flush(),400)}
       });
       c.on('close',()=>{
         e.ok=false;this._upd()
