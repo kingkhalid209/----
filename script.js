@@ -1,6 +1,6 @@
 
-/* جرّس — Service Worker v9.7 */
-const CACHE_NAME = 'jarres-shell-v9-7';
+/* جرّس — Service Worker v9.8 */
+const CACHE_NAME = 'jarres-shell-v9-8';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -32,19 +32,19 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match(req))
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then((c) => c || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
     );
     return;
   }
   if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png')) {
     event.respondWith(
-      caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+      caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }))
+      }).catch(() => cached))
     );
   }
 });
