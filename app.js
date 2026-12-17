@@ -352,7 +352,7 @@ function generateIcon(size){
 
 let swReady=false;
 
-if('serviceWorker'in navigator){
+if(navigator.serviceWorker&&navigator.serviceWorker.register){
   navigator.serviceWorker.register('./sw.js',{
     scope:'./'
   }).then(reg=>{
@@ -1122,7 +1122,7 @@ function updatePushStatus(){
   const el=$('pushStatus'),i=$('pushStatusIcon'),t=$('pushStatusText');
   if(!el)return;
 
-  if(!('Notification'in window)){
+  if(typeof Notification==='undefined'||!Notification){
 
     if(isIosDevice()&&!isStandalone()){
       el.className='push-status partial';
@@ -1206,7 +1206,7 @@ function clearDoneReceipt(){
 }
 async function enablePush(){
 
-  const hasNotif='Notification'in window;
+  const hasNotif=(typeof Notification!=='undefined'&&!!Notification);
 
   let permPromise=null;
 
@@ -1272,7 +1272,7 @@ async function enablePush(){
 }
 function pushN(title,body,url,tag,extra){
 
-  if('Notification'in window&&Notification.permission!=='granted')return;
+  if(typeof Notification!=='undefined'&&Notification&&Notification.permission!=='granted')return;
 
   const t=tag||('jarres-'+Date.now()),ex=extra||{
   },iconUrl=new URL('./icon-192.png',location.href).href,data={
@@ -1288,7 +1288,7 @@ function pushN(title,body,url,tag,extra){
   if(Array.isArray(ex.actions)&&ex.actions.length)opts.actions=ex.actions;
 
   function native(){
-    if('Notification'in window&&Notification.permission==='granted'){
+    if(typeof Notification!=='undefined'&&Notification&&Notification.permission==='granted'){
       try{
         const n=new Notification(title,{
           body,icon:iconUrl,tag:t,data
@@ -1326,7 +1326,7 @@ function pushN(title,body,url,tag,extra){
     }catch(_){
     }return false
   }
-  if('serviceWorker'in navigator){
+  if(navigator.serviceWorker){
     Promise.race([navigator.serviceWorker.ready,new Promise((_,rej)=>setTimeout(()=>rej('sw-timeout'),2500))]).then(reg=>{
       if(reg&&reg.showNotification){
         reg.showNotification(title,opts).catch(()=>reg.showNotification(title,{
@@ -2025,7 +2025,7 @@ updateInstallBtn();
 
 if('speechSynthesis'in window){try{speechSynthesis.getVoices()}catch(e){}try{speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
 Transport.init();route();addEventListener('hashchange',route);
-let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='jarres_ack_done'&&State.role==='customer'&&!State.customer.done)customerDone(true)})}
+let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='jarres_ack_done'&&State.role==='customer'&&!State.customer.done)customerDone(true)})}
 window.addEventListener('online',()=>syncOnWake());
 window.addEventListener('offline',()=>Transport._upd());
 window.addEventListener('beforeunload',e=>{if(State.role==='merchant'&&State.orders.length>0){e.preventDefault();e.returnValue=''}});window.addEventListener('pagehide',()=>{if(State.role==='merchant')Persist.save()});
