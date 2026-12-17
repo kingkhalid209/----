@@ -1,6 +1,5 @@
-
-/* جرّس — Service Worker v10.0 */
-const CACHE_NAME = 'jarres-shell-v10-0';
+/* جرّس — Service Worker v11.0 */
+const CACHE_NAME = 'jarres-shell-v11-0';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -24,6 +23,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/app.js')) {
     event.respondWith(
       fetch(req).then((res) => {
@@ -36,6 +36,7 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
+
   if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png')) {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req).then((res) => {
@@ -51,13 +52,9 @@ self.addEventListener('fetch', (event) => {
 
 function buildNotificationOptions(d, level) {
   const tag = d.tag || 'jarres-notification';
-  const data = {
-    url: d.url || './',
-    orderNum: d.orderNum || null,
-    storeId: d.storeId || null
-  };
+  const data = { url: d.url || './', orderNum: d.orderNum || null, storeId: d.storeId || null };
   const defaultIcon = new URL('./icon-192.png', self.registration.scope).href;
-  const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
+  const iconUrl = (typeof d.icon === 'string' && /^https?:/i.test(d.icon)) ? d.icon : defaultIcon;
 
   if (level === 0) {
     const opts = {
@@ -71,33 +68,19 @@ function buildNotificationOptions(d, level) {
       silent: false,
       data: data
     };
-    if (Array.isArray(d.actions) && d.actions.length) {
-      opts.actions = d.actions;
-    }
+    if (Array.isArray(d.actions) && d.actions.length) opts.actions = d.actions;
     return opts;
   }
   if (level === 1) {
-    return {
-      body: d.body || '',
-      icon: iconUrl,
-      tag: tag,
-      renotify: true,
-      vibrate: d.vibrate || [300, 120, 300],
-      data: data
-    };
+    return { body: d.body || '', icon: iconUrl, tag: tag, renotify: true, vibrate: d.vibrate || [300, 120, 300], data: data };
   }
-  return {
-    body: d.body || '',
-    tag: tag,
-    data: data
-  };
+  return { body: d.body || '', tag: tag, data: data };
 }
 
 function jarresNotify(title, d) {
   const safeTitle = title || 'جرّس';
   const payload = d || {};
-  return self.registration
-    .showNotification(safeTitle, buildNotificationOptions(payload, 0))
+  return self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 0))
     .catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 1)))
     .catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 2)))
     .catch(() => {});
@@ -112,13 +95,8 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('push', (event) => {
   let d = {};
-  try {
-    d = event.data ? event.data.json() : {};
-  } catch (e) {
-    try {
-      d = { body: event.data ? event.data.text() : '' };
-    } catch (_) {}
-  }
+  try { d = event.data ? event.data.json() : {}; }
+  catch (e) { try { d = { body: event.data ? event.data.text() : '' }; } catch (_) {} }
   event.waitUntil(jarresNotify(d.title || '🔔 طلبك جاهز!', d));
 });
 
@@ -128,37 +106,24 @@ self.addEventListener('notificationclick', (event) => {
   const url = notifData.url || './';
   const targetBase = url.split('#')[0];
   const isAck = event.action === 'ack_done';
-
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       let matched = null;
       for (let i = 0; i < clientList.length; i++) {
         const c = clientList[i];
-        if (c.url && c.url.split('#')[0] === targetBase) {
-          matched = c;
-          break;
-        }
+        if (c.url && c.url.split('#')[0] === targetBase) { matched = c; break; }
       }
-      if (!matched && clientList.length > 0) {
-        matched = clientList[0];
-      }
+      if (!matched && clientList.length > 0) matched = clientList[0];
       if (isAck && matched) {
         try {
-          matched.postMessage({
-            type: 'jarres_ack_done',
-            orderNum: notifData.orderNum || null,
-            storeId: notifData.storeId || null
-          });
+          matched.postMessage({ type: 'jarres_ack_done', orderNum: notifData.orderNum || null, storeId: notifData.storeId || null });
         } catch (_) {}
-        return 'focus' in matched ? matched.focus().catch(() => {}) : null;
+        return ('focus' in matched) ? matched.focus().catch(() => {}) : null;
       }
       if (matched && 'focus' in matched) {
-        return Promise.resolve('navigate' in matched ? matched.navigate(url).catch(() => {}) : null)
-          .then(() => matched.focus());
+        return Promise.resolve(('navigate' in matched) ? matched.navigate(url).catch(() => {}) : null).then(() => matched.focus());
       }
-      if (clients.openWindow) {
-        return clients.openWindow(url);
-      }
+      if (clients.openWindow) return clients.openWindow(url);
     })
   );
 });
