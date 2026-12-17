@@ -1993,13 +1993,14 @@ function guidePrev(){if(guideStep>0){guideStep--;renderGuide()}}
 const INSTALL_GUIDE={android:'<b>🤖 أندرويد (جوال / تابلت):</b><br><br><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية:</b><br>1. افتح الرابط في Chrome.<br>2. قائمة ⋮ → «إضافة إلى الشاشة الرئيسية».<br>3. أيقونة 🔔 تفتح بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — تثبيت كامل:</b><br>1. اضغط «📲 تثبيت التطبيق» فوق يسار أو ⋮ → تثبيت.<br>2. وافق.<br>3. تطبيق مستقل + إشعارات نظام أثناء فتح الصفحة أو بالخلفية حسب إعدادات الجهاز.<br><br><b>💡 للإشعارات:</b> فعّل التنبيه، و عطّل تحسين البطارية لهذا الموقع إذا تقدر، و لا تقفل التطبيق من الخلفية إذا تبي جرس فوري.',apple:'<b>🍎 آيفون / آيباد (Safari):</b><div class="ios-visual-steps"><div class="ios-vstep"><div class="ico">⬆️</div>1. مشاركة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico">➕</div>2. إضافة للشاشة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico bell">🔔</div>3. افتح جرس</div></div><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية (= تثبيت):</b><br>1. افتح في Safari.<br>2. مشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → إضافة.<br>3. أيقونة 🔔 بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — داخل Safari بدون تثبيت:</b><br>اترك التبويب مفتوحا؛ يعمل الجرس داخل الصفحة، لكن الإشعارات محدودة.<br><br><b>💡:</b> بعد الإضافة افتح من الأيقونة و فعّل التنبيه. إشعارات النظام من أيقونة التطبيق تحتاج iOS 16.4 أو أحدث.',tablet:'<b>📟 تابلت أندرويد / آيباد:</b><br><br><b>🟠 إضافة للشاشة الرئيسية:</b><br>• أندرويد: Chrome → ⋮ → إضافة للشاشة الرئيسية.<br>• آيباد: Safari → ⬆️ → إضافة للشاشة الرئيسية.<br><br><b>🟢 تثبيت كامل:</b><br>• أندرويد: زر التثبيت أو ⋮ → تثبيت.<br>• آيباد: الإضافة = التثبيت.<br><br><b>📐:</b> الواجهة تتكيف تلقائيا (عمودي/أفقي).',pc:'<b>💻 كمبيوتر (Windows / Mac):</b><br><br><b>🟠 إنشاء اختصار:</b><br>1. Chrome/Edge → ⋮ → أدوات إضافية → إنشاء اختصار.<br>2. علّم «فتح كنافذة».<br><br><b>🟢 تثبيت كامل:</b><br>أيقونة ⊕ بشريط العنوان أو زر التثبيت → وافق.<br><br><b>📐:</b> يتكيف مع أي دقة شاشة.',tv:'<b>📺 تلفزيون / شاشة عرض:</b><br><br><b>🟠 حفظ بالمفضلة:</b><br>1. افتح متصفح التلفزيون → الصق رابط الشاشة (⚙️ → نسخ رابط الشاشة).<br>2. أضف للمفضلة.<br>3. اضغط مرة (أو OK بالريموت) لتفعيل الصوت + ملء الشاشة.<br><br><b>🟢 تثبيت (إن دعم):</b><br>إن ظهر زر تثبيت ثبّته، وإلا المفضلة + ملء الشاشة.<br><br><b>📐:</b> الأرقام تكبر تلقائيا للتلفزيون.'};
 function showInstall(d){
   $$('.inst-tab').forEach(el=>el.classList.toggle('on',el.dataset.d===d));
-  const logoPreview='<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);border-radius:14px"><img src="./icon-192.png" alt="شعار جرّس" style="width:48px;height:48px;border-radius:12px;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.25)"><div style="text-align:right"><div style="font-weight:800;font-size:15px;color:#fff">جرّس | نظام البيجر الذكي</div><div style="font-size:12px;color:#cbd5e1">هذا هو الشعار الذي سيظهر على شاشة جهازك</div></div></div>';
+  const logoPreview='<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);border-radius:14px"><div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#fb923c,#ea580c);display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.25);overflow:hidden"><img src="./icon-192.png" alt="شعار جرّس" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\';this.parentNode.textContent=\'🔔\'"></div><div style="text-align:right"><div style="font-weight:800;font-size:15px;color:#fff">جرّس | نظام البيجر الذكي</div><div style="font-size:12px;color:#cbd5e1">هذا هو الشعار الذي سيظهر على شاشة جهازك</div></div></div>';
   const choiceBox=location.protocol==='file:'
     ?'<div style="margin-bottom:10px;padding:10px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fbbf24;border-radius:10px;font-size:12px;font-weight:700">⚠️ التثبيت كتطبيق يتطلب رفع الملفات على رابط HTTPS (https://jarres.starsworld0.com/) وليس فتح الملف محلياً.</div>'
     :(deferredPrompt
       ?'<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"><button class="btn btn-ok" style="width:100%" onclick="triggerNativeInstall()">📲 تثبيت التطبيق كامل (مستقل)</button><button class="btn btn-g sm" style="width:100%" onclick="toast(\'اتبع خطوات الإضافة العادية بالأسفل ⬇️\')">🏠 إضافة عادية للشاشة الرئيسية (اختصار)</button></div>'
       :'<div style="margin-bottom:10px;padding:10px 12px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:10px;font-size:12px;color:#93c5fd;line-height:1.6">يمكنك اختيار <b>الإضافة العادية للشاشة الرئيسية</b> أو <b>التثبيت الكامل</b> من قائمة متصفحك بالخطوات الموضحة بالأسفل.</div>');
-  $('installBody').innerHTML=logoPreview+choiceBox+(INSTALL_GUIDE[d]||INSTALL_GUIDE.android);
+  $('installBody').innerHTML=logoPreview+'<div id="pwaDiagBox"></div>'+choiceBox+(INSTALL_GUIDE[d]||INSTALL_GUIDE.android);
+  checkPwaAssets();
   $('installModal').classList.add('on');
 }
 function openInstallHelp(){const ua=navigator.userAgent;let d='pc';if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';else if(/smart-?tv|tizen|webos|bravia|aquos/i.test(ua))d='tv';showInstall(d)}
@@ -2214,3 +2215,22 @@ function checkOwnerPin(actionLabel) {
   return true;
 }
 
+
+
+async function checkPwaAssets(){
+  const box=$('pwaDiagBox');
+  if(!box||typeof fetch!=='function'||location.protocol==='file:')return;
+  const required=['./manifest.json','./sw.js','./icon-192.png','./icon-512.png'];
+  const missing=[];
+  for(const url of required){
+    try{
+      const r=await fetch(url,{cache:'no-store'});
+      if(!r||!r.ok)missing.push(url.replace('./',''));
+    }catch(_){
+      missing.push(url.replace('./',''));
+    }
+  }
+  if(missing.length){
+    box.innerHTML='<div style="margin-bottom:10px;padding:10px 12px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.45);color:#fecaca;border-radius:10px;font-size:12px;line-height:1.7">⚠️ <b>سبب عدم ظهور الشعار أو زر التثبيت الكامل:</b><br>الملفات التالية غير موجودة في نفس المجلد على السيرفر:<br><b style="direction:ltr;display:inline-block">'+missing.join(' · ')+'</b><br>ارفعها بجانب index.html وسيتفعّل الشعار والتثبيت الكامل فوراً.</div>';
+  }
+}
