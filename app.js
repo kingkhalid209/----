@@ -1386,11 +1386,11 @@ function enterHome(){
     if(l&&l.num&&l.storeId){
       returnToLastOrder();
       return
-    }SharedRoute.load().then(d=>{
+    }if(!lsGet('jr3:store',null)){SharedRoute.load().then(d=>{
       if(d&&d.hash&&!State.role&&isStandalone()){
         if(d.num&&d.storeId)LastOrder.save(d.num,d.storeId,d.storeName);location.hash=d.hash
       }
-    })
+    })}
   }else if(!LastOrder.load()){
     SharedRoute.load().then(d=>{
       if(d&&d.num&&d.storeId&&!State.role){
@@ -1955,15 +1955,15 @@ Transport.onMessage(msg=>{
     if(msg.t==='reset'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();$('cstat').textContent='⏹ تم إغلاق اليوم — راجع المحل';$('cstat').style.color='#94a3b8'}
   }
   if(State.role==='tv'){
-    if(msg.t==='new'){if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(msg.note)State.tv.notes[msg.num]=msg.note;renderTV()}
+    if(msg.t==='new'){if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(!State.tv.notes)State.tv.notes={};if(msg.note)State.tv.notes[msg.num]=msg.note;renderTV()}
     if(msg.t==='ready'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;flashTV();playTvAlert();speakReady(msg.num);renderTV()}
     if(msg.t==='unready'){State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(State.tv.current===msg.num)State.tv.current=State.tv.ready[0]||null;renderTV()}
     if(msg.t==='remind'){State.tv.current=msg.num;tvPulseNum=msg.num;tvPulseUntil=Date.now()+7000;flashTV();playTvAlert();speakReady(msg.num);renderTV();setTimeout(()=>{if(Date.now()>=tvPulseUntil){tvPulseNum=null;renderTV()}},7100)}if(msg.t==='restore'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;renderTV()}
     if(msg.t==='cancel'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);if(State.tv.current===msg.num)State.tv.current=State.tv.ready[0]||null;renderTV()}
     if(msg.t==='done'){State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);State.tv.current=State.tv.ready[0]||null;renderTV()}
-    if(msg.t==='reset'){State.tv={waiting:[],ready:[],current:null,ticker:State.tv.ticker};renderTV()}
+    if(msg.t==='reset'){State.tv={waiting:[],ready:[],current:null,ticker:State.tv.ticker,notes:{}};renderTV()}
     if(msg.t==='tv_cfg'){State.tv.ticker=msg.ticker||'';renderTV()}
-    if(msg.t==='note_upd'){if(msg.note)State.tv.notes[msg.num]=msg.note;else delete State.tv.notes[msg.num];renderTV()}
+    if(msg.t==='note_upd'){if(!State.tv.notes)State.tv.notes={};if(msg.note)State.tv.notes[msg.num]=msg.note;else delete State.tv.notes[msg.num];renderTV()}
     if(msg.t==='sync'){State.tv.waiting=msg.waiting||[];State.tv.ready=(msg.readyNums&&msg.readyNums.length)?msg.readyNums.slice():(msg.readyNum?[msg.readyNum]:[]);State.tv.current=msg.readyNum||State.tv.ready[0]||null;if(msg.notes)State.tv.notes={...msg.notes};if(msg.storeName){State.storeName=msg.storeName;$('tvstore').textContent=msg.storeName}if(msg.ticker!==undefined)State.tv.ticker=msg.ticker;renderTV()}
   }
 });
@@ -2004,7 +2004,7 @@ function showInstall(d){
   $('installBody').innerHTML=logoPreview+choiceBox+(INSTALL_GUIDE[d]||INSTALL_GUIDE.android);
   $('installModal').classList.add('on');
 }
-function openInstallHelp(){const ua=navigator.userAgent;let d='pc';if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';else if(/smart-?tv|tizen|webos|bravia|aquos/i.test(ua))d='tv';showInstall(d)}
+function openInstallHelp(){const ua=navigator.userAgent;let d='pc';if(/smart-?tv|tizen|webos|bravia|aquos|googletv|android tv/i.test(ua))d='tv';else if(/ipad/i.test(ua)||(/android/i.test(ua)&&!/mobile/i.test(ua)))d='tablet';else if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';showInstall(d)}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=$('ibar');if(b){b.textContent='📲 تثبيت التطبيق الآن';b.classList.remove('hide')};updateInstallBtn()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;updateInstallBtn();toast('✅ تم تثبيت التطبيق')});
@@ -2013,6 +2013,7 @@ function triggerNativeInstall(){
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then(()=>{
       deferredPrompt=null;
+      const b=$('ibar');if(b)b.textContent='📲 تثبيت التطبيق';
       updateInstallBtn();
     });
   }else{
