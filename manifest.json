@@ -2,19 +2,17 @@
   "id": "./",
   "name": "جرّس | نظام البيجر الذكي",
   "short_name": "جرّس",
-  "description": "جوال عميلك يرن أول ما يجهز طلبه",
+  "description": "جوال عميلك يرن أول ما يجهز طلبه — إدارة أرقام الطلبات و طوابير الانتظار",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
   "lang": "ar",
   "dir": "rtl",
   "background_color": "#0b1120",
   "theme_color": "#0b1120",
+  "categories": ["business", "productivity", "food"],
   "icons": [
     {
       "src": "./icon-192.png",
@@ -33,6 +31,18 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "لوحة التاجر",
+      "short_name": "التاجر",
+      "url": "./#m"
+    },
+    {
+      "name": "شاشة العرض",
+      "short_name": "الشاشة",
+      "url": "./#tv"
     }
   ]
 }
