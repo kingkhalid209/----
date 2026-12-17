@@ -1999,8 +1999,7 @@ function showInstall(d){
     :(deferredPrompt
       ?'<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"><button class="btn btn-ok" style="width:100%" onclick="triggerNativeInstall()">📲 تثبيت التطبيق كامل (مستقل)</button><button class="btn btn-g sm" style="width:100%" onclick="toast(\'اتبع خطوات الإضافة العادية بالأسفل ⬇️\')">🏠 إضافة عادية للشاشة الرئيسية (اختصار)</button></div>'
       :'<div style="margin-bottom:10px;padding:10px 12px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:10px;font-size:12px;color:#93c5fd;line-height:1.6">يمكنك اختيار <b>الإضافة العادية للشاشة الرئيسية</b> أو <b>التثبيت الكامل</b> من قائمة متصفحك بالخطوات الموضحة بالأسفل.</div>');
-  $('installBody').innerHTML=logoPreview+'<div id="pwaDiagBox"></div>'+choiceBox+(INSTALL_GUIDE[d]||INSTALL_GUIDE.android);
-  checkPwaAssets();
+  $('installBody').innerHTML=logoPreview+choiceBox+(INSTALL_GUIDE[d]||INSTALL_GUIDE.android);
   $('installModal').classList.add('on');
 }
 function openInstallHelp(){const ua=navigator.userAgent;let d='pc';if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';else if(/smart-?tv|tizen|webos|bravia|aquos/i.test(ua))d='tv';showInstall(d)}
@@ -2213,24 +2212,4 @@ function checkOwnerPin(actionLabel) {
     return false;
   }
   return true;
-}
-
-
-
-async function checkPwaAssets(){
-  const box=$('pwaDiagBox');
-  if(!box||typeof fetch!=='function'||location.protocol==='file:')return;
-  const required=['./manifest.json','./sw.js','./icon-192.png','./icon-512.png'];
-  const missing=[];
-  for(const url of required){
-    try{
-      const r=await fetch(url,{cache:'no-store'});
-      if(!r||!r.ok)missing.push(url.replace('./',''));
-    }catch(_){
-      missing.push(url.replace('./',''));
-    }
-  }
-  if(missing.length){
-    box.innerHTML='<div style="margin-bottom:10px;padding:10px 12px;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.45);color:#fecaca;border-radius:10px;font-size:12px;line-height:1.7">⚠️ <b>سبب عدم ظهور الشعار أو زر التثبيت الكامل:</b><br>الملفات التالية غير موجودة في نفس المجلد على السيرفر:<br><b style="direction:ltr;display:inline-block">'+missing.join(' · ')+'</b><br>ارفعها بجانب index.html وسيتفعّل الشعار والتثبيت الكامل فوراً.</div>';
-  }
 }
