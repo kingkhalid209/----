@@ -888,6 +888,32 @@ function updateBgStatus(t,ok){
   if(b)b.style.color=ok?'#059669':'#3b82f6'
 }
 
+const OfflineQueue = {
+  KEY: 'jr3:offlineQueue',
+  load() { try { return JSON.parse(lsGet(this.KEY, '[]')) || []; } catch (_) { return []; } },
+  save(arr) { lsSet(this.KEY, JSON.stringify(arr.slice(-100))); },
+  push(pkt) {
+    if (!pkt || !pkt.t) return;
+    if (pkt.t === 'sync' || pkt.t === 'tvhi' || pkt.t === 'm_sync_req') return;
+    const q = this.load();
+    q.push({ pkt, ts: Date.now() });
+    this.save(q);
+  },
+  flush() {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
+    const q = this.load();
+    if (!q.length) return 0;
+    this.save([]);
+    let sent = 0;
+    q.forEach(item => {
+      try { if (item && item.pkt) { Transport.send({ ...item.pkt, _fromQueue: true }); sent++; } } catch (_) {}
+    });
+    if (sent > 0) toast('🔄 تمت مزامنة ' + sent + ' تحديثات بعد عودة الاتصال');
+    return sent;
+  }
+};
+window.addEventListener('online', () => { OfflineQueue.flush(); });
+
 const Transport={
   clients:[],bc:null,seen:new Set(),handlers:[],brokers:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'],topic(sid){
     return`jarres/v3/${sid||State.storeId}`
@@ -1382,7 +1408,14 @@ function updateInstallBtn(){
 let explicitHomeNav=false;
 function route(){
   if(window.jarresSyncManifest)window.jarresSyncManifest();
-  const h=location.hash;
+  let h=location.hash;
+  if(!h&&location.search){
+    try{
+      const sp=new URLSearchParams(location.search);
+      const qc=sp.get('c');
+      if(qc){h='#c/'+qc+(sp.get('store')?'?store='+encodeURIComponent(sp.get('store')):'');try{history.replaceState(null,'',baseAppUrl()+h)}catch(_){}}
+    }catch(_){}
+  }
   if(h.startsWith('#tv/'))enterTV(h);
   else if(h.startsWith('#k/'))enterKiosk(h);
   else if(h.startsWith('#c/'))enterCustomer(h);
@@ -2195,31 +2228,7 @@ async function subscribeWebPush() {
 }
 
 /* === v9.0: Offline Sync Queue + Branch/Owner PIN === */
-const OfflineQueue = {
-  KEY: 'jr3:offlineQueue',
-  load() { try { return JSON.parse(lsGet(this.KEY, '[]')) || []; } catch (_) { return []; } },
-  save(arr) { lsSet(this.KEY, JSON.stringify(arr.slice(-100))); },
-  push(pkt) {
-    if (!pkt || !pkt.t) return;
-    if (pkt.t === 'sync' || pkt.t === 'tvhi' || pkt.t === 'm_sync_req') return;
-    const q = this.load();
-    q.push({ pkt, ts: Date.now() });
-    this.save(q);
-  },
-  flush() {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return 0;
-    const q = this.load();
-    if (!q.length) return 0;
-    this.save([]);
-    let sent = 0;
-    q.forEach(item => {
-      try { if (item && item.pkt) { Transport.send({ ...item.pkt, _fromQueue: true }); sent++; } } catch (_) {}
-    });
-    if (sent > 0) toast('🔄 تمت مزامنة ' + sent + ' تحديثات بعد عودة الاتصال');
-    return sent;
-  }
-};
-window.addEventListener('online', () => { OfflineQueue.flush(); });
+
 
 function saveBranchAndPin() {
   const b = $('branchNameInp') ? $('branchNameInp').value.trim() : '';
