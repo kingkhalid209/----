@@ -1067,15 +1067,20 @@ function show(id){
   $(id).classList.add('on');
   document.body.classList.toggle('cust',id==='v-cust')
 }
+let pwaAutoRouted=false;
+try{if(sessionStorage.getItem('jr3:pwaAutoRouted')==='1')pwaAutoRouted=true}catch(_){}
+function markPwaAutoRouted(){pwaAutoRouted=true;try{sessionStorage.setItem('jr3:pwaAutoRouted','1')}catch(_){}}
 function goHome(){
   explicitHomeNav=true;
+  markPwaAutoRouted();
   try{
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{
     })
   }catch(_){
   }try{
-    if(location.hash)location.hash=''
+    if(location.hash)history.replaceState(null,'',baseAppUrl())
   }catch(e){
+    try{if(location.hash)location.hash=''}catch(_){}
   }enterHome()
 }
 function showReturnBanner(){
@@ -1381,13 +1386,14 @@ function hideAll(){
 }
 function enterHome(){
   const wasExplicit=explicitHomeNav;
-  if(isStandalone()&&!wasExplicit){
+  if(isStandalone()&&!wasExplicit&&!pwaAutoRouted){
+    markPwaAutoRouted();
     const l=LastOrder.load();
     if(l&&l.num&&l.storeId){
       returnToLastOrder();
       return
     }if(!lsGet('jr3:store',null)){SharedRoute.load().then(d=>{
-      if(d&&d.hash&&!State.role&&isStandalone()){
+      if(d&&d.hash&&!State.role&&isStandalone()&&!explicitHomeNav){
         if(d.num&&d.storeId)LastOrder.save(d.num,d.storeId,d.storeName);location.hash=d.hash
       }
     })}
@@ -1447,6 +1453,7 @@ async function enterCustomer(h){
   };
 
   State.storeName=decodeURIComponent((h.split('store=')[1]||'').split('&')[0]||'المحل');
+  markPwaAutoRouted();
   LastOrder.save(num,State.storeId,State.storeName);
   try{history.replaceState(null,'',`#c/${State.storeId}/${num}?store=${encodeURIComponent(State.storeName)}`)}catch(_){}
   SharedRoute.save(`#c/${State.storeId}/${num}?store=${encodeURIComponent(State.storeName)}`,{
@@ -1891,9 +1898,9 @@ function triggerReady(readyAtTs,force=false){if(State.customer.done)return;if(St
 function revertCustomerToWait(){State.customer.ready=false;State.customer.muted=false;State.customer.readyAt=null;if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}stopTitleFlash();vibrate(0);$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';setStep(1);$('custTimeReadyVal').textContent='بانتظار…';$('custTimeReady').className='cust-time-row pending';$('cstat').textContent='⏳ جاري تحضير طلبك…';$('cstat').style.color='#475569';updateCustWaitCounter();startCustomerRetry()}
 function customerDone(notify=true){if(State.customer.done)return;State.customer.done=true;clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}vibrate(0);if(notify)Transport.send({t:'done',num:State.customer.num});LastOrder.clear();setStep(4);setCustomerDoneAt();DoneReceipt.save(State.customer.num,State.storeId,State.storeName,State.customer.note,State.customer.doneAt||Date.now());$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';$('custMain').style.display='none';$('doneCard').style.display='block';setTimeout(()=>{releaseWakeLock()},1000)}
 let tvTtsOn=false,lastSpeakNum=null,lastSpeakAt=0;
-let cachedArVoice=null;function loadArVoice(){try{if(!('speechSynthesis'in window))return;const vs=speechSynthesis.getVoices();if(vs&&vs.length){cachedArVoice=vs.find(v=>/^ar[-_]?SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}}catch(_){}}if('speechSynthesis'in window){loadArVoice();try{speechSynthesis.onvoiceschanged=loadArVoice}catch(_){}}function speakText(text){if(!tvTtsOn||tvMuted)return;if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;if(!cachedArVoice)loadArVoice();if(cachedArVoice)u.voice=cachedArVoice;speechSynthesis.speak(u)}catch(e){}}
+let cachedArVoice=null;function loadArVoice(){try{if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return;const vs=window.speechSynthesis.getVoices();if(vs&&vs.length){cachedArVoice=vs.find(v=>/^ar[-_]?SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}}catch(_){}}if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();try{window.speechSynthesis.onvoiceschanged=loadArVoice}catch(_){}}function speakText(text){if(!tvTtsOn||tvMuted)return;if(!window.speechSynthesis||!window.speechSynthesis.speak||typeof SpeechSynthesisUtterance==='undefined')return;try{const ss=window.speechSynthesis;if(ss.paused&&ss.resume)ss.resume();const fire=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;if(!cachedArVoice)loadArVoice();if(cachedArVoice)u.voice=cachedArVoice;if(ss.paused&&ss.resume)ss.resume();ss.speak(u)}catch(_){}};if(ss.speaking){try{ss.cancel()}catch(_){}setTimeout(fire,60)}else{fire()}}catch(e){}}
 function speakReady(num){const now=Date.now();if(num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},350)},1200)}
-function toggleTvTts(){tvTtsOn=!tvTtsOn;const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(e){}}}
+function toggleTvTts(){tvTtsOn=!tvTtsOn;const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}}}
 function startClock(){clearInterval(tvClockTimer);const tick=()=>{$('tvclk').textContent=fmtTime(Date.now())};tick();tvClockTimer=setInterval(tick,1000)}
 function renderTV(){
   $('tvwait').innerHTML=State.tv.waiting.length?State.tv.waiting.map(n=>`<span class="tvchip">#${n}</span>`).join(''):'<div class="tvempty">لا طلبات</div>';
