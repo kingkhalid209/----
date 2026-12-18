@@ -22,14 +22,43 @@ window.jarresIconDataUrl=new URL('./icon-192.png',location.href).href;
 window.jarresSyncManifest=function(){
   try{
     const link=document.getElementById('dyn-manifest');
-    if(!link)return;
-    const h=location.hash||'';
+    const titleMeta=document.querySelector('meta[name="apple-mobile-web-app-title"]');
     const isIos=(typeof isIosDevice==='function')&&isIosDevice();
-    if(isIos&&(h.startsWith('#c/')||h.startsWith('#tv/'))){
-      link.removeAttribute('href');
-    }else{
-      if(link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
+    let h=location.hash||'';
+    if(!h&&location.search){
+      try{
+        const sp=new URLSearchParams(location.search),qc=sp.get('c');
+        if(qc)h='#c/'+qc+(sp.get('store')?'?store='+encodeURIComponent(sp.get('store')):'');
+      }catch(_){}
     }
+    const m=/^#c\/([^/?#]+)\/(\d+)/.exec(h);
+    const isTv=h.startsWith('#tv/');
+    if(m){
+      const storeId=m[1],num=m[2];
+      let storeName='المحل';
+      try{storeName=new URLSearchParams(h.split('?')[1]||'').get('store')||storeName}catch(_){}
+      try{
+        const base=baseAppUrl();
+        const want=base+'?c='+encodeURIComponent(storeId+'/'+num)+'&store='+encodeURIComponent(storeName)+'#c/'+storeId+'/'+num+'?store='+encodeURIComponent(storeName);
+        if(location.href!==want)history.replaceState(null,'',want);
+      }catch(_){}
+      if(titleMeta)titleMeta.setAttribute('content','طلب #'+num);
+      if(link){
+        if(isIos)link.removeAttribute('href');
+        else if(link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
+      }
+      return;
+    }
+    if(isTv){
+      if(titleMeta)titleMeta.setAttribute('content','شاشة العرض');
+      if(link){
+        if(isIos)link.removeAttribute('href');
+        else if(link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
+      }
+      return;
+    }
+    if(titleMeta)titleMeta.setAttribute('content','جرّس');
+    if(link&&link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
   }catch(_){}
 };
 function lsGet(k,def){
@@ -1132,7 +1161,7 @@ function goHome(){
     })
   }catch(_){
   }try{
-    if(location.hash)history.replaceState(null,'',baseAppUrl())
+    if(location.hash||location.search)history.replaceState(null,'',baseAppUrl())
   }catch(e){
     try{if(location.hash)location.hash=''}catch(_){}
   }enterHome()
@@ -1455,11 +1484,12 @@ function hideAll(){
 function enterHome(){
   const wasExplicit=explicitHomeNav;
   const paintHome=()=>{
-    if(State.role)return;
+    if(State.role&&!wasExplicit)return;
     explicitHomeNav=false;
     State.role=null;
     stopTimers();
     show('v-home');
+    if(window.jarresSyncManifest)window.jarresSyncManifest();
     document.body.classList.remove('cust');
     showReturnBanner();
     releaseWakeLock();
@@ -1474,7 +1504,7 @@ function enterHome(){
     }
     hideAll();
     let settled=false;
-    const fallbackTimer=setTimeout(()=>{if(!settled&&!State.role){settled=true;paintHome()}},200);
+    const fallbackTimer=setTimeout(()=>{if(!settled&&!State.role){settled=true;paintHome()}},900);
     SharedRoute.load().then(d=>{
       if(settled)return;
       settled=true;
@@ -1540,7 +1570,7 @@ async function enterCustomer(h){
   State.storeName=decodeURIComponent((h.split('store=')[1]||'').split('&')[0]||'المحل');
   markPwaAutoRouted();
   LastOrder.save(num,State.storeId,State.storeName);
-  try{history.replaceState(null,'',`#c/${State.storeId}/${num}?store=${encodeURIComponent(State.storeName)}`)}catch(_){}
+  try{const _base=baseAppUrl();history.replaceState(null,'',`${_base}?c=${encodeURIComponent(State.storeId+'/'+num)}&store=${encodeURIComponent(State.storeName)}#c/${State.storeId}/${num}?store=${encodeURIComponent(State.storeName)}`)}catch(_){}
   SharedRoute.save(`#c/${State.storeId}/${num}?store=${encodeURIComponent(State.storeName)}`,{
     num,storeId:State.storeId,storeName:State.storeName
   });
