@@ -2284,3 +2284,19 @@ details.cust-more .cust-more-body {
   #view-tv .tvnow { font-size: clamp(56px, 22vh, 140px); }
   .btn { min-height: 44px; }
 }
+
+/* v11.7: OLED idle power-saving dim mode */
+body.oled-dim #v-cust .card,
+body.oled-dim #v-cust .tl,
+body.oled-dim #v-cust .cust-times,
+body.oled-dim #v-cust .cust-header {
+  opacity: 0.18;
+  transition: opacity .35s ease;
+}
+body.oled-dim #v-cust .led {
+  filter: brightness(0.65);
+  transition: filter .35s ease;
+}
+body.oled-dim #v-cust {
+  background: #020617 !important;
+}
