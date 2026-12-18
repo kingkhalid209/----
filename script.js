@@ -1,164 +1,160 @@
+// ==================================================
+// Service Worker — جرّس | نظام البيجر الذكي
+// ==================================================
+const CACHE_VERSION = 'jarres-v3';
+const STATIC_ASSETS = [
+  './',
+  './index.html',
+  './style.css',
+  './app.js',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './notify.mp3'
+];
 
-/* جرّس — Service Worker v11.4 */
-const CACHE_NAME = 'jarres-shell-v11-4';
-const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
-
+// ============ التثبيت ============
 self.addEventListener('install', (event) => {
+  self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((c) => c.addAll(SHELL_ASSETS).catch(() => {}))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_VERSION)
+      .then(cache => cache.addAll(STATIC_ASSETS).catch(() => {}))
   );
 });
 
+// ============ التفعيل — مسح التخزينات القديمة ============
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(keys =>
+        Promise.all(
+          keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
+// ============ الجلب — استراتيجية "الشبكة أولاً" ============
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/app.js')) {
+
+  // لا تخزن طلبات API أبداً
+  if (url.pathname.startsWith('/api')) return;
+
+  // الوثائق: الشبكة أولاً ثم الكاش
+  if (req.mode === 'navigate' || req.destination === 'document') {
     event.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      }).catch(() => caches.match(req, { ignoreSearch: true }).then((c) => c || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
+      fetch(req)
+        .then(res => {
+          const clone = res.clone();
+          caches.open(CACHE_VERSION).then(c => c.put(req, clone)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
     );
     return;
   }
-  if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png')) {
-    event.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-        }
+
+  // الملفات الثابتة: الشبكة أولاً مع fallback
+  event.respondWith(
+    fetch(req)
+      .then(res => {
+        const clone = res.clone();
+        caches.open(CACHE_VERSION).then(c => c.put(req, clone)).catch(() => {});
         return res;
-      }).catch(() => cached))
-    );
-  }
+      })
+      .catch(() => caches.match(req))
+  );
 });
 
-function buildNotificationOptions(d, level) {
-  const tag = d.tag || 'jarres-notification';
-  const data = {
-    url: d.url || './',
-    orderNum: d.orderNum || null,
-    storeId: d.storeId || null
-  };
-  const defaultIcon = new URL('./icon-192.png', self.registration.scope).href;
-  const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
-
-  if (level === 0) {
-    const opts = {
-      body: d.body || '',
-      icon: iconUrl,
-      badge: d.badge || iconUrl,
-      tag: tag,
-      renotify: true,
-      vibrate: d.vibrate || [350, 120, 350, 120, 450],
-      requireInteraction: true,
-      silent: false,
-      data: data
-    };
-    if (Array.isArray(d.actions) && d.actions.length) {
-      opts.actions = d.actions;
-    }
-    return opts;
-  }
-  if (level === 1) {
-    return {
-      body: d.body || '',
-      icon: iconUrl,
-      tag: tag,
-      renotify: true,
-      vibrate: d.vibrate || [300, 120, 300],
-      data: data
-    };
-  }
-  return {
-    body: d.body || '',
-    tag: tag,
-    data: data
-  };
-}
-
-function jarresNotify(title, d) {
-  const safeTitle = title || 'جرّس';
-  const payload = d || {};
-  return self.registration
-    .showNotification(safeTitle, buildNotificationOptions(payload, 0))
-    .catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 1)))
-    .catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 2)))
-    .catch(() => {});
-}
-
-self.addEventListener('message', (event) => {
-  if (!event.data) return;
-  if (event.data.type === 'notify') {
-    event.waitUntil(jarresNotify(event.data.title, event.data));
-  }
-});
-
+// ============ Push Notifications (نمط بيجر) ============
 self.addEventListener('push', (event) => {
-  let d = {};
-  try {
-    d = event.data ? event.data.json() : {};
-  } catch (e) {
-    try {
-      d = { body: event.data ? event.data.text() : '' };
-    } catch (_) {}
-  }
-  event.waitUntil(jarresNotify(d.title || '🔔 طلبك جاهز!', d));
-});
+  let data = {
+    title: 'جرّس',
+    body: 'لديك إشعار جديد من نظام البيجر',
+    orderId: null
+  };
 
-self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
-  const notifData = event.notification.data || {};
-  const url = notifData.url || './';
-  const targetBase = url.split('#')[0];
-  const isAck = event.action === 'ack_done';
+  try {
+    data = Object.assign(data, event.data.json());
+  } catch {
+    if (event.data) data.body = event.data.text();
+  }
 
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      let matched = null;
-      for (let i = 0; i < clientList.length; i++) {
-        const c = clientList[i];
-        if (c.url && c.url.split('#')[0] === targetBase) {
-          matched = c;
-          break;
-        }
-      }
-      if (!matched && clientList.length > 0) {
-        matched = clientList[0];
-      }
-      if (isAck && matched) {
-        try {
-          matched.postMessage({
-            type: 'jarres_ack_done',
-            orderNum: notifData.orderNum || null,
-            storeId: notifData.storeId || null
-          });
-        } catch (_) {}
-        return 'focus' in matched ? matched.focus().catch(() => {}) : null;
-      }
-      if (matched && 'focus' in matched) {
-        return Promise.resolve('navigate' in matched ? matched.navigate(url).catch(() => {}) : null)
-          .then(() => matched.focus());
-      }
-      if (clients.openWindow) {
-        return clients.openWindow(url);
-      }
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      dir: 'rtl',
+      lang: 'ar',
+      vibrate: [200, 100, 200, 100, 200], // نمط بيجر — 3 نبضات
+      tag: data.orderId || 'jarres-notify',
+      renotify: true,
+      requireInteraction: true,
+      silent: false,
+      data: { orderId: data.orderId, url: './' }
     })
   );
+});
+
+// ============ النقر على الإشعار ============
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then(clientList => {
+        // إذا كانت هناك نافذة مفتوحة، ركّز عليها
+        for (const client of clientList) {
+          if ('focus' in client) {
+            client.focus();
+            // أرسل رسالة للصفحة بفتح الطلب
+            client.postMessage({
+              type: 'OPEN_ORDER',
+              orderId: event.notification.data?.orderId
+            });
+            return;
+          }
+        }
+        // وإلا افتح نافذة جديدة
+        return self.clients.openWindow('./');
+      })
+  );
+});
+
+// ============ استقبال رسائل من الصفحة ============
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+
+  // إشعار محلي (عندما يكون التطبيق مفتوحاً)
+  if (event.data && event.data.type === 'SHOW_LOCAL_NOTIFICATION') {
+    self.registration.showNotification(event.data.title || 'جرّس', {
+      body: event.data.body || '',
+      icon: './icon-192.png',
+      badge: './icon-192.png',
+      dir: 'rtl',
+      lang: 'ar',
+      vibrate: [200, 100, 200, 100, 200],
+      tag: event.data.tag || 'jarres-local',
+      renotify: true,
+      data: event.data.data || {}
+    });
+  }
+});
+
+// ============ Sync (تحديث في الخلفية) ============
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'jarres-sync') {
+    event.waitUntil(
+      // يمكن إضافة منطق تحديث الطلبات هنا
+      Promise.resolve()
+    );
+  }
 });
