@@ -2385,54 +2385,101 @@ async function openQrScanner(){
   const m = $('qrScanModal');
   const st = $('qrScanStatus');
   const video = $('qrScanVideo');
+  const isEn = typeof getAppLang === 'function' && getAppLang() === 'en';
   if(!m) return;
   m.classList.add('on');
   qrScanActive = true;
 
-  if(typeof BarcodeDetector !== 'function'){
-    if(st) st.textContent = 'متصفحك لا يدعم المسح المباشر داخل الصفحة. استخدم كاميرا الجوال، أو اختر صورة الباركود بالأسفل، أو أدخل كود المحل ورقم الطلب.';
-    return;
-  }
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    if(st) st.textContent = 'الكاميرا غير متاحة على هذا المتصفح. اختر صورة الباركود أو أدخل رقم الطلب يدوياً.';
-    return;
-  }
-
-  let detector;
-  try {
-    detector = new BarcodeDetector({ formats: ['qr_code'] });
-  } catch(_) {
-    if(st) st.textContent = 'تعذر تشغيل قارئ الباركود هنا. استخدم كاميرا الجوال أو اختر صورة الباركود.';
+    if(st) st.textContent = isEn
+      ? 'Camera API is unavailable here. Use HTTPS or tap "Choose QR Image" below.'
+      : 'الكاميرا غير متاحة في هذا المتصفح (يتطلب HTTPS). استخدم زر «اختيار صورة باركود» بالأسفل أو أدخل رقم الطلب يدوياً.';
     return;
   }
 
   try {
-    if(st) st.textContent = 'جارٍ فتح الكاميرا…';
-    qrScanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    if(st) st.textContent = isEn ? 'Requesting camera permission…' : 'جارٍ طلب إذن الكاميرا وفتح العدسة…';
+    try {
+      qrScanStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' } },
+        audio: false
+      });
+    } catch(_) {
+      qrScanStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+    }
     if(!qrScanActive){ stopQrScanner(); return; }
     if(video){
+      video.setAttribute('playsinline', 'true');
+      video.muted = true;
       video.srcObject = qrScanStream;
       await video.play().catch(()=>{});
     }
-    if(st) st.textContent = 'وجّه الكاميرا نحو باركود طلبك…';
-    const scanLoop = async () => {
-      if(!qrScanActive) return;
-      try {
-        if(video && video.readyState >= 2){
-          const codes = await detector.detect(video);
-          if(codes && codes.length){
-            for(const c of codes){
-              if(c.rawValue && handleDetectedQr(c.rawValue)) return;
+  } catch(err) {
+    const denied = err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError');
+    if(st) st.textContent = denied
+      ? (isEn
+          ? 'Camera permission denied. Enable Camera in browser/iOS Settings or choose a QR image.'
+          : 'تم رفض إذن الكاميرا. اسمح بالكاميرا من إعدادات المتصفح/الجهاز أو استخدم زر «اختيار صورة باركود».')
+      : (isEn
+          ? 'Could not start camera. Choose a QR image or enter Store Code + Order #.'
+          : 'تعذر تشغيل الكاميرا الآن. جرّب زر «اختيار صورة باركود» أو أدخل كود المحل ورقم الطلب.');
+    return;
+  }
+
+  // Path 1: Native BarcodeDetector (Chrome / Android / Edge)
+  if(typeof BarcodeDetector === 'function'){
+    let detector = null;
+    try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch(_) {}
+    if(detector){
+      if(st) st.textContent = isEn ? 'Point camera at your order QR code…' : 'وجّه الكاميرا نحو باركود طلبك…';
+      const scanNative = async () => {
+        if(!qrScanActive) return;
+        try {
+          if(video && video.readyState >= 2){
+            const codes = await detector.detect(video);
+            if(codes && codes.length){
+              for(const c of codes){
+                if(c.rawValue && handleDetectedQr(c.rawValue)) return;
+              }
             }
           }
+        } catch(_) {}
+        qrScanRaf = requestAnimationFrame(scanNative);
+      };
+      qrScanRaf = requestAnimationFrame(scanNative);
+      return;
+    }
+  }
+
+  // Path 2: jsQR canvas decoder (iOS Safari / iPhone Home Screen PWA)
+  if(typeof jsQR === 'function'){
+    if(st) st.textContent = isEn ? 'Point camera at your order QR code…' : 'وجّه الكاميرا نحو باركود طلبك…';
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    let lastTick = 0;
+    const scanJsQr = (ts) => {
+      if(!qrScanActive) return;
+      try {
+        if(video && video.readyState >= 2 && video.videoWidth > 0 && ctx && ts - lastTick > 140){
+          lastTick = ts;
+          const scale = Math.min(1, 480 / video.videoWidth);
+          canvas.width = Math.max(1, Math.floor(video.videoWidth * scale));
+          canvas.height = Math.max(1, Math.floor(video.videoHeight * scale));
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const found = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+          if(found && found.data && handleDetectedQr(found.data)) return;
         }
       } catch(_) {}
-      qrScanRaf = requestAnimationFrame(scanLoop);
+      qrScanRaf = requestAnimationFrame(scanJsQr);
     };
-    qrScanRaf = requestAnimationFrame(scanLoop);
-  } catch(_) {
-    if(st) st.textContent = 'لم يتم السماح بالكاميرا. اسمح بالوصول للكاميرا أو استخدم زر «اختيار صورة باركود».';
+    qrScanRaf = requestAnimationFrame(scanJsQr);
+    return;
   }
+
+  if(st) st.textContent = isEn
+    ? 'Camera is open, but QR decoder is offline. Tap "Choose QR Image" or enter Order # manually.'
+    : 'الكاميرا تعمل الآن، لكن قارئ الباركود غير محمّل (تأكد من الإنترنت) أو اختر صورة الباركود.';
 }
 
 function stopQrScanner(){
@@ -2448,30 +2495,69 @@ function stopQrScanner(){
   if(m) m.classList.remove('on');
 }
 
+async function decodeQrFromImageSource(src){
+  if(typeof BarcodeDetector === 'function'){
+    try {
+      const detector = new BarcodeDetector({ formats: ['qr_code'] });
+      const codes = await detector.detect(src);
+      if(codes && codes.length){
+        for(const c of codes){
+          if(c.rawValue) return c.rawValue;
+        }
+      }
+    } catch(_) {}
+  }
+  if(typeof jsQR === 'function'){
+    try {
+      const w = src.width || src.naturalWidth || 0;
+      const h = src.height || src.naturalHeight || 0;
+      if(w > 0 && h > 0){
+        const scale = Math.min(1, 900 / Math.max(w, h));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.floor(w * scale));
+        canvas.height = Math.max(1, Math.floor(h * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+        const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const found = jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
+        if(found && found.data) return found.data;
+      }
+    } catch(_) {}
+  }
+  return null;
+}
+
 async function handleQrScanFile(ev){
   const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
   if(!file) return;
   const st = $('qrScanStatus');
-  if(typeof BarcodeDetector !== 'function' || typeof createImageBitmap !== 'function'){
-    if(st) st.textContent = 'قراءة الصور غير مدعومة في هذا المتصفح — امسح الباركود بكاميرا الجوال أو أدخل كود المحل ورقم الطلب.';
-    if(ev.target) ev.target.value = '';
-    return;
-  }
+  const isEn = typeof getAppLang === 'function' && getAppLang() === 'en';
   try {
-    const bmp = await createImageBitmap(file);
-    const detector = new BarcodeDetector({ formats: ['qr_code'] });
-    const codes = await detector.detect(bmp);
-    if(codes && codes.length){
-      for(const c of codes){
-        if(c.rawValue && handleDetectedQr(c.rawValue)){
-          if(ev.target) ev.target.value = '';
-          return;
-        }
-      }
+    let imgSrc = null;
+    if(typeof createImageBitmap === 'function'){
+      imgSrc = await createImageBitmap(file);
+    } else if(typeof FileReader === 'function' && typeof Image === 'function'){
+      imgSrc = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const im = new Image();
+          im.onload = () => resolve(im);
+          im.onerror = reject;
+          im.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
-    if(st) st.textContent = 'لم يتم العثور على باركود طلب جرّس في هذه الصورة.';
+    if(!imgSrc) throw new Error('no-image-loader');
+    const raw = await decodeQrFromImageSource(imgSrc);
+    if(raw && handleDetectedQr(raw)){
+      if(ev.target) ev.target.value = '';
+      return;
+    }
+    if(st) st.textContent = isEn ? 'No Jarres order QR code found in this image.' : 'لم يتم العثور على باركود طلب جرّس في هذه الصورة.';
   } catch(_) {
-    if(st) st.textContent = 'تعذر قراءة الصورة. جرّب صورة أوضح أو أدخل الرقم يدوياً.';
+    if(st) st.textContent = isEn ? 'Could not read image. Try a clearer photo or enter Order # manually.' : 'تعذر قراءة الصورة. جرّب صورة أوضح أو أدخل الرقم يدوياً.';
   }
   if(ev.target) ev.target.value = '';
 }
@@ -2836,13 +2922,79 @@ function applyAppLang(lang){
   if(btn) btn.textContent = isEn ? 'ع' : 'EN';
   const ibar = $('ibar');
   if(ibar) ibar.textContent = isEn ? '📲 Install App' : '📲 تثبيت التطبيق';
+
+  // Home screen (#v-home)
+  const home = $('v-home');
+  if(home){
+    const sub = home.querySelector('.sub, p');
+    if(sub && (sub.textContent.includes('نظام البيجر') || sub.textContent.includes('Smart Pager'))){
+      sub.textContent = isEn ? 'Smart Pager & Queue Calling System' : 'نظام البيجر الذكي لمتابعة الطلبات';
+    }
+    home.querySelectorAll('button').forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      if(oc.includes('openCustomerLookup')) b.textContent = isEn ? '🔔 Track My Order' : '🔔 متابعة طلبي';
+      else if(oc.includes('returnToLastOrder')) b.textContent = isEn ? '↩️ Return to Last Order' : '↩️ الرجوع لآخر طلب';
+      else if(oc.includes("location.hash='#m'")) b.textContent = isEn ? '🏪 Merchant Dashboard' : '🏪 دخول لوحة التاجر';
+      else if(oc.includes("location.hash='#tv'")) b.textContent = isEn ? '📺 TV Display Screen' : '📺 شاشة عرض التلفزيون';
+      else if(oc.includes('openInstallHelp')) b.textContent = isEn ? '📲 Install App' : '📲 تثبيت التطبيق';
+      else if(oc.includes('showGuide')) b.textContent = isEn ? '❓ User Guide' : '❓ دليل الاستخدام';
+    });
+  }
+
+  // Customer lookup modal (#custLookupModal)
+  const lk = $('custLookupModal');
+  if(lk){
+    const h3 = lk.querySelector('h3');
+    if(h3) h3.textContent = isEn ? '🔔 Track My Order' : '🔔 متابعة طلبي';
+    const p = lk.querySelector('p');
+    if(p) p.textContent = isEn ? 'Scan your order QR code or enter store code and order number' : 'امسح باركود الطلب بالكاميرا أو أدخل كود المحل ورقم طلبك';
+    const sInp = $('lookupStoreInp');
+    if(sInp) sInp.placeholder = isEn ? 'Store Code' : 'كود المحل';
+    const nInp = $('lookupNumInp');
+    if(nInp) nInp.placeholder = isEn ? 'Order Number' : 'رقم الطلب';
+    lk.querySelectorAll('button').forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      if(oc.includes('openQrScanner')) b.textContent = isEn ? '📷 Scan Order QR Code' : '📷 مسح باركود الطلب بالكاميرا';
+      else if(oc.includes('goToLookupOrder')) b.textContent = isEn ? 'Open My Order' : 'فتح طلبي';
+      else if(oc.includes('closeCustomerLookup')) b.textContent = isEn ? 'Cancel' : 'إلغاء';
+    });
+  }
+
+  // QR Scan modal (#qrScanModal)
+  const qm = $('qrScanModal');
+  if(qm){
+    const h3 = qm.querySelector('h3');
+    if(h3) h3.textContent = isEn ? '📷 Scan Order QR Code' : '📷 مسح باركود الطلب';
+    const lbl = $('qrScanFileLbl');
+    if(lbl && lbl.childNodes.length && lbl.childNodes[0].nodeType === 3){
+      lbl.childNodes[0].nodeValue = isEn ? '🖼️ Choose QR Image ' : '🖼️ اختيار صورة باركود ';
+    }
+    const closeB = qm.querySelector('button[onclick*="stopQrScanner"]');
+    if(closeB) closeB.textContent = isEn ? 'Close' : 'إغلاق';
+  }
+
+  // Customer screen (#v-cust)
   const callBtn = $('callMerchantBtn');
   if(callBtn && !callBtn.disabled) callBtn.textContent = isEn ? '📞 Ring Merchant' : '📞 نداء التاجر';
-  const lkTitle = $('custLookupModal') ? $('custLookupModal').querySelector('h3') : null;
-  if(lkTitle) lkTitle.textContent = isEn ? '🔔 Track My Order' : '🔔 متابعة طلبي';
+  const issueBtn = $('custIssueToggle');
+  if(issueBtn) issueBtn.textContent = isEn ? '💬 Send Note or Delay Alert' : '💬 إبلاغ الكاشير بملاحظة أو تأخير';
   const statEl = $('cstat');
   if(statEl && State.role === 'customer' && !State.customer.ready && !State.customer.done){
     statEl.textContent = isEn ? '⏳ Preparing your order…' : '⏳ جاري تحضير طلبك…';
+  }
+
+  // Merchant header buttons
+  const m = $('v-merchant');
+  if(m){
+    const h2 = m.querySelector('h2');
+    if(h2) h2.textContent = isEn ? '🏪 Merchant Dashboard' : '🏪 لوحة التاجر';
+    m.querySelectorAll('button').forEach(b => {
+      const oc = b.getAttribute('onclick') || '';
+      if(oc.includes('openDailyStats')) b.textContent = isEn ? '📊 Stats' : '📊 إحصائيات';
+      else if(oc.includes('openSettings')) b.textContent = isEn ? '⚙️ Settings' : '⚙️ إعدادات';
+      else if(oc.includes('goHome')) b.textContent = isEn ? '🏠 Home' : '🏠 رئيسية';
+      else if(oc.includes('showGuide')) b.textContent = isEn ? '❓ Guide' : '❓ دليل';
+    });
   }
 }
 
