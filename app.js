@@ -1116,8 +1116,9 @@ function stopTimers(){
   stopBgKeepAlive()
 }
 function show(id){
-  $$('.wrap > .view').forEach(v=>v.classList.remove('on'));
-  $(id).classList.add('on');
+  hideAll();
+  const el=$(id);
+  if(el){el.style.display='';el.classList.add('on')}
   document.body.classList.toggle('cust',id==='v-cust')
 }
 let pwaAutoRouted=false;
@@ -1443,49 +1444,65 @@ function route(){
   else enterHome()
 }
 function hideAll(){
-  $$('.wrap > .view').forEach(v=>v.classList.remove('on'));
-  $('view-tv').classList.remove('on');
-  $('ov').classList.remove('on');
-  $('tvunlock').style.display='none';
-  $('tvOffline').style.display='none';
+  const ids=['v-home','v-tvcode','v-merchant','v-kiosk','v-cust','view-tv'];
+  ids.forEach(id=>{const el=$(id);if(el){el.classList.remove('on');el.style.display='none'}});
+  $$('.view').forEach(v=>{v.classList.remove('on');v.style.display='none'});
+  const ov=$('ov');if(ov)ov.classList.remove('on');
+  const tvu=$('tvunlock');if(tvu)tvu.style.display='none';
+  const tvo=$('tvOffline');if(tvo)tvo.style.display='none';
   setSoundHintVisible(false)
 }
 function enterHome(){
   const wasExplicit=explicitHomeNav;
+  const paintHome=()=>{
+    if(State.role)return;
+    explicitHomeNav=false;
+    State.role=null;
+    stopTimers();
+    show('v-home');
+    document.body.classList.remove('cust');
+    showReturnBanner();
+    releaseWakeLock();
+    updateInstallBtn()
+  };
   if(isStandalone()&&!wasExplicit&&!pwaAutoRouted){
     markPwaAutoRouted();
     const l=LastOrder.load();
     if(l&&l.num&&l.storeId){
       returnToLastOrder();
       return
-    }SharedRoute.load().then(d=>{
-      if(!d||!d.hash||State.role||!isStandalone()||explicitHomeNav)return;
-      if(d.hash.startsWith('#k/')&&lsGet('jr3:store',null))return;
-      if(d.num&&d.storeId)LastOrder.save(d.num,d.storeId,d.storeName);
-      location.hash=d.hash;
-      route();
-    })
+    }
+    hideAll();
+    let settled=false;
+    const fallbackTimer=setTimeout(()=>{if(!settled&&!State.role){settled=true;paintHome()}},200);
+    SharedRoute.load().then(d=>{
+      if(settled)return;
+      settled=true;
+      clearTimeout(fallbackTimer);
+      if(d&&d.hash&&!State.role&&isStandalone()&&!explicitHomeNav&&!(d.hash.startsWith('#k/')&&lsGet('jr3:store',null))){
+        if(d.num&&d.storeId)LastOrder.save(d.num,d.storeId,d.storeName);
+        location.hash=d.hash;
+        route();
+        return;
+      }
+      paintHome();
+    }).catch(()=>{
+      if(!settled){settled=true;clearTimeout(fallbackTimer);paintHome()}
+    });
+    return;
   }else if(!LastOrder.load()){
     SharedRoute.load().then(d=>{
       if(d&&d.num&&d.storeId&&!State.role){
         LastOrder.save(d.num,d.storeId,d.storeName);showReturnBanner()
       }
     })
-  }explicitHomeNav=false;
-  State.role=null;
-  stopTimers();
-  hideAll();
-  $('v-home').classList.add('on');
-  document.body.classList.remove('cust');
-  showReturnBanner();
-  releaseWakeLock();
-  updateInstallBtn()
+  }
+  paintHome();
 }
 function enterMerchant(){
   State.role='merchant';
   stopTimers();
-  hideAll();
-  $('v-merchant').classList.add('on');
+  show('v-merchant');
   document.body.classList.remove('cust');
   releaseWakeLock();
   updateInstallBtn();
@@ -1528,8 +1545,7 @@ async function enterCustomer(h){
     num,storeId:State.storeId,storeName:State.storeName
   });
 
-  hideAll();
-  $('v-cust').classList.add('on');
+  show('v-cust');
   document.body.classList.add('cust');
 
   $('cstore').textContent=State.storeName;
@@ -1596,8 +1612,7 @@ function enterTV(h){
   };
   $('tvstore').textContent=State.storeName;
 
-  hideAll();
-  $('view-tv').classList.add('on');
+  show('view-tv');
   $('tvunlock').style.display='flex';
   document.body.classList.remove('cust');
 
@@ -2133,7 +2148,7 @@ function enterKiosk(h){
   State.storeName=decodeURIComponent((h.split('store=')[1]||'').split('&')[0]||'المحل');
   $('kioskStore').textContent=State.storeName;SharedRoute.save(`#k/${State.storeId}?store=${encodeURIComponent(State.storeName)}`,{storeId:State.storeId,storeName:State.storeName});
   const inp=$('kioskOrderInp');if(inp){inp.value='';setTimeout(()=>inp.focus(),60)}
-  $('v-kiosk').classList.add('on');document.body.classList.add('cust');releaseWakeLock();updateInstallBtn();
+  show('v-kiosk');document.body.classList.add('cust');releaseWakeLock();updateInstallBtn();
 }
 function enterKioskOrder(){
   const raw=$('kioskOrderInp')?$('kioskOrderInp').value.trim():'';
