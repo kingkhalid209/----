@@ -465,13 +465,19 @@ body.cust .sr-item {
 }
 
 .view {
-  display:none;
+  display:none !important;
   flex-direction:column;
   flex:1
 }
 
 .view.on {
-  display:flex
+  display:flex !important;
+  position:relative;
+  z-index:1
+}
+
+#view-tv:not(.on) {
+  display:none !important
 }
 
 .hero {
