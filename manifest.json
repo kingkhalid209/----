@@ -2,11 +2,14 @@
   "id": "./",
   "name": "جرّس | نظام البيجر الذكي",
   "short_name": "جرّس",
-  "description": "جوال عميلك يرن أول ما يجهز طلبه — بدون تنزيل أي تطبيق",
+  "description": "جوال عميلك يرن أول ما يجهز طلبه",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "lang": "ar",
   "dir": "rtl",
@@ -32,7 +35,11 @@
       "purpose": "maskable"
     }
   ],
-  "categories": ["food", "business", "utilities"],
+  "categories": [
+    "food",
+    "business",
+    "utilities"
+  ],
   "shortcuts": [
     {
       "name": "لوحة التاجر",
