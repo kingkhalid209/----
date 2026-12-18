@@ -1,539 +1,554 @@
-
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0b1120">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="جرّس">
-    <title>جرّس | نظام البيجر الذكي</title>
-    <link rel="icon" type="image/png" id="dyn-fav" href="./icon-192.png">
-    <link rel="icon" type="image/png" href="data:image/png;base64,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">
-    <link rel="apple-touch-icon" id="dyn-apple" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" id="dyn-apple-180" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="192x192" id="dyn-apple-192" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="512x512" id="dyn-apple-512" href="./icon-512.png">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="جرّس | نظام البيجر الذكي">
-    <meta property="og:description" content="جوال عميلك يرن أول ما يجهز طلبه — متابعة فورية وإشعارات على جميع الأجهزة">
-    <meta property="og:image" content="https://jarres.starsworld0.com/icon-512.png">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="جرّس | نظام البيجر الذكي">
-    <meta name="twitter:description" content="جوال عميلك يرن أول ما يجهز طلبه">
-    <meta name="twitter:image" content="https://jarres.starsworld0.com/icon-512.png">
-    <link id="dyn-manifest" rel="manifest" href="./manifest.json">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <script defer src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js">
-    </script>
-    <script defer src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js">
-    </script>
-    <link rel="stylesheet" href="./style.css">
-    <script>window.__JARRES_ICON_B64="data:image/png;base64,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";</script>
-  </head>
-  <body>
-    <div id="connBar">
-    </div>
-    <div id="toast">
-    </div>
-    <div id="tvflash">
-    </div>
-    <div id="tvunlock" onclick="unlockTv()">🔊 اضغط مرة واحدة (أو OK بالريموت) لتفعيل صوت شاشة العرض<div style="font-size:13px;color:#cbd5e1;margin-top:10px;max-width:460px;line-height:1.7">💡 ملاحظة: اضغط زر <b>OK</b> بالريموت أو المس الشاشة مرة واحدة أول اليوم لتفعيل الصوت على تلفزيونات Samsung وLG.</div></div>
-    <button id="ibar" onclick="installPWA()" title="تثبيت جرّس كتطبيق على جهازك">📲 تثبيت التطبيق</button>
-    <div id="custSoundHint" style="display:none;position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#000;font-weight:800;padding:12px 24px;border-radius:99px;z-index:950;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);" onclick="this.style.display='none';unlockMedia(true);">👆 اضغط هنا لتفعيل صوت الجرس</div>
-    <div class="modal" id="noteModal" style="z-index:1160" onclick="if(event.target===this)closeNoteModal()">
-      <div class="modal-box" style="max-width:380px">
-        <h3 style="margin-bottom:10px">✏️ تعديل ملاحظة الطلب <span id="noteModalNum" style="color:var(--accent)">#0</span>
-        </h3>
-        <input class="inp" id="noteModalInp" placeholder="مثلاً: طاولة 5، سيارة بيضاء..." style="margin-bottom:10px">
-        <div class="note-chips" style="margin-bottom:16px">
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value='سفري'">🛍️ سفري</button>
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value='محلي'">🍽️ محلي</button>
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value='سيارة'">🚗 سيارة</button>
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value='تطبيق'">📱 تطبيق</button>
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value=''">🗑️ مسح</button>
-        </div>
-        <div class="row">
-          <button class="btn btn-p sm" onclick="saveOrderNote()">💾 حفظ</button>
-          <button class="btn btn-g sm" onclick="closeNoteModal()">إلغاء</button>
-        </div>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1120">
+<meta name="description" content="جرّس — نظام البيجر الذكي: جوال عميلك يرن أول ما يجهز طلبه، بدون تنزيل أي تطبيق.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="جرّس">
+<title>جرّس | نظام البيجر الذكي</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+
+<div id="connBar"></div>
+<button id="ibar" type="button" onclick="installPWA()">📲 تثبيت التطبيق</button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tvflash"></div>
+
+<div class="wrap">
+
+  <!-- ================= الرئيسية ================= -->
+  <section id="v-home" class="view">
+
+    <div id="returnBanner" class="return-banner">
+      <div class="rb-icon">🔔</div>
+      <div class="rb-title">عندك طلب محفوظ!</div>
+      <div class="rb-num" id="rbNum">#0</div>
+      <div class="rb-store" id="rbStore">—</div>
+      <div class="rb-actions">
+        <button type="button" class="btn btn-ok" onclick="returnToLastOrder()">🔓 ارجع لطلبك</button>
+        <button type="button" class="btn btn-g" onclick="clearLastOrder()">🗑️ مسح</button>
       </div>
     </div>
-    <div class="modal" id="receiptModal" style="z-index:1150" onclick="if(event.target===this)closeDoneReceipt()">
-      <div class="modal-box" style="max-width:360px;text-align:center">
-        <div style="font-size:40px;margin-bottom:6px">🧾</div>
-        <h3 style="margin-bottom:6px">إيصال آخر طلب</h3>
-        <div id="rcModalStore" style="font-size:14px;color:var(--muted);font-weight:700;margin-bottom:12px">—</div>
-        <div id="rcModalNum" style="font-size:64px;font-weight:800;color:#10b981;line-height:1.1;margin:8px 0">#0</div>
-        <div id="rcModalNote" style="display:none;font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:8px">
-        </div>
-        <div id="rcModalTime" style="font-size:13px;color:var(--muted);margin-bottom:18px">—</div>
-        <button class="btn btn-p" onclick="closeDoneReceipt()">إغلاق</button>
+
+    <div id="receiptBanner" class="return-banner" style="display:none">
+      <div class="rb-icon">🧾</div>
+      <div class="rb-title" id="rcTitle">طلباتك المستلمة اليوم</div>
+      <div class="rb-store" id="rcSub">—</div>
+      <div id="rcList" class="note-chips" style="justify-content:center;margin-bottom:10px"></div>
+      <div class="rb-actions">
+        <button type="button" class="btn btn-ok" onclick="openDoneReceipt(0)">👁️ عرض الإيصال</button>
+        <button type="button" class="btn btn-g" onclick="clearDoneReceipt()">🗑️ مسح</button>
       </div>
     </div>
-    <div class="modal" id="kioskModal" style="z-index:1080">
-      <div class="modal-box" style="max-width:400px;text-align:center">
-        <h3 style="margin-bottom:6px">🏷️ باركود الكاشير الثابت</h3>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">اطبع هذا الباركود وضعه على الكاونتر — يمسحه أي عميل ويكتب رقم طلبه أو فاتورته مباشرة</p>
-        <div style="background:#fff;padding:14px;border-radius:16px;display:inline-block;margin-bottom:12px">
-          <img id="kioskQrImg" alt="باركود الكاشير الثابت" style="width:210px;height:210px;display:block;border-radius:8px">
-        </div>
-        <div id="kioskQrUrl" style="font-size:11px;color:var(--muted);word-break:break-all;background:var(--bg);padding:8px 10px;border-radius:10px;margin-bottom:14px;direction:ltr">
-        </div>
-        <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">
-          <button class="btn btn-p sm" onclick="printKioskQR()">🖨️ طباعة للكاونتر</button>
-          <button class="btn btn-g sm" onclick="dlKioskQR()">💾 حفظ صورة</button>
-          <button class="btn btn-g sm" onclick="copyKioskLink()">📋 نسخ الرابط</button>
-        </div>
-        <button class="btn btn-g sm" style="width:100%" onclick="closeKioskModal()">إغلاق</button>
-      </div>
+
+    <div class="hero">
+      <div class="ic">🔔</div>
+      <h1>جرّس</h1>
+      <p>جوال عميلك يرن أول ما يجهز طلبه<br>بدون تنزيل أي تطبيق</p>
     </div>
-    <div class="modal" id="confirmModal" style="z-index:1100">
-      <div class="modal-box" style="max-width:360px">
-        <h3 style="margin-bottom:12px">⚠️ تأكيد الإجراء</h3>
-        <p id="confirmText" style="font-size:14px;color:#cbd5e1;line-height:1.7;white-space:pre-line;margin-bottom:20px">
-        </p>
-        <div class="row">
-          <button class="btn btn-d sm" id="confirmYesBtn">تأكيد</button>
-          <button class="btn btn-g sm" onclick="closeConfirm()">إلغاء</button>
+
+    <div class="card">
+      <button type="button" class="btn btn-p" onclick="location.hash='#m'">🏪 دخول لوحة التاجر</button>
+      <div style="height:10px"></div>
+      <button type="button" class="btn btn-g" onclick="location.hash='#tv'">📺 شاشة العرض (تلفزيون)</button>
+      <div style="height:10px"></div>
+      <button type="button" class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
+      <div class="chint">v11 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+    </div>
+  </section>
+
+  <!-- ================= ربط شاشة العرض ================= -->
+  <section id="v-tvcode" class="view">
+    <div class="cust-header">
+      <button type="button" class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="cstore">📺 ربط شاشة العرض</span>
+    </div>
+    <div class="card">
+      <label class="lbl" for="tvcode">كود المحل (من لوحة التاجر ⚙️)</label>
+      <input id="tvcode" class="inp" placeholder="مثال: a1b2c3d4e5f6" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div style="height:12px"></div>
+      <button type="button" class="btn btn-p" onclick="openTv()">تشغيل الشاشة</button>
+      <div class="chint">📌 انسخ كود المحل من التاجر → الصقه هنا → اضغط تشغيل</div>
+    </div>
+  </section>
+
+  <!-- ================= لوحة التاجر ================= -->
+  <section id="v-merchant" class="view">
+
+    <div id="m-setup" class="card">
+      <h2 style="margin-bottom:14px">🏪 لوحة التاجر</h2>
+      <label class="lbl" for="sname">اسم المحل</label>
+      <input id="sname" class="inp" placeholder="مثال: مطبخ النخبة" autocomplete="organization">
+      <div style="height:12px"></div>
+      <button type="button" class="btn btn-p" onclick="createSession()">بدء التشغيل</button>
+      <div class="chint">بياناتك محفوظة على جهازك، وتقدر تفتح نفس الكود على جهاز ثاني وتتزامن الطلبات.</div>
+    </div>
+
+    <div id="m-dash" style="display:none">
+      <div class="mheader">
+        <div class="mtitle">
+          <h2>🏪 لوحة التاجر</h2>
+          <div class="mstore-sub" id="mStoreSub" style="display:none"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span class="badge" id="netbadge"><span class="dot"></span> جارِ الاتصال…</span>
+          <button type="button" class="help-btn" onclick="showGuide()">❓ دليل</button>
+          <button type="button" class="settings-btn" onclick="openSettings()">⚙️ إعدادات</button>
+          <button type="button" class="back-btn" onclick="goHome()">🏠 رئيسية</button>
         </div>
       </div>
-    </div>
-    <div class="modal" id="guideModal" style="z-index:1200">
-      <div class="modal-box">
-        <div class="guide-step" id="guideContent">
-        </div>
-        <div class="guide-dots" id="guideDots">
-        </div>
-        <div class="row">
-          <button class="btn btn-g sm" id="guidePrevBtn" onclick="guidePrev()">السابق</button>
-          <button class="btn btn-p sm" id="guideNextBtn" onclick="guideNext()">التالي</button>
-        </div>
-        <button class="btn btn-g" style="margin-top:10px" onclick="closeGuide()">تخطي</button>
+
+      <div class="tabs">
+        <button type="button" class="tab on" data-tab="orders" onclick="switchTab('orders')">📋 الطلبات</button>
+        <button type="button" class="tab" data-tab="new" onclick="switchTab('new')">➕ جديد</button>
+        <button type="button" class="tab" data-tab="history" onclick="switchTab('history')">📜 السجل</button>
       </div>
-    </div>
-    <div class="modal" id="installModal" style="z-index:1150">
-      <div class="modal-box">
-        <h3>📲 دليل التثبيت على كل الأجهزة</h3>
-        <div class="inst-tabs">
-          <button class="inst-tab on" data-d="android" onclick="showInstall('android')">🤖 أندرويد</button>
-          <button class="inst-tab" data-d="apple" onclick="showInstall('apple')">🍎 آيفون و آيباد</button>
-          <button class="inst-tab" data-d="tablet" onclick="showInstall('tablet')">📟 تابلت</button>
-          <button class="inst-tab" data-d="pc" onclick="showInstall('pc')">💻 كمبيوتر</button>
-          <button class="inst-tab" data-d="tv" onclick="showInstall('tv')">📺 تلفزيون</button>
+
+      <div id="tab-orders">
+        <div class="quick-bar">
+          <div class="qnum-wrap">
+            <span class="qnum-lbl">#</span>
+            <input id="quickNum" class="inp qnum" type="number" inputmode="numeric" min="1" aria-label="رقم الطلب السريع" oninput="syncQuickNumInput(this.value)">
+          </div>
+          <input id="quickNote" class="inp" placeholder="ملاحظة (اختياري): طاولة 3، سيارة…" aria-label="ملاحظة الطلب السريع">
+          <button type="button" id="quickAddBtn" class="btn btn-p" onclick="createQuickOrder()">＋ طلب سريع #1</button>
+          <div class="note-chips">
+            <button type="button" class="note-chip" onclick="setQuickNote('🛍️ سفري')">🛍️ سفري</button>
+            <button type="button" class="note-chip" onclick="setQuickNote('🍽️ محلي')">🍽️ محلي</button>
+            <button type="button" class="note-chip" onclick="setQuickNote('🚗 سيارة')">🚗 سيارة</button>
+            <button type="button" class="note-chip" onclick="setQuickNote('📱 تطبيق')">📱 تطبيق</button>
+            <button type="button" class="note-chip" onclick="setQuickNote('⭐ VIP')">⭐ VIP</button>
+            <button type="button" class="note-chip" onclick="document.getElementById('quickNote').value=''">✕ مسح</button>
+          </div>
         </div>
-        <div class="inst-body" id="installBody">
+
+        <div class="searchbar">
+          <input id="search" class="inp search" placeholder="ابحث برقم الطلب أو الملاحظة أو الرسالة…" aria-label="بحث في الطلبات" oninput="handleSearch()">
+          <button type="button" class="clear" id="searchClear" aria-label="مسح البحث" onclick="clearSearch()">✕</button>
         </div>
-        <button class="btn btn-g" style="margin-top:14px" onclick="document.getElementById('installModal').classList.remove('on')">إغلاق</button>
+        <div id="searchResults" class="search-results"></div>
+
+        <div class="filters">
+          <button type="button" class="filt on" data-f="all" onclick="setFilter('all')">الكل <b id="f-all">0</b></button>
+          <button type="button" class="filt" data-f="wait" onclick="setFilter('wait')">⏳ بانتظار <b id="f-wait">0</b></button>
+          <button type="button" class="filt" data-f="conn" onclick="setFilter('conn')">🟢 متصل <b id="f-conn">0</b></button>
+          <button type="button" class="filt" data-f="ready" onclick="setFilter('ready')">✅ جاهز <b id="f-ready">0</b></button>
+        </div>
+
+        <div class="est-bar">
+          <button type="button" id="kitchenBtn" class="est-pill" onclick="toggleKitchenMode()">👨‍🍳 شاشة مطبخ</button>
+          <span>⏱️ الانتظار التقديري:</span>
+          <button type="button" class="est-pill on" data-est="0" onclick="setEstWait(0)">تلقائي</button>
+          <button type="button" class="est-pill" data-est="5" onclick="setEstWait(5)">5 د</button>
+          <button type="button" class="est-pill" data-est="10" onclick="setEstWait(10)">10 د</button>
+          <button type="button" class="est-pill" data-est="15" onclick="setEstWait(15)">15 د</button>
+          <button type="button" class="est-pill" data-est="20" onclick="setEstWait(20)">20 د</button>
+          <button type="button" id="autoRemindBtn" class="est-pill" onclick="toggleAutoRemind()">🔁 نداء تلقائي: إيقاف</button>
+        </div>
+
+        <div id="stats" class="stats"></div>
+        <div id="olist" class="orderlist"></div>
       </div>
-    </div>
-    <div class="modal" id="settingsModal">
-      <div class="modal-box">
-        <h3>⚙️ إعدادات المحل</h3>
-        <div class="section">
-          <div class="section-title">📲 تثبيت التطبيق</div>
-          <button class="btn btn-g" onclick="openInstallHelp()">📲 فتح دليل التثبيت</button>
-        </div>
-        <div class="section">
-          <div class="section-title">✏️ تغيير اسم المحل</div>
-          <input class="inp" id="editName" placeholder="الاسم الجديد">
-          <button class="btn btn-p" style="margin-top:10px" onclick="updateStoreName()">حفظ الاسم</button>
-        </div>
-        <div class="section">
-          <div class="section-title">📢 شريط أخبار التلفزيون (اختياري)</div>
-          <input class="inp" id="editTvTicker" placeholder="مثال: أهلاً بكم · خصم 15% اليوم">
-          <button class="btn btn-p" style="margin-top:10px" onclick="updateTvTicker()">حفظ الشريط</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🔑 كود المحل (سري)</div>
-          <div class="row"><b style="font-size:14px;letter-spacing:1px;color:var(--accent);direction:ltr;font-family:monospace;word-break:break-all" id="modalCode"></b>
+
+      <div id="tab-new" style="display:none">
+        <div class="card">
+          <label class="lbl" for="nextnum">رقم الطلب التالي</label>
+          <input id="nextnum" class="inp" type="number" inputmode="numeric" min="1" value="1">
+          <label class="lbl" for="newNote" style="margin-top:12px">ملاحظة / اسم (اختياري)</label>
+          <input id="newNote" class="inp" placeholder="مثال: طاولة 3">
+          <div class="note-chips" style="margin-top:8px">
+            <button type="button" class="note-chip" onclick="setNewNote('🛍️ سفري')">🛍️ سفري</button>
+            <button type="button" class="note-chip" onclick="setNewNote('🍽️ محلي')">🍽️ محلي</button>
+            <button type="button" class="note-chip" onclick="setNewNote('🚗 سيارة')">🚗 سيارة</button>
+            <button type="button" class="note-chip" onclick="setNewNote('📱 تطبيق')">📱 تطبيق</button>
+            <button type="button" class="note-chip" onclick="setNewNote('⭐ VIP')">⭐ VIP</button>
+            <button type="button" class="note-chip" onclick="document.getElementById('newNote').value=''">✕ مسح</button>
+          </div>
+          <div style="height:14px"></div>
+          <button type="button" class="btn btn-p" onclick="createOrder(true)">＋ إنشاء طلب جديد</button>
+
+          <div class="row" style="margin-top:16px;justify-content:space-between">
+            <span class="lbl" style="margin:0">🔑 كود المحل (سري)</span>
+            <span id="codeTxt" style="font-family:monospace;font-weight:800;font-size:16px"></span>
           </div>
           <div class="row" style="margin-top:10px">
-            <button class="btn btn-g sm" onclick="copyCode()">📋 نسخ الكود</button>
-            <button class="btn btn-g sm" onclick="copyTvLink()">📺 نسخ رابط الشاشة</button>
-            <button class="btn btn-g sm" style="margin-top:8px" onclick="closeSettings();openKioskModal()">🏪 باركود الكاشير الثابت</button>
+            <button type="button" class="btn btn-g sm" onclick="copyCode()">📋 نسخ الكود</button>
+            <button type="button" class="btn btn-g sm" onclick="copyTvLink()">📺 رابط الشاشة</button>
+            <button type="button" class="btn btn-g sm" onclick="openKioskModal()">🏪 باركود الكاشير</button>
           </div>
-          <button class="btn btn-g" style="margin-top:8px" onclick="regenerateCode()">🔄 توليد كود جديد</button>
+          <button type="button" class="back-btn" style="margin-top:14px" onclick="goHome()">← رجوع</button>
         </div>
-        <div class="section">
-          <div class="section-title">🔊 رنين التاجر</div>
-          <button class="btn btn-g" id="mSoundBtn" onclick="toggleMerchantSound()">🔊 رنين التاجر: شغال</button>
-          <button class="btn btn-g" style="margin-top:8px" onclick="testSound('merchant')">🔊 جرّب رنين التاجر</button>
-        </div>
-        <div class="section">
-          <div class="section-title">💾 النسخ الاحتياطي</div>
-          <div class="row">
-            <button class="btn btn-g sm" onclick="exportData()">⬇️ تصدير</button>
-            <button class="btn btn-g sm" onclick="document.getElementById('importFile').click()">⬆️ استيراد</button>
-            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-          </div>
-        </div>
-        <div class="section">
-          <div class="section-title">🔄 إعادة تشغيل</div>
-          <button class="btn btn-g" onclick="restartApp()">🔄 إعادة تحميل</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🗑️ جرد يومي / بدء يوم جديد</div>
-          <button class="btn btn-w" onclick="dailyReset()">🗑️ جرد و بدء يوم جديد</button>
-          <button class="btn btn-g" id="autoDailyResetBtn" style="margin-top:8px" onclick="toggleAutoDailyReset()">🗓️ التصفير التلقائي يومياً: متوقف</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🏢 الفرع وصلاحيات الموظفين (محلي)</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-        <input class="inp sm" id="branchNameInp" placeholder="اسم الفرع (مثال: فرع العليا)">
-        <input class="inp sm" id="ownerPinInp" type="password" inputmode="numeric" maxlength="6" placeholder="رمز المالك (اختياري لحماية الجرد والخروج)">
-        <button class="btn btn-g sm" onclick="saveBranchAndPin()">💾 حفظ الفرع ورمز المالك</button>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5">ملاحظة: رمز المالك يعمل محلياً على هذا الجهاز لحماية أزرار الجرد والتصدير والخروج. حسابات الفروع السحابية تتطلب خادماً مستقلاً.</div>
       </div>
-      </div>
-      <div class="section">
-        <div class="section-title">🚪 خروج كامل</div>
-          <button class="btn btn-d" onclick="logoutStore()">مسح كل البيانات و الخروج</button>
-        </div>
-        <button class="btn btn-g" style="margin-top:10px" onclick="closeSettings()">إغلاق</button>
+
+      <div id="tab-history" style="display:none">
+        <div id="dailySummary"></div>
+        <div id="hist"></div>
       </div>
     </div>
-    <div class="wrap">
-      <div class="view on" id="v-home">
-        <div class="hero">
-          <div class="ic">🔔</div>
-          <h1>جرّس</h1>
-          <p>جوال عميلك يرن أول ما يجهز طلبه<br>بدون تنزيل أي تطبيق</p>
+  </section>
+
+  <!-- ================= الكاونتر ================= -->
+  <section id="v-kiosk" class="view">
+    <div class="cust-header">
+      <button type="button" class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="cstore" id="kioskStore">—</span>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:46px;line-height:1">🔔</div>
+      <label class="lbl" for="kioskOrderInp" style="margin-top:10px">أدخل رقم طلبك أو فاتورتك</label>
+      <input id="kioskOrderInp" class="inp" type="number" inputmode="numeric" min="1" placeholder="0" style="font-size:28px;text-align:center;font-weight:900">
+      <div style="height:12px"></div>
+      <button type="button" class="btn btn-p" onclick="enterKioskOrder()">🔔 متابعة طلبي</button>
+      <div class="chint">ستفتح صفحة طلبك فوراً ويصلك التنبيه أول ما يجهز</div>
+    </div>
+  </section>
+
+  <!-- ================= صفحة العميل ================= -->
+  <section id="v-cust" class="view">
+    <div class="cust-header">
+      <button type="button" class="back-btn" onclick="goHome()">→ رجوع</button>
+      <span class="cstore" id="cstore">—</span>
+      <span class="conn-badge offline" id="connBadge"><span class="dot"></span> جاري الاتصال بالمحل</span>
+    </div>
+
+    <div id="custMain" style="display:flex;flex-direction:column;flex:1">
+      <div class="card" style="text-align:center">
+        <div class="lbl">رقم طلبك</div>
+        <div class="led"><div class="lednum" id="cnum">0</div></div>
+        <div id="custNote" class="cust-note-pill"></div>
+        <div id="custQueuePill" class="cust-queue-pill" style="display:none"></div>
+
+        <div class="cust-times">
+          <div class="cust-time-row pending" id="custTimeCreated"><span class="lbl">📅 أُنشئ الطلب:</span><span class="val" id="custTimeCreatedVal">—</span></div>
+          <div class="cust-time-row pending" id="custTimeReady"><span class="lbl">✅ جَهَز الطلب:</span><span class="val" id="custTimeReadyVal">بانتظار…</span></div>
+          <div class="cust-time-row pending" id="custTimeDone"><span class="lbl">🎁 تم الاستلام:</span><span class="val" id="custTimeDoneVal">بانتظار…</span></div>
         </div>
-        <div class="return-banner" id="returnBanner">
-          <div class="rb-icon">🔔</div>
-          <div class="rb-title">عندك طلب محفوظ!</div>
-          <div class="rb-num" id="rbNum">#0</div>
-          <div class="rb-store" id="rbStore">—</div>
-          <div class="rb-actions">
-            <button class="btn btn-ok sm" onclick="returnToLastOrder()">🔓 ارجع لطلبك</button>
-            <button class="btn btn-g sm" onclick="clearLastOrder()">🗑️ مسح</button>
-          </div>
+
+        <div class="tl" id="tl">
+          <div class="st now"><i></i>إنشاء</div>
+          <div class="st"><i></i>تحضير</div>
+          <div class="st"><i></i>جاهز</div>
+          <div class="st"><i></i>تسليم</div>
         </div>
-        <div class="return-banner" id="receiptBanner" style="display:none;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)">
-          <div class="rb-icon">🧾</div>
-          <div class="rb-title" id="rcTitle">طلباتك المستلمة اليوم</div>
-          <div class="rb-sub" id="rcSub">—</div>
-          <div id="rcList" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px">
-          </div>
-          <div class="rb-actions">
-            <button class="btn btn-ok sm" onclick="openDoneReceipt(0)">👁️ عرض للمطعم</button>
-            <button class="btn btn-g sm" onclick="clearDoneReceipt()">🗑️ مسح</button>
-          </div>
+
+        <div class="stat" id="cstat">⏳ جاري تحضير طلبك…</div>
+        <div class="wait-counter" id="custWaitCounter"></div>
+        <div class="bg-status" id="bgStatus"><span class="dot"></span><span id="bgStatusText">صمت تام — التنبيه عند الجهوزية فقط</span></div>
+        <div class="mbox" id="mbox"><b>💬 رسالة من المحل:</b><span id="mboxtxt"></span></div>
+
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-ok" style="flex:1;min-width:180px" onclick="enablePush()">🔔 تفعيل التنبيهات والصوت</button>
+          <button type="button" class="btn btn-g" style="flex:1;min-width:150px" onclick="installPWA()">📲 تثبيت كتطبيق</button>
         </div>
-        <div style="margin-top:auto;display:flex;flex-direction:column;gap:13px">
-          <button class="btn btn-p" onclick="location.hash='#m'">🏪 دخول لوحة التاجر</button>
-          <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
-          <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v9.4 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+
+        <div class="push-status partial" id="pushStatus">
+          <span id="pushStatusIcon">🔔</span>
+          <span id="pushStatusText">اضغط «تفعيل التنبيهات والصوت» لضمان وصول الجرس</span>
         </div>
-      </div>
-      <div class="view" id="v-tvcode">
-        <div class="row" style="margin-bottom:10px;justify-content:flex-start">
-          <button class="btn btn-g sm" style="flex:0 0 auto;padding:9px 16px" onclick="goHome()">→ رجوع</button>
+        <div id="custSoundHint" class="chint" style="display:none">👆 اضغط هنا لتفعيل صوت الجرس</div>
+
+        <div class="ring-picker">
+          <button type="button" class="ring-opt on" data-ring="bell" onclick="setRingStyle('bell')">🔔 جرس قوي</button>
+          <button type="button" class="ring-opt" data-ring="soft" onclick="setRingStyle('soft')">🎵 نغمة هادئة</button>
+          <button type="button" class="ring-opt" data-ring="urgent" onclick="setRingStyle('urgent')">🚨 رنين متواصل</button>
+          <button type="button" class="ring-opt" id="custVoiceBtn" onclick="toggleCustVoice()">🗣️ نطق اسم المحل: متوقف</button>
         </div>
-        <div class="hero" style="padding:2vh 0 2vh">
-          <div class="ic">📺</div>
-          <h1 style="font-size:26px">ربط شاشة العرض</h1>
-        </div>
-        <div class="card">
-          <label class="lbl">كود المحل (من لوحة التاجر ⚙️)</label>
-          <input class="inp" id="tvcode" placeholder="الصق الكود هنا" style="direction:ltr;text-align:center;font-family:monospace;letter-spacing:1px">
-          <button class="btn btn-p" style="margin-top:12px" onclick="openTv()">تشغيل الشاشة</button>
-          <div class="chint" style="margin-top:14px">📌 انسخ كود المحل من التاجر → الصقه هنا → اضغط تشغيل</div>
-        </div>
-      </div>
-      <div class="view" id="v-merchant">
-        <div class="mheader">
-          <div class="mtitle">
-            <h2>🏪 لوحة التاجر</h2>
-            <div class="mstore-sub" id="mStoreSub" style="display:none">
+
+        <button type="button" class="btn btn-g sm" style="margin-top:10px" onclick="testSound('customer')">🔊 جرّب الصوت والاهتزاز الآن</button>
+
+        <div style="margin-top:12px">
+          <button type="button" class="btn btn-g sm" onclick="toggleCustIssue()">💬 إبلاغ الكاشير بملاحظة أو تأخير</button>
+          <div id="custIssueBox" style="display:none;margin-top:10px;text-align:right">
+            <div class="note-chips">
+              <button type="button" class="note-chip" onclick="sendCustIssue('تأخر الطلب ⏳')">تأخر الطلب ⏳</button>
+              <button type="button" class="note-chip" onclick="sendCustIssue('تعديل ملاحظة ✏️')">تعديل ملاحظة ✏️</button>
+              <button type="button" class="note-chip" onclick="sendCustIssue('استفسار 💬')">استفسار 💬</button>
             </div>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge" id="netbadge"><span class="dot"></span> جارِ الاتصال…</span>
-            <button class="help-btn" onclick="showGuide()" title="دليل الاستخدام">❓ دليل</button>
-            <button class="settings-btn" onclick="openSettings()" title="إعدادات المحل">⚙️ إعدادات</button>
-            <button class="help-btn" onclick="goHome()" title="رجوع للرئيسية">🏠 رئيسية</button>
-          </div>
-        </div>
-        <div class="card" id="m-setup">
-          <label class="lbl">اسم المحل</label>
-          <input class="inp" id="sname" placeholder="مثال: محمصة القهوة">
-          <button class="btn btn-p" style="margin-top:12px" onclick="createSession()">بدء التشغيل</button>
-        </div>
-        <div id="m-dash" style="display:none">
-          <div class="stats" id="stats">
-          </div>
-          <div class="tabs">
-            <button class="tab on" data-tab="orders" onclick="switchTab('orders')">📋 الطلبات</button>
-            <button class="tab" data-tab="new" onclick="switchTab('new')">➕ جديد</button>
-            <button class="tab" data-tab="history" onclick="switchTab('history')">📜 السجل</button>
-          </div>
-          <div id="tab-orders">
-            <div class="quick-bar">
-              <div class="qnum-wrap" title="رقم الطلب (تقدر تعدله مباشرة)"><span class="qnum-lbl">#</span>
-                <input class="inp qnum" id="quickNum" type="number" inputmode="numeric" value="1" oninput="syncQuickNumInput(this.value)">
-              </div>
-              <input class="inp" id="quickNote" placeholder="ملاحظة (اختياري: طاولة، سيارة...)">
-              <button class="btn btn-p" id="quickAddBtn" onclick="createQuickOrder()">＋ طلب سريع #1</button>
-              <div class="note-chips">
-                <button type="button" class="note-chip" onclick="setQuickNote('سفري')">🛍️ سفري</button>
-                <button type="button" class="note-chip" onclick="setQuickNote('محلي')">🍽️ محلي</button>
-                <button type="button" class="note-chip" onclick="setQuickNote('سيارة')">🚗 سيارة</button>
-                <button type="button" class="note-chip" onclick="setQuickNote('تطبيق')">📱 تطبيق</button>
-                <button type="button" class="note-chip" onclick="setQuickNote('VIP')">⭐ VIP</button>
-              </div>
-            </div>
-            <div class="searchbar">
-              <input class="inp search" id="search" placeholder="🔍 ابحث برقم الطلب أو الملاحظة أو الرسالة..." oninput="handleSearch()" autocomplete="off">
-              <button class="clear" id="searchClear" onclick="clearSearch()">✕</button>
-            </div>
-            <div class="search-results" id="searchResults">
-            </div>
-            <div class="filters">
-              <button class="filt on" data-f="all" onclick="setFilter('all')">الكل <b id="f-all">0</b>
-              </button>
-              <button class="filt" data-f="wait" onclick="setFilter('wait')">⏳ بانتظار <b id="f-wait">0</b>
-              </button>
-              <button class="filt" data-f="conn" onclick="setFilter('conn')">🟢 متصل <b id="f-conn">0</b>
-              </button>
-              <button class="filt" data-f="ready" onclick="setFilter('ready')">✅ جاهز <b id="f-ready">0</b>
-              </button>
-              <button class="filt" id="kitchenBtn" onclick="toggleKitchenMode()">👨‍🍳 شاشة مطبخ</button>
-            </div>
-            <div class="est-bar" id="estBar"><span>⏱️ الانتظار التقديري:</span>
-              <button type="button" class="est-pill on" data-est="0" onclick="setEstWait(0)">تلقائي</button>
-              <button type="button" class="est-pill" data-est="5" onclick="setEstWait(5)">5 د</button>
-              <button type="button" class="est-pill" data-est="10" onclick="setEstWait(10)">10 د</button>
-              <button type="button" class="est-pill" data-est="15" onclick="setEstWait(15)">15 د</button>
-              <button type="button" class="est-pill" data-est="20" onclick="setEstWait(20)">20 د</button>
-              <button type="button" class="est-pill" id="autoRemindBtn" onclick="toggleAutoRemind()">🔁 نداء تلقائي: إيقاف</button>
-            </div>
-            <div class="orderlist" id="olist">
-            </div>
-          </div>
-          <div id="tab-new" style="display:none">
-            <div class="card">
-              <label class="lbl">رقم الطلب التالي</label>
-              <input class="inp" id="nextnum" type="number" value="1" inputmode="numeric">
-              <label class="lbl" style="margin-top:12px">ملاحظة / اسم (اختياري)</label>
-              <input class="inp" id="newNote" placeholder="مثال: طاولة 3 أو سيارة بيضاء">
-              <div class="note-chips" style="margin-top:8px">
-                <button type="button" class="note-chip" onclick="setNewNote('سفري')">🛍️ سفري</button>
-                <button type="button" class="note-chip" onclick="setNewNote('محلي')">🍽️ محلي</button>
-                <button type="button" class="note-chip" onclick="setNewNote('سيارة')">🚗 سيارة</button>
-                <button type="button" class="note-chip" onclick="setNewNote('تطبيق')">📱 تطبيق</button>
-                <button type="button" class="note-chip" onclick="setNewNote('VIP')">⭐ VIP</button>
-              </div>
-              <button class="btn btn-p" style="margin-top:12px" onclick="if(createOrder(true))switchTab('orders')">＋ إنشاء طلب جديد</button>
-              <div style="margin-top:14px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.1)">
-                <div class="lbl" style="margin:0 0 8px">🔑 كود المحل (سري)</div>
-                <div class="row"><b style="font-size:14px;letter-spacing:1px;color:var(--accent);direction:ltr;font-family:monospace;word-break:break-all;flex:1" id="codeTxt"></b>
-                </div>
-                <div class="row" style="margin-top:8px">
-                  <button class="btn btn-g sm" onclick="copyCode()">📋 نسخ</button>
-                  <button class="btn btn-g sm" onclick="copyTvLink()">📺 رابط الشاشة</button>
-                  <button class="btn btn-g sm" onclick="openKioskModal()">🏪 باركود الكاشير</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div id="tab-history" style="display:none">
-            <div id="dailySummary">
-            </div>
-            <div class="card">
-              <div id="hist">
-              </div>
-            </div>
+            <input id="custIssueInp" class="inp" style="margin-top:8px" placeholder="اكتب رسالتك للكاشير…" maxlength="160">
+            <button type="button" class="btn btn-p sm" style="margin-top:8px" onclick="sendCustIssue()">💬 إرسال</button>
           </div>
         </div>
-      </div>
-      <div class="view" id="v-kiosk">
-        <div class="cust-header">
-          <button class="back-btn" onclick="goHome()">← رجوع</button>
-          <div class="cstore" id="kioskStore">—</div>
-          <div style="width:60px">
-          </div>
-        </div>
-        <div class="card" style="text-align:center;padding:28px 20px;margin-top:16px">
-          <div style="font-size:46px;margin-bottom:8px">🔔</div>
-          <h2 style="font-size:22px;font-weight:800;margin-bottom:8px">أدخل رقم طلبك أو فاتورتك</h2>
-          <p style="font-size:13px;color:var(--muted);margin-bottom:18px">ستفتح صفحة طلبك فوراً ويصلك التنبيه أول ما يجهز</p>
-          <input class="inp" id="kioskOrderInp" type="number" inputmode="numeric" min="1" placeholder="مثال: 15" style="text-align:center;font-size:28px;font-weight:900;padding:16px;margin-bottom:14px">
-          <button class="btn btn-p" onclick="enterKioskOrder()">🔔 متابعة طلبي</button>
-        </div>
-      </div>
-      <div class="view" id="v-cust">
-        <div id="custMain" style="display:flex;flex-direction:column;flex:1">
-          <div class="cust-header">
-            <button class="back-btn" onclick="goHome()">← رجوع</button>
-            <div class="cstore" id="cstore">—</div>
-            <div style="width:60px">
-            </div>
-          </div>
-          <div style="text-align:center;color:#64748b;font-size:12px;margin-top:3px">رقم طلبك</div>
-          <div style="text-align:center"><span class="cust-note-pill" id="custNote"></span>
-          </div>
-          <div class="led">
-            <div class="lednum" id="cnum">0</div>
-          </div>
-          <div class="cust-times" id="custTimes">
-            <div class="cust-time-row active" id="custTimeCreated"><span class="lbl">📅 أُنشئ الطلب:</span><span class="val" id="custTimeCreatedVal">—</span>
-            </div>
-            <div class="cust-time-row pending" id="custTimeReady"><span class="lbl">✅ جَهَز الطلب:</span><span class="val" id="custTimeReadyVal">بانتظار…</span>
-            </div>
-            <div class="cust-time-row pending" id="custTimeDone"><span class="lbl">🎁 تم الاستلام:</span><span class="val" id="custTimeDoneVal">بانتظار…</span>
-            </div>
-          </div>
-          <div class="tl" id="tl">
-            <div class="st done"><i></i>إنشاء</div>
-            <div class="st now"><i></i>تحضير</div>
-            <div class="st"><i></i>جاهز</div>
-            <div class="st"><i></i>تسليم</div>
-          </div>
-          <div class="card">
-            <div class="stat" id="cstat">⏳ جاري تحضير طلبك…</div>
-            <div class="wait-counter" id="custWaitCounter">
-            </div>
-            <div class="cust-queue-pill" id="custQueuePill" style="display:none">
-            </div>
-            <div id="connBadge" class="conn-badge offline"><span class="dot"></span> جاري الاتصال بالمحل</div>
-            <div class="bg-status" id="bgStatus"><span class="dot"></span><span id="bgStatusText">صمت تام — التنبيه عند الجهوزية فقط</span>
-            </div>
-            <div class="mbox" id="mbox"><b>💬 رسالة من المحل:</b><span id="mboxtxt"></span>
-            </div>
-            <div class="row" style="margin-top:12px;gap:8px">
-              <button class="btn btn-p sm" onclick="enablePush()">🔔 تفعيل التنبيهات والصوت</button>
-              <button class="btn btn-ok sm" onclick="installPWA()">📲 تثبيت كتطبيق</button>
-            </div>
-            <div class="push-status off" id="pushStatus" style="margin-top:8px"><span id="pushStatusIcon">🔕</span><span id="pushStatusText">اضغط «تفعيل التنبيهات والصوت» لضمان وصول الجرس</span>
-            </div>
-            <div class="row" id="prow" style="margin-top:10px;display:none">
-              <button class="btn btn-ok sm" id="pdone" onclick="customerDone()">✅ تم الاستلام</button>
-              <button class="btn btn-g sm" id="pmute" onclick="muteAlert()">🔕 إيقاف الرنين</button>
-            </div>
-            <div class="ring-picker" id="ringPicker" style="margin-top:12px">
-              <button class="ring-opt on" data-ring="bell" onclick="setRingStyle('bell')">🔔 جرس قوي</button>
-              <button class="ring-opt" data-ring="soft" onclick="setRingStyle('soft')">🎵 نغمة هادئة</button>
-              <button class="ring-opt" data-ring="urgent" onclick="setRingStyle('urgent')">🚨 رنين متواصل</button>
-              <button class="ring-opt" id="custVoiceBtn" data-ring="voice" onclick="toggleCustVoice()">🗣️ نطق اسم المحل: متوقف</button>
-            </div>
-            <button class="btn btn-g sm" style="width:100%;margin-top:8px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="testSound('customer')">🔊 جرّب الصوت والاهتزاز الآن</button>
-            <div style="margin-top:10px">
-              <button class="btn btn-g sm" id="custIssueToggle" style="width:100%;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa" onclick="toggleCustIssue()">💬 إبلاغ الكاشير بملاحظة أو تأخير</button>
-              <div id="custIssueBox" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">
-                <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
-                  <button class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('تأخر الطلب ⏳')">تأخر الطلب ⏳</button>
-                  <button class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('تعديل ملاحظة ✏️')">تعديل ملاحظة ✏️</button>
-                  <button class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('استفسار عند الكاشير 💬')">استفسار 💬</button>
-                </div>
-                <div class="row" style="gap:6px">
-                  <input class="inp sm" id="custIssueInp" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1" placeholder="اكتب رسالتك للكاشير…">
-                  <button class="btn btn-p sm" style="flex:0 0 auto;padding:8px 14px" onclick="sendCustIssue()">إرسال</button>
-                </div>
-              </div>
-            </div>
-            <details class="cust-more">
+
+        <details class="cust-more">
           <summary>⚙️ خيارات إضافية — باركود الطلب، حفظ، طباعة، استرجاع</summary>
           <div class="cust-more-body">
-<div class="cust-qr-auto">
+            <div class="cust-qr-auto">
               <div class="title">🔳 باركود طلبك</div>
               <img class="qrimg" id="custQrImg" alt="باركود الطلب">
               <div class="hint">📸 احفظه أو اطبعه — إذا انقفلت الصفحة امسحه و ترجع لطلبك</div>
+              <div class="row" style="justify-content:center;margin-top:10px">
+                <button type="button" class="btn btn-l sm" onclick="saveQrImage()">📥 حفظ صورة</button>
+                <button type="button" class="btn btn-l sm" onclick="printCustomerQR()">🖨️ طباعة</button>
+              </div>
             </div>
-            <div class="row" style="margin-top:10px">
-              <button class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="saveQrImage()">📥 حفظ صورة</button>
-              <button class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="printCustomerQR()">🖨️ طباعة</button>
-            </div>
+
             <div class="save-link-box">
               <div class="sl-title">📌 احفظ رابط طلبك</div>
               <div class="sl-hint">احفظ هذا الرابط أو شاركه لنفسك لترجع لطلبك بضغطة واحدة، وعند تثبيت التطبيق يفتح على طلبك مباشرة.</div>
               <div class="row">
-                <button class="btn btn-ok sm" onclick="saveMyLink()">⭐ حفظ الطلب</button>
-                <button class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="copyMyLink()">🔗 نسخ الرابط</button>
+                <button type="button" class="btn btn-ok sm" onclick="saveMyLink()">⭐ حفظ الطلب</button>
+                <button type="button" class="btn btn-l sm" onclick="copyMyLink()">🔗 نسخ الرابط</button>
               </div>
             </div>
+
             <div class="recover-box">
-              <div class="lbl">🔢 هل أغلقت الصفحة بالخطأ؟ أدخل رقم طلبك:</div>
+              <label class="lbl" for="recoverNum">🔢 هل أغلقت الصفحة بالخطأ؟ أدخل رقم طلبك:</label>
               <div class="row">
-                <input class="inp" id="recoverNum" type="number" inputmode="numeric" placeholder="رقم الطلب (مثال: 505)" style="flex:1">
-                <button class="btn btn-p" onclick="recoverOrder()">استرجاع</button>
+                <input id="recoverNum" class="inp" type="number" inputmode="numeric" min="1" placeholder="رقم الطلب">
+                <button type="button" class="btn btn-p sm" onclick="recoverOrder()">استرجاع</button>
               </div>
             </div>
-            <div style="margin-top:12px;padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;font-size:12px;color:#1e40af;line-height:1.7"><b>🔔 تنبيهات الأجهزة:</b> أندرويد وكمبيوتر يدعمان التثبيت الكامل وإشعارات المتصفح؛ وفي آيفون/آيباد أضف التطبيق للشاشة الرئيسية ثم فعّل التنبيه (iOS 16.4+). <button class="btn btn-p sm" onclick="openInstallHelp()" style="margin-top:8px;width:100%;font-size:12px">📲 شرح التثبيت لكل الأجهزة</button>
-            </div>
-                      </div>
+
+            <div class="chint">🔔 تنبيهات الأجهزة: أندرويد وكمبيوتر يدعمان التثبيت الكامل وإشعارات المتصفح؛ وفي آيفون/آيباد أضف التطبيق للشاشة الرئيسية ثم فعّل التنبيه (iOS 16.4+).</div>
+            <button type="button" class="btn btn-g sm" onclick="openInstallHelp()">📲 شرح التثبيت لكل الأجهزة</button>
+          </div>
         </details>
+
         <div class="chint">صمت تام الآن — بيرن و يهتز أول ما يجهز طلبك فقط</div>
-          </div>
-        </div>
-        <div id="doneCard" class="card" style="display:none;text-align:center;padding:44px 24px;margin:auto 0">
-          <div style="font-size:62px">✅</div>
-          <h2 style="margin:12px 0;font-size:25px">انتهى الطلب</h2>
-          <p style="color:#64748b;line-height:1.8">بالعافية! طلب #<span id="dnum">0</span> تم استلامه</p>
-          <div id="rateBox" style="margin-top:18px;padding-top:16px;border-top:1px dashed #cbd5e1">
-            <div style="font-size:13px;font-weight:700;color:#475569">كيف كانت تجربتك؟ (اختياري)</div>
-            <div class="rate-row">
-              <button class="rate-btn" onclick="sendRating('ممتاز 😍')">😍 ممتاز</button>
-              <button class="rate-btn" onclick="sendRating('جيد 🙂')">🙂 جيد</button>
-              <button class="rate-btn" onclick="sendRating('يحتاج تحسين 😕')">😕 ملاحظة</button>
-            </div>
-          </div>
-          <button class="btn btn-g" style="margin-top:20px" onclick="goHome()">🏠 الرئيسية</button>
-        </div>
       </div>
+    </div>
+
+    <div id="doneCard" class="card" style="display:none;text-align:center">
+      <div style="font-size:54px;line-height:1">✅</div>
+      <h3 style="margin-top:8px">انتهى الطلب</h3>
+      <p style="color:var(--muted);margin-top:6px">بالعافية! طلب <b id="dnum">0</b> تم استلامه</p>
+      <div id="rateBox" style="margin-top:14px"></div>
+      <div style="margin-top:16px">
+        <button type="button" class="btn btn-g" onclick="goHome()">🏠 الرئيسية</button>
       </div>
+    </div>
+  </section>
+
+</div><!-- /wrap -->
+
+<!-- ================= شاشة التلفزيون ================= -->
 <div id="view-tv">
-        <div id="tvOffline" style="display:none;background:#ef4444;color:#fff;text-align:center;font-weight:800;padding:8px 14px;border-radius:12px;margin-bottom:10px;font-size:clamp(13px,1.8vw,20px)">📶 انقطع الاتصال — جارِ إعادة المحاولة…</div>
-        <div class="tvhead">
-          <button class="btn btn-g sm" style="flex:0 0 auto;padding:6px 14px" onclick="goHome()" title="رجوع للرئيسية">→ رجوع</button>
-          <h2 id="tvstore">—</h2>
-          <div style="display:flex;align-items:center;gap:clamp(8px,1.5vw,20px);flex-wrap:wrap">
-            <button class="btn btn-g sm" id="tvThemeBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTheme()">☀️ فاتح</button>
-            <button class="btn btn-g sm" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="testSound('tv')">🔊 جرّب الصوت</button>
-            <button class="btn btn-g sm" id="tvMuteBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvMute()">🔊 الصوت: يعمل</button>
-            <button class="btn btn-g sm" id="tvTtsBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTts()">🔊 تشغيل النطق</button>
-            <div class="clk" id="tvclk">00:00</div>
-            <div style="display:flex;gap:8px;font-size:clamp(11px,1.4vw,16px)"><span style="background:rgba(16,185,129,.2);color:var(--ok);padding:4px 12px;border-radius:99px;font-weight:700">جاهز: <b id="tvReadyCount">0</b></span><span style="background:rgba(249,115,22,.2);color:var(--accent);padding:4px 12px;border-radius:99px;font-weight:700">انتظار: <b id="tvWaitCount">0</b></span>
-            </div>
-          </div>
-        </div>
-        <div class="tvbody">
-          <div class="tvsection ready-sec">
-            <div class="tvsec-label ok"><span class="dot"></span> جاهز الآن</div>
-            <div class="tvnum-huge" id="tvnow">—</div>
-            <div class="tvnote-huge" id="tvnowNote">
-            </div>
-            <div class="tvready-grid" id="tvReadyGrid">
-            </div>
-            <div class="tvchips" id="tvReadyChips" style="flex:0 0 auto;justify-content:center;margin-top:8px">
-            </div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:clamp(10px,1.5vh,20px);overflow:hidden;min-height:0">
-            <div class="tvsection" style="flex:1">
-              <div class="tvsec-label wait"><span class="dot"></span> قيد التحضير</div>
-              <div class="tvchips" id="tvwait">
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="tvticker" id="tvTicker"><span id="tvTickerTxt"></span>
-        </div>
+  <div class="tvhead">
+    <h2 id="tvstore">—</h2>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="help-btn" id="tvThemeBtn" onclick="toggleTvTheme()">☀️ فاتح</button>
+      <button type="button" class="help-btn" onclick="testSound('tv')">🔊 جرّب الصوت</button>
+      <button type="button" class="help-btn" id="tvMuteBtn" onclick="toggleTvMute()">🔊 الصوت: يعمل</button>
+      <button type="button" class="help-btn" id="tvTtsBtn" onclick="toggleTvTts()">🔊 تشغيل النطق</button>
+      <span class="clk" id="tvclk">00:00</span>
+    </div>
+  </div>
+
+  <div class="tvbody">
+    <div class="tvsection ready-sec">
+      <div class="tvsec-label ok"><span class="dot"></span> جاهز الآن <span id="tvReadyCount">0</span></div>
+      <div class="tvnum-huge" id="tvnow">—</div>
+      <div class="tvnote-huge" id="tvnowNote"></div>
+      <div class="tvready-grid" id="tvReadyGrid"></div>
+      <div class="tvchips" id="tvReadyChips"></div>
+    </div>
+    <div class="tvsection">
+      <div class="tvsec-label wait"><span class="dot"></span> قيد التحضير <span id="tvWaitCount">0</span></div>
+      <div class="tvchips" id="tvwait"></div>
+    </div>
+  </div>
+
+  <div class="tvticker" id="tvTicker"><span id="tvTickerTxt"></span></div>
+  <div id="tvOffline" class="tvempty" style="display:none">📶 انقطع الاتصال — جارِ إعادة المحاولة…</div>
+</div>
+
+<div id="tvunlock" onclick="unlockTv()">
+  <div style="font-size:62px;line-height:1">📺</div>
+  <div style="margin-top:10px">🔊 اضغط مرة واحدة (أو OK بالريموت) لتفعيل صوت شاشة العرض</div>
+  <div style="font-size:14px;opacity:.7;margin-top:12px;max-width:640px">💡 ملاحظة: اضغط زر OK بالريموت أو المس الشاشة مرة واحدة أول اليوم لتفعيل الصوت على تلفزيونات Samsung وLG.</div>
+</div>
+
+<!-- ================= شاشة جهوزية الطلب ================= -->
+<div id="ov">
+  <div class="e">🎉</div>
+  <h1>طلبك جاهز!</h1>
+  <div class="n" id="ovnum">0</div>
+  <p>تفضّل بالاستلام من الكاونتر</p>
+  <div class="row" id="prow" style="display:none;justify-content:center;margin-top:18px">
+    <button type="button" class="btn btn-ok" style="max-width:260px" onclick="customerDone(true)">✅ تم الاستلام</button>
+    <button type="button" class="btn btn-g" style="max-width:220px" id="pmute" onclick="muteAndHideAlert()">🔕 إيقاف الرنين</button>
+  </div>
+  <div class="row" id="pdone" style="display:none;justify-content:center;margin-top:12px">
+    <span style="font-weight:800;font-size:14px;opacity:.9">اضغط «تم الاستلام» بعد ما تستلم طلبك 💛</span>
+  </div>
+</div>
+
+<!-- ================= النوافذ ================= -->
+<div class="modal" id="noteModal">
+  <div class="modal-box">
+    <h3>✏️ تعديل ملاحظة الطلب <span id="noteModalNum">#0</span></h3>
+    <div class="note-chips">
+      <button type="button" class="note-chip" onclick="document.getElementById('noteModalInp').value='🛍️ سفري'">🛍️ سفري</button>
+      <button type="button" class="note-chip" onclick="document.getElementById('noteModalInp').value='🍽️ محلي'">🍽️ محلي</button>
+      <button type="button" class="note-chip" onclick="document.getElementById('noteModalInp').value='🚗 سيارة'">🚗 سيارة</button>
+      <button type="button" class="note-chip" onclick="document.getElementById('noteModalInp').value='📱 تطبيق'">📱 تطبيق</button>
+      <button type="button" class="note-chip" onclick="document.getElementById('noteModalInp').value=''">🗑️ مسح</button>
+    </div>
+    <input id="noteModalInp" class="inp" style="margin-top:12px" placeholder="اكتب الملاحظة…">
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="btn btn-ok" onclick="saveOrderNote()">💾 حفظ</button>
+      <button type="button" class="btn btn-g" onclick="closeNoteModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="receiptModal">
+  <div class="modal-box" style="text-align:center">
+    <h3>🧾 إيصال آخر طلب</h3>
+    <div style="font-weight:800;font-size:16px" id="rcModalStore">—</div>
+    <div style="font-size:46px;font-weight:900;font-family:'Courier New',monospace;direction:ltr" id="rcModalNum">#0</div>
+    <div id="rcModalNote" class="onote" style="display:none"></div>
+    <div style="color:var(--muted);font-size:13px" id="rcModalTime">—</div>
+    <button type="button" class="btn btn-g" style="margin-top:16px" onclick="closeDoneReceipt()">إغلاق</button>
+  </div>
+</div>
+
+<div class="modal" id="kioskModal">
+  <div class="modal-box" style="text-align:center">
+    <h3>🏷️ باركود الكاشير الثابت</h3>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px">اطبع هذا الباركود وضعه على الكاونتر — يمسحه أي عميل ويكتب رقم طلبه أو فاتورته مباشرة</p>
+    <div class="qrbox">
+      <img class="qrimg" id="kioskQrImg" alt="باركود الكاشير">
+      <div class="u" id="kioskQrUrl"></div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button type="button" class="btn btn-p sm" onclick="printKioskQR()">🖨️ طباعة للكاونتر</button>
+      <button type="button" class="btn btn-l sm" onclick="dlKioskQR()">💾 حفظ صورة</button>
+      <button type="button" class="btn btn-l sm" onclick="copyKioskLink()">📋 نسخ الرابط</button>
+    </div>
+    <button type="button" class="btn btn-g sm" style="margin-top:12px" onclick="closeKioskModal()">إغلاق</button>
+  </div>
+</div>
+
+<div class="modal" id="confirmModal">
+  <div class="modal-box">
+    <h3>⚠️ تأكيد الإجراء</h3>
+    <p id="confirmText" style="white-space:pre-line;font-size:14px;color:var(--muted);line-height:1.9"></p>
+    <div class="row" style="margin-top:18px">
+      <button type="button" class="btn btn-d" id="confirmYesBtn">تأكيد</button>
+      <button type="button" class="btn btn-g" onclick="closeConfirm()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="guideModal">
+  <div class="modal-box">
+    <div class="guide-step" id="guideContent"></div>
+    <div class="guide-dots" id="guideDots"></div>
+    <div class="row">
+      <button type="button" class="btn btn-g sm" id="guidePrevBtn" onclick="guidePrev()">السابق</button>
+      <button type="button" class="btn btn-p sm" id="guideNextBtn" onclick="guideNext()">التالي</button>
+      <button type="button" class="btn btn-g sm" onclick="closeGuide()">تخطي</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="installModal">
+  <div class="modal-box">
+    <h3>📲 دليل التثبيت على كل الأجهزة</h3>
+    <div class="inst-tabs">
+      <button type="button" class="inst-tab on" data-d="android" onclick="showInstall('android')">🤖 أندرويد</button>
+      <button type="button" class="inst-tab" data-d="apple" onclick="showInstall('apple')">🍎 آيفون و آيباد</button>
+      <button type="button" class="inst-tab" data-d="tablet" onclick="showInstall('tablet')">📟 تابلت</button>
+      <button type="button" class="inst-tab" data-d="pc" onclick="showInstall('pc')">💻 كمبيوتر</button>
+      <button type="button" class="inst-tab" data-d="tv" onclick="showInstall('tv')">📺 تلفزيون</button>
+    </div>
+    <div class="inst-body" id="installBody"></div>
+    <button type="button" class="btn btn-g" style="margin-top:16px" onclick="document.getElementById('installModal').classList.remove('on')">إغلاق</button>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-box">
+    <h3>⚙️ إعدادات المحل</h3>
+
+    <div class="section">
+      <button type="button" class="btn btn-g sm" onclick="installPWA()">📲 تثبيت التطبيق</button>
+      <button type="button" class="btn btn-g sm" style="margin-top:8px" onclick="openInstallHelp()">📲 فتح دليل التثبيت</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">✏️ تغيير اسم المحل</div>
+      <input id="editName" class="inp" placeholder="اسم المحل">
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn btn-ok sm" onclick="updateStoreName()">حفظ الاسم</button>
       </div>
-      <div id="ov">
-        <div class="e">🎉</div>
-        <h1>طلبك جاهز!</h1>
-        <div class="n" id="ovnum">0</div>
-        <p style="font-size:clamp(16px,4.5vw,22px);opacity:.92">تفضّل بالاستلام من الكاونتر</p>
-        <div class="row" style="max-width:340px;margin-top:28px;gap:8px">
-          <button class="btn btn-ok sm" onclick="customerDone()">✅ تم الاستلام</button>
-          <button class="btn btn-g sm" onclick="muteAndHideAlert()">🔕 إيقاف الرنين</button>
-        </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">📢 شريط أخبار التلفزيون (اختياري)</div>
+      <input id="editTvTicker" class="inp" placeholder="مثال: عرض اليوم — خصم 20% على الوجبات العائلية">
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn btn-ok sm" onclick="updateTvTicker()">حفظ الشريط</button>
       </div>
-      <script defer src="./app.js"></script>
-    </body>
-  </html>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🔑 كود المحل (سري)</div>
+      <div style="font-family:monospace;font-weight:800;font-size:18px;direction:ltr" id="modalCode">—</div>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn btn-g sm" onclick="copyCode()">📋 نسخ الكود</button>
+        <button type="button" class="btn btn-g sm" onclick="copyTvLink()">📺 نسخ رابط الشاشة</button>
+        <button type="button" class="btn btn-g sm" onclick="openKioskModal()">🏪 باركود الكاشير الثابت</button>
+      </div>
+      <button type="button" class="btn btn-w sm" style="margin-top:10px" onclick="regenerateCode()">🔄 توليد كود جديد</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🔊 رنين التاجر</div>
+      <div class="row">
+        <button type="button" class="btn btn-g sm" id="mSoundBtn" onclick="toggleMerchantSound()">🔊 رنين التاجر: شغال</button>
+        <button type="button" class="btn btn-g sm" onclick="testSound('merchant')">🔊 جرّب رنين التاجر</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">💾 النسخ الاحتياطي</div>
+      <div class="row">
+        <button type="button" class="btn btn-g sm" onclick="exportData()">⬇️ تصدير</button>
+        <label class="btn btn-g sm" style="cursor:pointer">⬆️ استيراد<input type="file" accept=".json,application/json" style="display:none" onchange="importData(event)"></label>
+        <button type="button" class="btn btn-g sm" onclick="restartApp()">🔄 إعادة تحميل</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🗑️ جرد يومي / بدء يوم جديد</div>
+      <div class="row">
+        <button type="button" class="btn btn-w sm" onclick="dailyReset()">🗑️ جرد و بدء يوم جديد</button>
+        <button type="button" class="btn btn-g sm" id="autoDailyResetBtn" onclick="toggleAutoDailyReset()">🗓️ التصفير التلقائي يومياً: متوقف</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🏢 الفرع وصلاحيات الموظفين (محلي)</div>
+      <input id="branchNameInp" class="inp" placeholder="اسم الفرع">
+      <input id="ownerPinInp" class="inp" style="margin-top:8px" type="password" inputmode="numeric" placeholder="رمز المالك (اختياري)">
+      <button type="button" class="btn btn-ok sm" style="margin-top:10px" onclick="saveBranchAndPin()">💾 حفظ الفرع ورمز المالك</button>
+      <div class="chint">ملاحظة: رمز المالك يعمل محلياً على هذا الجهاز لحماية أزرار الجرد والتصدير والخروج. حسابات الفروع السحابية تتطلب خادماً مستقلاً.</div>
+    </div>
+
+    <div class="section">
+      <button type="button" class="btn btn-d" onclick="logoutStore()">🚪 خروج كامل — مسح كل البيانات و الخروج</button>
+    </div>
+
+    <button type="button" class="btn btn-g" onclick="closeSettings()">إغلاق</button>
+  </div>
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
