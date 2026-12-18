@@ -1,3 +1,4 @@
+
 /*
  * جرّس — مثال خادم Web Push / VAPID اختياري (Node.js)
  * ملاحظة: GitHub Pages استضافة ساكنة لا تشغّل Node.js.
