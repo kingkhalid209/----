@@ -1,3 +1,4 @@
+
 function baseAppUrl(){try{return(location.origin&&location.origin!=='null')?(location.origin+location.pathname):location.href.split('#')[0].split('?')[0]}catch(_){return location.href.split('#')[0]}}
 const BASE_TITLE='جرّس | نظام البيجر الذكي';
 
@@ -2325,4 +2326,25 @@ function checkOwnerPin(actionLabel) {
     return false;
   }
   return true;
+}
+
+function openCustomerLookup(){
+  const l=LastOrder.load();
+  if(l&&l.num&&l.storeId){returnToLastOrder();return}
+  const m=$('custLookupModal');
+  if(!m)return;
+  const sInp=$('lookupStoreInp'),nInp=$('lookupNumInp');
+  if(sInp&&State.storeId&&!sInp.value)sInp.value=State.storeId;
+  if(nInp)nInp.value='';
+  m.classList.add('on');
+}
+function closeCustomerLookup(){const m=$('custLookupModal');if(m)m.classList.remove('on')}
+function goToLookupOrder(){
+  const sid=($('lookupStoreInp')?.value||'').trim();
+  const num=parseInt(($('lookupNumInp')?.value||'').trim(),10);
+  if(!sid)return toast('أدخل كود المحل');
+  if(!num||isNaN(num)||num<1)return toast('أدخل رقم طلب صحيح');
+  closeCustomerLookup();
+  LastOrder.save(num,sid,'المحل');
+  location.hash=`#c/${sid}/${num}`;
 }
