@@ -1310,6 +1310,7 @@ async function enablePush(){
   }
   unlockMedia(true);
   startBgKeepAlive();
+  if(State.role==='customer')requestWakeLock();
 
   if(!hasNotif){
 
@@ -1348,6 +1349,7 @@ async function enablePush(){
       startBgKeepAlive();
       toast('✅ تم تفعيل الصوت والإشعارات');
       pushN('🔔 تم التفعيل!',`سيصلك تنبيه جرس حين يجهز طلب #${State.customer.num}`,myOrderLink(),'jarres-test');
+      subscribeWebPush();
       setTimeout(()=>playCustomerAlert(),450)
     }
     else{
