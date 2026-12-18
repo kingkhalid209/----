@@ -1,262 +1,545 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1120">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="جرّس">
-  <title>جرّس | نظام البيجر الذكي</title>
-  <link rel="icon" type="image/png" href="./icon-192.png">
-  <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
-  <link id="dyn-manifest" rel="manifest" href="./manifest.json">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <div id="toast" role="status" aria-live="polite"></div>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b1120">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="جرّس">
+    <title>جرّس | نظام البيجر الذكي</title>
+    <link rel="icon" type="image/png" id="dyn-fav" href="./icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f97316'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%F0%9F%94%94%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" id="dyn-apple" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" id="dyn-apple-180" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" id="dyn-apple-192" href="./icon-192.png">
+    <link rel="apple-touch-icon" sizes="512x512" id="dyn-apple-512" href="./icon-512.png">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="جرّس | نظام البيجر الذكي">
+    <meta property="og:description" content="جوال عميلك يرن أول ما يجهز طلبه — متابعة فورية وإشعارات على جميع الأجهزة">
+    <meta property="og:image" content="https://jarres.starsworld0.com/icon-512.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="جرّس | نظام البيجر الذكي">
+    <meta name="twitter:description" content="جوال عميلك يرن أول ما يجهز طلبه">
+    <meta name="twitter:image" content="https://jarres.starsworld0.com/icon-512.png">
+    <link id="dyn-manifest" rel="manifest" href="./manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-  <!-- الرئيسية -->
-  <section id="v-home" class="view">
-    <div class="shell">
-      <div class="brand">
-        <div class="logo-ring">🔔</div>
-        <h1>جرّس</h1>
-        <p class="subtitle">جوال عميلك يرن أول ما يجهز طلبه</p>
-      </div>
-
-      <div id="returnCard" class="card return-card" hidden>
-        <div>
-          <div class="muted small">عندك طلب محفوظ</div>
-          <div class="strong">طلب #<span id="returnNum">—</span> · <span id="returnStore">—</span></div>
+    <style id="critical-guard">.view:not(.on),.modal:not(.on),#tvunlock,#ov:not(.on),#view-tv:not(.on),#custSoundHint{display:none}</style>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <div id="connBar">
+    </div>
+    <div id="toast">
+    </div>
+    <div id="tvflash">
+    </div>
+    <div id="tvunlock" onclick="unlockTv()">🔊 اضغط مرة واحدة (أو OK بالريموت) لتفعيل صوت شاشة العرض<div style="font-size:13px;color:#cbd5e1;margin-top:10px;max-width:460px;line-height:1.7">💡 ملاحظة: اضغط زر <b>OK</b> بالريموت أو المس الشاشة مرة واحدة أول اليوم لتفعيل الصوت على تلفزيونات Samsung وLG.</div></div>
+    <button id="ibar" onclick="installPWA()" title="تثبيت جرّس كتطبيق على جهازك">📲 تثبيت التطبيق</button>
+    <div id="custSoundHint" style="display:none;position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#000;font-weight:800;padding:12px 24px;border-radius:99px;z-index:950;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);" onclick="this.style.display='none';unlockMedia(true);">👆 اضغط هنا لتفعيل صوت الجرس</div>
+    <div class="modal" id="noteModal" style="z-index:1160" onclick="if(event.target===this)closeNoteModal()">
+      <div class="modal-box" style="max-width:380px">
+        <h3 style="margin-bottom:10px">✏️ تعديل ملاحظة الطلب <span id="noteModalNum" style="color:var(--accent)">#0</span>
+        </h3>
+        <input class="inp" id="noteModalInp" placeholder="مثلاً: طاولة 5، سيارة بيضاء..." style="margin-bottom:10px">
+        <div class="note-chips" style="margin-bottom:16px">
+          <button type="button" class="note-chip" onclick="$('noteModalInp').value='سفري'">🛍️ سفري</button>
+          <button type="button" class="note-chip" onclick="$('noteModalInp').value='محلي'">🍽️ محلي</button>
+          <button type="button" class="note-chip" onclick="$('noteModalInp').value='سيارة'">🚗 سيارة</button>
+          <button type="button" class="note-chip" onclick="$('noteModalInp').value='تطبيق'">📱 تطبيق</button>
+          <button type="button" class="note-chip" onclick="$('noteModalInp').value=''">🗑️ مسح</button>
         </div>
-        <button class="btn primary sm" onclick="openSavedOrder()">متابعة الطلب</button>
-      </div>
-
-      <div class="home-grid">
-        <button class="role-card" onclick="navigate('#m')">
-          <span class="role-ico">🧑‍🍳</span>
-          <span class="role-title">لوحة التاجر</span>
-          <span class="role-desc">أنشئ الطلبات ونادِ العملاء فورًا</span>
-        </button>
-        <button class="role-card" onclick="navigate('#tv')">
-          <span class="role-ico">📺</span>
-          <span class="role-title">شاشة العرض</span>
-          <span class="role-desc">اعرض أرقام الطلبات على التلفزيون</span>
-        </button>
-      </div>
-
-      <div class="home-actions">
-        <button id="installBtn" class="btn ghost" onclick="handleInstall()" hidden>📲 تثبيت التطبيق</button>
+        <div class="row">
+          <button class="btn btn-p sm" onclick="saveOrderNote()">💾 حفظ</button>
+          <button class="btn btn-g sm" onclick="closeNoteModal()">إلغاء</button>
+        </div>
       </div>
     </div>
-  </section>
-
-  <!-- إدخال كود شاشة العرض -->
-  <section id="v-tvcode" class="view">
-    <div class="shell narrow">
-      <button class="back-btn" onclick="goHome()">→ الرئيسية</button>
-      <div class="card">
-        <h2>📺 ربط شاشة العرض</h2>
-        <p class="muted">أدخل كود المحل الموجود في لوحة التاجر</p>
-        <input id="tvCodeInput" class="input ltr" placeholder="مثال: ab12cd" autocomplete="off">
-        <button class="btn primary full" onclick="openTvByCode()">فتح شاشة العرض</button>
+    <div class="modal" id="receiptModal" style="z-index:1150" onclick="if(event.target===this)closeDoneReceipt()">
+      <div class="modal-box" style="max-width:360px;text-align:center">
+        <div style="font-size:40px;margin-bottom:6px">🧾</div>
+        <h3 style="margin-bottom:6px">إيصال آخر طلب</h3>
+        <div id="rcModalStore" style="font-size:14px;color:var(--muted);font-weight:700;margin-bottom:12px">—</div>
+        <div id="rcModalNum" style="font-size:64px;font-weight:800;color:#10b981;line-height:1.1;margin:8px 0">#0</div>
+        <div id="rcModalNote" style="display:none;font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:8px">
+        </div>
+        <div id="rcModalTime" style="font-size:13px;color:var(--muted);margin-bottom:18px">—</div>
+        <button class="btn btn-p" onclick="closeDoneReceipt()">إغلاق</button>
       </div>
     </div>
-  </section>
-
-  <!-- لوحة التاجر -->
-  <section id="v-merchant" class="view">
-    <div class="shell wide">
-      <header class="topbar">
-        <button class="back-btn" onclick="goHome()">→ الرئيسية</button>
-        <div class="topbar-center">
-          <div id="mStoreTitle" class="strong">لوحة التاجر</div>
-          <div id="mConnPill" class="pill offline">جاري الاتصال</div>
+    <div class="modal" id="kioskModal" style="z-index:1080">
+      <div class="modal-box" style="max-width:400px;text-align:center">
+        <h3 style="margin-bottom:6px">🏷️ باركود الكاشير الثابت</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">اطبع هذا الباركود وضعه على الكاونتر — يمسحه أي عميل ويكتب رقم طلبه أو فاتورته مباشرة</p>
+        <div style="background:#fff;padding:14px;border-radius:16px;display:inline-block;margin-bottom:12px">
+          <img id="kioskQrImg" alt="باركود الكاشير الثابت" style="width:210px;height:210px;display:block;border-radius:8px">
         </div>
-        <button id="mSoundBtn" class="icon-btn" onclick="toggleMerchantSound()" title="صوت التاجر">🔊</button>
-      </header>
-
-      <!-- إعداد المحل -->
-      <div id="mSetup" class="card narrow-center">
-        <h2>إعداد محلك</h2>
-        <p class="muted">اكتب اسم المحل وابدأ فورًا بدون حساب أو اشتراك</p>
-        <input id="mSetupName" class="input" placeholder="مثال: مقهى جرّس">
-        <button class="btn primary full" onclick="setupMerchant()">بدء الاستخدام</button>
-      </div>
-
-      <!-- داشبورد التاجر -->
-      <div id="mDash" hidden>
-        <div class="card merchant-bar">
-          <div class="bar-info">
-            <span class="muted small">كود المحل:</span>
-            <code id="mCodeTxt" class="code-badge">—</code>
-          </div>
-          <div class="row-wrap">
-            <button class="btn ghost sm" onclick="copyText(State.storeId,'تم نسخ الكود')">نسخ الكود</button>
-            <button class="btn ghost sm" onclick="copyTvLink()">نسخ رابط التلفزيون</button>
-            <button class="btn ghost sm" onclick="openTvFromMerchant()">فتح الشاشة</button>
-            <button class="btn danger sm" onclick="resetDay()">تصفير اليوم</button>
-          </div>
+        <div id="kioskQrUrl" style="font-size:11px;color:var(--muted);word-break:break-all;background:var(--bg);padding:8px 10px;border-radius:10px;margin-bottom:14px;direction:ltr">
         </div>
-
-        <div class="card create-card">
-          <div class="create-row">
-            <input id="mNextNum" class="input num-inp" type="number" min="1" inputmode="numeric" placeholder="رقم">
-            <input id="mNewNote" class="input" placeholder="ملاحظة اختيارية (طاولة 3، سفري، سيارة…)">
-            <button class="btn primary" onclick="createOrder()">+ إنشاء طلب</button>
-          </div>
+        <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">
+          <button class="btn btn-p sm" onclick="printKioskQR()">🖨️ طباعة للكاونتر</button>
+          <button class="btn btn-g sm" onclick="dlKioskQR()">💾 حفظ صورة</button>
+          <button class="btn btn-g sm" onclick="copyKioskLink()">📋 نسخ الرابط</button>
         </div>
-
-        <div class="tabs">
-          <button id="tabActive" class="tab active" onclick="switchMerchantTab('active')">الطلبات النشطة (<span id="activeCount">0</span>)</button>
-          <button id="tabHist" class="tab" onclick="switchMerchantTab('hist')">السجل (<span id="histCount">0</span>)</button>
-        </div>
-
-        <div id="mOrdersList" class="orders-grid"></div>
-        <div id="mHistList" class="orders-grid" hidden></div>
+        <button class="btn btn-g sm" style="width:100%" onclick="closeKioskModal()">إغلاق</button>
       </div>
     </div>
-  </section>
-
-  <!-- شاشة العميل -->
-  <section id="v-cust" class="view">
-    <div class="shell narrow">
-      <div class="cust-top">
-        <button class="back-btn dark" onclick="goHome()">→ الرئيسية</button>
-        <span id="cConnPill" class="pill offline">جاري الاتصال</span>
+    <div class="modal" id="confirmModal" style="z-index:1100">
+      <div class="modal-box" style="max-width:360px">
+        <h3 style="margin-bottom:12px">⚠️ تأكيد الإجراء</h3>
+        <p id="confirmText" style="font-size:14px;color:#cbd5e1;line-height:1.7;white-space:pre-line;margin-bottom:20px">
+        </p>
+        <div class="row">
+          <button class="btn btn-d sm" id="confirmYesBtn">تأكيد</button>
+          <button class="btn btn-g sm" onclick="closeConfirm()">إلغاء</button>
+        </div>
       </div>
-
-      <div id="cMain" class="cust-card">
-        <div id="cStore" class="c-store">المحل</div>
-        <div class="c-label">رقم طلبك</div>
-        <div id="cNum" class="c-num">—</div>
-        <div id="cNote" class="c-note" hidden></div>
-        <div id="cStatus" class="c-status">⏳ جاري تحضير طلبك…</div>
-
-        <div class="steps" id="cSteps">
-          <div class="step done" data-s="0"><span></span><small>تم الطلب</small></div>
-          <div class="step active" data-s="1"><span></span><small>التحضير</small></div>
-          <div class="step" data-s="2"><span></span><small>جاهز</small></div>
-          <div class="step" data-s="3"><span></span><small>تم التسليم</small></div>
+    </div>
+    <div class="modal" id="guideModal" style="z-index:1200">
+      <div class="modal-box">
+        <div class="guide-step" id="guideContent">
         </div>
-
-        <div id="cMsgBox" class="msg-box" hidden>
-          <div class="small muted">رسالة من المحل:</div>
-          <div id="cMsgText" class="strong"></div>
+        <div class="guide-dots" id="guideDots">
         </div>
-
-        <div class="c-actions">
-          <button class="btn primary full" onclick="enableCustomerAlerts()">🔔 تفعيل الصوت والتنبيهات</button>
-          <div id="cNotifInfo" class="notif-info">اضغط لتفعيل الجرس وإبقاء الشاشة يقظة</div>
-          <div class="row-two">
-            <button class="btn soft" onclick="copyMyOrderLink()">🔗 نسخ رابط طلبي</button>
-            <button class="btn soft" onclick="handleInstall()">📲 حفظ للشاشة</button>
+        <div class="row">
+          <button class="btn btn-g sm" id="guidePrevBtn" onclick="guidePrev()">السابق</button>
+          <button class="btn btn-p sm" id="guideNextBtn" onclick="guideNext()">التالي</button>
+        </div>
+        <button class="btn btn-g" style="margin-top:10px" onclick="closeGuide()">تخطي</button>
+      </div>
+    </div>
+    <div class="modal" id="installModal" style="z-index:1150">
+      <div class="modal-box">
+        <h3>📲 دليل التثبيت على كل الأجهزة</h3>
+        <div class="inst-tabs">
+          <button class="inst-tab on" data-d="android" onclick="showInstall('android')">🤖 أندرويد</button>
+          <button class="inst-tab" data-d="apple" onclick="showInstall('apple')">🍎 آيفون و آيباد</button>
+          <button class="inst-tab" data-d="tablet" onclick="showInstall('tablet')">📟 تابلت</button>
+          <button class="inst-tab" data-d="pc" onclick="showInstall('pc')">💻 كمبيوتر</button>
+          <button class="inst-tab" data-d="tv" onclick="showInstall('tv')">📺 تلفزيون</button>
+        </div>
+        <div class="inst-body" id="installBody">
+        </div>
+        <button class="btn btn-g" style="margin-top:14px" onclick="document.getElementById('installModal').classList.remove('on')">إغلاق</button>
+      </div>
+    </div>
+    <div class="modal" id="settingsModal">
+      <div class="modal-box">
+        <h3>⚙️ إعدادات المحل</h3>
+        <div class="section">
+          <div class="section-title">📲 تثبيت التطبيق</div>
+          <button class="btn btn-g" onclick="openInstallHelp()">📲 فتح دليل التثبيت</button>
+        </div>
+        <div class="section">
+          <div class="section-title">✏️ تغيير اسم المحل</div>
+          <input class="inp" id="editName" placeholder="الاسم الجديد">
+          <button class="btn btn-p" style="margin-top:10px" onclick="updateStoreName()">حفظ الاسم</button>
+        </div>
+        <div class="section">
+          <div class="section-title">📢 شريط أخبار التلفزيون (اختياري)</div>
+          <input class="inp" id="editTvTicker" placeholder="مثال: أهلاً بكم · خصم 15% اليوم">
+          <button class="btn btn-p" style="margin-top:10px" onclick="updateTvTicker()">حفظ الشريط</button>
+        </div>
+        <div class="section">
+          <div class="section-title">🔑 كود المحل (سري)</div>
+          <div class="row"><b style="font-size:14px;letter-spacing:1px;color:var(--accent);direction:ltr;font-family:monospace;word-break:break-all" id="modalCode"></b>
           </div>
-          <button id="cDoneBtn" class="btn success full" onclick="customerAckDone()" hidden>✅ تم الاستلام</button>
+          <div class="row" style="margin-top:10px">
+            <button class="btn btn-g sm" onclick="copyCode()">📋 نسخ الكود</button>
+            <button class="btn btn-g sm" onclick="copyTvLink()">📺 نسخ رابط الشاشة</button>
+            <button class="btn btn-g sm" style="margin-top:8px" onclick="closeSettings();openKioskModal()">🏪 باركود الكاشير الثابت</button>
+          </div>
+          <button class="btn btn-g" style="margin-top:8px" onclick="regenerateCode()">🔄 توليد كود جديد</button>
         </div>
-
-        <div class="quick-msg">
-          <input id="cReplyInp" class="input light" placeholder="أرسل ملاحظة للمحل (مثال: عند الباب)">
-          <button class="btn soft sm" onclick="sendCustomerMsg()">إرسال</button>
+        <div class="section">
+          <div class="section-title">🔊 رنين التاجر</div>
+          <button class="btn btn-g" id="mSoundBtn" onclick="toggleMerchantSound()">🔊 رنين التاجر: شغال</button>
+          <button class="btn btn-g" style="margin-top:8px" onclick="testSound('merchant')">🔊 جرّب رنين التاجر</button>
         </div>
-      </div>
-
-      <div id="cDoneCard" class="cust-card done-card" hidden>
-        <div class="done-ico">✅</div>
-        <h2>تم تسليم الطلب #<span id="cDoneNum">—</span></h2>
-        <p id="cDoneTime" class="muted-dark">شكرًا لك ونتمنى لك وقتًا سعيدًا</p>
-        <div id="cRateBox" class="rate-box">
-          <div class="small muted-dark">كيف كانت تجربتك؟</div>
-          <div class="row-wrap center">
-            <button class="btn soft sm" onclick="sendRating('ممتاز 😍')">😍 ممتاز</button>
-            <button class="btn soft sm" onclick="sendRating('جيد 🙂')">🙂 جيد</button>
-            <button class="btn soft sm" onclick="sendRating('ملاحظة 😕')">😕 ملاحظة</button>
+        <div class="section">
+          <div class="section-title">💾 النسخ الاحتياطي</div>
+          <div class="row">
+            <button class="btn btn-g sm" onclick="exportData()">⬇️ تصدير</button>
+            <button class="btn btn-g sm" onclick="document.getElementById('importFile').click()">⬆️ استيراد</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
           </div>
         </div>
-        <button class="btn primary full" onclick="goHome()">العودة للرئيسية</button>
+        <div class="section">
+          <div class="section-title">🔄 إعادة تشغيل</div>
+          <button class="btn btn-g" onclick="restartApp()">🔄 إعادة تحميل</button>
+        </div>
+        <div class="section">
+          <div class="section-title">🗑️ جرد يومي / بدء يوم جديد</div>
+          <button class="btn btn-w" onclick="dailyReset()">🗑️ جرد و بدء يوم جديد</button>
+          <button class="btn btn-g" id="autoDailyResetBtn" style="margin-top:8px" onclick="toggleAutoDailyReset()">🗓️ التصفير التلقائي يومياً: متوقف</button>
+        </div>
+        <div class="section">
+          <div class="section-title">🏢 الفرع وصلاحيات الموظفين (محلي)</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+        <input class="inp sm" id="branchNameInp" placeholder="اسم الفرع (مثال: فرع العليا)">
+        <input class="inp sm" id="ownerPinInp" type="password" inputmode="numeric" maxlength="6" placeholder="رمز المالك (اختياري لحماية الجرد والخروج)">
+        <button class="btn btn-g sm" onclick="saveBranchAndPin()">💾 حفظ الفرع ورمز المالك</button>
+        <div style="font-size:11px;color:var(--muted);line-height:1.5">ملاحظة: رمز المالك يعمل محلياً على هذا الجهاز لحماية أزرار الجرد والتصدير والخروج. حسابات الفروع السحابية تتطلب خادماً مستقلاً.</div>
+      </div>
+      </div>
+      <div class="section">
+        <div class="section-title">🚪 خروج كامل</div>
+          <button class="btn btn-d" onclick="logoutStore()">مسح كل البيانات و الخروج</button>
+        </div>
+        <button class="btn btn-g" style="margin-top:10px" onclick="closeSettings()">إغلاق</button>
       </div>
     </div>
-
-    <!-- شاشة الجاهزية بملء الشاشة -->
-    <div id="readyOverlay" class="ready-overlay" hidden>
-      <div class="ready-bell">🔔</div>
-      <div class="ready-label">طلبك جاهز الآن!</div>
-      <div id="ovNum" class="ready-num">—</div>
-      <div id="ovStore" class="ready-store">المحل</div>
-      <div class="ready-btns">
-        <button class="btn dark-outline" onclick="muteReadyAlert()">🔇 كتم الصوت</button>
-        <button class="btn white" onclick="customerAckDone()">✅ تم الاستلام</button>
+    <div class="wrap">
+      <div class="view" id="v-home">
+        <div class="hero">
+          <div class="ic">🔔</div>
+          <h1>جرّس</h1>
+          <p>جوال عميلك يرن أول ما يجهز طلبه<br>بدون تنزيل أي تطبيق</p>
+        </div>
+        <div class="return-banner" id="returnBanner">
+          <div class="rb-icon">🔔</div>
+          <div class="rb-title">عندك طلب محفوظ!</div>
+          <div class="rb-num" id="rbNum">#0</div>
+          <div class="rb-store" id="rbStore">—</div>
+          <div class="rb-actions">
+            <button class="btn btn-ok sm" onclick="returnToLastOrder()">🔓 ارجع لطلبك</button>
+            <button class="btn btn-g sm" onclick="clearLastOrder()">🗑️ مسح</button>
+          </div>
+        </div>
+        <div class="return-banner" id="receiptBanner" style="display:none;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)">
+          <div class="rb-icon">🧾</div>
+          <div class="rb-title" id="rcTitle">طلباتك المستلمة اليوم</div>
+          <div class="rb-sub" id="rcSub">—</div>
+          <div id="rcList" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px">
+          </div>
+          <div class="rb-actions">
+            <button class="btn btn-ok sm" onclick="openDoneReceipt(0)">👁️ عرض للمطعم</button>
+            <button class="btn btn-g sm" onclick="clearDoneReceipt()">🗑️ مسح</button>
+          </div>
+        </div>
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:13px">
+          <button class="btn btn-p" onclick="location.hash='#m'">🏪 دخول لوحة التاجر</button>
+          <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
+          <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v9.4 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+        </div>
       </div>
-    </div>
-  </section>
-
-  <!-- شاشة عرض التلفزيون -->
-  <section id="v-tv" class="view tv-view">
-    <div class="tv-head">
-      <div>
-        <div id="tvStore" class="tv-store">شاشة العرض</div>
-        <div id="tvConnPill" class="pill offline">جاري الاتصال</div>
+      <div class="view" id="v-tvcode">
+        <div class="row" style="margin-bottom:10px;justify-content:flex-start">
+          <button class="btn btn-g sm" style="flex:0 0 auto;padding:9px 16px" onclick="goHome()">→ رجوع</button>
+        </div>
+        <div class="hero" style="padding:2vh 0 2vh">
+          <div class="ic">📺</div>
+          <h1 style="font-size:26px">ربط شاشة العرض</h1>
+        </div>
+        <div class="card">
+          <label class="lbl">كود المحل (من لوحة التاجر ⚙️)</label>
+          <input class="inp" id="tvcode" placeholder="الصق الكود هنا" style="direction:ltr;text-align:center;font-family:monospace;letter-spacing:1px">
+          <button class="btn btn-p" style="margin-top:12px" onclick="openTv()">تشغيل الشاشة</button>
+          <div class="chint" style="margin-top:14px">📌 انسخ كود المحل من التاجر → الصقه هنا → اضغط تشغيل</div>
+        </div>
       </div>
-      <div class="tv-controls">
-        <button id="tvTtsBtn" class="btn ghost sm" onclick="toggleTvTts()">🔊 النطق العربي</button>
-        <button class="btn ghost sm" onclick="goHome()">خروج</button>
-        <div id="tvClock" class="tv-clock">--:--</div>
+      <div class="view" id="v-merchant">
+        <div class="mheader">
+          <div class="mtitle">
+            <h2>🏪 لوحة التاجر</h2>
+            <div class="mstore-sub" id="mStoreSub" style="display:none">
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge" id="netbadge"><span class="dot"></span> جارِ الاتصال…</span>
+            <button class="help-btn" onclick="showGuide()" title="دليل الاستخدام">❓ دليل</button>
+            <button class="settings-btn" onclick="openSettings()" title="إعدادات المحل">⚙️ إعدادات</button>
+            <button class="help-btn" onclick="goHome()" title="رجوع للرئيسية">🏠 رئيسية</button>
+          </div>
+        </div>
+        <div class="card" id="m-setup">
+          <label class="lbl">اسم المحل</label>
+          <input class="inp" id="sname" placeholder="مثال: محمصة القهوة">
+          <button class="btn btn-p" style="margin-top:12px" onclick="createSession()">بدء التشغيل</button>
+        </div>
+        <div id="m-dash" style="display:none">
+          <div class="stats" id="stats">
+          </div>
+          <div class="tabs">
+            <button class="tab on" data-tab="orders" onclick="switchTab('orders')">📋 الطلبات</button>
+            <button class="tab" data-tab="new" onclick="switchTab('new')">➕ جديد</button>
+            <button class="tab" data-tab="history" onclick="switchTab('history')">📜 السجل</button>
+          </div>
+          <div id="tab-orders">
+            <div class="quick-bar">
+              <div class="qnum-wrap" title="رقم الطلب (تقدر تعدله مباشرة)"><span class="qnum-lbl">#</span>
+                <input class="inp qnum" id="quickNum" type="number" inputmode="numeric" value="1" oninput="syncQuickNumInput(this.value)">
+              </div>
+              <input class="inp" id="quickNote" placeholder="ملاحظة (اختياري: طاولة، سيارة...)">
+              <button class="btn btn-p" id="quickAddBtn" onclick="createQuickOrder()">＋ طلب سريع #1</button>
+              <div class="note-chips">
+                <button type="button" class="note-chip" onclick="setQuickNote('سفري')">🛍️ سفري</button>
+                <button type="button" class="note-chip" onclick="setQuickNote('محلي')">🍽️ محلي</button>
+                <button type="button" class="note-chip" onclick="setQuickNote('سيارة')">🚗 سيارة</button>
+                <button type="button" class="note-chip" onclick="setQuickNote('تطبيق')">📱 تطبيق</button>
+                <button type="button" class="note-chip" onclick="setQuickNote('VIP')">⭐ VIP</button>
+              </div>
+            </div>
+            <div class="searchbar">
+              <input class="inp search" id="search" placeholder="🔍 ابحث برقم الطلب أو الملاحظة أو الرسالة..." oninput="handleSearch()" autocomplete="off">
+              <button class="clear" id="searchClear" onclick="clearSearch()">✕</button>
+            </div>
+            <div class="search-results" id="searchResults">
+            </div>
+            <div class="filters">
+              <button class="filt on" data-f="all" onclick="setFilter('all')">الكل <b id="f-all">0</b>
+              </button>
+              <button class="filt" data-f="wait" onclick="setFilter('wait')">⏳ بانتظار <b id="f-wait">0</b>
+              </button>
+              <button class="filt" data-f="conn" onclick="setFilter('conn')">🟢 متصل <b id="f-conn">0</b>
+              </button>
+              <button class="filt" data-f="ready" onclick="setFilter('ready')">✅ جاهز <b id="f-ready">0</b>
+              </button>
+              <button class="filt" id="kitchenBtn" onclick="toggleKitchenMode()">👨‍🍳 شاشة مطبخ</button>
+            </div>
+            <div class="est-bar" id="estBar"><span>⏱️ الانتظار التقديري:</span>
+              <button type="button" class="est-pill on" data-est="0" onclick="setEstWait(0)">تلقائي</button>
+              <button type="button" class="est-pill" data-est="5" onclick="setEstWait(5)">5 د</button>
+              <button type="button" class="est-pill" data-est="10" onclick="setEstWait(10)">10 د</button>
+              <button type="button" class="est-pill" data-est="15" onclick="setEstWait(15)">15 د</button>
+              <button type="button" class="est-pill" data-est="20" onclick="setEstWait(20)">20 د</button>
+              <button type="button" class="est-pill" id="autoRemindBtn" onclick="toggleAutoRemind()">🔁 نداء تلقائي: إيقاف</button>
+            </div>
+            <div class="orderlist" id="olist">
+            </div>
+          </div>
+          <div id="tab-new" style="display:none">
+            <div class="card">
+              <label class="lbl">رقم الطلب التالي</label>
+              <input class="inp" id="nextnum" type="number" value="1" inputmode="numeric">
+              <label class="lbl" style="margin-top:12px">ملاحظة / اسم (اختياري)</label>
+              <input class="inp" id="newNote" placeholder="مثال: طاولة 3 أو سيارة بيضاء">
+              <div class="note-chips" style="margin-top:8px">
+                <button type="button" class="note-chip" onclick="setNewNote('سفري')">🛍️ سفري</button>
+                <button type="button" class="note-chip" onclick="setNewNote('محلي')">🍽️ محلي</button>
+                <button type="button" class="note-chip" onclick="setNewNote('سيارة')">🚗 سيارة</button>
+                <button type="button" class="note-chip" onclick="setNewNote('تطبيق')">📱 تطبيق</button>
+                <button type="button" class="note-chip" onclick="setNewNote('VIP')">⭐ VIP</button>
+              </div>
+              <button class="btn btn-p" style="margin-top:12px" onclick="if(createOrder(true))switchTab('orders')">＋ إنشاء طلب جديد</button>
+              <div style="margin-top:14px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.1)">
+                <div class="lbl" style="margin:0 0 8px">🔑 كود المحل (سري)</div>
+                <div class="row"><b style="font-size:14px;letter-spacing:1px;color:var(--accent);direction:ltr;font-family:monospace;word-break:break-all;flex:1" id="codeTxt"></b>
+                </div>
+                <div class="row" style="margin-top:8px">
+                  <button class="btn btn-g sm" onclick="copyCode()">📋 نسخ</button>
+                  <button class="btn btn-g sm" onclick="copyTvLink()">📺 رابط الشاشة</button>
+                  <button class="btn btn-g sm" onclick="openKioskModal()">🏪 باركود الكاشير</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="tab-history" style="display:none">
+            <div id="dailySummary">
+            </div>
+            <div class="card">
+              <div id="hist">
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-
-    <div class="tv-body">
-      <div class="tv-col ready-col">
-        <div class="tv-col-title">جاهز للاستلام</div>
-        <div id="tvCurrent" class="tv-now">—</div>
-        <div id="tvCurrentNote" class="tv-now-note" hidden></div>
-        <div id="tvReadyOthers" class="tv-ready-grid"></div>
+      <div class="view" id="v-kiosk">
+        <div class="cust-header">
+          <button class="back-btn" onclick="goHome()">← رجوع</button>
+          <div class="cstore" id="kioskStore">—</div>
+          <div style="width:60px">
+          </div>
+        </div>
+        <div class="card" style="text-align:center;padding:28px 20px;margin-top:16px">
+          <div style="font-size:46px;margin-bottom:8px">🔔</div>
+          <h2 style="font-size:22px;font-weight:800;margin-bottom:8px">أدخل رقم طلبك أو فاتورتك</h2>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:18px">ستفتح صفحة طلبك فوراً ويصلك التنبيه أول ما يجهز</p>
+          <input class="inp" id="kioskOrderInp" type="number" inputmode="numeric" min="1" placeholder="مثال: 15" style="text-align:center;font-size:28px;font-weight:900;padding:16px;margin-bottom:14px">
+          <button class="btn btn-p" onclick="enterKioskOrder()">🔔 متابعة طلبي</button>
+        </div>
       </div>
-      <div class="tv-col wait-col">
-        <div class="tv-col-title">قيد التحضير (<span id="tvWaitCount">0</span>)</div>
-        <div id="tvWaitList" class="tv-wait-grid"></div>
+      <div class="view" id="v-cust">
+        <div id="custMain" style="display:flex;flex-direction:column;flex:1">
+          <div class="cust-header">
+            <button class="back-btn" onclick="goHome()">← رجوع</button>
+            <div class="cstore" id="cstore">—</div>
+            <div style="width:60px">
+            </div>
+          </div>
+          <div style="text-align:center;color:#64748b;font-size:12px;margin-top:3px">رقم طلبك</div>
+          <div style="text-align:center"><span class="cust-note-pill" id="custNote"></span>
+          </div>
+          <div class="led">
+            <div class="lednum" id="cnum">0</div>
+          </div>
+          <div class="cust-times" id="custTimes">
+            <div class="cust-time-row active" id="custTimeCreated"><span class="lbl">📅 أُنشئ الطلب:</span><span class="val" id="custTimeCreatedVal">—</span>
+            </div>
+            <div class="cust-time-row pending" id="custTimeReady"><span class="lbl">✅ جَهَز الطلب:</span><span class="val" id="custTimeReadyVal">بانتظار…</span>
+            </div>
+            <div class="cust-time-row pending" id="custTimeDone"><span class="lbl">🎁 تم الاستلام:</span><span class="val" id="custTimeDoneVal">بانتظار…</span>
+            </div>
+          </div>
+          <div class="tl" id="tl">
+            <div class="st done"><i></i>إنشاء</div>
+            <div class="st now"><i></i>تحضير</div>
+            <div class="st"><i></i>جاهز</div>
+            <div class="st"><i></i>تسليم</div>
+          </div>
+          <div class="card">
+            <div class="stat" id="cstat">⏳ جاري تحضير طلبك…</div>
+            <div class="wait-counter" id="custWaitCounter">
+            </div>
+            <div class="cust-queue-pill" id="custQueuePill" style="display:none">
+            </div>
+            <div id="connBadge" class="conn-badge offline"><span class="dot"></span> جاري الاتصال بالمحل</div>
+            <div class="bg-status" id="bgStatus"><span class="dot"></span><span id="bgStatusText">صمت تام — التنبيه عند الجهوزية فقط</span>
+            </div>
+            <div class="mbox" id="mbox"><b>💬 رسالة من المحل:</b><span id="mboxtxt"></span>
+            </div>
+            <div class="row" style="margin-top:12px;gap:8px">
+              <button class="btn btn-p sm" onclick="enablePush()">🔔 تفعيل التنبيهات والصوت</button>
+              <button class="btn btn-ok sm" onclick="installPWA()">📲 تثبيت كتطبيق</button>
+            </div>
+            <div class="push-status off" id="pushStatus" style="margin-top:8px"><span id="pushStatusIcon">🔕</span><span id="pushStatusText">اضغط «تفعيل التنبيهات والصوت» لضمان وصول الجرس</span>
+            </div>
+            <div class="row" id="prow" style="margin-top:10px;display:none">
+              <button class="btn btn-ok sm" id="pdone" onclick="customerDone()">✅ تم الاستلام</button>
+              <button class="btn btn-g sm" id="pmute" onclick="muteAlert()">🔕 إيقاف الرنين</button>
+            </div>
+            <div class="ring-picker" id="ringPicker" style="margin-top:12px">
+              <button class="ring-opt on" data-ring="bell" onclick="setRingStyle('bell')">🔔 جرس قوي</button>
+              <button class="ring-opt" data-ring="soft" onclick="setRingStyle('soft')">🎵 نغمة هادئة</button>
+              <button class="ring-opt" data-ring="urgent" onclick="setRingStyle('urgent')">🚨 رنين متواصل</button>
+              <button class="ring-opt" id="custVoiceBtn" data-ring="voice" onclick="toggleCustVoice()">🗣️ نطق اسم المحل: متوقف</button>
+            </div>
+            <button class="btn btn-g sm" style="width:100%;margin-top:8px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="testSound('customer')">🔊 جرّب الصوت والاهتزاز الآن</button>
+            <div style="margin-top:10px">
+              <button class="btn btn-g sm" id="custIssueToggle" style="width:100%;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa" onclick="toggleCustIssue()">💬 إبلاغ الكاشير بملاحظة أو تأخير</button>
+              <div id="custIssueBox" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">
+                <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
+                  <button class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('تأخر الطلب ⏳')">تأخر الطلب ⏳</button>
+                  <button class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('تعديل ملاحظة ✏️')">تعديل ملاحظة ✏️</button>
+                  <button class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('استفسار عند الكاشير 💬')">استفسار 💬</button>
+                </div>
+                <div class="row" style="gap:6px">
+                  <input class="inp sm" id="custIssueInp" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1" placeholder="اكتب رسالتك للكاشير…">
+                  <button class="btn btn-p sm" style="flex:0 0 auto;padding:8px 14px" onclick="sendCustIssue()">إرسال</button>
+                </div>
+              </div>
+            </div>
+            <details class="cust-more">
+          <summary>⚙️ خيارات إضافية — باركود الطلب، حفظ، طباعة، استرجاع</summary>
+          <div class="cust-more-body">
+<div class="cust-qr-auto">
+              <div class="title">🔳 باركود طلبك</div>
+              <img class="qrimg" id="custQrImg" alt="باركود الطلب">
+              <div class="hint">📸 احفظه أو اطبعه — إذا انقفلت الصفحة امسحه و ترجع لطلبك</div>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="saveQrImage()">📥 حفظ صورة</button>
+              <button class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="printCustomerQR()">🖨️ طباعة</button>
+            </div>
+            <div class="save-link-box">
+              <div class="sl-title">📌 احفظ رابط طلبك</div>
+              <div class="sl-hint">احفظ هذا الرابط أو شاركه لنفسك لترجع لطلبك بضغطة واحدة، وعند تثبيت التطبيق يفتح على طلبك مباشرة.</div>
+              <div class="row">
+                <button class="btn btn-ok sm" onclick="saveMyLink()">⭐ حفظ الطلب</button>
+                <button class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="copyMyLink()">🔗 نسخ الرابط</button>
+              </div>
+            </div>
+            <div class="recover-box">
+              <div class="lbl">🔢 هل أغلقت الصفحة بالخطأ؟ أدخل رقم طلبك:</div>
+              <div class="row">
+                <input class="inp" id="recoverNum" type="number" inputmode="numeric" placeholder="رقم الطلب (مثال: 505)" style="flex:1">
+                <button class="btn btn-p" onclick="recoverOrder()">استرجاع</button>
+              </div>
+            </div>
+            <div style="margin-top:12px;padding:12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;font-size:12px;color:#1e40af;line-height:1.7"><b>🔔 تنبيهات الأجهزة:</b> أندرويد وكمبيوتر يدعمان التثبيت الكامل وإشعارات المتصفح؛ وفي آيفون/آيباد أضف التطبيق للشاشة الرئيسية ثم فعّل التنبيه (iOS 16.4+). <button class="btn btn-p sm" onclick="openInstallHelp()" style="margin-top:8px;width:100%;font-size:12px">📲 شرح التثبيت لكل الأجهزة</button>
+            </div>
+                      </div>
+        </details>
+        <div class="chint">صمت تام الآن — بيرن و يهتز أول ما يجهز طلبك فقط</div>
+          </div>
+        </div>
+        <div id="doneCard" class="card" style="display:none;text-align:center;padding:44px 24px;margin:auto 0">
+          <div style="font-size:62px">✅</div>
+          <h2 style="margin:12px 0;font-size:25px">انتهى الطلب</h2>
+          <p style="color:#64748b;line-height:1.8">بالعافية! طلب #<span id="dnum">0</span> تم استلامه</p>
+          <div id="rateBox" style="margin-top:18px;padding-top:16px;border-top:1px dashed #cbd5e1">
+            <div style="font-size:13px;font-weight:700;color:#475569">كيف كانت تجربتك؟ (اختياري)</div>
+            <div class="rate-row">
+              <button class="rate-btn" onclick="sendRating('ممتاز 😍')">😍 ممتاز</button>
+              <button class="rate-btn" onclick="sendRating('جيد 🙂')">🙂 جيد</button>
+              <button class="rate-btn" onclick="sendRating('يحتاج تحسين 😕')">😕 ملاحظة</button>
+            </div>
+          </div>
+          <button class="btn btn-g" style="margin-top:20px" onclick="goHome()">🏠 الرئيسية</button>
+        </div>
       </div>
-    </div>
-
-    <div id="tvUnlock" class="tv-unlock" onclick="unlockTv()">
-      <div class="tv-unlock-box">
-        <div style="font-size:48px">🔊</div>
-        <h2>اضغط مرة واحدة لتفعيل الصوت</h2>
-        <p>اضغط الشاشة أو زر OK بالريموت لتفعيل جرس التلفزيون وملء الشاشة</p>
       </div>
-    </div>
-  </section>
-
-  <!-- نافذة دليل التثبيت (آبل / أندرويد / كمبيوتر) -->
-  <div id="installModal" class="modal" hidden onclick="if(event.target===this)closeInstallModal()">
-    <div class="modal-box">
-      <h3 id="installTitle">تثبيت جرّس</h3>
-      <div id="installBody" class="install-body"></div>
-      <button class="btn primary full" onclick="closeInstallModal()">فهمت</button>
-    </div>
-  </div>
-
-  <!-- نافذة QR كبير -->
-  <div id="qrModal" class="modal" hidden onclick="if(event.target===this)closeQrModal()">
-    <div class="modal-box center">
-      <h3>باركود طلب #<span id="qrModalNum">—</span></h3>
-      <div class="qr-frame"><div id="qrModalBox"></div></div>
-      <div id="qrModalUrl" class="qr-url ltr"></div>
-      <div class="row-two">
-        <button class="btn primary" onclick="copyText(currentQrUrl,'تم نسخ رابط الطلب')">نسخ الرابط</button>
-        <button class="btn ghost" onclick="closeQrModal()">إغلاق</button>
+<div id="view-tv">
+        <div id="tvOffline" style="display:none;background:#ef4444;color:#fff;text-align:center;font-weight:800;padding:8px 14px;border-radius:12px;margin-bottom:10px;font-size:clamp(13px,1.8vw,20px)">📶 انقطع الاتصال — جارِ إعادة المحاولة…</div>
+        <div class="tvhead">
+          <button class="btn btn-g sm" style="flex:0 0 auto;padding:6px 14px" onclick="goHome()" title="رجوع للرئيسية">→ رجوع</button>
+          <h2 id="tvstore">—</h2>
+          <div style="display:flex;align-items:center;gap:clamp(8px,1.5vw,20px);flex-wrap:wrap">
+            <button class="btn btn-g sm" id="tvThemeBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTheme()">☀️ فاتح</button>
+            <button class="btn btn-g sm" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="testSound('tv')">🔊 جرّب الصوت</button>
+            <button class="btn btn-g sm" id="tvMuteBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvMute()">🔊 الصوت: يعمل</button>
+            <button class="btn btn-g sm" id="tvTtsBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTts()">🔊 تشغيل النطق</button>
+            <div class="clk" id="tvclk">00:00</div>
+            <div style="display:flex;gap:8px;font-size:clamp(11px,1.4vw,16px)"><span style="background:rgba(16,185,129,.2);color:var(--ok);padding:4px 12px;border-radius:99px;font-weight:700">جاهز: <b id="tvReadyCount">0</b></span><span style="background:rgba(249,115,22,.2);color:var(--accent);padding:4px 12px;border-radius:99px;font-weight:700">انتظار: <b id="tvWaitCount">0</b></span>
+            </div>
+          </div>
+        </div>
+        <div class="tvbody">
+          <div class="tvsection ready-sec">
+            <div class="tvsec-label ok"><span class="dot"></span> جاهز الآن</div>
+            <div class="tvnum-huge" id="tvnow">—</div>
+            <div class="tvnote-huge" id="tvnowNote">
+            </div>
+            <div class="tvready-grid" id="tvReadyGrid">
+            </div>
+            <div class="tvchips" id="tvReadyChips" style="flex:0 0 auto;justify-content:center;margin-top:8px">
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:clamp(10px,1.5vh,20px);overflow:hidden;min-height:0">
+            <div class="tvsection" style="flex:1">
+              <div class="tvsec-label wait"><span class="dot"></span> قيد التحضير</div>
+              <div class="tvchips" id="tvwait">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tvticker" id="tvTicker"><span id="tvTickerTxt"></span>
+        </div>
       </div>
-    </div>
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://unpkg.com/mqtt@5.10.3/dist/mqtt.min.js"></script>
-  <script src="./app.js"></script>
-</body>
-</html>
+      <div id="ov">
+        <div class="e">🎉</div>
+        <h1>طلبك جاهز!</h1>
+        <div class="n" id="ovnum">0</div>
+        <p style="font-size:clamp(16px,4.5vw,22px);opacity:.92">تفضّل بالاستلام من الكاونتر</p>
+        <div class="row" style="max-width:340px;margin-top:28px;gap:8px">
+          <button class="btn btn-ok sm" onclick="customerDone()">✅ تم الاستلام</button>
+          <button class="btn btn-g sm" onclick="muteAndHideAlert()">🔕 إيقاف الرنين</button>
+        </div>
+      </div>
+      <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+      <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+      <script src="./app.js"></script>
+    <script>
+      setTimeout(function(){
+        if(!document.querySelector('.view.on')){
+          var h=document.getElementById('v-home');
+          if(h){h.classList.add('on');h.style.display='';}
+        }
+      },1200);
+    </script>
+    </body>
+  </html>
