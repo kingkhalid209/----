@@ -1105,7 +1105,7 @@ const Transport={
       if(o.note)notes[o.num]=o.note
     });
     this.send({
-      t:'sync',waiting:State.orders.filter(o=>o.status==='wait').map(o=>o.num),readyNum:rn,readyNums:readyList,notes,storeName:State.storeName,ticker:State.tvTicker||'',estWait:State.estWait||0
+      t:'sync',waiting:State.orders.filter(o=>o.status==='wait').map(o=>o.num),readyNum:rn,readyNums:readyList,notes,storeName:State.storeName,ticker:State.tvTicker||'',estWait:State.estWait||0,autoEta:calcAutoEtaMins(),promo:getStoredPromoBanner()
     })
   },_upd(){
     const online=this.connected&&navigator.onLine!==false;
@@ -1812,8 +1812,8 @@ function updateCustQueuePill(){
   }const parts=[];
   if(typeof State.customer.ahead==='number'){
     parts.push(State.customer.ahead===0?'🔥 طلبك التالي في التحضير!':`⏳ قبلك ${State.customer.ahead} ${State.customer.ahead===1?'طلب':State.customer.ahead<=10?'طلبات':'طلب'}`)
-  }if(State.estWait>0){
-    parts.push(`⏱️ التقديري ~${State.estWait} د`)
+  }const etaMins=State.estWait>0?State.estWait:(State.customer&&State.customer.autoEta>0?State.customer.autoEta:0);if(etaMins>0){
+    parts.push(`⏱️ التقديري ~${etaMins} د`)
   }if(!parts.length){
     p.style.display='none';
     return
@@ -1961,7 +1961,7 @@ function cardHTML(o){const cls=o.status==='ready'?'ready':(o.connected?'conn':''
     o.num
   },'تفضل للكاونتر')">تفضل للكاونتر</button><button class="btn btn-g sm" style="font-size:12px;padding:8px" onclick="quickMsg(${
     o.num
-  },'نراجعك عند الكاشير')">نراجعك عند الكاشير</button></div></div>`}
+  },'نراجعك عند الكاشير')">نراجعك عند الكاشير</button></div><div class="row" style="margin-top:6px;gap:6px"><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="quickMsg(${o.num},'الكاونتر الجانبي')">الكاونتر الجانبي</button><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="quickMsg(${o.num},'باقي دقيقة واحدة')">باقي دقيقة</button><button class="btn btn-ok sm" style="font-size:12px;padding:7px" onclick="shareOrderWhatsApp(${o.num})">📲 واتساب</button><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button></div></div>`}
 function createOrder(fromTab){const raw=fromTab?$('nextnum').value:$('quickNum').value;const parsed=parseInt(raw,10);const n=(parsed>0)?parsed:(State.seq+1);if(State.orders.find(o=>o.num===n)){toast('الرقم مستخدم');return false}const note=(fromTab?$('newNote').value:$('quickNote').value).trim();State.seq=Math.max(State.seq,n);const ord={num:n,note,status:'wait',connected:false,msg:'',qrOpen:true,at:Date.now()};State.orders.unshift(ord);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;if(fromTab)$('newNote').value='';else $('quickNote').value='';Persist.save();Transport.send({t:'new',num:n,note,order:ord});renderOrders();toast(`تم إنشاء الطلب #${n} ✅`);return true}
 function createQuickOrder(){createOrder(false)}
 function markReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='wait')return;o.status='ready';o.readyAt=Date.now();Persist.save();Transport.send({t:'ready',num});setTimeout(()=>Transport.send({t:'ready',num}),300);renderOrders();toast(`✅ تم تنبيه العميل #${num}`)}
@@ -2017,7 +2017,7 @@ function recoverOrder(){const val=$('recoverNum').value.trim();let num;if(!val){
 function setStep(i){$$('#tl .st').forEach((el,idx)=>{el.classList.toggle('done',idx<i);el.classList.toggle('now',idx===i)})}
 function updateCustomerConnBadge(s){const el=$('connBadge');if(!el)return;if(s==='online'){el.className='conn-badge online';el.innerHTML='<span class="dot"></span> متصل بالمحل'}else{el.className='conn-badge offline';el.innerHTML='<span class="dot"></span> جاري الاتصال بالمحل'}}
 function startCustomerRetry(){clearInterval(customerRetryTimer);stopBgWorker();const tick=()=>{if(State.role==='customer'&&!State.customer.ready&&!State.customer.done){State.customer.retries++;Transport.send({t:'scan',num:State.customer.num});if(State.customer.retries===8){$('cstat').textContent='⚠️ جارِ إعادة محاولة الاتصال بالمحل...';$('cstat').style.color='#f59e0b'}}};startBgWorker(15000,tick);if(!bgWorker)customerRetryTimer=setInterval(tick,15000)}
-function triggerReady(readyAtTs,force=false){if(State.customer.done)return;if(State.customer.ready&&!force)return;const first=!State.customer.ready;if(force)State.customer.muted=false;State.customer.ready=true;clearInterval(customerRetryTimer);stopBgWorker();stopBgKeepAlive();setStep(2);if(first||!State.customer.readyAt)setCustomerReadyAt(readyAtTs||Date.now());const prow=$('prow');if(prow)prow.style.display='flex';const pd=$('pdone');if(pd)pd.style.display='flex';const pm=$('pmute');if(pm)pm.style.display=State.customer.muted?'none':'flex';$('cstat').textContent='✅ طلبك جاهز — تفضّل بالاستلام';$('cstat').style.color='#10b981';$('ov').classList.add('on');updateCustQueuePill();$('ovnum').textContent=State.customer.num;startTitleFlash(`🔔 طلب #${State.customer.num} جاهز!`);if(!State.customer.muted){try{if(AC&&AC.state==='suspended')AC.resume()}catch(_){}playCustomerAlert();if(custVoiceOn)setTimeout(()=>speakCustomerReady(false),350);let c=0;if(State.alertInterval)clearInterval(State.alertInterval);State.alertInterval=setInterval(()=>{c++;if(c>=4||State.customer.done||State.customer.muted){clearInterval(State.alertInterval);State.alertInterval=null;return}playCustomerAlert()},4000)}pushN(`🔔 ${State.storeName||'جرّس'} — طلب #${State.customer.num} جاهز!`,`طلبك رقم ${State.customer.num}${State.customer.note?' ('+State.customer.note+')':''} جاهز للاستلام الآن`,myOrderLink(),'jarres-ready-'+State.customer.num,{actions:[{action:'ack_done',title:'✅ تم الاستلام'}],orderNum:State.customer.num,storeId:State.storeId})}
+function triggerReady(readyAtTs,force=false){if(State.customer.done)return;if(State.customer.ready&&!force)return;const first=!State.customer.ready;if(force)State.customer.muted=false;State.customer.ready=true;clearInterval(customerRetryTimer);stopBgWorker();stopBgKeepAlive();setStep(2);if(first||!State.customer.readyAt)setCustomerReadyAt(readyAtTs||Date.now());const prow=$('prow');if(prow)prow.style.display='flex';const pd=$('pdone');if(pd)pd.style.display='flex';const pm=$('pmute');if(pm)pm.style.display=State.customer.muted?'none':'flex';$('cstat').textContent='✅ طلبك جاهز — تفضّل بالاستلام';$('cstat').style.color='#10b981';$('ov').classList.add('on');updateCustQueuePill();$('ovnum').textContent=State.customer.num;startTitleFlash(`🔔 طلب #${State.customer.num} جاهز!`);if(!State.customer.muted){try{if(AC&&AC.state==='suspended')AC.resume()}catch(_){}playCustomerAlert();if(custVoiceOn)setTimeout(()=>speakCustomerReady(false),350);let c=0;if(State.alertInterval)clearInterval(State.alertInterval);State.alertInterval=setInterval(()=>{c++;if(c>=4||State.customer.done||State.customer.muted){clearInterval(State.alertInterval);State.alertInterval=null;return}playCustomerAlert()},4000)}wakeOledDim();scheduleEscalatedReadyAlert();pushN(`🔔 ${State.storeName||'جرّس'} — طلب #${State.customer.num} جاهز!`,`طلبك رقم ${State.customer.num}${State.customer.note?' ('+State.customer.note+')':''} جاهز للاستلام الآن`,myOrderLink(),'jarres-ready-'+State.customer.num,{actions:[{action:'ack_done',title:'✅ تم الاستلام'}],orderNum:State.customer.num,storeId:State.storeId})}
 function reviveCustomerCard(){if(!State.customer.done)return;State.customer.done=false;State.customer.ready=false;State.customer.muted=false;$('doneCard').style.display='none';$('custMain').style.display='flex';try{const list=DoneReceipt.loadAll().filter(d=>!(d.num===State.customer.num&&d.storeId===State.storeId));localStorage.setItem(DoneReceipt.KEY,JSON.stringify(list))}catch(_){}LastOrder.save(State.customer.num,State.storeId,State.storeName);SharedRoute.save(`#c/${State.storeId}/${State.customer.num}?store=${encodeURIComponent(State.storeName)}`,{num:State.customer.num,storeId:State.storeId,storeName:State.storeName})}
 function revertCustomerToWait(){reviveCustomerCard();State.customer.ready=false;State.customer.muted=false;State.customer.readyAt=null;if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}stopTitleFlash();vibrate(0);$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';setStep(1);$('custTimeReadyVal').textContent='بانتظار…';$('custTimeReady').className='cust-time-row pending';$('cstat').textContent='⏳ جاري تحضير طلبك…';$('cstat').style.color='#475569';updateCustWaitCounter();startCustomerRetry()}
 function customerDone(notify=true){if(State.customer.done)return;State.customer.done=true;clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}vibrate(0);if(notify)Transport.send({t:'done',num:State.customer.num});LastOrder.clear();SharedRoute.clear();setStep(4);setCustomerDoneAt();DoneReceipt.save(State.customer.num,State.storeId,State.storeName,State.customer.note,State.customer.doneAt||Date.now());$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';$('custMain').style.display='none';$('doneCard').style.display='block';setTimeout(()=>{releaseWakeLock()},1000)}
@@ -2074,6 +2074,7 @@ Transport.onMessage(msg=>{
     if(msg.t==='cust_msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>x.num===msg.num);if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0});if(firstConn)playMerchantAlert(false)}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via})}}
     if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o)completeOrder(msg.num,'العميل',false);playMerchantAlert(false)}
     if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);if(h){h.rating=msg.rating;Persist.save();renderHist();toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
+    if(msg.t==='call_merchant'){const o=State.orders.find(x=>x.num===msg.num);showIncomingCall(msg.num,o?o.note:'')}
     if(msg.t==='tvhi')Transport.announce();
   }
   if(State.role==='customer'&&(msg.num===undefined||msg.num===State.customer.num)){
@@ -2082,9 +2083,10 @@ Transport.onMessage(msg=>{
     if(msg.t==='remind'){updateCustomerConnBadge('online');State.customer.muted=false;try{if(AC&&AC.state==='suspended')AC.resume()}catch(_){}if(Date.now()-lastRemindAt>1500){lastRemindAt=Date.now();triggerReady(msg.ts,true)}}
     if(msg.t==='cancel'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}vibrate(0);State.customer.done=true;LastOrder.clear();$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';$('cstat').textContent='✖ تم إلغاء الطلب — راجع المحل';$('cstat').style.color='#dc2626';releaseWakeLock()}
     if(msg.t==='msg'){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.text;chimeMsg();pushN('💬 رسالة من المحل',msg.text,myOrderLink(),'jarres-msg-'+State.customer.num);vibrate([200,80,200])}
+    if(msg.t==='call_ack'){onMerchantCallAck()}
     if(msg.t==='done')customerDone(false);
     if(msg.t==='restore'){reviveCustomerCard();if(msg.order&&msg.order.status==='ready'){triggerReady(msg.order.readyAt||msg.ts,true)}else{revertCustomerToWait()}}
-    if(msg.t==='sync'){if(msg.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName}if(msg.estWait!==undefined)State.estWait=msg.estWait||0;if(Array.isArray(msg.waiting)&&State.customer.num&&!State.customer.ready&&!State.customer.done){const idx=msg.waiting.indexOf(State.customer.num);if(idx!==-1)State.customer.ahead=msg.waiting.length-1-idx}updateCustQueuePill()}if(msg.t==='est_wait'){State.estWait=msg.estWait||0;updateCustQueuePill()}if(msg.t==='note_upd'&&msg.num===State.customer.num){setCustomerNote(msg.note||'')}if(msg.t==='state'){if(typeof msg.ahead==='number')State.customer.ahead=msg.ahead;if(msg.estWait!==undefined)State.estWait=msg.estWait||0;updateCustQueuePill();updateCustomerConnBadge('online');clearInterval(customerRetryTimer);stopBgWorker();State.customer.retries=0;if(msg.storeName&&msg.storeName!==State.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName;LastOrder.save(State.customer.num,State.storeId,msg.storeName)}if(msg.note!==undefined)setCustomerNote(msg.note);if(msg.at&&!State.customer.at)setCustomerCreatedAt(msg.at);if(msg.status==='ready'){reviveCustomerCard();if(msg.readyAt)setCustomerReadyAt(msg.readyAt);triggerReady(msg.readyAt||msg.ts)}if(msg.status==='done'){if(msg.readyAt)setCustomerReadyAt(msg.readyAt);if(msg.doneAt)setCustomerDoneAt(msg.doneAt);customerDone(false)}if(msg.status==='wait'){if(State.customer.done)revertCustomerToWait();else startCustomerRetry()}if(msg.msg){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.msg}}
+    if(msg.t==='sync'){if(msg.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName}if(msg.estWait!==undefined)State.estWait=msg.estWait||0;if(msg.autoEta!==undefined)State.customer.autoEta=msg.autoEta||0;if(msg.promo!==undefined)updateCustPromoBox(msg.promo);if(Array.isArray(msg.waiting)&&State.customer.num&&!State.customer.ready&&!State.customer.done){const idx=msg.waiting.indexOf(State.customer.num);if(idx!==-1)State.customer.ahead=msg.waiting.length-1-idx}updateCustQueuePill()}if(msg.t==='promo_cfg'){updateCustPromoBox(msg.promo||'')}if(msg.t==='est_wait'){State.estWait=msg.estWait||0;updateCustQueuePill()}if(msg.t==='note_upd'&&msg.num===State.customer.num){setCustomerNote(msg.note||'')}if(msg.t==='state'){if(typeof msg.ahead==='number')State.customer.ahead=msg.ahead;if(msg.estWait!==undefined)State.estWait=msg.estWait||0;updateCustQueuePill();updateCustomerConnBadge('online');clearInterval(customerRetryTimer);stopBgWorker();State.customer.retries=0;if(msg.storeName&&msg.storeName!==State.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName;LastOrder.save(State.customer.num,State.storeId,msg.storeName)}if(msg.note!==undefined)setCustomerNote(msg.note);if(msg.at&&!State.customer.at)setCustomerCreatedAt(msg.at);if(msg.status==='ready'){reviveCustomerCard();if(msg.readyAt)setCustomerReadyAt(msg.readyAt);triggerReady(msg.readyAt||msg.ts)}if(msg.status==='done'){if(msg.readyAt)setCustomerReadyAt(msg.readyAt);if(msg.doneAt)setCustomerDoneAt(msg.doneAt);customerDone(false)}if(msg.status==='wait'){if(State.customer.done)revertCustomerToWait();else startCustomerRetry()}if(msg.msg){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.msg}}
     if(msg.t==='new'&&msg.num===State.customer.num){setCustomerCreatedAt(msg.ts);if(msg.note)setCustomerNote(msg.note)}
     if(msg.t==='reset'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();$('cstat').textContent='⏹ تم إغلاق اليوم — راجع المحل';$('cstat').style.color='#94a3b8'}
   }
@@ -2101,7 +2103,7 @@ Transport.onMessage(msg=>{
     if(msg.t==='sync'){State.tv.waiting=msg.waiting||[];State.tv.ready=(msg.readyNums&&msg.readyNums.length)?msg.readyNums.slice():(msg.readyNum?[msg.readyNum]:[]);State.tv.current=msg.readyNum||State.tv.ready[0]||null;if(msg.notes)State.tv.notes={...msg.notes};if(msg.storeName){State.storeName=msg.storeName;$('tvstore').textContent=msg.storeName}if(msg.ticker!==undefined)State.tv.ticker=msg.ticker;renderTV()}
   }
 });
-function openSettings(){$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';$('modalCode').textContent=State.storeId||'—';updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
+function openSettings(){$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';if($('editPromoBanner'))$('editPromoBanner').value=getStoredPromoBanner();const pcfg=loadPushConfig();if($('editPushUrl'))$('editPushUrl').value=pcfg.subscribeUrl||'';if($('editVapidKey'))$('editVapidKey').value=pcfg.vapidPublicKey||'';$('modalCode').textContent=State.storeId||'—';updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
 function closeSettings(){$('settingsModal').classList.remove('on')}
 function updateStoreName(){const n=$('editName').value.trim();if(!n)return toast('أدخل اسماً');State.storeName=n;qrCache={};lsSet('jr3:store',JSON.stringify({id:State.storeId,name:n}));updateMerchantHeader();renderOrders();closeSettings();Transport.announce();toast('تم التحديث ✅')}
 function updateTvTicker(){State.tvTicker=$('editTvTicker').value.trim();Persist.save();Transport.send({t:'tv_cfg',ticker:State.tvTicker});Transport.announce();toast('✅ تم تحديث شريط التلفزيون')}
@@ -2169,9 +2171,7 @@ window.addEventListener('offline',()=>Transport._upd());
 window.addEventListener('beforeunload',e=>{if(State.role==='merchant'&&State.orders.length>0){e.preventDefault();e.returnValue=''}});window.addEventListener('pagehide',()=>{if(State.role==='merchant')Persist.save()});
 document.addEventListener('keydown',e=>{if(State.role==='tv'){const u=$('tvunlock');if(u&&u.style.display!=='none'&&(e.key==='Enter'||e.key===' '||e.key==='Accept'||e.key==='Select'||e.keyCode===13||e.keyCode===23)){e.preventDefault();unlockTv()}}});
 ['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')})}});
-
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
 
 function enterKiosk(h){
   State.role='kiosk';stopTimers();hideAll();
@@ -2348,3 +2348,590 @@ function goToLookupOrder(){
   LastOrder.save(num,sid,'المحل');
   location.hash=`#c/${sid}/${num}`;
 }
+
+
+/* === v11.5: In-App QR Camera Scanner + Simulated Call Ping === */
+let qrScanStream = null;
+let qrScanRaf = null;
+let qrScanActive = false;
+let lastMerchantCallAt = 0;
+let activeIncomingCallNum = null;
+let callCooldownTimer = null;
+const MERCHANT_CALL_COOLDOWN_MS = 15000;
+
+function parseQrOrderUrl(raw){
+  if(!raw) return null;
+  const s = String(raw).trim();
+  const hm = s.match(/#c\/([^\/?#&]+)\/(\d+)/i);
+  if(hm) return { storeId: decodeURIComponent(hm[1]), num: parseInt(hm[2], 10) };
+  const qm = s.match(/[?&]c=([^\/&#]+)\/(\d+)/i);
+  if(qm) return { storeId: decodeURIComponent(qm[1]), num: parseInt(qm[2], 10) };
+  return null;
+}
+
+function handleDetectedQr(raw){
+  const parsed = parseQrOrderUrl(raw);
+  if(!parsed || !parsed.storeId || !parsed.num) return false;
+  stopQrScanner();
+  closeCustomerLookup();
+  LastOrder.save(parsed.num, parsed.storeId, 'المحل');
+  toast(`✅ تم قراءة الطلب #${parsed.num}`);
+  location.hash = `#c/${parsed.storeId}/${parsed.num}`;
+  return true;
+}
+
+async function openQrScanner(){
+  closeCustomerLookup();
+  const m = $('qrScanModal');
+  const st = $('qrScanStatus');
+  const video = $('qrScanVideo');
+  if(!m) return;
+  m.classList.add('on');
+  qrScanActive = true;
+
+  if(typeof BarcodeDetector !== 'function'){
+    if(st) st.textContent = 'متصفحك لا يدعم المسح المباشر داخل الصفحة. استخدم كاميرا الجوال، أو اختر صورة الباركود بالأسفل، أو أدخل كود المحل ورقم الطلب.';
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    if(st) st.textContent = 'الكاميرا غير متاحة على هذا المتصفح. اختر صورة الباركود أو أدخل رقم الطلب يدوياً.';
+    return;
+  }
+
+  let detector;
+  try {
+    detector = new BarcodeDetector({ formats: ['qr_code'] });
+  } catch(_) {
+    if(st) st.textContent = 'تعذر تشغيل قارئ الباركود هنا. استخدم كاميرا الجوال أو اختر صورة الباركود.';
+    return;
+  }
+
+  try {
+    if(st) st.textContent = 'جارٍ فتح الكاميرا…';
+    qrScanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+    if(!qrScanActive){ stopQrScanner(); return; }
+    if(video){
+      video.srcObject = qrScanStream;
+      await video.play().catch(()=>{});
+    }
+    if(st) st.textContent = 'وجّه الكاميرا نحو باركود طلبك…';
+    const scanLoop = async () => {
+      if(!qrScanActive) return;
+      try {
+        if(video && video.readyState >= 2){
+          const codes = await detector.detect(video);
+          if(codes && codes.length){
+            for(const c of codes){
+              if(c.rawValue && handleDetectedQr(c.rawValue)) return;
+            }
+          }
+        }
+      } catch(_) {}
+      qrScanRaf = requestAnimationFrame(scanLoop);
+    };
+    qrScanRaf = requestAnimationFrame(scanLoop);
+  } catch(_) {
+    if(st) st.textContent = 'لم يتم السماح بالكاميرا. اسمح بالوصول للكاميرا أو استخدم زر «اختيار صورة باركود».';
+  }
+}
+
+function stopQrScanner(){
+  qrScanActive = false;
+  if(qrScanRaf){ try{ cancelAnimationFrame(qrScanRaf); }catch(_){} qrScanRaf = null; }
+  if(qrScanStream){
+    try{ qrScanStream.getTracks().forEach(t => t.stop()); }catch(_){}
+    qrScanStream = null;
+  }
+  const video = $('qrScanVideo');
+  if(video){ try{ video.srcObject = null; }catch(_){} }
+  const m = $('qrScanModal');
+  if(m) m.classList.remove('on');
+}
+
+async function handleQrScanFile(ev){
+  const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+  if(!file) return;
+  const st = $('qrScanStatus');
+  if(typeof BarcodeDetector !== 'function' || typeof createImageBitmap !== 'function'){
+    if(st) st.textContent = 'قراءة الصور غير مدعومة في هذا المتصفح — امسح الباركود بكاميرا الجوال أو أدخل كود المحل ورقم الطلب.';
+    if(ev.target) ev.target.value = '';
+    return;
+  }
+  try {
+    const bmp = await createImageBitmap(file);
+    const detector = new BarcodeDetector({ formats: ['qr_code'] });
+    const codes = await detector.detect(bmp);
+    if(codes && codes.length){
+      for(const c of codes){
+        if(c.rawValue && handleDetectedQr(c.rawValue)){
+          if(ev.target) ev.target.value = '';
+          return;
+        }
+      }
+    }
+    if(st) st.textContent = 'لم يتم العثور على باركود طلب جرّس في هذه الصورة.';
+  } catch(_) {
+    if(st) st.textContent = 'تعذر قراءة الصورة. جرّب صورة أوضح أو أدخل الرقم يدوياً.';
+  }
+  if(ev.target) ev.target.value = '';
+}
+
+function playIncomingCallRing(){
+  try {
+    ensureAC();
+    if(AC && AC.state === 'suspended') AC.resume();
+    if(!AC) return;
+    const now = AC.currentTime;
+    const freqs = [880, 1174.66];
+    [0, 0.35].forEach(offset => {
+      freqs.forEach((f, i) => {
+        const osc = AC.createOscillator();
+        const gain = AC.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + offset + i * 0.1);
+        gain.gain.setValueAtTime(0.0001, now + offset + i * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.25, now + offset + i * 0.1 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + i * 0.1 + 0.22);
+        osc.connect(gain);
+        gain.connect(AC.destination);
+        osc.start(now + offset + i * 0.1);
+        osc.stop(now + offset + i * 0.1 + 0.24);
+      });
+    });
+  } catch(_) {}
+}
+
+function callMerchant(){
+  if(State.role !== 'customer' || !State.customer || !State.customer.num){
+    return toast('افتح طلبك أولاً لإرسال نداء');
+  }
+  const now = Date.now();
+  const elapsed = now - lastMerchantCallAt;
+  if(elapsed < MERCHANT_CALL_COOLDOWN_MS){
+    const left = Math.ceil((MERCHANT_CALL_COOLDOWN_MS - elapsed) / 1000);
+    return toast(`انتظر ${left} ثانية قبل إعادة النداء`);
+  }
+  lastMerchantCallAt = now;
+  Transport.send({ t: 'call_merchant', num: State.customer.num, ts: now });
+  vibrate([120, 60, 120]);
+  const st = $('callMerchantStatus');
+  if(st){
+    st.style.display = 'block';
+    st.style.color = '#d97706';
+    st.textContent = '📞 تم إرسال النداء للتاجر — بانتظار الرد…';
+  }
+  toast('📞 تم نداء التاجر');
+  updateCallCooldownBtn();
+}
+
+function updateCallCooldownBtn(){
+  const btn = $('callMerchantBtn');
+  if(!btn) return;
+  if(callCooldownTimer) clearInterval(callCooldownTimer);
+  const tick = () => {
+    const left = Math.ceil((MERCHANT_CALL_COOLDOWN_MS - (Date.now() - lastMerchantCallAt)) / 1000);
+    if(left > 0){
+      btn.disabled = true;
+      btn.textContent = `📞 نداء التاجر (${left}ث)`;
+    } else {
+      btn.disabled = false;
+      btn.textContent = '📞 نداء التاجر';
+      clearInterval(callCooldownTimer);
+      callCooldownTimer = null;
+    }
+  };
+  tick();
+  callCooldownTimer = setInterval(tick, 1000);
+}
+
+function onMerchantCallAck(){
+  const st = $('callMerchantStatus');
+  if(st){
+    st.style.display = 'block';
+    st.style.color = '#059669';
+    st.textContent = '✅ استلم التاجر نداءك';
+  }
+  vibrate([100, 60, 150]);
+  toast('✅ استلم التاجر نداءك');
+}
+
+function showIncomingCall(num, note){
+  activeIncomingCallNum = num;
+  const m = $('incomingCallModal');
+  const numEl = $('incomingCallNum');
+  const noteEl = $('incomingCallNote');
+  if(numEl) numEl.textContent = '#' + num;
+  if(noteEl) noteEl.textContent = note ? `ملاحظة: ${note}` : 'العميل يطلب انتباهك من داخل التطبيق';
+  if(m) m.classList.add('on');
+  incrementIncomingCallCount();
+  if(!isIncomingCallMuted()){
+    playIncomingCallRing();
+    vibrate([400, 150, 400, 150, 500]);
+  }
+  pushN(`📞 العميل #${num} يناديك!`, note ? `ملاحظة: ${note}` : 'العميل أرسل لك نداءً من داخل التطبيق', '', 'jarres-call-' + num);
+  toast(`📞 العميل #${num} يناديك!`);
+}
+
+function closeIncomingCall(){
+  const m = $('incomingCallModal');
+  if(m) m.classList.remove('on');
+  activeIncomingCallNum = null;
+}
+
+function ackMerchantCall(){
+  const num = activeIncomingCallNum;
+  if(num != null){
+    Transport.send({ t: 'call_ack', num, ts: Date.now() });
+    toast(`✅ تم إرسال تأكيد الاستلام للعميل #${num}`);
+  }
+  closeIncomingCall();
+}
+
+function readyFromMerchantCall(){
+  const num = activeIncomingCallNum;
+  if(num != null){
+    Transport.send({ t: 'call_ack', num, ts: Date.now() });
+    markReady(num);
+  }
+  closeIncomingCall();
+}
+
+
+/* === v11.6: Push Config UI + Auto ETA + Customer Promo Banner + Daily Stats === */
+function loadPushConfig(){
+  try {
+    const raw = lsGet('jr3:pushCfg', '');
+    if(raw){
+      const cfg = JSON.parse(raw);
+      if(cfg && typeof cfg === 'object'){
+        window.JARRES_PUSH_CONFIG = {
+          subscribeUrl: String(cfg.subscribeUrl || '').trim(),
+          vapidPublicKey: String(cfg.vapidPublicKey || '').trim()
+        };
+      }
+    }
+  } catch(_) {}
+  return window.JARRES_PUSH_CONFIG || { subscribeUrl: '', vapidPublicKey: '' };
+}
+loadPushConfig();
+
+function savePushConfig(){
+  const subscribeUrl = ($('editPushUrl')?.value || '').trim();
+  const vapidPublicKey = ($('editVapidKey')?.value || '').trim();
+  window.JARRES_PUSH_CONFIG = { subscribeUrl, vapidPublicKey };
+  lsSet('jr3:pushCfg', JSON.stringify(window.JARRES_PUSH_CONFIG));
+  toast(subscribeUrl && vapidPublicKey ? '✅ تم حفظ إعدادات Web Push' : 'تم تحديث إعدادات Push (فارغة)');
+}
+
+function getStoredPromoBanner(){
+  return lsGet('jr3:promoBanner', '') || '';
+}
+
+function updatePromoBanner(){
+  const txt = ($('editPromoBanner')?.value || '').trim().slice(0, 160);
+  lsSet('jr3:promoBanner', txt);
+  Transport.send({ t: 'promo_cfg', promo: txt });
+  Transport.announce();
+  toast(txt ? '✅ تم حفظ عرض العملاء' : 'تم إزالة العرض');
+}
+
+function updateCustPromoBox(text){
+  const box = $('custPromoBox');
+  if(!box) return;
+  const clean = String(text || '').trim();
+  if(!clean || State.role !== 'customer' || State.customer.done){
+    box.style.display = 'none';
+    box.textContent = '';
+    return;
+  }
+  box.textContent = '🎁 ' + clean;
+  box.style.display = 'block';
+}
+
+function calcAutoEtaMins(){
+  const list = Array.isArray(State.history) ? State.history : [];
+  const valid = list
+    .filter(o => o && o.readyAt && o.at && o.readyAt >= o.at)
+    .slice(0, 10)
+    .map(o => (o.readyAt - o.at) / 60000);
+  if(!valid.length) return 0;
+  return Math.max(1, Math.round(valid.reduce((a, b) => a + b, 0) / valid.length));
+}
+
+function computeDailyStats(){
+  const todayKey = getDateKey(Date.now());
+  const histToday = (State.history || []).filter(o => o && getDateKey(o.doneAt || o.at) === todayKey);
+  const activeToday = (State.orders || []).filter(o => o && getDateKey(o.at) === todayKey);
+  const allToday = histToday.concat(activeToday);
+  const total = allToday.length;
+
+  const prepTimes = histToday
+    .filter(o => o.readyAt && o.at && o.readyAt >= o.at)
+    .map(o => (o.readyAt - o.at) / 60000);
+  const avgPrep = prepTimes.length
+    ? Math.max(1, Math.round(prepTimes.reduce((a, b) => a + b, 0) / prepTimes.length)) + ' د'
+    : '—';
+
+  const hours = {};
+  allToday.forEach(o => {
+    if(!o.at) return;
+    const h = new Date(o.at).getHours();
+    hours[h] = (hours[h] || 0) + 1;
+  });
+  let peakHour = '—';
+  let maxCnt = 0;
+  Object.keys(hours).forEach(hStr => {
+    if(hours[hStr] > maxCnt){
+      maxCnt = hours[hStr];
+      const h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'م' : 'ص';
+      const h12 = h % 12 || 12;
+      peakHour = `${h12}:00 ${ampm}`;
+    }
+  });
+
+  const rated = histToday.filter(o => typeof o.rating === 'number' || (typeof o.rating === 'string' && /^[1-5]/.test(o.rating)));
+  const ratingVals = rated.map(o => parseFloat(String(o.rating).match(/[1-5]/)?.[0] || '0')).filter(v => v > 0);
+  const ratingText = ratingVals.length
+    ? `${(ratingVals.reduce((a, b) => a + b, 0) / ratingVals.length).toFixed(1)} ⭐`
+    : '—';
+
+  return {
+    total,
+    done: histToday.length,
+    active: activeToday.length,
+    avgPrep,
+    peakHour,
+    peakCount: maxCnt,
+    ratingText,
+    ratingCount: ratingVals.length
+  };
+}
+
+function openDailyStats(){
+  const s = computeDailyStats();
+  if($('dsTotalOrders')) $('dsTotalOrders').textContent = String(s.total);
+  if($('dsAvgPrep')) $('dsAvgPrep').textContent = s.avgPrep;
+  if($('dsPeakHour')) $('dsPeakHour').textContent = s.peakHour;
+  if($('dsRating')) $('dsRating').textContent = s.ratingText;
+  if($('dsSubInfo')){
+    $('dsSubInfo').textContent = `مكتملة: ${s.done} · نشطة: ${s.active}${s.ratingCount ? ` · عدد التقييمات: ${s.ratingCount}` : ''}`;
+  }
+  const m = $('dailyStatsModal');
+  if(m) m.classList.add('on');
+}
+
+function closeDailyStats(){
+  const m = $('dailyStatsModal');
+  if(m) m.classList.remove('on');
+}
+
+
+/* === v11.7: Escalating Ready Alert + Call Mute/Counter + WhatsApp Share + OLED Idle Dim === */
+let incomingCallCount = 0;
+let readyEscalateTimer = null;
+let oledIdleTimer = null;
+const READY_ESCALATE_MS = 120000;
+const OLED_IDLE_MS = 30000;
+
+function isIncomingCallMuted(){
+  return lsGet('jr3:callMuted', '') === '1';
+}
+
+function updateIncomingCallMuteBtn(){
+  const btn = $('callMuteBtn');
+  if(!btn) return;
+  const muted = isIncomingCallMuted();
+  btn.textContent = `${muted ? '🔕' : '🔔'} نداءات (${incomingCallCount})`;
+  btn.title = muted ? 'رنين النداءات مكتوم — اضغط لإعادة التشغيل' : 'كتم رنين نداء العملاء مؤقتاً';
+}
+
+function toggleIncomingCallMute(){
+  const next = !isIncomingCallMuted();
+  lsSet('jr3:callMuted', next ? '1' : '');
+  updateIncomingCallMuteBtn();
+  toast(next ? '🔕 تم كتم رنين نداء العملاء (يبقى التنبيه البصري)' : '🔔 تم إعادة تشغيل رنين نداء العملاء');
+}
+
+function incrementIncomingCallCount(){
+  incomingCallCount += 1;
+  updateIncomingCallMuteBtn();
+}
+
+function shareOrderWhatsApp(num){
+  if(!State.storeId) return toast('افتح لوحة المحل أولاً');
+  const url = `${baseAppUrl()}#c/${State.storeId}/${num}?store=${encodeURIComponent(State.storeName || 'المحل')}`;
+  const msg = `مرحباً! رقم طلبك لدى ${State.storeName || 'المحل'} هو #${num}.\nتابع حالة طلبك مباشرة من هنا:\n${url}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  try {
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  } catch(_) {
+    copyText(url, 'تم نسخ رابط الطلب');
+  }
+}
+
+function clearEscalatedReadyAlert(){
+  if(readyEscalateTimer){
+    clearTimeout(readyEscalateTimer);
+    readyEscalateTimer = null;
+  }
+}
+
+function scheduleEscalatedReadyAlert(){
+  clearEscalatedReadyAlert();
+  readyEscalateTimer = setTimeout(() => {
+    if(State.role !== 'customer' || !State.customer.ready || State.customer.done) return;
+    const st = $('cstat');
+    if(st){
+      st.textContent = '⚠️ طلبك جاهز منذ دقيقتين — تفضّل بالاستلام من الكاونتر';
+      st.style.color = '#dc2626';
+    }
+    const ov = $('ov');
+    if(ov) ov.style.background = 'linear-gradient(135deg,#dc2626,#991b1b)';
+    vibrate([500, 150, 500, 150, 700]);
+    if(!State.customer.muted){
+      try { if(AC && AC.state === 'suspended') AC.resume(); } catch(_) {}
+      playCustomerAlert();
+    }
+    pushN(`⚠️ تذكير: طلبك #${State.customer.num} جاهز منذ دقيقتين`, 'تفضّل بالاستلام من الكاونتر الآن', myOrderLink(), 'jarres-escalate-' + State.customer.num);
+  }, READY_ESCALATE_MS);
+}
+
+function wakeOledDim(){
+  try { document.body.classList.remove('oled-dim'); } catch(_) {}
+  if(oledIdleTimer){
+    clearTimeout(oledIdleTimer);
+    oledIdleTimer = null;
+  }
+  if(State.role === 'customer' && !State.customer.ready && !State.customer.done){
+    oledIdleTimer = setTimeout(() => {
+      if(State.role === 'customer' && !State.customer.ready && !State.customer.done){
+        try { document.body.classList.add('oled-dim'); } catch(_) {}
+      }
+    }, OLED_IDLE_MS);
+  }
+}
+
+try {
+  ['touchstart', 'pointerdown', 'keydown'].forEach(ev => {
+    document.addEventListener(ev, () => {
+      if(State.role === 'customer') wakeOledDim();
+    }, { passive: true });
+  });
+} catch(_) {}
+
+
+/* === v11.8: AR/EN Language Toggle + 58mm/80mm Thermal Receipt + Daily CSV Export === */
+function getAppLang(){
+  return lsGet('jr3:lang', 'ar') === 'en' ? 'en' : 'ar';
+}
+
+function applyAppLang(lang){
+  const isEn = lang === 'en';
+  try {
+    document.documentElement.lang = isEn ? 'en' : 'ar';
+    document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+  } catch(_) {}
+  const btn = $('langToggleBtn');
+  if(btn) btn.textContent = isEn ? 'ع' : 'EN';
+  const ibar = $('ibar');
+  if(ibar) ibar.textContent = isEn ? '📲 Install App' : '📲 تثبيت التطبيق';
+  const callBtn = $('callMerchantBtn');
+  if(callBtn && !callBtn.disabled) callBtn.textContent = isEn ? '📞 Ring Merchant' : '📞 نداء التاجر';
+  const lkTitle = $('custLookupModal') ? $('custLookupModal').querySelector('h3') : null;
+  if(lkTitle) lkTitle.textContent = isEn ? '🔔 Track My Order' : '🔔 متابعة طلبي';
+  const statEl = $('cstat');
+  if(statEl && State.role === 'customer' && !State.customer.ready && !State.customer.done){
+    statEl.textContent = isEn ? '⏳ Preparing your order…' : '⏳ جاري تحضير طلبك…';
+  }
+}
+
+function toggleAppLang(){
+  const next = getAppLang() === 'ar' ? 'en' : 'ar';
+  lsSet('jr3:lang', next);
+  applyAppLang(next);
+  toast(next === 'en' ? 'Language switched to English' : 'تم التحويل إلى العربية');
+}
+
+function getThermalWidth(){
+  return lsGet('jr3:thermalWidth', '80') === '58' ? 58 : 80;
+}
+
+function updateThermalWidthBtns(){
+  const w = getThermalWidth();
+  const b58 = $('tw58Btn');
+  const b80 = $('tw80Btn');
+  if(b58) b58.style.borderColor = w === 58 ? '#f97316' : '';
+  if(b80) b80.style.borderColor = w === 80 ? '#f97316' : '';
+}
+
+function setThermalWidth(mm){
+  const w = mm === 58 ? 58 : 80;
+  lsSet('jr3:thermalWidth', String(w));
+  updateThermalWidthBtns();
+  toast(`✅ تم ضبط عرض الطباعة الحرارية على ${w}mm`);
+}
+
+function buildThermalTicketHtml(ord, widthMm){
+  const w = widthMm === 58 ? 58 : 80;
+  const qrSize = w === 58 ? 170 : 220;
+  const url = `${baseAppUrl()}#c/${State.storeId}/${ord.num}?store=${encodeURIComponent(State.storeName || 'المحل')}`;
+  const imgEl = $('qi' + ord.num);
+  const qrSrc = imgEl && imgEl.src ? imgEl.src : `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(url)}`;
+  return `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>طلب #${ord.num}</title><style>@page{size:${w}mm auto;margin:2mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;width:${w - 4}mm;margin:0 auto;text-align:center;color:#000;background:#fff;padding:4px}.store{font-size:${w === 58 ? 15 : 18}px;font-weight:900;margin-bottom:4px}.num{font-size:${w === 58 ? 42 : 54}px;font-weight:900;line-height:1.1;margin:4px 0}.note{font-size:12px;font-weight:700;margin-bottom:4px}.meta{font-size:11px;margin-bottom:6px}.qr{width:${qrSize}px;height:${qrSize}px;max-width:100%;margin:4px auto;display:block}.hint{font-size:10px;margin-top:6px;line-height:1.4}</style></head><body><div class="store">🔔 ${esc(State.storeName || 'جرّس')}</div><div class="num">#${ord.num}</div>${ord.note ? `<div class="note">${esc(ord.note)}</div>` : ''}<div class="meta">${fmtDate(ord.at || Date.now())}</div><img class="qr" src="${qrSrc}" alt="QR #${ord.num}"><div class="hint">امسح الباركود لمتابعة طلبك والتنبيه عند الجاهزية</div><script>window.onload=function(){window.print();setTimeout(function(){window.close()},400)}</script></body></html>`;
+}
+
+function printThermalOrderTicket(num){
+  const ord = (State.orders || []).find(o => o.num === num) || (State.history || []).find(o => o.num === num);
+  if(!ord) return toast('الطلب غير موجود');
+  const html = buildThermalTicketHtml(ord, getThermalWidth());
+  const w = window.open('', '_blank', 'width=420,height=640');
+  if(!w) return toast('اسمح بالنوافذ المنبثقة للطباعة');
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+}
+
+function buildDailyCsvContent(){
+  const todayKey = getDateKey(Date.now());
+  const rows = [
+    ['رقم الطلب', 'الملاحظة', 'الحالة', 'وقت الإنشاء', 'وقت الجاهزية', 'وقت التسليم', 'مدة التحضير (دقيقة)', 'التقييم']
+  ];
+  const all = (State.history || []).filter(o => o && getDateKey(o.doneAt || o.at) === todayKey)
+    .concat((State.orders || []).filter(o => o && getDateKey(o.at) === todayKey));
+  const csvEsc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+  all.forEach(o => {
+    const statusAr = o.doneAt ? 'مسلّم' : (o.status === 'ready' ? 'جاهز' : 'قيد التحضير');
+    const prepMins = (o.readyAt && o.at && o.readyAt >= o.at) ? Math.max(1, Math.round((o.readyAt - o.at) / 60000)) : '';
+    rows.push([
+      o.num,
+      o.note || '',
+      statusAr,
+      o.at ? fmtDate(o.at) : '',
+      o.readyAt ? fmtDate(o.readyAt) : '',
+      o.doneAt ? fmtDate(o.doneAt) : '',
+      prepMins,
+      o.rating || ''
+    ]);
+  });
+  return '\uFEFF' + rows.map(r => r.map(csvEsc).join(',')).join('\r\n');
+}
+
+function exportDailyCsv(){
+  try {
+    const csv = buildDailyCsvContent();
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `jarres-daily-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('✅ تم تصدير تقرير CSV اليوم');
+  } catch(_) {
+    toast('تعذر تصدير CSV');
+  }
+}
+
+applyAppLang(getAppLang());
+updateThermalWidthBtns();
