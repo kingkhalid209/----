@@ -43,18 +43,12 @@ window.jarresSyncManifest=function(){
         if(location.href!==want)history.replaceState(null,'',want);
       }catch(_){}
       if(titleMeta)titleMeta.setAttribute('content','طلب #'+num);
-      if(link){
-        if(isIos)link.removeAttribute('href');
-        else if(link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
-      }
+      if(link&&link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
       return;
     }
     if(isTv){
       if(titleMeta)titleMeta.setAttribute('content','شاشة العرض');
-      if(link){
-        if(isIos)link.removeAttribute('href');
-        else if(link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
-      }
+      if(link&&link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
       return;
     }
     if(titleMeta)titleMeta.setAttribute('content','جرّس');
@@ -1008,7 +1002,7 @@ const Transport={
           }catch(_){
           }
         }this._onConn();
-        if(typeof OfflineQueue!=='undefined'&&State.role==='merchant'){setTimeout(()=>OfflineQueue.flush(),400)}
+        if(typeof OfflineQueue!=='undefined'&&(State.role==='merchant'||State.role==='customer')){setTimeout(()=>OfflineQueue.flush(),400)}
       });
       c.on('close',()=>{
         e.ok=false;this._upd()
@@ -1074,7 +1068,7 @@ const Transport={
   },send(m){
     if(!State.storeId)return;
     const en={
-      ...m,sid:State.storeId,mid:uuid(),ts:Date.now(),node:merchantNodeId
+      ...m,sid:State.storeId,mid:uuid(),ts:Date.now(),node:merchantNodeId,by:State.role||''
     };
     const json=JSON.stringify(en);
     if(this.bc){
@@ -1092,7 +1086,7 @@ const Transport={
         }
       }
     });
-    if(!sentMqtt&&!m._fromQueue&&typeof OfflineQueue!=='undefined'&&State.role==='merchant'){
+    if(!sentMqtt&&!m._fromQueue&&typeof OfflineQueue!=='undefined'&&(State.role==='merchant'||(State.role==='customer'&&(m.t==='done'||m.t==='rate'||m.t==='cust_msg')))){
       OfflineQueue.push(m);
     }
   },announce(){
@@ -1649,6 +1643,25 @@ function enterTV(h){
   document.body.classList.remove('cust');
 
   applyTvTheme();
+  try{
+    const localRaw=localStorage.getItem('jr3:'+State.storeId);
+    if(localRaw){
+      const ld=JSON.parse(localRaw);
+      if(ld&&Array.isArray(ld.orders)){
+        State.tv.waiting=ld.orders.filter(o=>o.status==='wait').map(o=>o.num);
+        State.tv.ready=ld.orders.filter(o=>o.status==='ready').map(o=>o.num);
+        State.tv.current=State.tv.ready[0]||null;
+        State.tv.ticker=ld.tvTicker||'';
+        const lnotes={};ld.orders.forEach(o=>{if(o.note)lnotes[o.num]=o.note});
+        State.tv.notes=lnotes;
+      }
+    }
+    const sRaw=localStorage.getItem('jr3:store');
+    if(sRaw){
+      const so=JSON.parse(sRaw);
+      if(so&&so.id===State.storeId&&so.name){State.storeName=so.name;$('tvstore').textContent=so.name;}
+    }
+  }catch(_){}
   Transport.subscribe();
   Transport.send({
     t:'tvhi'
@@ -1964,12 +1977,12 @@ function cardHTML(o){const cls=o.status==='ready'?'ready':(o.connected?'conn':''
   },'نراجعك عند الكاشير')">نراجعك عند الكاشير</button></div></div>`}
 function createOrder(fromTab){const raw=fromTab?$('nextnum').value:$('quickNum').value;const parsed=parseInt(raw,10);const n=(parsed>0)?parsed:(State.seq+1);if(State.orders.find(o=>o.num===n)){toast('الرقم مستخدم');return false}const note=(fromTab?$('newNote').value:$('quickNote').value).trim();State.seq=Math.max(State.seq,n);const ord={num:n,note,status:'wait',connected:false,msg:'',qrOpen:true,at:Date.now()};State.orders.unshift(ord);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;if(fromTab)$('newNote').value='';else $('quickNote').value='';Persist.save();Transport.send({t:'new',num:n,note,order:ord});renderOrders();toast(`تم إنشاء الطلب #${n} ✅`);return true}
 function createQuickOrder(){createOrder(false)}
-function markReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='wait')return;o.status='ready';o.readyAt=Date.now();Persist.save();Transport.send({t:'ready',num});setTimeout(()=>Transport.send({t:'ready',num}),300);renderOrders();toast(`✅ تم تنبيه العميل #${num}`)}
+function markReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='wait')return;o.status='ready';o.readyAt=Date.now();Persist.save();Transport.send({t:'ready',num});setTimeout(()=>Transport.send({t:'ready',num}),300);sendWebPush(num,`🔔 ${State.storeName||'جرّس'} — طلب #${num} جاهز!`,`طلبك رقم ${num}${o.note?' ('+o.note+')':''} جاهز للاستلام الآن`);renderOrders();toast(`✅ تم تنبيه العميل #${num}`)}
 function undoReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;o.status='wait';delete o.readyAt;Persist.save();Transport.send({t:'unready',num});Transport.announce();renderOrders();toast(`↩️ تم إرجاع الطلب #${num} للتحضير`)}
-function remindOrder(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;Transport.send({t:'remind',num});setTimeout(()=>Transport.send({t:'remind',num}),300);toast(`🔔 تم نداء العميل #${num}`)}
+function remindOrder(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;Transport.send({t:'remind',num});setTimeout(()=>Transport.send({t:'remind',num}),300);sendWebPush(num,`🔔 تذكير — طلب #${num} جاهز!`,`طلبك رقم ${num} بانتظار استلامك الآن`);toast(`🔔 تم نداء العميل #${num}`)}
 function cancelOrder(num){const o=State.orders.find(x=>x.num===num);if(!o)return;askConfirm(`⚠️ سيتم إلغاء الطلب #${num} نهائياً بدون تسجيله في السجل.\nهل أنت متأكد؟`,()=>{State.orders=State.orders.filter(x=>x!==o);Persist.save();Transport.send({t:'cancel',num});setTimeout(()=>Transport.send({t:'cancel',num}),300);renderOrders();toast(`✖ تم إلغاء الطلب #${num}`)})}
 function quickMsg(num,text){const el=$('mi'+num);if(el)el.value=text;sendMsg(num)}
-function sendMsg(num){const v=$('mi'+num).value.trim();if(!v)return;const o=State.orders.find(x=>x.num===num);if(!o)return;o.msg=v;Persist.save();Transport.send({t:'msg',num,text:v});toast('تم إرسال الرسالة 💬')}
+function sendMsg(num){const inp=$('mi'+num);if(!inp)return;const v=inp.value.trim();if(!v)return;const o=State.orders.find(x=>x.num===num);if(!o)return;o.msg=v;inp.value='';Persist.save();Transport.send({t:'msg',num,text:v});toast('تم إرسال الرسالة 💬')}
 function completeOrder(num,via,notify=true){const o=State.orders.find(x=>x.num===num);if(!o||o.status==='done')return;o.status='done';o.doneAt=Date.now();o.via=via;State.history.unshift(o);State.orders=State.orders.filter(x=>x!==o);Persist.save();if(notify){Transport.send({t:'done',num});setTimeout(()=>Transport.send({t:'done',num}),300)}renderOrders();renderHist();toast(`انتهى الطلب #${num}`)}
 function renderHist(){renderDailySummary();if(!State.history.length){$('hist').innerHTML='<div class="empty"><div class="big">📜</div>لا سجل بعد</div>';return}const g={};State.history.forEach(o=>{const k=getDateKey(o.doneAt||o.at);(g[k]=g[k]||[]).push(o)});const keys=sortGroupKeys(Object.keys(g));$('hist').innerHTML=keys.map(k=>{const info=getGroupTitle(k);const items=g[k];return`<div class="hist-group"><div class="hist-group-title ${
       info.cls
@@ -1977,7 +1990,7 @@ function renderHist(){renderDailySummary();if(!State.history.length){$('hist').i
       o.num
     })">↩️ استرجاع</button><div class="hi-time">⏰ ${fmtTime(o.doneAt||o.at)} · أُنشئ ${fmtTime(o.at)}${o.readyAt?' · جَهَز '+fmtTime(o.readyAt):''}</div></div><div class="hi-right"><span class="hi-via">${esc(o.via||'—')}</span></div></div>`).join('')}</div>`}).join('')}
 function toggleQR(num){const o=State.orders.find(x=>x.num===num);if(!o)return;o.qrOpen=!o.qrOpen;Persist.save();renderOrders()}
-function drawQR(num){const u=`${baseAppUrl()}#c/${State.storeId}/${num}?store=${encodeURIComponent(State.storeName)}`;if($('qu'+num))$('qu'+num).textContent=u;const img=$('qi'+num);if(!img)return;if(qrCache[u]){img.src=qrCache[u];return}if(typeof QRCode!=='undefined'&&QRCode.toDataURL){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)}}
+function drawQR(num){const u=`${baseAppUrl()}#c/${State.storeId}/${num}?store=${encodeURIComponent(State.storeName)}`;if($('qu'+num)){try{$('qu'+num).textContent=decodeURI(u)}catch(_){$('qu'+num).textContent=u}}const img=$('qi'+num);if(!img)return;if(qrCache[u]){img.src=qrCache[u];return}if(typeof QRCode!=='undefined'&&QRCode.toDataURL){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)}}
 function dlBlobOrUrl(src,fname){try{const a=document.createElement('a');a.download=fname;a.href=src;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('✅ تم حفظ الباركود')}catch(_){window.open(src,'_blank')}}
 function dlQR(num){const img=$('qi'+num);if(!img||!img.src)return toast('الباركود غير جاهز');dlBlobOrUrl(img.src,`order-${num}.png`)}
 function printHtmlDoc(docHtml,msg){
@@ -2072,7 +2085,7 @@ Transport.onMessage(msg=>{
       if(msg.t==='tv_cfg'){State.tvTicker=msg.ticker||'';Persist.save()}
     }
     if(msg.t==='cust_msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>x.num===msg.num);if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0});if(firstConn)playMerchantAlert(false)}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via})}}
-    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o)completeOrder(msg.num,'العميل',false);playMerchantAlert(false)}
+    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&msg.by==='customer'){const o=State.orders.find(x=>x.num===msg.num);if(o)completeOrder(msg.num,'العميل',false);playMerchantAlert(false)}
     if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);if(h){h.rating=msg.rating;Persist.save();renderHist();toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
     if(msg.t==='tvhi')Transport.announce();
   }
@@ -2090,9 +2103,9 @@ Transport.onMessage(msg=>{
   }
   if(State.role==='tv'){
     if(msg.t==='new'){if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(!State.tv.notes)State.tv.notes={};if(msg.note)State.tv.notes[msg.num]=msg.note;renderTV()}
-    if(msg.t==='ready'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;flashTV();playTvAlert();speakReady(msg.num);renderTV()}
+    if(msg.t==='ready'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;tvPulseNum=msg.num;tvPulseUntil=Date.now()+7000;flashTV();playTvAlert();speakReady(msg.num);renderTV();setTimeout(()=>{if(Date.now()>=tvPulseUntil){tvPulseNum=null;renderTV()}},7100)}
     if(msg.t==='unready'){State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(State.tv.current===msg.num)State.tv.current=State.tv.ready[0]||null;renderTV()}
-    if(msg.t==='remind'){State.tv.current=msg.num;tvPulseNum=msg.num;tvPulseUntil=Date.now()+7000;flashTV();playTvAlert();speakReady(msg.num);renderTV();setTimeout(()=>{if(Date.now()>=tvPulseUntil){tvPulseNum=null;renderTV()}},7100)}if(msg.t==='restore'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;renderTV()}
+    if(msg.t==='remind'){State.tv.current=msg.num;tvPulseNum=msg.num;tvPulseUntil=Date.now()+7000;flashTV();playTvAlert();speakReady(msg.num);renderTV();setTimeout(()=>{if(Date.now()>=tvPulseUntil){tvPulseNum=null;renderTV()}},7100)}if(msg.t==='restore'){if(msg.order&&msg.order.status==='wait'){State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(State.tv.current===msg.num)State.tv.current=State.tv.ready[0]||null;}else{State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;}renderTV()}
     if(msg.t==='cancel'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);if(State.tv.current===msg.num)State.tv.current=State.tv.ready[0]||null;renderTV()}
     if(msg.t==='done'){State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);State.tv.current=State.tv.ready[0]||null;renderTV()}
     if(msg.t==='reset'){State.tv={waiting:[],ready:[],current:null,ticker:State.tv.ticker,notes:{}};renderTV()}
@@ -2101,22 +2114,22 @@ Transport.onMessage(msg=>{
     if(msg.t==='sync'){State.tv.waiting=msg.waiting||[];State.tv.ready=(msg.readyNums&&msg.readyNums.length)?msg.readyNums.slice():(msg.readyNum?[msg.readyNum]:[]);State.tv.current=msg.readyNum||State.tv.ready[0]||null;if(msg.notes)State.tv.notes={...msg.notes};if(msg.storeName){State.storeName=msg.storeName;$('tvstore').textContent=msg.storeName}if(msg.ticker!==undefined)State.tv.ticker=msg.ticker;renderTV()}
   }
 });
-function openSettings(){$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';$('modalCode').textContent=State.storeId||'—';updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
+function openSettings(){$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';$('modalCode').textContent=State.storeId||'—';if($('branchNameInp'))$('branchNameInp').value=lsGet('jr3:branchName','');if($('ownerPinInp')){$('ownerPinInp').value='';$('ownerPinInp').placeholder=lsGet('jr3:ownerPin','')?'رمز مفعّل (اتركه فارغاً للإبقاء)':'أدخل رمز المالك (اختياري)'}updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
 function closeSettings(){$('settingsModal').classList.remove('on')}
 function updateStoreName(){const n=$('editName').value.trim();if(!n)return toast('أدخل اسماً');State.storeName=n;qrCache={};lsSet('jr3:store',JSON.stringify({id:State.storeId,name:n}));updateMerchantHeader();renderOrders();closeSettings();Transport.announce();toast('تم التحديث ✅')}
 function updateTvTicker(){State.tvTicker=$('editTvTicker').value.trim();Persist.save();Transport.send({t:'tv_cfg',ticker:State.tvTicker});Transport.announce();toast('✅ تم تحديث شريط التلفزيون')}
 function copyCode(){copyText(State.storeId,'تم النسخ 📋')}
 function copyTvLink(){const u=`${baseAppUrl()}#tv/${State.storeId}?store=${encodeURIComponent(State.storeName)}`;copyText(u,'تم نسخ رابط الشاشة 📺')}
-function regenerateCode(){askConfirm('⚠️ سيتم تغيير كود المحل.\nهل أنت متأكد؟',()=>{const old=State.storeId;Transport.send({t:'reset'});Persist.clear(old);State.storeId=generateStoreId();qrCache={};lsSet('jr3:store',JSON.stringify({id:State.storeId,name:State.storeName}));State.orders=[];State.history=[];State.seq=0;Persist.save();Transport.unsubscribe(old);Transport.subscribe();$('codeTxt').textContent=State.storeId;$('modalCode').textContent=State.storeId;$('nextnum').value=1;renderOrders();renderHist();toast('تم توليد كود جديد ✅')})}
-function exportData(){try{const data={storeId:State.storeId,storeName:State.storeName,tvTicker:State.tvTicker,orders:State.orders,history:State.history,seq:State.seq,exportedAt:Date.now()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`jarres-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('✅ تم التصدير')}catch(e){toast('فشل التصدير')}}
-function importData(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.orders||!Array.isArray(d.orders))throw new Error('bad');askConfirm('⚠️ سيتم استبدال كل البيانات.\nهل أنت متأكد؟',()=>{State.orders=d.orders;State.history=d.history||[];State.seq=d.seq||0;if(d.tvTicker!==undefined)State.tvTicker=d.tvTicker;if(d.storeName){State.storeName=d.storeName;lsSet('jr3:store',JSON.stringify({id:State.storeId,name:State.storeName}));updateMerchantHeader()}Persist.save();Transport.announce();renderOrders();renderHist();$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;closeSettings();toast('✅ تم الاستيراد')})}catch(err){toast('ملف غير صالح')}};r.readAsText(file);e.target.value=''}
+function regenerateCode(){if(!checkOwnerPin('توليد كود جديد'))return;askConfirm('⚠️ سيتم تغيير كود المحل.\nهل أنت متأكد؟',()=>{const old=State.storeId;Transport.send({t:'reset'});Persist.clear(old);State.storeId=generateStoreId();qrCache={};lsSet('jr3:store',JSON.stringify({id:State.storeId,name:State.storeName}));State.orders=[];State.history=[];State.seq=0;Persist.save();Transport.unsubscribe(old);Transport.subscribe();$('codeTxt').textContent=State.storeId;$('modalCode').textContent=State.storeId;$('nextnum').value=1;renderOrders();renderHist();toast('تم توليد كود جديد ✅')})}
+function exportData(){if(!checkOwnerPin('تصدير البيانات'))return;try{const data={storeId:State.storeId,storeName:State.storeName,tvTicker:State.tvTicker,orders:State.orders,history:State.history,seq:State.seq,exportedAt:Date.now()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`jarres-backup-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('✅ تم التصدير')}catch(e){toast('فشل التصدير')}}
+function importData(e){if(!checkOwnerPin('استيراد البيانات'))return;const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!d.orders||!Array.isArray(d.orders))throw new Error('bad');askConfirm('⚠️ سيتم استبدال كل البيانات.\nهل أنت متأكد؟',()=>{State.orders=d.orders;State.history=d.history||[];State.seq=d.seq||0;if(d.tvTicker!==undefined)State.tvTicker=d.tvTicker;if(d.storeName){State.storeName=d.storeName;lsSet('jr3:store',JSON.stringify({id:State.storeId,name:State.storeName}));updateMerchantHeader()}Persist.save();Transport.announce();renderOrders();renderHist();$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;closeSettings();toast('✅ تم الاستيراد')})}catch(err){toast('ملف غير صالح')}};r.readAsText(file);e.target.value=''}
 let confirmCb=null;
 function askConfirm(t,cb){$('confirmText').textContent=t;confirmCb=cb;$('confirmModal').classList.add('on')}
 function closeConfirm(){$('confirmModal').classList.remove('on');confirmCb=null}
 $('confirmYesBtn').onclick=()=>{const cb=confirmCb;closeConfirm();if(cb)cb()};
 function restartApp(){askConfirm('سيتم إعادة تحميل الصفحة',()=>{Persist.save();closeSettings();setTimeout(()=>location.reload(),300)})}
-function dailyReset(){askConfirm('⚠️ سيتم:\n• مسح كل الطلبات النشطة\n• مسح السجل\n• إعادة العداد للرقم 1\n\nهل أنت متأكد؟',()=>{State.orders=[];State.history=[];State.seq=0;$('nextnum').value=1;if($('quickNum'))$('quickNum').value=1;Persist.clear(State.storeId);Persist.save();Transport.send({t:'reset'});renderOrders();renderHist();closeSettings();toast('✅ يوم جديد من #1')})}
-function logoutStore(){askConfirm('⚠️ مسح نهائي لكل البيانات.\nهل أنت متأكد؟',()=>{Transport.send({t:'reset'});Persist.clear(State.storeId);lsDel('jr3:store');lsDel('jr3:guide_seen');State.orders=[];State.history=[];State.seq=0;State.storeId=null;State.storeName='';State.tvTicker='';updateMerchantHeader();closeSettings();$('m-setup').style.display='block';$('m-dash').style.display='none';goHome();toast('تم الخروج')})}
+function dailyReset(){if(!checkOwnerPin('جرد وبدء يوم جديد'))return;askConfirm('⚠️ سيتم:\n• مسح كل الطلبات النشطة\n• مسح السجل\n• إعادة العداد للرقم 1\n\nهل أنت متأكد؟',()=>{State.orders=[];State.history=[];State.seq=0;$('nextnum').value=1;if($('quickNum'))$('quickNum').value=1;Persist.clear(State.storeId);Persist.save();Transport.send({t:'reset'});renderOrders();renderHist();closeSettings();toast('✅ يوم جديد من #1')})}
+function logoutStore(){if(!checkOwnerPin('الخروج وحذف البيانات'))return;askConfirm('⚠️ مسح نهائي لكل البيانات.\nهل أنت متأكد؟',()=>{Transport.send({t:'reset'});Persist.clear(State.storeId);lsDel('jr3:store');lsDel('jr3:guide_seen');State.orders=[];State.history=[];State.seq=0;State.storeId=null;State.storeName='';State.tvTicker='';updateMerchantHeader();closeSettings();$('m-setup').style.display='block';$('m-dash').style.display='none';goHome();toast('تم الخروج')})}
 const guideSteps=[{icon:'🎉',title:'أهلاً في جرّس',text:'دليل سريع من 10 خطوات. تقدر تتخطاه و تفتحه لاحقا من زر ❓ دليل'},{icon:'➕',title:'طلب سريع + ملاحظات',text:'أنشئ طلباً بضغطة واحدة من شريط «طلب سريع»، وأضف ملاحظة اختيارية (مثل: طاولة 3 أو سيارة).'},{icon:'🔍',title:'البحث السريع',text:'اكتب رقم الطلب أو الملاحظة أو الرسالة، و تظهر النتائج فورا مع زر «✅ جاهز» مباشر.'},{icon:'📱',title:'دور العميل',text:'العميل يمسح الباركود → يفعّل التنبيه → يختار نغمته → يتابع وقت الانتظار حتى يجهز طلبه.'},{icon:'⏱️',title:'إدارة الطلبات للتاجر',text:'يظهر مؤقت الدقائق ومتوسط التحضير، وزر «↩️» للتراجع إذا ضغطت جاهز بالخطأ، وطباعة حرارية للكاشير.'},{icon:'🔊',title:'الأصوات و التنبيهات',text:'لكل جهة صوت خاص، والعميل يختار بين 3 نغمات مع حماية الخلفية للأندرويد والآيفون.'},{icon:'📲',title:'التثبيت على جهازك',text:'ثبّت التطبيق على شاشة جهازك للوصول السريع وإشعارات النظام.'},{icon:'📺',title:'شاشة التلفزيون',text:'تعرض عدة طلبات جاهزة بشكل بارز، مع شريط أخبار متحرك، ووضع داكن أو فاتح، ونطق عربي.'},{icon:'📜',title:'السجل والتقييمات',text:'السجل يجمع الطلبات بالتاريخ مع تقييمات العملاء بعد الاستلام.'},{icon:'💡',title:'مزامنة الأجهزة',text:'يمكن فتح لوحة التاجر على أكثر من جهاز (كاشير + مطبخ) بنفس الكود وستتزامن الطلبات تلقائياً.'}];
 let guideStep=0;
 function renderGuide(){const s=guideSteps[guideStep];$('guideContent').innerHTML=`<div class="icon">${s.icon}</div><h4>${s.title}</h4><p>${s.text.replace(/\n/g,'<br>')}</p>`;let d='';for(let i=0;i<guideSteps.length;i++)d+=`<div class="d${
@@ -2126,7 +2139,7 @@ function showGuide(){guideStep=0;renderGuide();$('guideModal').classList.add('on
 function closeGuide(){$('guideModal').classList.remove('on')}
 function guideNext(){if(guideStep<guideSteps.length-1){guideStep++;renderGuide()}else closeGuide()}
 function guidePrev(){if(guideStep>0){guideStep--;renderGuide()}}
-const INSTALL_GUIDE={android:'<b>🤖 أندرويد (جوال / تابلت):</b><br><br><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية:</b><br>1. افتح الرابط في Chrome.<br>2. قائمة ⋮ → «إضافة إلى الشاشة الرئيسية».<br>3. أيقونة 🔔 تفتح بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — تثبيت كامل:</b><br>1. اضغط «📲 تثبيت التطبيق» فوق يسار أو ⋮ → تثبيت.<br>2. وافق.<br>3. تطبيق مستقل + إشعارات نظام أثناء فتح الصفحة أو بالخلفية حسب إعدادات الجهاز.<br><br><b>💡 للإشعارات:</b> فعّل التنبيه، و عطّل تحسين البطارية لهذا الموقع إذا تقدر، و لا تقفل التطبيق من الخلفية إذا تبي جرس فوري.',apple:'<b>🍎 آيفون / آيباد (Safari):</b><div class="ios-visual-steps"><div class="ios-vstep"><div class="ico">⬆️</div>1. مشاركة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico">➕</div>2. إضافة للشاشة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico bell">🔔</div>3. افتح جرس</div></div><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية (= تثبيت):</b><br>1. افتح في Safari.<br>2. مشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → إضافة.<br>3. أيقونة 🔔 بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — داخل Safari بدون تثبيت:</b><br>اترك التبويب مفتوحا؛ يعمل الجرس داخل الصفحة، لكن الإشعارات محدودة.<br><br><b>💡:</b> بعد الإضافة افتح من الأيقونة و فعّل التنبيه. إشعارات النظام من أيقونة التطبيق تحتاج iOS 16.4 أو أحدث.',tablet:'<b>📟 تابلت أندرويد / آيباد:</b><br><br><b>🟠 إضافة للشاشة الرئيسية:</b><br>• أندرويد: Chrome → ⋮ → إضافة للشاشة الرئيسية.<br>• آيباد: Safari → ⬆️ → إضافة للشاشة الرئيسية.<br><br><b>🟢 تثبيت كامل:</b><br>• أندرويد: زر التثبيت أو ⋮ → تثبيت.<br>• آيباد: الإضافة = التثبيت.<br><br><b>📐:</b> الواجهة تتكيف تلقائيا (عمودي/أفقي).',pc:'<b>💻 كمبيوتر (Windows / Mac):</b><br><br><b>🟠 إنشاء اختصار:</b><br>1. Chrome/Edge → ⋮ → أدوات إضافية → إنشاء اختصار.<br>2. علّم «فتح كنافذة».<br><br><b>🟢 تثبيت كامل:</b><br>أيقونة ⊕ بشريط العنوان أو زر التثبيت → وافق.<br><br><b>📐:</b> يتكيف مع أي دقة شاشة.',tv:'<b>📺 تلفزيون / شاشة عرض:</b><br><br><b>🟠 حفظ بالمفضلة:</b><br>1. افتح متصفح التلفزيون → الصق رابط الشاشة (⚙️ → نسخ رابط الشاشة).<br>2. أضف للمفضلة.<br>3. اضغط مرة (أو OK بالريموت) لتفعيل الصوت + ملء الشاشة.<br><br><b>🟢 تثبيت (إن دعم):</b><br>إن ظهر زر تثبيت ثبّته، وإلا المفضلة + ملء الشاشة.<br><br><b>📐:</b> الأرقام تكبر تلقائيا للتلفزيون.'};
+const INSTALL_GUIDE={android:'<b>🤖 أندرويد (جوال / تابلت):</b><br><br><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية:</b><br>1. افتح الرابط في Chrome.<br>2. قائمة النقاط الثلاث → «إضافة إلى الشاشة الرئيسية».<br>3. أيقونة 🔔 تفتح بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — تثبيت كامل:</b><br>1. اضغط «📲 تثبيت التطبيق» فوق يسار أو النقاط الثلاث → تثبيت.<br>2. وافق.<br>3. تطبيق مستقل + إشعارات نظام أثناء فتح الصفحة أو بالخلفية حسب إعدادات الجهاز.<br><br><b>💡 للإشعارات:</b> فعّل التنبيه، و عطّل تحسين البطارية لهذا الموقع إذا تقدر، و لا تقفل التطبيق من الخلفية إذا تبي جرس فوري.',apple:'<b>🍎 آيفون / آيباد (Safari):</b><div class="ios-visual-steps"><div class="ios-vstep"><div class="ico">⬆️</div>1. مشاركة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico">➕</div>2. إضافة للشاشة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico bell">🔔</div>3. افتح جرس</div></div><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية (= تثبيت):</b><br>1. افتح في Safari.<br>2. مشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → إضافة.<br>3. أيقونة 🔔 بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — داخل Safari بدون تثبيت:</b><br>اترك التبويب مفتوحا؛ يعمل الجرس داخل الصفحة، لكن الإشعارات محدودة.<br><br><b>💡:</b> بعد الإضافة افتح من الأيقونة و فعّل التنبيه. إشعارات النظام من أيقونة التطبيق تحتاج iOS 16.4 أو أحدث.',tablet:'<b>📟 تابلت أندرويد / آيباد:</b><br><br><b>🟠 إضافة للشاشة الرئيسية:</b><br>• أندرويد: Chrome → النقاط الثلاث → إضافة للشاشة الرئيسية.<br>• آيباد: Safari → ⬆️ → إضافة للشاشة الرئيسية.<br><br><b>🟢 تثبيت كامل:</b><br>• أندرويد: زر التثبيت أو النقاط الثلاث → تثبيت.<br>• آيباد: الإضافة = التثبيت.<br><br><b>📐:</b> الواجهة تتكيف تلقائيا (عمودي/أفقي).',pc:'<b>💻 كمبيوتر (Windows / Mac):</b><br><br><b>🟠 إنشاء اختصار:</b><br>1. Chrome/Edge → النقاط الثلاث → أدوات إضافية → إنشاء اختصار.<br>2. علّم «فتح كنافذة».<br><br><b>🟢 تثبيت كامل:</b><br>أيقونة ⊕ بشريط العنوان أو زر التثبيت → وافق.<br><br><b>📐:</b> يتكيف مع أي دقة شاشة.',tv:'<b>📺 تلفزيون / شاشة عرض:</b><br><br><b>🟠 حفظ بالمفضلة:</b><br>1. افتح متصفح التلفزيون → الصق رابط الشاشة (⚙️ → نسخ رابط الشاشة).<br>2. أضف للمفضلة.<br>3. اضغط مرة (أو OK بالريموت) لتفعيل الصوت + ملء الشاشة.<br><br><b>🟢 تثبيت (إن دعم):</b><br>إن ظهر زر تثبيت ثبّته، وإلا المفضلة + ملء الشاشة.<br><br><b>📐:</b> الأرقام تكبر تلقائيا للتلفزيون.'};
 function showInstall(d){
   $$('.inst-tab').forEach(el=>el.classList.toggle('on',el.dataset.d===d));
   const logoPreview='<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);border-radius:14px"><div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#fb923c,#ea580c);display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.25);overflow:hidden"><img src="./icon-192.png" alt="شعار جرّس" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\';this.parentNode.textContent=\'🔔\';"></div><div style="text-align:right"><div style="font-weight:800;font-size:15px;color:#fff">جرّس | نظام البيجر الذكي</div><div style="font-size:12px;color:#cbd5e1">هذا هو الشعار الذي سيظهر على شاشة جهازك</div></div></div>';
@@ -2156,21 +2169,36 @@ function triggerNativeInstall(){
   }
 }
 function installPWA(){
+  if(deferredPrompt){
+    triggerNativeInstall();
+    return;
+  }
   openInstallHelp();
 }
 updateInstallBtn();
 [['sname',()=>createSession()],['quickNum',()=>createQuickOrder()],['quickNote',()=>createQuickOrder()],['nextnum',()=>{if(createOrder(true))switchTab('orders')}],['newNote',()=>{if(createOrder(true))switchTab('orders')}],['tvcode',()=>openTv()],['recoverNum',()=>recoverOrder()],['editName',()=>updateStoreName()],['editTvTicker',()=>updateTvTicker()],['noteModalInp',()=>saveOrderNote()]].forEach(([id,fn])=>{const el=$(id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}})});
 
 if('speechSynthesis'in window){try{speechSynthesis.getVoices()}catch(e){}try{speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
+(function handleNotificationAckParam(){
+  try{
+    const p=new URLSearchParams(location.search);
+    if(p.get('ack')==='1'){
+      p.delete('ack');p.delete('order');p.delete('store');
+      const qs=p.toString();
+      const clean=location.pathname+(qs?'?'+qs:'')+location.hash;
+      history.replaceState(null,'',clean);
+      window._pendingNotifAck=true;
+    }
+  }catch(_){}
+})();
 Transport.init();route();addEventListener('hashchange',route);
-let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='jarres_ack_done'&&State.role==='customer'&&!State.customer.done)customerDone(true)})}
+if(window._pendingNotifAck){window._pendingNotifAck=false;setTimeout(()=>{if(State.role==='customer'&&!State.customer.done)customerDone(true)},500);}
+let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',node:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='jarres_ack_done'&&State.role==='customer'&&!State.customer.done)customerDone(true)})}
 window.addEventListener('online',()=>syncOnWake());
 window.addEventListener('offline',()=>Transport._upd());
 window.addEventListener('beforeunload',e=>{if(State.role==='merchant'&&State.orders.length>0){e.preventDefault();e.returnValue=''}});window.addEventListener('pagehide',()=>{if(State.role==='merchant')Persist.save()});
 document.addEventListener('keydown',e=>{if(State.role==='tv'){const u=$('tvunlock');if(u&&u.style.display!=='none'&&(e.key==='Enter'||e.key===' '||e.key==='Accept'||e.key==='Select'||e.keyCode===13||e.keyCode===23)){e.preventDefault();unlockTv()}}});
 ['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')})}});
-
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')})}});
 
 function enterKiosk(h){
@@ -2191,7 +2219,7 @@ function enterKioskOrder(){
 function kioskLink(){return`${baseAppUrl()}#k/${State.storeId}?store=${encodeURIComponent(State.storeName)}`}
 function openKioskModal(){
   if(!State.storeId)return;
-  const u=kioskLink();const el=$('kioskQrUrl');if(el)el.textContent=u;
+  const u=kioskLink();const el=$('kioskQrUrl');if(el){try{el.textContent=decodeURI(u)}catch(_){el.textContent=u}}
   const img=$('kioskQrImg');
   if(img){
     if(qrCache[u]){img.src=qrCache[u]}
@@ -2259,14 +2287,38 @@ const kInp=$('kioskOrderInp');if(kInp)kInp.addEventListener('keydown',e=>{if(e.k
 let autoDailyReset=lsGet('jr3:auto_reset')==='1';
 function updateAutoDailyResetBtn(){const b=$('autoDailyResetBtn');if(!b)return;b.textContent=autoDailyReset?'🗓️ التصفير التلقائي يومياً: مفعّل':'🗓️ التصفير التلقائي يومياً: متوقف';b.classList.toggle('on',autoDailyReset)}
 function toggleAutoDailyReset(){autoDailyReset=!autoDailyReset;lsSet('jr3:auto_reset',autoDailyReset?'1':'0');if(autoDailyReset)lsSet('jr3:last_day',getDateKey(Date.now()));updateAutoDailyResetBtn();toast(autoDailyReset?'✅ تم تفعيل التصفير التلقائي للترقيم كل يوم':'⏹ تم إيقاف التصفير التلقائي')}
-function checkAutoDailyReset(){if(!autoDailyReset||State.role!=='merchant')return;const today=getDateKey(Date.now()),prev=lsGet('jr3:last_day','');if(!prev){lsSet('jr3:last_day',today);return}if(prev!==today){lsSet('jr3:last_day',today);State.seq=0;if($('nextnum'))$('nextnum').value=1;if($('quickNum'))$('quickNum').value=1;Persist.save();renderOrders();toast('🌅 يوم جديد! تم تصفير ترقيم الطلبات تلقائياً إلى #1')}}
+function checkAutoDailyReset(){if(!autoDailyReset||State.role!=='merchant')return;const today=getDateKey(Date.now()),prev=lsGet('jr3:last_day','');if(!prev){lsSet('jr3:last_day',today);return}if(prev!==today){if(State.orders.length>0){toast('🌅 يوم جديد — لم يُصفَّر الترقيم لوجود طلبات نشطة');return}lsSet('jr3:last_day',today);State.seq=0;if($('nextnum'))$('nextnum').value=1;if($('quickNum'))$('quickNum').value=1;Persist.save();Transport.announce();renderOrders();toast('🌅 يوم جديد! تم تصفير ترقيم الطلبات تلقائياً إلى #1')}}
 function toggleCustIssue(){const box=$('custIssueBox');if(!box)return;const show=box.style.display==='none';box.style.display=show?'block':'none';if(show&&$('custIssueInp'))setTimeout(()=>$('custIssueInp').focus(),50)}
 function sendCustIssue(preset){if(!State.storeId||!State.customer.num)return;const inp=$('custIssueInp');const txt=(preset||(inp?inp.value:'')).trim();if(!txt)return toast('اكتب رسالتك أولاً');Transport.send({t:'cust_msg',num:State.customer.num,text:txt.slice(0,160),ts:Date.now()});if(inp&&!preset)inp.value='';const box=$('custIssueBox');if(box)box.style.display='none';toast('✅ تم إرسال رسالتك للكاشير')}
 
 window.JARRES_PUSH_CONFIG = window.JARRES_PUSH_CONFIG || {
   vapidPublicKey: '',
-  subscribeUrl: ''
+  subscribeUrl: '',
+  notifyUrl: '',
+  notifyApiKey: ''
 };
+async function sendWebPush(orderNum, title, body) {
+  const cfg = window.JARRES_PUSH_CONFIG;
+  if (!cfg || !cfg.notifyUrl || !State.storeId || !orderNum) return false;
+  try {
+    const headers = { 'Content-Type': 'application/json' };
+    if (cfg.notifyApiKey) headers['Authorization'] = 'Bearer ' + cfg.notifyApiKey;
+    const res = await fetch(cfg.notifyUrl, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        storeId: State.storeId,
+        orderNum,
+        title,
+        body,
+        url: `${baseAppUrl()}#c/${State.storeId}/${orderNum}?store=${encodeURIComponent(State.storeName||'المحل')}`
+      })
+    });
+    return res.ok;
+  } catch (_) {
+    return false;
+  }
+}
 function urlBase64ToUint8Array(base64String) {
   const padding = '='.repeat((4 - base64String.length % 4) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -2311,9 +2363,14 @@ function saveBranchAndPin() {
   const b = $('branchNameInp') ? $('branchNameInp').value.trim() : '';
   const p = $('ownerPinInp') ? $('ownerPinInp').value.trim() : '';
   lsSet('jr3:branchName', b);
-  if (p) lsSet('jr3:ownerPin', p);
-  else lsDel('jr3:ownerPin');
-  toast(p ? '✅ تم حفظ الفرع وتفعيل رمز المالك' : '✅ تم حفظ الفرع بدون رمز');
+  if (p) {
+    lsSet('jr3:ownerPin', p);
+    if ($('ownerPinInp')) $('ownerPinInp').value = '';
+    toast('✅ تم حفظ الفرع وتحديث رمز المالك');
+  } else {
+    const hasPin = !!lsGet('jr3:ownerPin', '');
+    toast(hasPin ? '✅ تم حفظ الفرع مع الإبقاء على رمز المالك' : '✅ تم حفظ الفرع');
+  }
 }
 function checkOwnerPin(actionLabel) {
   const pin = lsGet('jr3:ownerPin', '');
