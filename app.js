@@ -533,6 +533,7 @@ function unlockMedia(fromExplicitTap){
   if(State.role==='customer'&&!State.customer.ready&&!State.customer.done){
     startBgKeepAlive()
   }
+  if(fromExplicitTap){try{if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();if(window.speechSynthesis.paused&&window.speechSynthesis.resume)window.speechSynthesis.resume()}}catch(_){}}
   if(mediaUnlocked&&AC&&AC.state==='running'){
     setSoundHintVisible(false);
     return
@@ -778,18 +779,30 @@ function setRingStyle(style){
   }
 }function speakCustomerReady(isSample){
   if(!custVoiceOn||(!isSample&&State.customer.muted))return;
-  if(!('speechSynthesis'in window))return;
+  if(!window.speechSynthesis||!window.speechSynthesis.speak||typeof SpeechSynthesisUtterance==='undefined')return;
   try{
-    speechSynthesis.cancel();
+    const ss=window.speechSynthesis;
+    if(ss.paused&&ss.resume)ss.resume();
     const store=State.storeName||'المحل';
     const txt=isSample?('طلبك جاهز في '+store):('طلبك رقم '+State.customer.num+' جاهز في '+store);
-    const u=new SpeechSynthesisUtterance(txt);
-    u.lang='ar-SA';
-    u.rate=0.95;
-    u.volume=1;
-    if(!cachedArVoice)loadArVoice();
-    if(cachedArVoice)u.voice=cachedArVoice;
-    speechSynthesis.speak(u)
+    const fire=()=>{
+      try{
+        const u=new SpeechSynthesisUtterance(txt);
+        u.lang='ar-SA';
+        u.rate=0.95;
+        u.volume=1;
+        if(!cachedArVoice)loadArVoice();
+        if(cachedArVoice)u.voice=cachedArVoice;
+        if(ss.paused&&ss.resume)ss.resume();
+        ss.speak(u);
+      }catch(_){}
+    };
+    if(ss.speaking){
+      try{ss.cancel()}catch(_){}
+      setTimeout(fire,60);
+    }else{
+      fire();
+    }
   }catch(_){
   }
 }
@@ -1894,12 +1907,12 @@ function recoverOrder(){const val=$('recoverNum').value.trim();let num;if(!val){
 function setStep(i){$$('#tl .st').forEach((el,idx)=>{el.classList.toggle('done',idx<i);el.classList.toggle('now',idx===i)})}
 function updateCustomerConnBadge(s){const el=$('connBadge');if(!el)return;if(s==='online'){el.className='conn-badge online';el.innerHTML='<span class="dot"></span> متصل بالمحل'}else{el.className='conn-badge offline';el.innerHTML='<span class="dot"></span> جاري الاتصال بالمحل'}}
 function startCustomerRetry(){clearInterval(customerRetryTimer);stopBgWorker();const tick=()=>{if(State.role==='customer'&&!State.customer.ready&&!State.customer.done){State.customer.retries++;Transport.send({t:'scan',num:State.customer.num});if(State.customer.retries===8){$('cstat').textContent='⚠️ جارِ إعادة محاولة الاتصال بالمحل...';$('cstat').style.color='#f59e0b'}}};startBgWorker(15000,tick);if(!bgWorker)customerRetryTimer=setInterval(tick,15000)}
-function triggerReady(readyAtTs,force=false){if(State.customer.done)return;if(State.customer.ready&&!force)return;const first=!State.customer.ready;if(force)State.customer.muted=false;State.customer.ready=true;clearInterval(customerRetryTimer);stopBgWorker();stopBgKeepAlive();setStep(2);if(first||!State.customer.readyAt)setCustomerReadyAt(readyAtTs||Date.now());const prow=$('prow');if(prow)prow.style.display='flex';const pd=$('pdone');if(pd)pd.style.display='flex';const pm=$('pmute');if(pm)pm.style.display=State.customer.muted?'none':'flex';$('cstat').textContent='✅ طلبك جاهز — تفضّل بالاستلام';$('cstat').style.color='#10b981';$('ov').classList.add('on');updateCustQueuePill();$('ovnum').textContent=State.customer.num;startTitleFlash(`🔔 طلب #${State.customer.num} جاهز!`);if(!State.customer.muted){try{if(AC&&AC.state==='suspended')AC.resume()}catch(_){}playCustomerAlert();if(custVoiceOn)setTimeout(()=>speakCustomerReady(false),1200);let c=0;if(State.alertInterval)clearInterval(State.alertInterval);State.alertInterval=setInterval(()=>{c++;if(c>=4||State.customer.done||State.customer.muted){clearInterval(State.alertInterval);State.alertInterval=null;return}playCustomerAlert()},4000)}pushN(`🔔 ${State.storeName||'جرّس'} — طلب #${State.customer.num} جاهز!`,`طلبك رقم ${State.customer.num}${State.customer.note?' ('+State.customer.note+')':''} جاهز للاستلام الآن`,myOrderLink(),'jarres-ready-'+State.customer.num,{actions:[{action:'ack_done',title:'✅ تم الاستلام'}],orderNum:State.customer.num,storeId:State.storeId})}
+function triggerReady(readyAtTs,force=false){if(State.customer.done)return;if(State.customer.ready&&!force)return;const first=!State.customer.ready;if(force)State.customer.muted=false;State.customer.ready=true;clearInterval(customerRetryTimer);stopBgWorker();stopBgKeepAlive();setStep(2);if(first||!State.customer.readyAt)setCustomerReadyAt(readyAtTs||Date.now());const prow=$('prow');if(prow)prow.style.display='flex';const pd=$('pdone');if(pd)pd.style.display='flex';const pm=$('pmute');if(pm)pm.style.display=State.customer.muted?'none':'flex';$('cstat').textContent='✅ طلبك جاهز — تفضّل بالاستلام';$('cstat').style.color='#10b981';$('ov').classList.add('on');updateCustQueuePill();$('ovnum').textContent=State.customer.num;startTitleFlash(`🔔 طلب #${State.customer.num} جاهز!`);if(!State.customer.muted){try{if(AC&&AC.state==='suspended')AC.resume()}catch(_){}playCustomerAlert();if(custVoiceOn)setTimeout(()=>speakCustomerReady(false),350);let c=0;if(State.alertInterval)clearInterval(State.alertInterval);State.alertInterval=setInterval(()=>{c++;if(c>=4||State.customer.done||State.customer.muted){clearInterval(State.alertInterval);State.alertInterval=null;return}playCustomerAlert()},4000)}pushN(`🔔 ${State.storeName||'جرّس'} — طلب #${State.customer.num} جاهز!`,`طلبك رقم ${State.customer.num}${State.customer.note?' ('+State.customer.note+')':''} جاهز للاستلام الآن`,myOrderLink(),'jarres-ready-'+State.customer.num,{actions:[{action:'ack_done',title:'✅ تم الاستلام'}],orderNum:State.customer.num,storeId:State.storeId})}
 function revertCustomerToWait(){State.customer.ready=false;State.customer.muted=false;State.customer.readyAt=null;if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}stopTitleFlash();vibrate(0);$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';setStep(1);$('custTimeReadyVal').textContent='بانتظار…';$('custTimeReady').className='cust-time-row pending';$('cstat').textContent='⏳ جاري تحضير طلبك…';$('cstat').style.color='#475569';updateCustWaitCounter();startCustomerRetry()}
 function customerDone(notify=true){if(State.customer.done)return;State.customer.done=true;clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}vibrate(0);if(notify)Transport.send({t:'done',num:State.customer.num});LastOrder.clear();setStep(4);setCustomerDoneAt();DoneReceipt.save(State.customer.num,State.storeId,State.storeName,State.customer.note,State.customer.doneAt||Date.now());$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';$('custMain').style.display='none';$('doneCard').style.display='block';setTimeout(()=>{releaseWakeLock()},1000)}
 let tvTtsOn=false,lastSpeakNum=null,lastSpeakAt=0;
 let cachedArVoice=null;function loadArVoice(){try{if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return;const vs=window.speechSynthesis.getVoices();if(vs&&vs.length){cachedArVoice=vs.find(v=>/^ar[-_]?SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}}catch(_){}}if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();try{window.speechSynthesis.onvoiceschanged=loadArVoice}catch(_){}}function speakText(text){if(!tvTtsOn||tvMuted)return;if(!window.speechSynthesis||!window.speechSynthesis.speak||typeof SpeechSynthesisUtterance==='undefined')return;try{const ss=window.speechSynthesis;if(ss.paused&&ss.resume)ss.resume();const fire=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;if(!cachedArVoice)loadArVoice();if(cachedArVoice)u.voice=cachedArVoice;if(ss.paused&&ss.resume)ss.resume();ss.speak(u)}catch(_){}};if(ss.speaking){try{ss.cancel()}catch(_){}setTimeout(fire,60)}else{fire()}}catch(e){}}
-function speakReady(num){const now=Date.now();if(num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},350)},1200)}
+function speakReady(num){const now=Date.now();if(num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
 function toggleTvTts(){tvTtsOn=!tvTtsOn;const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}}}
 function startClock(){clearInterval(tvClockTimer);const tick=()=>{$('tvclk').textContent=fmtTime(Date.now())};tick();tvClockTimer=setInterval(tick,1000)}
 function renderTV(){
