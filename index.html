@@ -10,26 +10,24 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="جرّس | نظام البيجر الذكي لإدارة ومتابعة الطلبات">
   <title>جرّس | نظام البيجر الذكي</title>
-  <link rel="manifest" href="./manifest.json">
+  <link rel="manifest" href="./manifest.json?v=4">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=4">
 </head>
 <body>
 
-  <!-- شاشة التحميل -->
   <div id="splash" class="splash">
-    <img src="./icon-192.png" alt="جرّس" class="splash-logo">
+    <img src="./icon-192.png" alt="جرّس" class="splash-logo" onerror="this.style.display='none'">
     <div class="splash-title">جرّس</div>
     <div class="splash-sub">نظام البيجر الذكي</div>
   </div>
 
-  <!-- زر تثبيت التطبيق -->
-  <button id="installBtn" class="install-btn hidden">📲 تثبيت التطبيق</button>
+  <div class="actions" id="actions">
+    <button id="installBtn" class="btn-float hidden">📲 تثبيت</button>
+    <button id="notifBtn" class="btn-float hidden">🔔 الإشعارات</button>
+    <button id="audioBtn" class="btn-float hidden">🔊 الصوت</button>
+  </div>
 
-  <!-- زر تفعيل الصوت -->
-  <button id="audioBtn" class="audio-btn hidden">🔔 تفعيل الصوت</button>
-
-  <!-- الشاشة الرئيسية -->
   <main id="screen-home" class="screen active">
     <header class="app-header">
       <h1>جرّس</h1>
@@ -51,7 +49,6 @@
     </div>
   </main>
 
-  <!-- شاشة متابعة الطلب -->
   <main id="screen-track" class="screen">
     <button class="back-btn" data-back>← رجوع</button>
     <h2>متابعة طلبي</h2>
@@ -60,7 +57,6 @@
     <div id="trackResult" class="result"></div>
   </main>
 
-  <!-- شاشة التاجر -->
   <main id="screen-merchant" class="screen">
     <button class="back-btn" data-back>← رجوع</button>
     <h2>لوحة التاجر</h2>
@@ -69,21 +65,18 @@
     <div id="merchantList" class="result"></div>
   </main>
 
-  <!-- شاشة العرض -->
   <main id="screen-display" class="screen">
     <button class="back-btn" data-back>← رجوع</button>
     <h2>شاشة العرض</h2>
     <div id="displayList" class="display-list">جاري التحميل...</div>
   </main>
 
-  <!-- التوست -->
   <div id="toast" class="toast"></div>
 
-  <!-- صوت الإشعار -->
   <audio id="notifySound" preload="auto">
     <source src="./notify.mp3" type="audio/mpeg">
   </audio>
 
-  <script src="./app.js" defer></script>
+  <script src="./app.js?v=4" defer></script>
 </body>
 </html>
