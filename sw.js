@@ -1,6 +1,6 @@
 
-/* جرّس — Service Worker v11.21 */
-const CACHE_NAME = 'jarres-shell-v11-21';
+/* جرّس — Service Worker v11.22 */
+const CACHE_NAME = 'jarres-shell-v11-22';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', (event) => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/app.js')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/app.js') || url.pathname.endsWith('/badge-96.png')) {
     event.respondWith(
       fetch(req).then((res) => {
         if (res && res.ok) {
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png') || url.pathname.endsWith('/badge-96.png')) {
+  if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png')) {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req).then((res) => {
         if (res && res.ok) {
@@ -57,7 +57,7 @@ function buildNotificationOptions(d, level) {
     storeId: d.storeId || null
   };
   const defaultIcon = new URL('./icon-192.png', self.registration.scope).href;
-  const defaultBadge = new URL('./badge-96.png', self.registration.scope).href;
+  const defaultBadge = new URL('./badge-96.png?v=2', self.registration.scope).href;
   const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
   const badgeUrl = (typeof d.badge === 'string' && /^https?:\/\//i.test(d.badge)) ? d.badge : defaultBadge;
 
