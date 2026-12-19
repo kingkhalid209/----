@@ -2300,3 +2300,31 @@ body.oled-dim #v-cust .led {
 body.oled-dim #v-cust {
   background: #020617 !important;
 }
+
+/* === v11.20: Kitchen-only Restricted Mode === */
+body.kitchen-locked #kitchenLockedBanner { display: block !important; }
+body.kitchen-locked #m-dash > .topbar,
+body.kitchen-locked #m-dash > .card,
+body.kitchen-locked #m-dash .tabs,
+body.kitchen-locked #m-dash .quick-bar,
+body.kitchen-locked #m-dash .toolbar,
+body.kitchen-locked #m-dash .filt-bar,
+body.kitchen-locked #m-dash .hist-sec,
+body.kitchen-locked #m-dash #tab-new,
+body.kitchen-locked #m-dash #tab-hist,
+body.kitchen-locked #m-dash #kitchenBtn,
+body.kitchen-locked #m-dash .oactions button[onclick*="toggleQR"],
+body.kitchen-locked #m-dash .oactions button[onclick*="cancelOrder"],
+body.kitchen-locked #m-dash .oactions button[onclick*="undoReady"],
+body.kitchen-locked #m-dash .oactions button[onclick*="remindOrder"],
+body.kitchen-locked #m-dash .qrbox,
+body.kitchen-locked #m-dash .ocard > .row {
+  display: none !important;
+}
+body.kitchen-locked #m-dash .oactions {
+  grid-template-columns: 1fr !important;
+}
+body.kitchen-locked #m-dash .oactions button[onclick*="markReady"] {
+  min-height: 54px !important;
+  font-size: 18px !important;
+}
