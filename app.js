@@ -1364,60 +1364,47 @@ async function enablePush(){
 
 }
 function pushN(title,body,url,tag,extra){
-
-  if(typeof Notification!=='undefined'&&Notification&&Notification.permission!=='granted')return;
-
-  const t=tag||('jarres-'+Date.now()),ex=extra||{
-  },iconUrl=new URL('./icon-192.png',location.href).href,data={
-    url:url||location.href,orderNum:ex.orderNum||null,storeId:ex.storeId||null
-  };
-
-  const opts={
-    body,icon:iconUrl,badge:iconUrl,tag:t,renotify:true,requireInteraction:true,silent:false,vibrate:CUSTOMER_VIBRATION,data
-  },minimal={
-    body,tag:t,data
-  };
-
-  if(Array.isArray(ex.actions)&&ex.actions.length)opts.actions=ex.actions;
+  if(typeof Notification==='undefined'||!Notification||Notification.permission!=='granted')return;
+  const t=tag||('jarres-'+Date.now());
+  const ex=extra||{};
+  const iconUrl=new URL('./icon-192.png',location.href).href;
+  const badgeUrl=new URL('./badge-96.png?v=4',location.href).href;
+  const data={url:url||location.href,orderNum:ex.orderNum||null,storeId:ex.storeId||null};
+  const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
+  const isApple=/iPad|iPhone|iPod/.test(ua)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Android/.test(ua));
+  const safariOpts={body,icon:iconUrl,tag:t,data};
+  const fullOpts={body,icon:iconUrl,badge:badgeUrl,tag:t,renotify:true,requireInteraction:true,silent:false,vibrate:CUSTOMER_VIBRATION,data};
+  if(Array.isArray(ex.actions)&&ex.actions.length)fullOpts.actions=ex.actions;
+  const minimal={body,tag:t,data};
+  const primaryOpts=isApple?safariOpts:fullOpts;
 
   function native(){
-    if(typeof Notification!=='undefined'&&Notification&&Notification.permission==='granted'){
+    try{
+      const n=new Notification(title,isApple?{body,icon:iconUrl,tag:t}:safariOpts);
+      n.onclick=()=>{try{window.focus();if(data.url&&location.href!==data.url)location.href=data.url}catch(_){}n.close()};
+      return true;
+    }catch(_){
       try{
-        const n=new Notification(title,{
-          body,icon:iconUrl,tag:t,data
-        });
-        n.onclick=()=>{
-          try{
-            window.focus();if(data.url&&data.url.includes('#c/')&&location.href!==data.url)location.href=data.url
-          }catch(_){
-          }n.close()
-        };
-        return true
-      }catch(_){
-        try{
-          const n2=new Notification(title,minimal);
-          n2.onclick=()=>{
-            try{
-              window.focus()
-            }catch(_){
-            }n2.close()
-          };
-          return true
-        }catch(_){
-        }
-      }
-    }return false
+        const n2=new Notification(title,minimal);
+        n2.onclick=()=>{try{window.focus()}catch(_){}n2.close()};
+        return true;
+      }catch(__){}
+    }
+    return false;
   }
   function viaController(){
     try{
       if(navigator.serviceWorker&&navigator.serviceWorker.controller){
         navigator.serviceWorker.controller.postMessage({
-          type:'notify',title,body,icon:iconUrl,badge:iconUrl,tag:t,url:data.url,vibrate:CUSTOMER_VIBRATION,actions:ex.actions,orderNum:data.orderNum,storeId:data.storeId
+          type:'notify',title,body,icon:iconUrl,badge:badgeUrl,tag:t,url:data.url,
+          vibrate:isApple?undefined:CUSTOMER_VIBRATION,
+          actions:isApple?undefined:ex.actions,
+          orderNum:data.orderNum,storeId:data.storeId
         });
-        return true
+        return true;
       }
-    }catch(_){
-    }return false
+    }catch(_){}
+    return false;
   }
   let swReady=null;
   try{swReady=navigator.serviceWorker&&navigator.serviceWorker.ready}catch(_){}
@@ -1425,22 +1412,17 @@ function pushN(title,body,url,tag,extra){
     try{
       Promise.race([swReady,new Promise((_,rej)=>setTimeout(()=>rej('sw-timeout'),2500))]).then(reg=>{
         if(reg&&reg.showNotification){
-          reg.showNotification(title,opts).catch(()=>reg.showNotification(title,{
-            body,icon:iconUrl,tag:t,data
-          })).catch(()=>reg.showNotification(title,minimal)).catch(()=>{
-            if(!viaController())native()
-          })
+          reg.showNotification(title,primaryOpts)
+            .catch(()=>reg.showNotification(title,safariOpts))
+            .catch(()=>reg.showNotification(title,minimal))
+            .catch(()=>{if(!viaController())native()});
         }else{
-          if(!viaController())native()
+          if(!viaController())native();
         }
-      }).catch(()=>{
-        if(!viaController())native()
-      })
-    }catch(_){
-      if(!viaController())native()
-    }
+      }).catch(()=>{if(!viaController())native()});
+    }catch(_){if(!viaController())native()}
   }else{
-    if(!viaController())native()
+    if(!viaController())native();
   }
 }
 function isStandalone(){
@@ -2035,7 +2017,50 @@ function triggerReady(readyAtTs,force=false){if(State.customer.done)return;if(St
 function reviveCustomerCard(){if(!State.customer.done)return;State.customer.done=false;State.customer.ready=false;State.customer.muted=false;if($('doneCard'))$('doneCard').style.display='none';if($('custMain'))$('custMain').style.display='flex';try{const list=DoneReceipt.loadAll().filter(d=>!(d.num===State.customer.num&&d.storeId===State.storeId));localStorage.setItem(DoneReceipt.KEY,JSON.stringify(list))}catch(_){}LastOrder.save(State.customer.num,State.storeId,State.storeName);SharedRoute.save(`#c/${State.storeId}/${State.customer.num}?store=${encodeURIComponent(State.storeName)}`,{num:State.customer.num,storeId:State.storeId,storeName:State.storeName})}
 function revertCustomerToWait(){reviveCustomerCard();State.customer.ready=false;State.customer.muted=false;State.customer.readyAt=null;if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}stopTitleFlash();vibrate(0);$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';setStep(1);$('custTimeReadyVal').textContent='بانتظار…';$('custTimeReady').className='cust-time-row pending';$('cstat').textContent='⏳ جاري تحضير طلبك…';$('cstat').style.color='#475569';updateCustWaitCounter();startCustomerRetry()}
 function ensureDoneCard(){let dc=$('doneCard');if(!dc){dc=document.createElement('div');dc.className='card';dc.id='doneCard';dc.style.cssText='display:none;text-align:center;margin:24px auto;max-width:420px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;padding:24px 18px;box-shadow:0 8px 30px rgba(15,23,42,.08)';dc.innerHTML='<div style="font-size:52px;margin-bottom:8px">✅</div><h2 style="font-size:22px;margin-bottom:6px;color:#0f172a">تم استلام طلبك بنجاح!</h2><div style="font-size:32px;font-weight:900;color:#f97316;font-family:Courier New,monospace;margin-bottom:10px">#<span id="dnum">0</span></div><div id="rateBox" style="margin:14px 0"></div><button class="btn btn-ok" style="width:100%;margin-top:10px" onclick="goHome()">🏠 العودة للرئيسية</button>';const vc=$('v-cust');if(vc)vc.appendChild(dc);else document.body.appendChild(dc)}return dc}
-function customerDone(notify=true){if(State.customer.done)return;State.customer.done=true;clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}vibrate(0);if(notify)Transport.send({t:'done',num:State.customer.num});LastOrder.clear();SharedRoute.clear();setStep(4);setCustomerDoneAt();DoneReceipt.save(State.customer.num,State.storeId,State.storeName,State.customer.note,State.customer.doneAt||Date.now());if($('ov'))$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';releaseWakeLock();if($('custMain'))$('custMain').style.display='flex';if($('doneCard'))$('doneCard').style.display='none';toast(getAppLang()==='en'?'✅ Order received! Back to home':'✅ تم استلام طلبك بنجاح!');goHome()}
+let pendingRatingOrder=null;
+function openRatingModal(num,storeId,storeName){
+  pendingRatingOrder={num:num,storeId:storeId||State.storeId||'',storeName:storeName||State.storeName||''};
+  if($('rmOrderNum'))$('rmOrderNum').textContent=String(num||'0');
+  const m=$('ratingModal');
+  if(m)m.classList.add('on');
+}
+function closeRatingModal(){
+  const m=$('ratingModal');
+  if(m)m.classList.remove('on');
+}
+function submitModalRating(rating){
+  if(!pendingRatingOrder||!pendingRatingOrder.num){closeRatingModal();return}
+  const num=pendingRatingOrder.num;
+  try{Transport.send({t:'rate',num:num,rating:rating})}catch(_){}
+  pendingRatingOrder=null;
+  closeRatingModal();
+  toast(getAppLang()==='en'?`💛 Thanks for your rating! (${rating})`:`💛 شكراً لتقييمك! (${rating})`);
+}
+function customerDone(notify=true){
+  if(State.customer.done)return;
+  State.customer.done=true;
+  const doneNum=State.customer.num;
+  const doneStoreId=State.storeId;
+  const doneStoreName=State.storeName;
+  clearInterval(customerRetryTimer);clearInterval(custWaitTimer);
+  stopBgWorker();stopBgKeepAlive();stopTitleFlash();
+  if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}
+  vibrate(0);
+  if(notify)Transport.send({t:'done',num:doneNum});
+  LastOrder.clear();SharedRoute.clear();
+  setStep(4);setCustomerDoneAt();
+  DoneReceipt.save(doneNum,doneStoreId,doneStoreName,State.customer.note,State.customer.doneAt||Date.now());
+  if($('ov'))$('ov').classList.remove('on');
+  const prow=$('prow');if(prow)prow.style.display='none';
+  const pd=$('pdone');if(pd)pd.style.display='none';
+  const pm=$('pmute');if(pm)pm.style.display='none';
+  releaseWakeLock();
+  if($('custMain'))$('custMain').style.display='flex';
+  if($('doneCard'))$('doneCard').style.display='none';
+  toast(getAppLang()==='en'?'✅ Order received!':'✅ تم استلام طلبك بنجاح!');
+  goHome();
+  setTimeout(()=>openRatingModal(doneNum,doneStoreId,doneStoreName),120);
+}
 let tvTtsOn=false,lastSpeakNum=null,lastSpeakAt=0;
 let cachedArVoice=null;function loadArVoice(){try{if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return;const vs=window.speechSynthesis.getVoices();if(vs&&vs.length){cachedArVoice=vs.find(v=>/^ar[-_]?SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}}catch(_){}}if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();try{window.speechSynthesis.onvoiceschanged=loadArVoice}catch(_){}}function speakText(text){if(!tvTtsOn||tvMuted)return;if(!window.speechSynthesis||!window.speechSynthesis.speak||typeof SpeechSynthesisUtterance==='undefined')return;try{const ss=window.speechSynthesis;if(ss.paused&&ss.resume)ss.resume();const fire=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;if(!cachedArVoice)loadArVoice();if(cachedArVoice)u.voice=cachedArVoice;if(ss.paused&&ss.resume)ss.resume();ss.speak(u)}catch(_){}};if(ss.speaking){try{ss.cancel()}catch(_){}setTimeout(fire,60)}else{fire()}}catch(e){}}
 function speakReady(num){const now=Date.now();if(num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
@@ -2088,7 +2113,7 @@ Transport.onMessage(msg=>{
     }
     if(msg.t==='cust_msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>x.num===msg.num);if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0});}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via});else Transport.send({t:'not_found',num:msg.num})}}
     if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o)completeOrder(msg.num,'العميل',false);playMerchantAlert(false)}
-    if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);if(h){h.rating=msg.rating;Persist.save();renderHist();toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
+    if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);const o=State.orders.find(x=>x.num===msg.num);if(h){h.rating=msg.rating;Persist.save();renderHist();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}else if(o){o.rating=msg.rating;Persist.save();renderOrders();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
     if(msg.t==='call_merchant'){const o=State.orders.find(x=>x.num===msg.num);showIncomingCall(msg.num,o?o.note:'')}
     if(msg.t==='curbside'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg='🚗 عند الباب: '+String(msg.carInfo||'').slice(0,100);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`🚗 العميل #${msg.num} وصل عند الباب${msg.carInfo?' ('+msg.carInfo+')':''}`)}}
     if(msg.t==='tvhi')Transport.announce();
@@ -2189,7 +2214,7 @@ window.addEventListener('offline',()=>Transport._upd());
 window.addEventListener('beforeunload',e=>{if(State.role==='merchant'&&State.orders.length>0){e.preventDefault();e.returnValue=''}});window.addEventListener('pagehide',()=>{if(State.role==='merchant')Persist.save()});
 document.addEventListener('keydown',e=>{if(State.role==='tv'){const u=$('tvunlock');if(u&&u.style.display!=='none'&&(e.key==='Enter'||e.key===' '||e.key==='Accept'||e.key==='Select'||e.keyCode===13||e.keyCode===23)){e.preventDefault();unlockTv()}}});
 ['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal','ratingModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
 
 function enterKiosk(h){
   State.role='kiosk';stopTimers();hideAll();
@@ -3220,7 +3245,9 @@ const JARRES_EN_MAP = {
   "v11.21 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.22 · Mobile · iPad · Desktop · TV",
   "v11.22 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.23 · Mobile · iPad · Desktop · TV",
   "v11.23 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.24 · Mobile · iPad · Desktop · TV",
-  "v11.24 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.24 · Mobile · iPad · Desktop · TV",
+  "v11.24 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.25 · Mobile · iPad · Desktop · TV",
+  "v11.25 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.25 · Mobile · iPad · Desktop · TV",
+  "كيف كانت تجربتك معنا؟ (اختياري)": "How was your experience? (Optional)",
   "تم استلام طلبك بنجاح!": "Order received successfully!",
   "🏠 العودة للرئيسية": "🏠 Back to Home",
   "👨‍🍳 نسخ رابط المطبخ المقيد": "👨‍🍳 Copy Kitchen-Only Link",
