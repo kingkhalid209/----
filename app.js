@@ -1927,7 +1927,7 @@ function buildSearchResults(){
       }</span>`:''}<div class="sr-status">${st}${r.msg?' — '+esc(r.msg):''} · ${fmtDate(r.at)}</div></div>${btn}</div>`}).join('');el.classList.add('show')}
 function orderMatches(o){if(currentFilter==='wait'&&(o.status!=='wait'||o.connected))return false;if(currentFilter==='conn'&&!(o.status==='wait'&&o.connected))return false;if(currentFilter==='ready'&&o.status!=='ready')return false;if(searchQ){const hay=('#'+o.num+' '+(o.note||'')+' '+o.status+' '+(o.connected?'متصل':'')+' '+(o.msg||'')+' '+fmtDate(o.at)).toLowerCase();if(hay.indexOf(searchQ)===-1)return false}return true}
 function calcAvgPrep(){const todayKey=getDateKey(Date.now());const times=State.history.filter(o=>getDateKey(o.doneAt||o.at)===todayKey&&o.readyAt&&o.at&&o.readyAt>=o.at).map(o=>(o.readyAt-o.at)/60000);if(!times.length)return'—';const avg=Math.round(times.reduce((a,b)=>a+b,0)/times.length);return avg+' د'}
-function renderOrders(){
+function renderOrders(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);
   const drafts={};$$('input[id^="mi"]').forEach(el=>{drafts[el.id]=el.value});
   const active=State.orders.filter(o=>o.status!=='done');
   const wait=active.filter(o=>o.status==='wait'&&!o.connected).length;
@@ -1976,7 +1976,7 @@ function cancelOrder(num){const o=State.orders.find(x=>x.num===num);if(!o)return
 function quickMsg(num,text){const el=$('mi'+num);if(el)el.value=text;sendMsg(num)}
 function sendMsg(num){const v=$('mi'+num).value.trim();if(!v)return;const o=State.orders.find(x=>x.num===num);if(!o)return;o.msg=v;Persist.save();Transport.send({t:'msg',num,text:v});toast('تم إرسال الرسالة 💬')}
 function completeOrder(num,via,notify=true){const o=State.orders.find(x=>x.num===num);if(!o||o.status==='done')return;o.status='done';o.doneAt=Date.now();o.via=via;State.history.unshift(o);State.orders=State.orders.filter(x=>x!==o);Persist.save();if(notify){Transport.send({t:'done',num});setTimeout(()=>Transport.send({t:'done',num}),300)}renderOrders();renderHist();toast(`انتهى الطلب #${num}`)}
-function renderHist(){renderDailySummary();if(!State.history.length){$('hist').innerHTML='<div class="empty"><div class="big">📜</div>لا سجل بعد</div>';return}const g={};State.history.forEach(o=>{const k=getDateKey(o.doneAt||o.at);(g[k]=g[k]||[]).push(o)});const keys=sortGroupKeys(Object.keys(g));$('hist').innerHTML=keys.map(k=>{const info=getGroupTitle(k);const items=g[k];return`<div class="hist-group"><div class="hist-group-title ${
+function renderHist(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);renderDailySummary();if(!State.history.length){$('hist').innerHTML='<div class="empty"><div class="big">📜</div>لا سجل بعد</div>';return}const g={};State.history.forEach(o=>{const k=getDateKey(o.doneAt||o.at);(g[k]=g[k]||[]).push(o)});const keys=sortGroupKeys(Object.keys(g));$('hist').innerHTML=keys.map(k=>{const info=getGroupTitle(k);const items=g[k];return`<div class="hist-group"><div class="hist-group-title ${
       info.cls
     }"><span class="hg-icon">${info.icon}</span><span>${info.title}</span><span class="hg-count">${items.length} طلب</span></div>${items.map(o=>`<div class="hist-item"><div class="hi-left"><span class="hi-num">#${o.num}</span>${o.note?` <span class="onote" style="margin:0;font-size:10px">${esc(o.note)}</span>`:''}${o.rating?` <span class="mini-b ready" style="font-size:10px">${esc(o.rating)}</span>`:''}<button type="button" class="note-chip" style="margin-right:6px;padding:2px 8px;font-size:11px" onclick="restoreFromHist(${
       o.num
@@ -2108,7 +2108,7 @@ Transport.onMessage(msg=>{
     if(msg.t==='sync'){State.tv.waiting=msg.waiting||[];State.tv.ready=(msg.readyNums&&msg.readyNums.length)?msg.readyNums.slice():(msg.readyNum?[msg.readyNum]:[]);State.tv.current=msg.readyNum||State.tv.ready[0]||null;if(msg.notes)State.tv.notes={...msg.notes};if(msg.storeName){State.storeName=msg.storeName;$('tvstore').textContent=msg.storeName}if(msg.ticker!==undefined)State.tv.ticker=msg.ticker;renderTV()}
   }
 });
-function openSettings(){$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';if($('editPromoBanner'))$('editPromoBanner').value=getStoredPromoBanner();const pcfg=loadPushConfig();if($('editPushUrl'))$('editPushUrl').value=pcfg.subscribeUrl||'';if($('editVapidKey'))$('editVapidKey').value=pcfg.vapidPublicKey||'';$('modalCode').textContent=State.storeId||'—';updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
+function openSettings(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';if($('editPromoBanner'))$('editPromoBanner').value=getStoredPromoBanner();const pcfg=loadPushConfig();if($('editPushUrl'))$('editPushUrl').value=pcfg.subscribeUrl||'';if($('editVapidKey'))$('editVapidKey').value=pcfg.vapidPublicKey||'';$('modalCode').textContent=State.storeId||'—';updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
 function closeSettings(){$('settingsModal').classList.remove('on')}
 function updateStoreName(){const n=$('editName').value.trim();if(!n)return toast('أدخل اسماً');State.storeName=n;qrCache={};lsSet('jr3:store',JSON.stringify({id:State.storeId,name:n}));updateMerchantHeader();renderOrders();closeSettings();Transport.announce();toast('تم التحديث ✅')}
 function updateTvTicker(){State.tvTicker=$('editTvTicker').value.trim();Persist.save();Transport.send({t:'tv_cfg',ticker:State.tvTicker});Transport.announce();toast('✅ تم تحديث شريط التلفزيون')}
@@ -2799,7 +2799,7 @@ function computeDailyStats(){
   };
 }
 
-function openDailyStats(){
+function openDailyStats(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);
   const s = computeDailyStats();
   if($('dsTotalOrders')) $('dsTotalOrders').textContent = String(s.total);
   if($('dsAvgPrep')) $('dsAvgPrep').textContent = s.avgPrep;
@@ -3033,9 +3033,171 @@ const JARRES_EN_MAP = {
   'الكاونتر الجانبي': 'Side counter',
   'باقي دقيقة': '1 min left',
   '📲 واتساب': '📲 WhatsApp',
-  '🧾 طباعة': '🧾 Print'
+  '🧾 طباعة': '🧾 Print',
+  "10 د": "10m",
+  "15 د": "15m",
+  "20 د": "20m",
+  "5 د": "5m",
+  "أدخل رقم طلبك أو فاتورتك": "Enter your order or receipt number",
+  "أندرويد وكمبيوتر يدعمان التثبيت الكامل وإشعارات المتصفح؛ وفي آيفون/آيباد أضف التطبيق للشاشة الرئيسية ثم فعّل التنبيه (iOS 16.4+).": "Android & desktop support full install and browser notifications; on iPhone/iPad add to Home Screen first then enable alerts (iOS 16.4+).",
+  "إيصال آخر طلب": "Last Order Receipt",
+  "احفظ هذا الرابط أو شاركه لنفسك لترجع لطلبك بضغطة واحدة، وعند تثبيت التطبيق يفتح على طلبك مباشرة.": "Save or share this link to return to your order in one tap; when installed it opens directly.",
+  "استرجاع": "Recover",
+  "اطبع هذا الباركود وضعه على الكاونتر — يمسحه أي عميل ويكتب رقم طلبه أو فاتورته مباشرة": "Print this QR code for the counter — any customer scans it and enters their order number directly",
+  "التالي": "Next",
+  "السابق": "Back",
+  "الكل": "All",
+  "انتظار:": "Waiting:",
+  "انتهى الطلب": "Order Completed",
+  "بالريموت أو المس الشاشة مرة واحدة أول اليوم لتفعيل الصوت على تلفزيونات Samsung وLG.": "on the remote or tap the screen once to enable sound on Samsung & LG TVs.",
+  "بالعافية! طلب #": "Enjoy! Order #",
+  "تأكيد": "Confirm",
+  "تخطي": "Skip",
+  "تشغيل الشاشة": "Open Display",
+  "تلقائي": "Auto",
+  "تم استلامه": "picked up",
+  "جاهز:": "Ready:",
+  "ربط شاشة العرض": "Link Display Screen",
+  "رقم الطلب التالي": "Next Order Number",
+  "ستفتح صفحة طلبك فوراً ويصلك التنبيه أول ما يجهز": "Your order page will open immediately and alert you when ready",
+  "صمت تام الآن — بيرن و يهتز أول ما يجهز طلبك فقط": "Silent now — rings & vibrates only when your order is ready",
+  "طلباتك المستلمة اليوم": "Your Orders Picked Up Today",
+  "كود المحل (من لوحة التاجر ⚙️)": "Store Code (from Merchant ⚙️)",
+  "كيف كانت تجربتك؟ (اختياري)": "How was your experience? (Optional)",
+  "ملاحظة / اسم (اختياري)": "Note / Name (Optional)",
+  "ملاحظة: رمز المالك يعمل محلياً على هذا الجهاز لحماية أزرار الجرد والتصدير والخروج. حسابات الفروع السحابية تتطلب خادماً مستقلاً.": "Note: Owner PIN works locally on this device to protect reset, export & logout.",
+  "→ رجوع": "→ Back",
+  "⏱️ الانتظار التقديري:": "⏱️ Estimated Wait:",
+  "⏳ بانتظار": "⏳ Waiting",
+  "☀️ فاتح": "☀️ Light",
+  "⚙️ إعدادات المحل": "⚙️ Store Settings",
+  "⚠️ تأكيد الإجراء": "⚠️ Confirm Action",
+  "✅ جاهز": "✅ Ready",
+  "✏️ تعديل ملاحظة الطلب": "✏️ Edit Order Note",
+  "⬆️ استيراد": "⬆️ Import",
+  "⬇️ CSV اليوم": "⬇️ Daily CSV",
+  "＋ إنشاء طلب جديد": "＋ Create New Order",
+  "＋ طلب سريع #1": "＋ Quick Order #1",
+  "＋ طلب جديد": "＋ New Order",
+  "الطلبات النشطة": "Active Orders",
+  "السجل اليومي": "Daily History",
+  "مشاركة": "Share",
+  "مسح": "Clear",
+  "تصفير": "Reset",
+  "تحديث": "Refresh",
+  "حذف": "Delete",
+  "تعديل": "Edit",
+  "موافق": "OK",
+  "نعم": "Yes",
+  "لا": "No",
+  "طباعة": "Print",
+  "تثبيت": "Install",
+  "متصل": "Online",
+  "غير متصل": "Offline",
+  "تم النسخ": "Copied",
+  "الطلب": "Order",
+  "المحل": "Store",
+  "سفري": "Takeaway",
+  "محلي": "Dine-in",
+  "سيارة": "Car",
+  "تطبيق": "App",
+  "🛍️ سفري": "🛍️ Takeaway",
+  "🍽️ محلي": "🍽️ Dine-in",
+  "🚗 سيارة": "🚗 Car",
+  "📱 تطبيق": "📱 App",
+  "🗑️ مسح": "🗑️ Clear",
+  "💾 حفظ": "💾 Save",
+  "🤖 أندرويد": "🤖 Android",
+  "🍎 آيفون": "🍎 iPhone",
+  "📟 تابلت": "📟 Tablet",
+  "💻 كمبيوتر": "💻 Desktop",
+  "📺 تلفزيون": "📺 TV",
+  "🟢 متصل": "🟢 Online",
+  "🔔 نداءات (0)": "🔔 Calls (0)",
+  "🔊 رنين التاجر: شغال": "🔊 Merchant Ring: ON",
+  "🔊 رنين التاجر: مكتوم": "🔊 Merchant Ring: OFF",
+  "🗣️ نطق اسم المحل: متوقف": "🗣️ Speak Store: OFF",
+  "🗣️ نطق اسم المحل: شغال": "🗣️ Speak Store: ON",
+  "🗣️ نطق: متوقف": "🗣️ Voice: OFF",
+  "🗣️ نطق: شغال": "🗣️ Voice: ON",
+  "🗓️ التصفير التلقائي يومياً: متوقف": "🗓️ Auto Daily Reset: OFF",
+  "🗓️ التصفير التلقائي يومياً: شغال": "🗓️ Auto Daily Reset: ON",
+  "🏢 الفرع وصلاحيات الموظفين (محلي)": "🏢 Branch & Staff PIN (Local)",
+  "💾 حفظ الفرع ورمز المالك": "💾 Save Branch & PIN",
+  "🏪 باركود الكاشير الثابت": "🏪 Fixed Cashier QR",
+  "⬇️ حفظ الصورة": "⬇️ Save Image",
+  "🖨️ طباعة الباركود": "🖨️ Print QR",
+  "🖨️ طباعة للكونتر": "🖨️ Print for Counter",
+  "💬 رسالة من المحل:": "💬 Message from store:",
+  "🔢 هل أغلقت الصفحة بالخطأ؟ أدخل رقم طلبك:": "🔢 Closed the page by mistake? Enter your order number:",
+  "📱 كيف تثبّت جرّس على جهازك؟": "📱 How to install Jarres?",
+  "💡 ملاحظة: اضغط زر": "💡 Tip: Press",
+  "🔊 اضغط مرة واحدة (أو OK بالريموت) لتفعيل صوت شاشة العرض": "🔊 Tap once (or press OK on remote) to enable TV sound",
+  "👆 اضغط هنا لتفعيل صوت الجرس": "👆 Tap here to enable bell sound",
+  "🌙 داكن": "🌙 Dark",
+  "👨‍🍳 وضع المطبخ": "👨‍🍳 Kitchen Mode",
+  "🔁 التذكير التلقائي: متوقف": "🔁 Auto Remind: OFF",
+  "🔁 التذكير التلقائي: شغال": "🔁 Auto Remind: ON",
+  "😍 ممتاز": "😍 Great",
+  "🙂 جيد": "🙂 Good",
+  "😕 ملاحظة": "😕 Feedback",
+  "🧹 مسح السجل": "🧹 Clear History",
+  "🧾 آخر طلب مستلم": "🧾 Last Picked-Up Order",
+  "مسح الكود": "Clear Code",
+  "دخول": "Enter",
+  "v11.14 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.15 · Mobile · iPad · Desktop · TV",
+  "v11.15 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.15 · Mobile · iPad · Desktop · TV",
+  "🍎 آيفون و آيباد": "🍎 iPhone & iPad",
+  "🏠 الرئيسية": "🏠 Home",
+  "🏪 باركود الكاشير": "🏪 Cashier QR",
+  "🏷️ باركود الكاشير الثابت": "🏷️ Fixed Cashier QR",
+  "👁️ عرض للمطعم": "👁️ Store Preview",
+  "👨‍🍳 شاشة مطبخ": "👨‍🍳 Kitchen Screen",
+  "💾 حفظ صورة": "💾 Save Image",
+  "📋 نسخ": "📋 Copy",
+  "📋 نسخ الرابط": "📋 Copy Link",
+  "📌 احفظ رابط طلبك": "📌 Save Your Order Link",
+  "📌 انسخ كود المحل من التاجر → الصقه هنا → اضغط تشغيل": "📌 Copy store code from merchant → paste here → tap Open Display",
+  "📲 دليل التثبيت على كل الأجهزة": "📲 Install Guide (All Devices)",
+  "📲 شرح التثبيت لكل الأجهزة": "📲 Install Guide for All Devices",
+  "📲 فتح دليل التثبيت": "📲 Open Install Guide",
+  "📲 كيف أثبّت التطبيق؟": "📲 How to install the app?",
+  "📸 احفظه أو اطبعه — إذا انقفلت الصفحة امسحه و ترجع لطلبك": "📸 Save or print it — scan if closed to return to your order",
+  "📺 شاشة التلفزيون": "📺 TV Screen",
+  "📺 عرض على شاشة": "📺 Show on TV",
+  "🔢 رقم الطلب": "🔢 Order Number",
+  "🖨️ طباعة الكاونتر": "🖨️ Print Counter QR",
+  "🔔 متابعة الطلب": "🔔 Track Order",
+  "🔔 جرّس": "🔔 Jarres",
+  "📜 سجل اليوم": "📜 Today History",
+  "🔒 دخول التاجر": "🔒 Merchant Login",
+  "✅ متصل": "✅ Online",
+  "⏳ جارِ الاتصال…": "⏳ Connecting…",
+  "🔇 كتم": "🔇 Mute",
+  "🔊 صوت": "🔊 Sound",
+  "مسح سجل اليوم": "Clear Today History",
+  "📥 تحميل": "📥 Download",
+  "📺 فتح شاشة العرض": "📺 Open TV Display",
+  "🔄 مسح الكل": "🔄 Clear All",
+  "🗑️ حذف": "🗑️ Delete",
+  "🔍 بحث": "🔍 Search",
+  "🔒 لوحة التاجر": "🔒 Merchant Panel",
+  "📱 شاشة العميل": "📱 Customer Screen",
+  "📱 شاشة الكشك": "📱 Kiosk Screen",
+  "✨ تطبيق ويب متكامل": "✨ Complete Web App",
+  "بدون تسجيل": "No sign-up needed",
+  "مجاناً": "Free",
+  "📶 انقطع الاتصال — جارِ إعادة المحاولة…": "📶 Connection lost — retrying…",
+  "📺 رابط الشاشة": "📺 Display Link",
+  "📺 شاشة العرض (تلفزيون)": "📺 Display Screen (TV)",
+  "🔁 نداء تلقائي: إيقاف": "🔁 Auto Call: OFF",
+  "🔊 الصوت: يعمل": "🔊 Sound: ON",
+  "🔊 تشغيل النطق": "🔊 Enable Voice",
+  "🔊 جرّب الصوت": "🔊 Test Sound",
+  "🔓 ارجع لطلبك": "🔓 Return to Order",
+  "🔔 تنبيهات الأجهزة:": "🔔 Device Alerts:",
+  "🖨️ طباعة للكاونتر": "🖨️ Print for Counter"
 };
-
 const JARRES_PH_MAP = {
   'كود المحل': 'Store Code',
   'رقم الطلب': 'Order Number',
@@ -3046,7 +3208,16 @@ const JARRES_PH_MAP = {
   'اكتب رسالتك للكاشير…': 'Write a message to cashier…',
   'رسالة للعميل…': 'Message to customer…',
   'مثال: 15': 'e.g. 15',
-  'مثلاً: طاولة 5، سيارة بيضاء...': 'e.g. Table 5, white car...'
+  'مثلاً: طاولة 5، سيارة بيضاء...': 'e.g. Table 5, white car...',
+  "اسم الفرع (مثال: فرع العليا)": "Branch name (e.g. Main Branch)",
+  "الصق الكود هنا": "Paste code here",
+  "رابط سيرفر Push (مثال: https://your-worker.workers.dev/subscribe)": "Push server URL (e.g. https://your-worker.workers.dev/subscribe)",
+  "رقم الطلب (مثال: 505)": "Order number (e.g. 505)",
+  "رمز المالك (اختياري لحماية الجرد والخروج)": "Owner PIN (optional, protects reset & logout)",
+  "مثال: طاولة 3 أو سيارة بيضاء": "e.g. Table 3 or white car",
+  "مفتاح VAPID العام (VAPID Public Key)": "VAPID Public Key",
+  "ملاحظة (اختياري: طاولة، سيارة...)": "Note (optional: table, car...)",
+  "🔍 ابحث برقم الطلب أو الملاحظة أو الرسالة...": "🔍 Search order #, note, or message..."
 };
 
 function _translateDomTree(isEn){
