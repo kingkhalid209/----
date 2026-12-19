@@ -337,7 +337,7 @@
           <button class="btn btn-p" onclick="location.hash='#m'">🏪 دخول لوحة التاجر</button>
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.20 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.21 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
@@ -578,7 +578,15 @@
               </div>
             </div>
           </div>
+            </details>
           <button class="btn btn-g" style="margin-top:20px" onclick="goHome()">🏠 الرئيسية</button>
+        </div>
+        <div class="card" id="doneCard" style="display:none;text-align:center;margin-top:16px">
+          <div style="font-size:52px;margin-bottom:8px">✅</div>
+          <h2 style="font-size:22px;margin-bottom:6px">تم استلام طلبك بنجاح!</h2>
+          <div style="font-size:32px;font-weight:900;color:var(--accent);font-family:'Courier New',monospace;margin-bottom:10px">#<span id="dnum">0</span></div>
+          <div id="rateBox" style="margin:14px 0"></div>
+          <button class="btn btn-g" style="width:100%;margin-top:10px" onclick="goHome()">🏠 العودة للرئيسية</button>
         </div>
       </div>
       </div>
