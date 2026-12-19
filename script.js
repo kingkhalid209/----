@@ -1,7 +1,7 @@
 
-/* جرّس — Service Worker v11.16 */
-const CACHE_NAME = 'jarres-shell-v11-16';
-const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png'];
+/* جرّس — Service Worker v11.20 */
+const CACHE_NAME = 'jarres-shell-v11-20';
+const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png')) {
+  if (url.pathname.endsWith('/icon-192.png') || url.pathname.endsWith('/icon-512.png') || url.pathname.endsWith('/badge-96.png')) {
     event.respondWith(
       caches.match(req, { ignoreSearch: true }).then((cached) => cached || fetch(req).then((res) => {
         if (res && res.ok) {
@@ -57,13 +57,15 @@ function buildNotificationOptions(d, level) {
     storeId: d.storeId || null
   };
   const defaultIcon = new URL('./icon-192.png', self.registration.scope).href;
+  const defaultBadge = new URL('./badge-96.png', self.registration.scope).href;
   const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
+  const badgeUrl = (typeof d.badge === 'string' && /^https?:\/\//i.test(d.badge)) ? d.badge : defaultBadge;
 
   if (level === 0) {
     const opts = {
       body: d.body || '',
       icon: iconUrl,
-      badge: d.badge || iconUrl,
+      badge: badgeUrl,
       tag: tag,
       renotify: true,
       vibrate: d.vibrate || [350, 120, 350, 120, 450],
