@@ -42,7 +42,7 @@ window.jarresSyncManifest=function(){
         const want=base+'?c='+encodeURIComponent(storeId)+'/'+num+'&store='+encodeURIComponent(storeName)+'#c/'+encodeURIComponent(storeId)+'/'+num+'?store='+encodeURIComponent(storeName);
         if(location.href!==want)history.replaceState(null,'',want);
       }catch(_){}
-      if(titleMeta)titleMeta.setAttribute('content','طلب #'+num);
+      if(titleMeta)titleMeta.setAttribute('content','جرّس');
       if(link){
         if(isIos)link.removeAttribute('href');
         else if(link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
@@ -50,7 +50,7 @@ window.jarresSyncManifest=function(){
       return;
     }
     if(isTv){
-      if(titleMeta)titleMeta.setAttribute('content','شاشة العرض');
+      if(titleMeta)titleMeta.setAttribute('content','جرّس');
       if(link){
         if(isIos)link.removeAttribute('href');
         else if(link.getAttribute('href')!=='./manifest.json')link.setAttribute('href','./manifest.json');
@@ -1458,7 +1458,7 @@ function updateInstallBtn(){
   el.classList.toggle('hide',hide)
 }
 let explicitHomeNav=false;
-function route(){
+function route(){setTimeout(()=>{if(typeof getAppLang==='function'&&getAppLang()==='en')_translateDomTree(true)},60);
   if(window.jarresSyncManifest)window.jarresSyncManifest();
   let h=location.hash;
   if(!h&&location.search){
@@ -2917,91 +2917,189 @@ function getAppLang(){
   return lsGet('jr3:lang', 'ar') === 'en' ? 'en' : 'ar';
 }
 
+const _jarresOrigText = new WeakMap();
+const _jarresOrigPlaceholder = new WeakMap();
+
+const JARRES_EN_MAP = {
+  'جرّس': 'Jarres',
+  'جرّس | نظام البيجر الذكي': 'Jarres | Smart Pager',
+  'عندك طلب محفوظ!': 'You have a saved order!',
+  '🔔 متابعة طلبي': '🔔 Track My Order',
+  '↩️ الرجوع لآخر طلب': '↩️ Return to Last Order',
+  '🏪 دخول لوحة التاجر': '🏪 Merchant Dashboard',
+  '📺 شاشة عرض التلفزيون': '📺 TV Display Screen',
+  '📲 تثبيت التطبيق': '📲 Install App',
+  '📲 تثبيت كتطبيق': '📲 Install as App',
+  '❓ دليل الاستخدام': '❓ User Guide',
+  '❓ دليل': '❓ Guide',
+  '⚙️ إعدادات': '⚙️ Settings',
+  '📊 إحصائيات': '📊 Stats',
+  '📊 إحصائيات اليوم': '📊 Daily Stats',
+  '🏠 رئيسية': '🏠 Home',
+  '← رجوع': '← Back',
+  'إلغاء': 'Cancel',
+  'إغلاق': 'Close',
+  'حفظ': 'Save',
+  'فتح طلبي': 'Open My Order',
+  'امسح باركود الطلب بالكاميرا أو أدخل كود المحل ورقم طلبك': 'Scan your order QR code or enter store code and order number',
+  '📷 مسح باركود الطلب بالكاميرا': '📷 Scan Order QR Code',
+  '📷 مسح باركود الطلب': '📷 Scan Order QR Code',
+  '🖼️ اختيار صورة باركود': '🖼️ Choose QR Image',
+  'وجّه الكاميرا نحو باركود طلبك…': 'Point camera at your order QR code…',
+  '🏪 لوحة التاجر': '🏪 Merchant Dashboard',
+  'اسم المحل': 'Store Name',
+  'بدء التشغيل': 'Start Session',
+  '📋 الطلبات': '📋 Orders',
+  '📜 السجل': '📜 History',
+  '➕ جديد': '➕ New',
+  'رقم طلبك': 'Your Order Number',
+  '⏳ جاري تحضير طلبك…': '⏳ Preparing your order…',
+  '✅ طلبك جاهز — تفضّل بالاستلام': '✅ Your order is ready — please pick up',
+  '🔔 تفعيل التنبيهات والصوت': '🔔 Enable Alerts & Sound',
+  'اضغط «تفعيل التنبيهات والصوت» لضمان وصول الجرس': 'Tap "Enable Alerts & Sound" so you do not miss the bell',
+  'صمت تام — التنبيه عند الجهوزية فقط': 'Silent — alerts only when ready',
+  '✅ تم الاستلام': '✅ Picked Up',
+  '🔕 إيقاف الرنين': '🔕 Mute Ring',
+  '🔔 جرس قوي': '🔔 Loud Bell',
+  '🎵 نغمة هادئة': '🎵 Soft Chime',
+  '🚨 رنين متواصل': '🚨 Continuous Ring',
+  '🔊 جرّب الصوت والاهتزاز الآن': '🔊 Test Sound & Vibration',
+  '📞 نداء التاجر': '📞 Ring Merchant',
+  '💬 إبلاغ الكاشير بملاحظة أو تأخير': '💬 Send Note or Delay Alert',
+  '📅 أُنشئ الطلب:': '📅 Created:',
+  '✅ جَهَز الطلب:': '✅ Ready:',
+  '🎁 تم الاستلام:': '🎁 Picked up:',
+  'بانتظار…': 'Waiting…',
+  'إنشاء': 'Created',
+  'تحضير': 'Prep',
+  'جاهز': 'Ready',
+  'تسليم': 'Done',
+  'تأخر الطلب ⏳': 'Order Delayed ⏳',
+  'تعديل ملاحظة ✏️': 'Edit Note ✏️',
+  'استفسار 💬': 'Question 💬',
+  'إرسال': 'Send',
+  '🔳 باركود طلبك': '🔳 Your Order QR',
+  '📥 حفظ صورة': '📥 Save Image',
+  '🖨️ طباعة': '🖨️ Print',
+  '⭐ حفظ الطلب': '⭐ Save Order',
+  '🔗 نسخ الرابط': '🔗 Copy Link',
+  'طلبك جاهز!': 'Your Order is Ready!',
+  'تفضّل بالاستلام من الكاونتر': 'Please pick up at the counter',
+  'جاهز الآن': 'Ready Now',
+  'قيد التحضير': 'Preparing',
+  'نداء وارد من عميل!': 'Incoming Customer Call!',
+  'العميل يطلب انتباهك من داخل التطبيق': 'The customer is ringing you from the app',
+  '✅ اطّلعت / رد': '✅ Got It / Reply',
+  '🎉 جاهز الآن': '🎉 Ready Now',
+  'إجمالي الطلبات': 'Total Orders',
+  'متوسط التحضير': 'Avg Prep',
+  'ساعة الذروة': 'Peak Hour',
+  'تقييم العملاء': 'Customer Rating',
+  '⬇️ تصدير تقرير CSV اليوم': '⬇️ Export Daily CSV Report',
+  'حفظ الاسم': 'Save Name',
+  'حفظ الشريط': 'Save Ticker',
+  'حفظ العرض': 'Save Promo',
+  'حفظ إعدادات Push': 'Save Push Settings',
+  '📋 نسخ الكود': '📋 Copy Code',
+  '📺 نسخ رابط الشاشة': '📺 Copy TV Link',
+  '🏪 باركود الكاشير الثابت': '🏪 Fixed Cashier QR',
+  '🔄 توليد كود جديد': '🔄 Regenerate Code',
+  '🔊 جرّب رنين التاجر': '🔊 Test Merchant Ring',
+  '🔄 إعادة تحميل': '🔄 Reload',
+  'مسح كل البيانات و الخروج': 'Clear Data & Log Out',
+  'جاري الاتصال بالمحل': 'Connecting to store',
+  'جارِ الاتصال…': 'Connecting…',
+  'جوال عميلك يرن أول ما يجهز طلبه': 'Your customer phone rings when ready',
+  'بدون تنزيل أي تطبيق': 'No app download required',
+  'النسخ الاحتياطي': 'Backup',
+  'إعادة تشغيل': 'Restart',
+  'خروج كامل': 'Log Out',
+  '✏️ تغيير اسم المحل': '✏️ Rename Store',
+  '📢 شريط أخبار التلفزيون (اختياري)': '📢 TV News Ticker (Optional)',
+  '🎁 عرض أو كوبون للعملاء أثناء الانتظار (اختياري)': '🎁 Customer Promo / Coupon (Optional)',
+  '📲 إشعارات الخلفية المغلقة (Web Push — اختياري)': '📲 Closed-App Push Settings (Optional)',
+  '🧾 عرض ورق الطابعة الحرارية': '🧾 Thermal Printer Width',
+  '🔊 رنين التاجر': '🔊 Merchant Ring',
+  '🔑 كود المحل (سري)': '🔑 Store Code (Secret)',
+  '💾 النسخ الاحتياطي': '💾 Backup',
+  '🔄 إعادة تشغيل': '🔄 Restart',
+  '🗑️ جرد يومي / بدء يوم جديد': '🗑️ Daily Reset',
+  '🚪 خروج كامل': '🚪 Full Log Out',
+  '🗑️ جرد و بدء يوم جديد': '🗑️ Reset & Start New Day',
+  '⚙️ خيارات إضافية — باركود الطلب، حفظ، طباعة، استرجاع': '⚙️ More Options — QR, Save, Print, Recover',
+  'دقيقتين و يجهز': '2 min left',
+  'تفضل للكاونتر': 'Come to counter',
+  'نراجعك عند الكاشير': 'See cashier',
+  'الكاونتر الجانبي': 'Side counter',
+  'باقي دقيقة': '1 min left',
+  '📲 واتساب': '📲 WhatsApp',
+  '🧾 طباعة': '🧾 Print'
+};
+
+const JARRES_PH_MAP = {
+  'كود المحل': 'Store Code',
+  'رقم الطلب': 'Order Number',
+  'مثال: محمصة القهوة': 'e.g. Coffee Roasters',
+  'الاسم الجديد': 'New Name',
+  'مثال: أهلاً بكم · خصم 15% اليوم': 'e.g. Welcome · 15% off today',
+  'مثال: خصم 10% بكود JAR10 على طلبك القادم': 'e.g. 10% off with code JAR10',
+  'اكتب رسالتك للكاشير…': 'Write a message to cashier…',
+  'رسالة للعميل…': 'Message to customer…',
+  'مثال: 15': 'e.g. 15',
+  'مثلاً: طاولة 5، سيارة بيضاء...': 'e.g. Table 5, white car...'
+};
+
+function _translateDomTree(isEn){
+  try {
+    if(document && document.body && typeof document.createTreeWalker === 'function'){
+      const walker = document.createTreeWalker(document.body, 4 /* NodeFilter.SHOW_TEXT */);
+      let node;
+      while((node = walker.nextNode())){
+        const parentTag = node.parentNode && node.parentNode.tagName;
+        if(parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
+        if(!_jarresOrigText.has(node)){
+          _jarresOrigText.set(node, node.nodeValue);
+        }
+        const orig = _jarresOrigText.get(node);
+        const trimmed = (orig || '').trim();
+        if(!trimmed) continue;
+        if(isEn){
+          const tr = JARRES_EN_MAP[trimmed];
+          if(tr) node.nodeValue = orig.replace(trimmed, tr);
+        } else {
+          if(node.nodeValue !== orig) node.nodeValue = orig;
+        }
+      }
+    }
+    if(document && typeof document.querySelectorAll === 'function'){
+      document.querySelectorAll('input[placeholder]').forEach(inp => {
+        if(!_jarresOrigPlaceholder.has(inp)){
+          _jarresOrigPlaceholder.set(inp, inp.getAttribute('placeholder') || '');
+        }
+        const orig = _jarresOrigPlaceholder.get(inp);
+        inp.setAttribute('placeholder', isEn ? (JARRES_PH_MAP[orig] || orig) : orig);
+      });
+    }
+  } catch(_) {}
+}
+
 function applyAppLang(lang){
   const isEn = lang === 'en';
   try {
     document.documentElement.lang = isEn ? 'en' : 'ar';
     document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+    if(document.title) document.title = isEn ? 'Jarres | Smart Pager' : 'جرّس | نظام البيجر الذكي';
   } catch(_) {}
   const btn = $('langToggleBtn');
   if(btn) btn.textContent = isEn ? 'ع' : 'EN';
   const ibar = $('ibar');
   if(ibar) ibar.textContent = isEn ? '📲 Install App' : '📲 تثبيت التطبيق';
-
-  // Home screen (#v-home)
-  const home = $('v-home');
-  if(home){
-    const h1 = home.querySelector('.hero h1');
-    if(h1) h1.textContent = isEn ? 'Jarres' : 'جرّس';
-    const sub = home.querySelector('.hero p');
-    if(sub) sub.innerHTML = isEn ? 'Your customer phone rings when ready<br>No app download required' : 'جوال عميلك يرن أول ما يجهز طلبه<br>بدون تنزيل أي تطبيق';
-    const rbT = home.querySelector('.rb-title');
-    if(rbT) rbT.textContent = isEn ? 'You have a saved order!' : 'عندك طلب محفوظ!';
-    home.querySelectorAll('button').forEach(b => {
-      const oc = b.getAttribute('onclick') || '';
-      if(oc.includes('openCustomerLookup')) b.textContent = isEn ? '🔔 Track My Order' : '🔔 متابعة طلبي';
-      else if(oc.includes('returnToLastOrder')) b.textContent = isEn ? '↩️ Return to Last Order' : '↩️ الرجوع لآخر طلب';
-      else if(oc.includes("location.hash='#m'")) b.textContent = isEn ? '🏪 Merchant Dashboard' : '🏪 دخول لوحة التاجر';
-      else if(oc.includes("location.hash='#tv'")) b.textContent = isEn ? '📺 TV Display Screen' : '📺 شاشة عرض التلفزيون';
-      else if(oc.includes('openInstallHelp')) b.textContent = isEn ? '📲 Install App' : '📲 تثبيت التطبيق';
-      else if(oc.includes('showGuide')) b.textContent = isEn ? '❓ User Guide' : '❓ دليل الاستخدام';
-    });
-  }
-
-  // Customer lookup modal (#custLookupModal)
-  const lk = $('custLookupModal');
-  if(lk){
-    const h3 = lk.querySelector('h3');
-    if(h3) h3.textContent = isEn ? '🔔 Track My Order' : '🔔 متابعة طلبي';
-    const p = lk.querySelector('p');
-    if(p) p.textContent = isEn ? 'Scan your order QR code or enter store code and order number' : 'امسح باركود الطلب بالكاميرا أو أدخل كود المحل ورقم طلبك';
-    const sInp = $('lookupStoreInp');
-    if(sInp) sInp.placeholder = isEn ? 'Store Code' : 'كود المحل';
-    const nInp = $('lookupNumInp');
-    if(nInp) nInp.placeholder = isEn ? 'Order Number' : 'رقم الطلب';
-    lk.querySelectorAll('button').forEach(b => {
-      const oc = b.getAttribute('onclick') || '';
-      if(oc.includes('openQrScanner')) b.textContent = isEn ? '📷 Scan Order QR Code' : '📷 مسح باركود الطلب بالكاميرا';
-      else if(oc.includes('goToLookupOrder')) b.textContent = isEn ? 'Open My Order' : 'فتح طلبي';
-      else if(oc.includes('closeCustomerLookup')) b.textContent = isEn ? 'Cancel' : 'إلغاء';
-    });
-  }
-
-  // QR Scan modal (#qrScanModal)
-  const qm = $('qrScanModal');
-  if(qm){
-    const h3 = qm.querySelector('h3');
-    if(h3) h3.textContent = isEn ? '📷 Scan Order QR Code' : '📷 مسح باركود الطلب';
-    const lbl = $('qrScanFileLbl');
-    if(lbl && lbl.childNodes.length && lbl.childNodes[0].nodeType === 3){
-      lbl.childNodes[0].nodeValue = isEn ? '🖼️ Choose QR Image ' : '🖼️ اختيار صورة باركود ';
-    }
-    const closeB = qm.querySelector('button[onclick*="stopQrScanner"]');
-    if(closeB) closeB.textContent = isEn ? 'Close' : 'إغلاق';
-  }
-
-  // Customer screen (#v-cust)
+  _translateDomTree(isEn);
   const callBtn = $('callMerchantBtn');
   if(callBtn && !callBtn.disabled) callBtn.textContent = isEn ? '📞 Ring Merchant' : '📞 نداء التاجر';
-  const issueBtn = $('custIssueToggle');
-  if(issueBtn) issueBtn.textContent = isEn ? '💬 Send Note or Delay Alert' : '💬 إبلاغ الكاشير بملاحظة أو تأخير';
   const statEl = $('cstat');
   if(statEl && State.role === 'customer' && !State.customer.ready && !State.customer.done){
     statEl.textContent = isEn ? '⏳ Preparing your order…' : '⏳ جاري تحضير طلبك…';
-  }
-
-  // Merchant header buttons
-  const m = $('v-merchant');
-  if(m){
-    const h2 = m.querySelector('h2');
-    if(h2) h2.textContent = isEn ? '🏪 Merchant Dashboard' : '🏪 لوحة التاجر';
-    m.querySelectorAll('button').forEach(b => {
-      const oc = b.getAttribute('onclick') || '';
-      if(oc.includes('openDailyStats')) b.textContent = isEn ? '📊 Stats' : '📊 إحصائيات';
-      else if(oc.includes('openSettings')) b.textContent = isEn ? '⚙️ Settings' : '⚙️ إعدادات';
-      else if(oc.includes('goHome')) b.textContent = isEn ? '🏠 Home' : '🏠 رئيسية';
-      else if(oc.includes('showGuide')) b.textContent = isEn ? '❓ Guide' : '❓ دليل';
-    });
   }
 }
 
