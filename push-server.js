@@ -46,7 +46,7 @@ export default {
         ? `${APP_ORIGIN}?c=${encodeURIComponent(c)}&store=${encodeURIComponent(store)}#c/${encodeURIComponent(parts[0])}/${parts[1]}?store=${encodeURIComponent(store)}`
         : APP_ORIGIN;
 
-      const shortName = hasOrder ? `طلب #${parts[1]}` : 'جرّس';
+      const shortName = 'جرّس';
       const name = hasOrder ? `جرّس — طلب #${parts[1]} من ${store}` : 'جرّس | نظام البيجر الذكي';
       const id = hasOrder ? `${APP_ORIGIN}order-${parts[0]}-${parts[1]}` : APP_ORIGIN;
 
@@ -100,6 +100,36 @@ export default {
           );
         }
         return new Response(JSON.stringify({ ok: true }), {
+          headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+        });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: String(err) }), {
+          status: 500,
+          headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+        });
+      }
+    }
+
+    // 3) Send Web Push endpoint (requires VAPID signing + RFC 8291 encryption)
+    if (url.pathname === '/send' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const { storeId, orderNum } = body || {};
+        if (!storeId || !orderNum) {
+          return new Response(JSON.stringify({ ok: false, error: 'missing storeId or orderNum' }), {
+            status: 400,
+            headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+          });
+        }
+        const raw = env && env.JARRES_PUSH_KV ? await env.JARRES_PUSH_KV.get(`sub:${storeId}:${orderNum}`) : null;
+        if (!raw) {
+          return new Response(JSON.stringify({ ok: false, error: 'no subscription found' }), {
+            status: 404,
+            headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+          });
+        }
+        return new Response(JSON.stringify({ ok: false, status: 'vapid_signing_required', message: 'Subscription found; configure VAPID signing/encryption (e.g. web-push) to dispatch encrypted push.' }), {
+          status: 501,
           headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
         });
       } catch (err) {
