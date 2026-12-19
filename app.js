@@ -1693,9 +1693,14 @@ function createSession(){
   if(!lsGet('jr3:guide_seen',null))setTimeout(showGuide,500)
 }
 function generateStoreId(){
-  const a=new Uint8Array(12);
-  crypto.getRandomValues(a);
-  return Array.from(a,b=>b.toString(36)).join('').slice(0,16).toLowerCase()
+  try{
+    if(typeof crypto!=='undefined'&&crypto&&typeof crypto.getRandomValues==='function'){
+      const a=new Uint8Array(12);
+      crypto.getRandomValues(a);
+      return Array.from(a,b=>b.toString(36)).join('').slice(0,16).toLowerCase();
+    }
+  }catch(_){}
+  return (Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,16).toLowerCase();
 }
 function updateMerchantHeader(){
   const sub=$('mStoreSub');
@@ -2926,10 +2931,12 @@ function applyAppLang(lang){
   // Home screen (#v-home)
   const home = $('v-home');
   if(home){
-    const sub = home.querySelector('.sub, p');
-    if(sub && (sub.textContent.includes('نظام البيجر') || sub.textContent.includes('Smart Pager'))){
-      sub.textContent = isEn ? 'Smart Pager & Queue Calling System' : 'نظام البيجر الذكي لمتابعة الطلبات';
-    }
+    const h1 = home.querySelector('.hero h1');
+    if(h1) h1.textContent = isEn ? 'Jarres' : 'جرّس';
+    const sub = home.querySelector('.hero p');
+    if(sub) sub.innerHTML = isEn ? 'Your customer phone rings when ready<br>No app download required' : 'جوال عميلك يرن أول ما يجهز طلبه<br>بدون تنزيل أي تطبيق';
+    const rbT = home.querySelector('.rb-title');
+    if(rbT) rbT.textContent = isEn ? 'You have a saved order!' : 'عندك طلب محفوظ!';
     home.querySelectorAll('button').forEach(b => {
       const oc = b.getAttribute('onclick') || '';
       if(oc.includes('openCustomerLookup')) b.textContent = isEn ? '🔔 Track My Order' : '🔔 متابعة طلبي';
