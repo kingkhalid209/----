@@ -1,120 +1,115 @@
-// ==================================================
-// خادم Push — جرّس | نظام البيجر الذكي
-// استضافة مقترحة: Railway.app أو Render.com
-// ==================================================
 
-const express = require('express');
-const webpush = require('web-push');
-const cors = require('cors');
-const bodyParser = require('body-parser');
+/**
+ * جرّس — Cloudflare Worker (مجاني)
+ * يقدّم:
+ *  1) GET /manifest.json?c=storeId/orderNum&store=StoreName
+ *     ملف manifest.json حقيقي عبر HTTPS (بدل blob:) ليعمل على iOS Web Push و Android WebAPK معًا
+ *  2) POST /subscribe  لحفظ اشتراك إشعارات العميل (KV: JARRES_PUSH_KV)
+ *  3) GET  /health     فحص حالة السيرفر
+ *
+ * ملاحظة لإرسال Web Push فعلي والتطبيق مغلق:
+ * - اربط KV باسم JARRES_PUSH_KV
+ * - أضف أسرار VAPID_PUBLIC_KEY و VAPID_PRIVATE_KEY و VAPID_SUBJECT
+ * - ضع رابط هذا الـ Worker داخل app.js في window.JARRES_PUSH_CONFIG
+ */
 
-const app = express();
-app.use(cors());
-app.use(bodyParser.json());
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
+};
 
-// ============ إعدادات VAPID ============
-// لتوليدها: npx web-push generate-vapid-keys
-// ثم ضع المفاتيح هنا وفي app.js
-const VAPID_PUBLIC_KEY  = process.env.VAPID_PUBLIC_KEY  || 'YOUR_PUBLIC_KEY_HERE';
-const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || 'YOUR_PRIVATE_KEY_HERE';
-const VAPID_SUBJECT     = process.env.VAPID_SUBJECT     || 'mailto:admin@jarres.com';
+const APP_ORIGIN = 'https://jarres.starsworld0.com/';
 
-webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
-
-// ============ تخزين الاشتراكات (في الذاكرة — استخدم DB في الإنتاج) ============
-const subscriptions = new Map(); // key: orderId, value: [subscription]
-
-// ============ تسجيل اشتراك جديد ============
-app.post('/api/push/subscribe', (req, res) => {
-  const subscription = req.body;
-  const orderId = req.query.orderId || 'global';
-
-  if (!subscriptions.has(orderId)) {
-    subscriptions.set(orderId, []);
-  }
-  subscriptions.get(orderId).push(subscription);
-
-  console.log('✅ اشتراك جديد لـ:', orderId);
-  res.status(201).json({ success: true });
-});
-
-// ============ إرسال إشعار لطلب معين ============
-app.post('/api/push/send', async (req, res) => {
-  const { orderId, title, body } = req.body;
-
-  if (!orderId) {
-    return res.status(400).json({ error: 'orderId مطلوب' });
-  }
-
-  const subs = subscriptions.get(orderId) || [];
-  if (!subs.length) {
-    return res.status(404).json({ error: 'لا توجد اشتراكات لهذا الطلب' });
-  }
-
-  const payload = JSON.stringify({
-    title: title || 'جرّس',
-    body: body || `طلبك #${orderId} جاهز!`,
-    orderId: orderId
-  });
-
-  let sent = 0;
-  let failed = 0;
-
-  for (const sub of subs) {
-    try {
-      await webpush.sendNotification(sub, payload);
-      sent++;
-    } catch (err) {
-      console.error('❌ فشل الإرسال:', err.statusCode);
-      failed++;
-      // إذا انتهت صلاحية الاشتراك، احذفه
-      if (err.statusCode === 410 || err.statusCode === 404) {
-        const arr = subscriptions.get(orderId) || [];
-        const idx = arr.indexOf(sub);
-        if (idx > -1) arr.splice(idx, 1);
-      }
+export default {
+  async fetch(request, env) {
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { headers: CORS });
     }
-  }
 
-  res.json({ success: true, sent, failed });
-});
+    const url = new URL(request.url);
 
-// ============ إرسال إشعار لكل المشتركين ============
-app.post('/api/push/broadcast', async (req, res) => {
-  const { title, body } = req.body;
-  const payload = JSON.stringify({
-    title: title || 'جرّس',
-    body: body || 'إشعار عام'
-  });
+    if (url.pathname === '/health') {
+      return new Response(JSON.stringify({ ok: true, service: 'jarres-worker' }), {
+        headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+      });
+    }
 
-  let sent = 0;
-  let failed = 0;
+    // 1) Dynamic real-HTTPS manifest.json per customer order (works on iOS & Android WebAPK!)
+    if (url.pathname === '/manifest.json') {
+      const c = url.searchParams.get('c') || '';
+      const store = url.searchParams.get('store') || 'المحل';
+      const parts = c.split('/');
+      const hasOrder = parts.length >= 2 && parts[0] && /^\d+$/.test(parts[1]);
 
-  for (const [orderId, subs] of subscriptions.entries()) {
-    for (const sub of subs) {
+      const startUrl = hasOrder
+        ? `${APP_ORIGIN}?c=${encodeURIComponent(c)}&store=${encodeURIComponent(store)}#c/${encodeURIComponent(parts[0])}/${parts[1]}?store=${encodeURIComponent(store)}`
+        : APP_ORIGIN;
+
+      const shortName = hasOrder ? `طلب #${parts[1]}` : 'جرّس';
+      const name = hasOrder ? `جرّس — طلب #${parts[1]} من ${store}` : 'جرّس | نظام البيجر الذكي';
+      const id = hasOrder ? `${APP_ORIGIN}order-${parts[0]}-${parts[1]}` : APP_ORIGIN;
+
+      const manifest = {
+        id,
+        name,
+        short_name: shortName,
+        description: 'جوال عميلك يرن أول ما يجهز طلبه',
+        start_url: startUrl,
+        scope: APP_ORIGIN,
+        display: 'standalone',
+        display_override: ['standalone', 'minimal-ui'],
+        orientation: 'any',
+        lang: 'ar',
+        dir: 'rtl',
+        background_color: '#0b1120',
+        theme_color: '#0b1120',
+        prefer_related_applications: false,
+        icons: [
+          { src: `${APP_ORIGIN}icon-192.png`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: `${APP_ORIGIN}icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: `${APP_ORIGIN}icon-512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      };
+
+      return new Response(JSON.stringify(manifest), {
+        headers: {
+          ...CORS,
+          'Content-Type': 'application/manifest+json; charset=utf-8',
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+
+    // 2) Save Web Push subscription for an order
+    if (url.pathname === '/subscribe' && request.method === 'POST') {
       try {
-        await webpush.sendNotification(sub, payload);
-        sent++;
+        const body = await request.json();
+        const { storeId, orderNum, subscription } = body || {};
+        if (!storeId || !orderNum || !subscription || !subscription.endpoint) {
+          return new Response(JSON.stringify({ ok: false, error: 'missing fields' }), {
+            status: 400,
+            headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+          });
+        }
+        if (env && env.JARRES_PUSH_KV) {
+          await env.JARRES_PUSH_KV.put(
+            `sub:${storeId}:${orderNum}`,
+            JSON.stringify({ storeId, orderNum, subscription, savedAt: Date.now() }),
+            { expirationTtl: 86400 }
+          );
+        }
+        return new Response(JSON.stringify({ ok: true }), {
+          headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+        });
       } catch (err) {
-        failed++;
+        return new Response(JSON.stringify({ ok: false, error: String(err) }), {
+          status: 500,
+          headers: { ...CORS, 'Content-Type': 'application/json; charset=utf-8' },
+        });
       }
     }
-  }
 
-  res.json({ success: true, sent, failed });
-});
-
-// ============ الصحة ============
-app.get('/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    subscriptions: subscriptions.size,
-    timestamp: new Date().toISOString()
-  });
-});
-
-// ============ بدء الخادم ============
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`🚀 خادم Push يعمل على المنفذ ${PORT}`);
-});
+    return new Response('Not Found', { status: 404, headers: CORS });
+  },
+};
