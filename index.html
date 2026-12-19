@@ -43,6 +43,20 @@
     <button id="ibar" onclick="installPWA()" title="تثبيت جرّس كتطبيق على جهازك">📲 تثبيت التطبيق</button>
     <button type="button" id="langToggleBtn" onclick="toggleAppLang()" title="تبديل اللغة / Switch Language" style="position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:1200;min-width:48px;min-height:36px;background:rgba(15,23,42,.92);color:#f8fafc;border:1.5px solid rgba(249,115,22,.65);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.35)">EN</button>
     <div id="custSoundHint" style="display:none;position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#000;font-weight:800;padding:12px 24px;border-radius:99px;z-index:950;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);" onclick="this.style.display='none';unlockMedia(true);">👆 اضغط هنا لتفعيل صوت الجرس</div>
+        <div class="modal" id="ratingModal" style="z-index:1190" onclick="if(event.target===this)closeRatingModal()">
+      <div class="modal-box" style="max-width:360px;text-align:center">
+        <div style="font-size:44px;margin-bottom:6px">✅</div>
+        <h3 style="margin-bottom:4px">تم استلام طلبك بنجاح!</h3>
+        <div style="font-size:26px;font-weight:900;color:var(--accent);font-family:'Courier New',monospace;margin-bottom:12px">#<span id="rmOrderNum">0</span></div>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:12px">كيف كانت تجربتك معنا؟ (اختياري)</p>
+        <div id="rmBtns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px">
+          <button type="button" class="btn btn-ok sm" style="flex:1;min-width:90px" onclick="submitModalRating('ممتاز 😍')">😍 ممتاز</button>
+          <button type="button" class="btn btn-g sm" style="flex:1;min-width:90px" onclick="submitModalRating('جيد 🙂')">🙂 جيد</button>
+          <button type="button" class="btn btn-w sm" style="flex:1;min-width:90px" onclick="submitModalRating('يحتاج تحسين 😕')">😕 ملاحظة</button>
+        </div>
+        <button type="button" class="btn btn-g sm" style="width:100%" onclick="closeRatingModal()">إغلاق</button>
+      </div>
+    </div>
     <div class="modal" id="dailyStatsModal" style="z-index:1175" onclick="if(event.target===this)closeDailyStats()">
       <div class="modal-box" style="max-width:400px">
         <h3 style="margin-bottom:12px;text-align:center">📊 إحصائيات اليوم</h3>
@@ -337,7 +351,7 @@
           <button class="btn btn-p" onclick="location.hash='#m'">🏪 دخول لوحة التاجر</button>
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.24 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.25 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
