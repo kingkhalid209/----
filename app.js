@@ -3124,7 +3124,6 @@ const JARRES_EN_MAP = {
   "🗓️ التصفير التلقائي يومياً: شغال": "🗓️ Auto Daily Reset: ON",
   "🏢 الفرع وصلاحيات الموظفين (محلي)": "🏢 Branch & Staff PIN (Local)",
   "💾 حفظ الفرع ورمز المالك": "💾 Save Branch & PIN",
-  "🏪 باركود الكاشير الثابت": "🏪 Fixed Cashier QR",
   "⬇️ حفظ الصورة": "⬇️ Save Image",
   "🖨️ طباعة الباركود": "🖨️ Print QR",
   "🖨️ طباعة للكونتر": "🖨️ Print for Counter",
@@ -3235,7 +3234,7 @@ function _translateDomTree(isEn){
         const trimmed = (orig || '').trim();
         if(!trimmed) continue;
         if(isEn){
-          const tr = JARRES_EN_MAP[trimmed];
+          const tr = JARRES_EN_MAP[trimmed] || _jarresTranslateDynamic(trimmed);
           if(tr) node.nodeValue = orig.replace(trimmed, tr);
         } else {
           if(node.nodeValue !== orig) node.nodeValue = orig;
@@ -3363,3 +3362,80 @@ function exportDailyCsv(){
 
 applyAppLang(getAppLang());
 updateThermalWidthBtns();
+
+
+/* === v11.16: Dynamic Regex EN Translator + EN Guide/Install Support === */
+function _jarresTranslateDynamic(s){
+  if(!s) return null;
+  let m;
+  if((m = /^(🔔|🔕)\s*نداءات\s*\((\d+)\)$/.exec(s))) return `${m[1]} Calls (${m[2]})`;
+  if((m = /^＋\s*طلب سريع\s*#(\d+)$/.exec(s))) return `＋ Quick Order #${m[1]}`;
+  if((m = /^⏱️?\s*وقت الانتظار:\s*(\d+)\s*دقيقة$/.exec(s))) return `⏱️ Wait time: ${m[1]} min`;
+  if((m = /^⚡\s*جَهَز خلال\s*(\d+)\s*دقيقة$/.exec(s))) return `⚡ Ready in ${m[1]} min`;
+  if((m = /^⏱\s*(\d+)\s*د$/.exec(s))) return `⏱ ${m[1]}m`;
+  if((m = /^⏳\s*قبلك\s*(\d+)\s*(?:طلب|طلبات)$/.exec(s))) return `⏳ ${m[1]} ahead`;
+  if((m = /^⏱️\s*التقديري\s*~(\d+)\s*د$/.exec(s))) return `⏱️ Est. ~${m[1]}m`;
+  if((m = /^تم إنشاء الطلب\s*#(\d+)\s*✅$/.exec(s))) return `Order #${m[1]} created ✅`;
+  if((m = /^✅\s*تم تنبيه العميل\s*#(\d+)$/.exec(s))) return `✅ Customer #${m[1]} notified`;
+  if((m = /^🔔\s*تم نداء العميل\s*#(\d+)$/.exec(s))) return `🔔 Customer #${m[1]} called`;
+  if((m = /^↩️\s*تم إرجاع الطلب\s*#(\d+)\s*للتحضير$/.exec(s))) return `↩️ Order #${m[1]} moved back to prep`;
+  if((m = /^✖\s*تم إلغاء الطلب\s*#(\d+)$/.exec(s))) return `✖ Order #${m[1]} cancelled`;
+  if((m = /^انتهى الطلب\s*#(\d+)$/.exec(s))) return `Order #${m[1]} completed`;
+  if((m = /^📞\s*نداء التاجر\s*\((\d+)ث\)$/.exec(s))) return `📞 Ring Merchant (${m[1]}s)`;
+  if((m = /^مكتملة:\s*(\d+)\s*·\s*نشطة:\s*(\d+)(?:\s*·\s*عدد التقييمات:\s*(\d+))?$/.exec(s))){
+    return `Done: ${m[1]} · Active: ${m[2]}${m[3] ? ` · Ratings: ${m[3]}` : ''}`;
+  }
+  const toastMap = {
+    'تم النسخ 📋': 'Copied 📋',
+    'تم التحديث ✅': 'Updated ✅',
+    'تم إرسال النداء': 'Call sent',
+    '📞 تم نداء التاجر': '📞 Merchant rung',
+    '✅ استلم التاجر نداءك': '✅ Merchant received your call',
+    'أدخل كود المحل': 'Enter store code',
+    'أدخل رقم طلب صحيح': 'Enter a valid order number',
+    'الرقم مستخدم': 'Order number already in use',
+    '✅ تم تصدير تقرير CSV اليوم': '✅ Daily CSV exported',
+    '✅ تم التصدير': '✅ Exported',
+    '✅ تم حفظ إعدادات Web Push': '✅ Web Push settings saved',
+    '✅ تم حفظ عرض العملاء': '✅ Promo banner saved',
+    'تم إزالة العرض': 'Promo banner removed',
+    'تم التحويل إلى العربية': 'تم التحويل إلى العربية',
+    'Language switched to English': 'Language switched to English',
+    '⏱️ تم إرسال الطلب الآن': '⏱️ Order just sent',
+    '🔥 طلبك التالي في التحضير!': '🔥 Your order is next!',
+    '⚠️ طلبك جاهز منذ دقيقتين — تفضّل بالاستلام من الكاونتر': '⚠️ Ready for 2 min — please pick up at the counter',
+    '✅ تم إرسال تأكيد الاستلام للعميل': '✅ Acknowledgement sent',
+    'تم مسح الكود': 'Code cleared'
+  };
+  return toastMap[s] || null;
+}
+
+const JARRES_GUIDE_EN = [
+  {icon:'🎉',title:'Welcome to Jarres',text:'A quick 10-step guide. You can skip it and reopen anytime from the ❓ Guide button.'},
+  {icon:'➕',title:'Quick Order + Notes',text:'Create an order in one tap from Quick Order, and add an optional note (e.g. Table 3 or Car).'},
+  {icon:'🔍',title:'Fast Search',text:'Type order #, note, or message to filter instantly with a direct Ready button.'},
+  {icon:'📱',title:'Customer Flow',text:'Customer scans QR → enables alerts → picks a ring style → tracks wait time until ready.'},
+  {icon:'⏱️',title:'Merchant Controls',text:'Wait timer, average prep time, Undo button, and 58mm/80mm thermal receipt printing.'},
+  {icon:'🔊',title:'Sounds & Alerts',text:'Each role has its own sound, and customers choose among 3 ring styles with background wake protection.'},
+  {icon:'📲',title:'Install as App',text:'Install Jarres on your home screen or desktop for faster access and system notifications.'},
+  {icon:'📺',title:'TV Display',text:'Highlights ready orders clearly with news ticker, dark/light modes, and voice announcements.'},
+  {icon:'📜',title:'History & Ratings',text:'Tracks completed orders by date with customer ratings and daily CSV export.'},
+  {icon:'💡',title:'Multi-Device Sync',text:'Open the merchant dashboard on multiple devices using the same store code to sync automatically.'}
+];
+
+const _origRenderGuide = typeof renderGuide === 'function' ? renderGuide : null;
+if(_origRenderGuide){
+  renderGuide = function(){
+    if(typeof getAppLang === 'function' && getAppLang() === 'en'){
+      const s = JARRES_GUIDE_EN[guideStep] || JARRES_GUIDE_EN[0];
+      $('guideContent').innerHTML = `<div class="icon">${s.icon}</div><h4>${s.title}</h4><p>${s.text}</p>`;
+      let d = '';
+      for(let i = 0; i < JARRES_GUIDE_EN.length; i++) d += `<div class="d${i===guideStep?' on':''}"></div>`;
+      $('guideDots').innerHTML = d;
+      $('guidePrevBtn').disabled = guideStep === 0;
+      $('guideNextBtn').textContent = guideStep === JARRES_GUIDE_EN.length - 1 ? 'Start Now ✓' : 'Next';
+      return;
+    }
+    return _origRenderGuide();
+  };
+}
