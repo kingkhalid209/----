@@ -1,6 +1,6 @@
-```javascript
-/* جرّس — Service Worker v11.20 */
-const CACHE_NAME = 'jarres-shell-v11-20';
+
+/* جرّس — Service Worker v11.21 */
+const CACHE_NAME = 'jarres-shell-v11-21';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', (event) => {
@@ -164,4 +164,3 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
-```
