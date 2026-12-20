@@ -2908,12 +2908,74 @@ function _sanitizeHexColor(c){
   const s = String(c || '').trim();
   return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : '#f97316';
 }
+function _sanitizeLogoUrl(raw){
+  const s = String(raw || '').trim();
+  if(!s) return '';
+  if(/^data:image\/(webp|jpeg|jpg|png);base64,[A-Za-z0-9+/=]+$/.test(s) && s.length <= 24000) return s;
+  return _sanitizeSafeUrl(s);
+}
+function updateBrandLogoPreview(val){
+  const img = $('brandLogoPreview');
+  if(!img) return;
+  const u = _sanitizeLogoUrl(val);
+  if(u){ img.src = u; img.style.display = 'block'; }
+  else { img.removeAttribute('src'); img.style.display = 'none'; }
+}
+function handleBrandLogoFile(ev){
+  const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+  if(ev && ev.target) ev.target.value = '';
+  if(!file) return;
+  if(!/^image\//i.test(file.type || '')){
+    toast('⚠️ اختر ملف صورة صحيح');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      try{
+        function compressTo(maxDim, mime, q){
+          const ratio = Math.min(maxDim / (img.width || maxDim), maxDim / (img.height || maxDim), 1);
+          const w = Math.max(1, Math.round((img.width || maxDim) * ratio));
+          const h = Math.max(1, Math.round((img.height || maxDim) * ratio));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.clearRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          return c.toDataURL(mime, q);
+        }
+        let dataUrl = compressTo(128, 'image/webp', 0.75);
+        if(!dataUrl || dataUrl.indexOf('data:image/webp') !== 0 || dataUrl.length > 20000){
+          dataUrl = compressTo(128, 'image/jpeg', 0.68);
+        }
+        if(dataUrl.length > 22000){
+          dataUrl = compressTo(96, 'image/jpeg', 0.58);
+        }
+        if(dataUrl.length > 24000){
+          toast('⚠️ الصورة لا تزال كبيرة — جرّب شعاراً أبسط أو ضع رابطاً');
+          return;
+        }
+        if($('editBrandLogo')) $('editBrandLogo').value = dataUrl;
+        updateBrandLogoPreview(dataUrl);
+        const kb = Math.max(1, Math.round(dataUrl.length * 0.75 / 1024));
+        toast('✅ تم ضغط الشعار (~' + kb + 'KB) — اضغط «💾 حفظ الهوية»');
+      }catch(_){
+        toast('⚠️ تعذر ضغط الصورة على هذا الجهاز');
+      }
+    };
+    img.onerror = function(){ toast('⚠️ تعذر قراءة الصورة'); };
+    img.src = e.target.result;
+  };
+  reader.onerror = function(){ toast('⚠️ تعذر فتح الصورة'); };
+  reader.readAsDataURL(file);
+}
 function getBrandConfig(){
   try{
     const raw = lsGet('jr3:brand', '');
     if(raw){
       const d = JSON.parse(raw);
-      return { color: _sanitizeHexColor(d.color), logoUrl: _sanitizeSafeUrl(d.logoUrl) };
+      return { color: _sanitizeHexColor(d.color), logoUrl: _sanitizeLogoUrl(d.logoUrl) };
     }
   }catch(_){}
   return { color: '#f97316', logoUrl: '' };
@@ -2922,6 +2984,7 @@ function populateBrandUI(){
   const b = getBrandConfig();
   if($('editBrandColor')) $('editBrandColor').value = b.color;
   if($('editBrandLogo')) $('editBrandLogo').value = b.logoUrl;
+  updateBrandLogoPreview(b.logoUrl);
 }
 function setBrandColorPreset(hex){
   if($('editBrandColor')) $('editBrandColor').value = _sanitizeHexColor(hex);
@@ -2929,7 +2992,7 @@ function setBrandColorPreset(hex){
 function applyBrandTheme(brand){
   const b = brand || getBrandConfig();
   const color = _sanitizeHexColor(b.color);
-  const logoUrl = _sanitizeSafeUrl(b.logoUrl);
+  const logoUrl = _sanitizeLogoUrl(b.logoUrl);
   try{ document.documentElement.style.setProperty('--accent', color); }catch(_){}
   ['custBrandLogo','tvBrandLogo','counterBrandLogo'].forEach(id=>{
     const img = $(id);
@@ -2943,9 +3006,9 @@ function applyBrandTheme(brand){
 function saveBrandConfig(){
   const color = _sanitizeHexColor($('editBrandColor') ? $('editBrandColor').value : '#f97316');
   const rawLogo = ($('editBrandLogo') ? $('editBrandLogo').value : '').trim();
-  const logoUrl = rawLogo ? _sanitizeSafeUrl(rawLogo) : '';
+  const logoUrl = rawLogo ? _sanitizeLogoUrl(rawLogo) : '';
   if(rawLogo && !logoUrl){
-    toast('⚠️ رابط الشعار يجب أن يبدأ بـ https:// أو http://');
+    toast('⚠️ أدخل رابط https:// صحيح أو اختر صورة من الاستوديو');
     return;
   }
   const brand = { color, logoUrl };
@@ -3173,10 +3236,11 @@ const _jarresOrigText = new WeakMap();
 const _jarresOrigPlaceholder = new WeakMap();
 
 const JARRES_EN_MAP = {
-  "v11.39 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.39 · Mobile · iPad · Desktop · TV",
+  "🖼️ من الاستوديو": "🖼️ From Gallery",
+  "v11.40 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.40 · Mobile · iPad · Desktop · TV",
   "📲 سيرفر إشعارات الخلفية الخاص بك (Web Push — اختياري)": "📲 Your Own Background Push Server (Web Push — Optional)",
   "ملاحظة: يتيح جرّس للتاجر ربط سيرفر الإشعارات الخاص به ويتحمل إدارته بالكامل؛ جرّس وسيط واجهة تقنية فقط ولا يستضيف سيرفرات Push.": "Note: Jarres lets merchants connect and manage their own Web Push server; Jarres is strictly a UI intermediary and does not host Push servers.",
-  "تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. يفضّل رابط صورة مباشر خفيف أقل من 500KB.": "Branding applies automatically to Customer, TV, and Counter (QR) screens without cropping. A lightweight direct image URL (<500KB) is recommended.",
+  "تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. اختيار صورة من الاستوديو يضغطها تلقائياً لتبقى خفيفة وسريعة.": "Branding applies automatically to Customer, TV, and Counter (QR) screens without cropping. A lightweight direct image URL (<500KB) is recommended.",
   "🎨 هوية المحل (اللون والشعار — اختياري)": "🎨 Store Branding (Color & Logo — Optional)",
   "💾 حفظ الهوية": "💾 Save Branding",
   "↺ افتراضي": "↺ Reset Default",
