@@ -58,6 +58,10 @@
           <div style="font-size:13px;font-weight:800;margin-bottom:8px">💛 يسعدنا تقييمك للمحل على خرائط Google!</div>
           <a id="rmGoogleReviewLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ok sm" style="display:inline-flex;align-items:center;justify-content:center;width:100%;text-decoration:none" onclick="closeRatingModal()">⭐ قيّمنا على Google</a>
         </div>
+        <div id="rmContactBox" style="display:none;margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)">
+          <div style="font-size:12px;font-weight:800;margin-bottom:8px">📞 تواصل ومعلومات المحل</div>
+          <div id="rmContactBtns" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
+        </div>
         <button type="button" class="btn btn-g sm" style="width:100%" onclick="closeRatingModal()">إغلاق</button>
       </div>
     </div>
@@ -240,10 +244,13 @@
             <button type="button" class="note-chip" style="border-color:#9f1239" onclick="setBrandColorPreset('#9f1239')">عنابي</button>
             <button type="button" class="note-chip" style="border-color:#b45309" onclick="setBrandColorPreset('#b45309')">ذهبي</button>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
-            <img id="brandLogoPreview" alt="" style="display:none;width:40px;height:40px;border-radius:10px;object-fit:contain;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);flex:0 0 auto">
-            <input class="inp sm" id="editBrandLogo" type="text" placeholder="رابط صورة الشعار (https://...)" style="direction:ltr;flex:1" oninput="updateBrandLogoPreview(this.value)">
-            <button type="button" class="btn btn-g sm" style="flex:0 0 auto;white-space:nowrap" onclick="document.getElementById('editBrandLogoFile').click()">🖼️ من الاستوديو</button>
+          <div style="margin-bottom:8px">
+            <label for="editBrandLogo" style="display:block;font-size:12px;font-weight:800;margin-bottom:5px;color:var(--text)">🔗 رابط صورة الشعار المباشر (اختياري)</label>
+            <input class="inp sm" id="editBrandLogo" type="text" placeholder="رابط صورة الشعار (https://...)" style="width:100%;direction:ltr;margin-bottom:8px" oninput="updateBrandLogoPreview(this.value)">
+            <div style="display:flex;gap:8px;align-items:center">
+              <img id="brandLogoPreview" alt="" style="display:none;width:44px;height:44px;border-radius:10px;object-fit:contain;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);flex:0 0 auto">
+              <button type="button" class="btn btn-g sm" style="flex:1" onclick="document.getElementById('editBrandLogoFile').click()">🖼️ أو اختر صورة من الاستوديو</button>
+            </div>
             <input type="file" id="editBrandLogoFile" accept="image/*" style="display:none" onchange="handleBrandLogoFile(event)">
           </div>
           <div class="row" style="gap:8px">
@@ -402,7 +409,7 @@
           <button class="btn btn-p" onclick="openMerchantRoute()">🏪 دخول لوحة التاجر</button>
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.40 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.41 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
