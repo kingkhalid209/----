@@ -1118,7 +1118,7 @@ const Transport={
       if(o.note)notes[o.num]=o.note
     });
     this.send({
-      t:'sync',waiting:State.orders.filter(o=>o.status==='wait').map(o=>o.num),readyNum:rn,readyNums:readyList,notes,storeName:State.storeName,ticker:State.tvTicker||'',estWait:State.estWait||0,autoEta:calcAutoEtaMins(),promo:getStoredPromoBanner(),tvMode:getTvDisplayMode(),hours:getBusinessHours(),curbsideOn:isCurbsideEnabled(),contact:getStoreContact()
+      t:'sync',waiting:State.orders.filter(o=>o.status==='wait').map(o=>o.num),readyNum:rn,readyNums:readyList,notes,storeName:State.storeName,ticker:State.tvTicker||'',estWait:State.estWait||0,autoEta:calcAutoEtaMins(),promo:getStoredPromoBanner(),tvMode:getTvDisplayMode(),hours:getBusinessHours(),curbsideOn:isCurbsideEnabled(),contact:getStoreContact(),brand:getBrandConfig()
     })
   },_upd(){
     const online=this.connected&&navigator.onLine!==false;
@@ -1166,6 +1166,7 @@ function show(id){
 let pwaAutoRouted=false;
 try{if(sessionStorage.getItem('jr3:pwaAutoRouted')==='1')pwaAutoRouted=true}catch(_){}
 function markPwaAutoRouted(){pwaAutoRouted=true;try{sessionStorage.setItem('jr3:pwaAutoRouted','1')}catch(_){}}
+function openMerchantRoute(){if(location.hash==='#m'){route()}else{location.hash='#m'}}
 function goHome(){
   explicitHomeNav=true;
   markPwaAutoRouted();
@@ -1222,20 +1223,23 @@ function isIosDevice(){
 }
 function updatePushStatus(){
 
-  const el=$('pushStatus'),i=$('pushStatusIcon'),t=$('pushStatusText');
+  const el=$('pushStatus'),i=$('pushStatusIcon'),t=$('pushStatusText'),pb=$('enablePushBtn');
   if(!el)return;
+  const isEn=(typeof getAppLang==='function'&&getAppLang()==='en');
 
   if(typeof Notification==='undefined'||!Notification){
 
     if(isIosDevice()&&!isStandalone()){
       el.className='push-status partial';
       i.textContent='🍎';
-      t.textContent='على الآيفون/الآيباد: أضف الموقع للشاشة الرئيسية لتفعيل إشعارات النظام (الصوت داخل الصفحة شغال)'
+      t.textContent=isEn?'On iPhone/iPad: Add to Home Screen for system notifications (in-page sound works)':'على الآيفون/الآيباد: أضف الموقع للشاشة الرئيسية لتفعيل إشعارات النظام (الصوت داخل الصفحة شغال)';
+      if(pb){pb.textContent=isEn?'🍎 Add to Home Screen':'🍎 أضف للشاشة الرئيسية';pb.className='btn btn-ok sm'}
     }
     else{
       el.className='push-status partial';
       i.textContent='🔊';
-      t.textContent='التنبيه الصوتي داخل الصفحة مفعّل'
+      t.textContent=isEn?'In-page sound alerts enabled':'التنبيه الصوتي داخل الصفحة مفعّل';
+      if(pb){pb.textContent=isEn?'🔊 Enable Sound Alerts':'🔊 تفعيل الصوت داخل الصفحة';pb.className='btn btn-p sm'}
     }
     return;
 
@@ -1247,23 +1251,27 @@ function updatePushStatus(){
     if(!swReady&&/android/i.test(navigator.userAgent)){
       el.className='push-status partial';
       i.textContent='⚠️';
-      t.textContent='الإشعارات مفعّلة — أبقِ الصفحة مفتوحة لوصول التنبيه'
+      t.textContent=isEn?'Notifications allowed — keep page open for alerts':'الإشعارات مفعّلة — أبقِ الصفحة مفتوحة لوصول التنبيه';
+      if(pb){pb.textContent=isEn?'✅ Alerts Enabled':'✅ التنبيهات مفعّلة';pb.className='btn btn-ok sm'}
     }
     else{
       el.className='push-status on';
       i.textContent='🔔';
-      t.textContent='الصوت والإشعارات مفعّلة — تصلك أثناء الفتح أو بالخلفية'
+      t.textContent=isEn?'Sound & notifications active (open or background)':'الصوت والإشعارات مفعّلة — تصلك أثناء الفتح أو بالخلفية';
+      if(pb){pb.textContent=isEn?'✅ Alerts Enabled':'✅ التنبيهات مفعّلة';pb.className='btn btn-ok sm'}
     }
 
   }else if(p==='denied'){
     el.className='push-status off';
     i.textContent='🔕';
-    t.textContent='الإشعارات مرفوضة — فعّلها من إعدادات المتصفح للموقع'
+    t.textContent=isEn?'Notifications blocked — enable them in browser settings for this site':'الإشعارات مرفوضة — فعّلها من إعدادات المتصفح للموقع';
+    if(pb){pb.textContent=isEn?'⚠️ Blocked — Open Settings':'⚠️ مرفوضة — افتح الإعدادات';pb.className='btn btn-g sm'}
   }
   else{
     el.className='push-status partial';
     i.textContent='🔔';
-    t.textContent='اضغط «تفعيل التنبيه» لتفعيل الصوت والإشعارات وحماية الخلفية'
+    t.textContent=isEn?'Tap Enable Alerts for sound, notifications & background guard':'اضغط «تفعيل التنبيهات والصوت» لضمان وصول الجرس';
+    if(pb){pb.textContent=isEn?'🔔 Enable Alerts & Sound':'🔔 تفعيل التنبيهات والصوت';pb.className='btn btn-p sm'}
   }
   ;
   showReceiptBanner()
@@ -1342,14 +1350,13 @@ async function enablePush(){
 
   if(p==='granted'){
     toast('✅ تم تفعيل الصوت والإشعارات');
-    pushN('🔔 التنبيه جاهز!',`سيصلك إشعار وصوت الجرس عند جهوزية طلب #${State.customer.num}`,myOrderLink(),'jarres-test');
+    pushN('🔔 التنبيه جاهز!',`سيصلك إشعار وصوت الجرس عند جهوزية طلب #${State.customer.num}`,myOrderLink(),'jarres-test-'+Date.now());
     subscribeWebPush();
     updatePushStatus();
     return
   }
   if(p==='denied'){
-    toast('💡 الإشعارات مرفوضة — فعّلها من إعدادات المتصفح');
-    setTimeout(()=>playCustomerAlert(),300);
+    toast('⚠️ الإشعارات مرفوضة في المتصفح — اضغط أيقونة القفل/الإعدادات بجانب الرابط ثم فعّل الإشعارات');
     updatePushStatus();
     return
   }
@@ -1361,7 +1368,7 @@ async function enablePush(){
       unlockMedia(true);
       startBgKeepAlive();
       toast('✅ تم تفعيل الصوت والإشعارات');
-      pushN('🔔 تم التفعيل!',`سيصلك تنبيه جرس حين يجهز طلب #${State.customer.num}`,myOrderLink(),'jarres-test');
+      pushN('🔔 تم التفعيل!',`سيصلك تنبيه جرس حين يجهز طلب #${State.customer.num}`,myOrderLink(),'jarres-test-'+Date.now());
       subscribeWebPush();
       setTimeout(()=>playCustomerAlert(),450)
     }
@@ -1448,6 +1455,8 @@ function updateInstallBtn(){
   const el=$('ibar');
   const sa=isStandalone();
   document.body.classList.toggle('pwa',sa);
+  const cb=$('custInstallBtn');
+  if(cb)cb.style.display=sa?'none':'';
   if(!el)return;
   const hide=sa||State.role==='tv';
   el.classList.toggle('hide',hide)
@@ -1461,11 +1470,14 @@ function route(){setTimeout(()=>{if(typeof getAppLang==='function'&&getAppLang()
       const sp=new URLSearchParams(location.search);
       const qc=sp.get('c');
       const qk=sp.get('kitchen');
+      const qct=sp.get('counter');
       if(qc){h='#c/'+qc+(sp.get('store')?'?store='+encodeURIComponent(sp.get('store')):'')}
       else if(qk){h='#kitchen/'+qk+(sp.get('store')?'?store='+encodeURIComponent(sp.get('store')):'')}
+      else if(qct){h='#counter/'+qct+(sp.get('store')?'?store='+encodeURIComponent(sp.get('store')):'')}
     }catch(_){}
   }
   if(h.startsWith('#kitchen/'))enterKitchen(h);
+  else if(h.startsWith('#counter/'))enterCounter(h);
   else if(h.startsWith('#tv/'))enterTV(h);
   else if(h.startsWith('#k/'))enterKiosk(h);
   else if(h.startsWith('#c/')){
@@ -1544,7 +1556,7 @@ function enterMerchant(){
   show('v-merchant');
   document.body.classList.remove('cust');
   releaseWakeLock();
-  updateInstallBtn();
+  updateInstallBtn();try{if(typeof applyBrandTheme==='function')applyBrandTheme(getBrandConfig())}catch(_){}
   merchantSoundOn=lsGet('jr3:mSound','1')!=='0';
   setTimeout(updateMerchantSoundBtn,80);
   const s=lsGet('jr3:store',null);
@@ -2039,9 +2051,11 @@ function revertCustomerToWait(){reviveCustomerCard();State.customer.ready=false;
 function ensureDoneCard(){let dc=$('doneCard');if(!dc){dc=document.createElement('div');dc.className='card';dc.id='doneCard';dc.style.cssText='display:none;text-align:center;margin:24px auto;max-width:420px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;padding:24px 18px;box-shadow:0 8px 30px rgba(15,23,42,.08)';dc.innerHTML='<div style="font-size:52px;margin-bottom:8px">✅</div><h2 style="font-size:22px;margin-bottom:6px;color:#0f172a">تم استلام طلبك بنجاح!</h2><div style="font-size:32px;font-weight:900;color:#f97316;font-family:Courier New,monospace;margin-bottom:10px">#<span id="dnum">0</span></div><div id="rateBox" style="margin:14px 0"></div><button class="btn btn-ok" style="width:100%;margin-top:10px" onclick="goHome()">🏠 العودة للرئيسية</button>';const vc=$('v-cust');if(vc)vc.appendChild(dc);else document.body.appendChild(dc)}return dc}
 let pendingRatingOrder=null;
 function openRatingModal(num,storeId,storeName){
-  pendingRatingOrder={num:num,storeId:storeId||State.storeId||'',storeName:storeName||State.storeName||''};
+  pendingRatingOrder={num:num,storeId:storeId||State.storeId||'',storeName:storeName||State.storeName||'',mapUrl:_lastStoreMapUrl||''};
   if($('rmOrderNum'))$('rmOrderNum').textContent=String(num||'0');
-  const m=$('ratingModal','storeLinksQrModal');
+  if($('rmBtns'))$('rmBtns').style.display='flex';
+  if($('rmGoogleReviewBox'))$('rmGoogleReviewBox').style.display='none';
+  const m=$('ratingModal');
   if(m)m.classList.add('on');
 }
 function closeRatingModal(){
@@ -2051,8 +2065,17 @@ function closeRatingModal(){
 function submitModalRating(rating){
   if(!pendingRatingOrder||!pendingRatingOrder.num){closeRatingModal();return}
   const num=pendingRatingOrder.num;
+  const mapUrl=_sanitizeSafeUrl(pendingRatingOrder.mapUrl||_lastStoreMapUrl||'');
   try{Transport.send({t:'rate',num:num,rating:rating})}catch(_){}
   pendingRatingOrder=null;
+  const isGreat=(String(rating||'').indexOf('ممتاز')!==-1);
+  if(isGreat&&mapUrl&&$('rmGoogleReviewBox')&&$('rmGoogleReviewLink')){
+    $('rmGoogleReviewLink').href=mapUrl;
+    if($('rmBtns'))$('rmBtns').style.display='none';
+    $('rmGoogleReviewBox').style.display='block';
+    toast(getAppLang()==='en'?'💛 Thanks! Tap below to rate on Google':'💛 شكراً لتقييمك! اضغط بالأسفل لتقييمنا على Google');
+    return;
+  }
   closeRatingModal();
   toast(getAppLang()==='en'?`💛 Thanks for your rating! (${rating})`:`💛 شكراً لتقييمك! (${rating})`);
 }
@@ -2084,7 +2107,11 @@ function customerDone(notify=true){
 let tvTtsOn=false,lastSpeakNum=null,lastSpeakAt=0;
 let cachedArVoice=null;function loadArVoice(){try{if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return;const vs=window.speechSynthesis.getVoices();if(vs&&vs.length){cachedArVoice=vs.find(v=>/^ar[-_]?SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}}catch(_){}}if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();try{window.speechSynthesis.onvoiceschanged=loadArVoice}catch(_){}}function speakText(text){if(!tvTtsOn||tvMuted)return;if(!window.speechSynthesis||!window.speechSynthesis.speak||typeof SpeechSynthesisUtterance==='undefined')return;try{const ss=window.speechSynthesis;if(ss.paused&&ss.resume)ss.resume();const fire=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;if(!cachedArVoice)loadArVoice();if(cachedArVoice)u.voice=cachedArVoice;if(ss.paused&&ss.resume)ss.resume();ss.speak(u)}catch(_){}};if(ss.speaking){try{ss.cancel()}catch(_){}setTimeout(fire,60)}else{fire()}}catch(e){}}
 function speakReady(num,forceSpeak){const now=Date.now();if(!forceSpeak&&num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
-function toggleTvTts(){tvTtsOn=!tvTtsOn;const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}}}
+function toggleTvTts(){tvTtsOn=!tvTtsOn;if(tvTtsOn&&tvMuted){tvMuted=false;const mb=$('tvMuteBtn');if(mb)mb.textContent='🔊 الصوت: يعمل';try{lsSet('jr3:tvMuted','0')}catch(_){}}const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}}}
+function updateTvFullscreenBtn(){const b=$('tvFullscreenBtn');if(!b)return;const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);const isEn=(typeof getAppLang==='function'&&getAppLang()==='en');b.textContent=fs?(isEn?'✕ Exit Fullscreen':'✕ خروج من ملء الشاشة'):(isEn?'⛶ Fullscreen':'⛶ ملء الشاشة')}
+function toggleTvFullscreen(){try{const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);if(fs){if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح'));else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح')}}catch(_){toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح')}setTimeout(updateTvFullscreenBtn,150)}
+document.addEventListener('fullscreenchange',updateTvFullscreenBtn);
+document.addEventListener('webkitfullscreenchange',updateTvFullscreenBtn);
 function startClock(){clearInterval(tvClockTimer);const tick=()=>{$('tvclk').textContent=fmtTime(Date.now())};tick();tvClockTimer=setInterval(tick,1000)}
 function renderTV(){if(State.tv){if(Array.isArray(State.tv.ready))State.tv.ready=Array.from(new Set(State.tv.ready.map(Number).filter(n=>n>0)));if(Array.isArray(State.tv.waiting))State.tv.waiting=Array.from(new Set(State.tv.waiting.map(Number).filter(n=>n>0&&State.tv.ready.indexOf(n)===-1)));}
   $('tvwait').innerHTML=State.tv.waiting.length?State.tv.waiting.map(n=>`<span class="tvchip">#${n}</span>`).join(''):'<div class="tvempty">لا طلبات</div>';
@@ -2109,7 +2136,7 @@ function openTv(){let c=$('tvcode').value.trim();if(!c)return toast('أدخل ا
 Transport.onMessage(msg=>{
   if(State.role==='merchant'&&State.storeId){
     if(msg.node&&msg.node!==merchantNodeId){
-      if(msg.t==='m_sync_req'){Transport.send({t:'m_sync_full',to:msg.node,orders:State.orders,history:State.history.slice(0,50),seq:State.seq,storeName:State.storeName,tvTicker:State.tvTicker})}
+      if(msg.t==='m_sync_req'){Transport.send({t:'m_sync_full',to:msg.node,orders:State.orders,history:State.history.slice(0,50),seq:State.seq,storeName:State.storeName,tvTicker:State.tvTicker,estWait:State.estWait||0,promo:(typeof getStoredPromoBanner==='function'?getStoredPromoBanner():''),hours:(typeof getBusinessHoursCfg==='function'?getBusinessHoursCfg():null),curbsideOn:(typeof isCurbsideEnabled==='function'?isCurbsideEnabled():false),contact:(typeof getStoreContact==='function'?getStoreContact():null),tvMode:(typeof getTvDisplayMode==='function'?getTvDisplayMode():'full'),brand:(typeof getBrandConfig==='function'?getBrandConfig():null),notePresets:(typeof getCustomNotePresets==='function'?getCustomNotePresets():null)})}
       if(msg.t==='m_sync_full'&&msg.to===merchantNodeId){
         if(Array.isArray(msg.orders)){
           msg.orders.forEach(ro=>{if(!State.orders.find(x=>x.num===ro.num))State.orders.push(ro)});
@@ -2121,18 +2148,23 @@ Transport.onMessage(msg=>{
         }
         State.seq=Math.max(State.seq,msg.seq||0);
         if(msg.tvTicker&&!State.tvTicker)State.tvTicker=msg.tvTicker;
-        Persist.save();renderOrders();renderHist();
+        if(msg.estWait!==undefined)State.estWait=msg.estWait||0;
+        if(msg.promo&&typeof updateCustPromoBox==='function')lsSet('jr3:promo',msg.promo);
+        if(msg.hours&&typeof saveBusinessHoursFromSync==='function')saveBusinessHoursFromSync(msg.hours);
+        if(msg.tvMode&&typeof lsSet==='function')lsSet('jr3:tvDisplayMode',msg.tvMode);
+        if(msg.brand&&typeof applyBrandTheme==='function'){lsSet('jr3:brand',JSON.stringify(msg.brand));applyBrandTheme(msg.brand)}
+        if(msg.notePresets&&Array.isArray(msg.notePresets)&&msg.notePresets.length)lsSet('jr3:notePresets',JSON.stringify(msg.notePresets));
+        Persist.save();renderOrders();renderHist();if(typeof updateEstWaitUI==='function')updateEstWaitUI();if(typeof renderNotePresetChips==='function')renderNotePresetChips();
       }
       if(msg.t==='new'&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.orders.unshift(msg.order);State.seq=Math.max(State.seq,msg.num);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;Persist.save();renderOrders()}
       if(msg.t==='ready'){const o=State.orders.find(x=>x.num===msg.num);if(o&&o.status==='wait'){o.status='ready';o.readyAt=msg.ts;Persist.save();renderOrders()}}
       if(msg.t==='unready'){const o=State.orders.find(x=>x.num===msg.num);if(o&&o.status==='ready'){o.status='wait';delete o.readyAt;Persist.save();renderOrders()}}
       if(msg.t==='cancel'){const o=State.orders.find(x=>x.num===msg.num);if(o){State.orders=State.orders.filter(x=>x!==o);Persist.save();renderOrders()}}
       if(msg.t==='msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.msg=msg.text;Persist.save();renderOrders()}}
-      if(msg.t==='done'){const o=State.orders.find(x=>x.num===msg.num);if(o)completeOrder(msg.num,'جهاز آخر',false)}
       if(msg.t==='tv_cfg'){State.tvTicker=msg.ticker||'';Persist.save()}
     }
     if(msg.t==='cust_msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>x.num===msg.num);if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0});}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via});else Transport.send({t:'not_found',num:msg.num})}}
-    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o)completeOrder(msg.num,'العميل',false);playMerchantAlert(false)}
+    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o){completeOrder(msg.num,msg.node?'جهاز آخر':'العميل',false);if(!msg.node)playMerchantAlert(false)}}
     if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);const o=State.orders.find(x=>x.num===msg.num);if(h){h.rating=msg.rating;Persist.save();renderHist();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}else if(o){o.rating=msg.rating;Persist.save();renderOrders();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
     if(msg.t==='call_merchant'){const o=State.orders.find(x=>x.num===msg.num);showIncomingCall(msg.num,o?o.note:'')}
     if(msg.t==='curbside'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg='🚗 عند الباب: '+String(msg.carInfo||'').slice(0,100);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`🚗 العميل #${msg.num} وصل عند الباب${msg.carInfo?' ('+msg.carInfo+')':''}`)}}
@@ -2147,10 +2179,29 @@ Transport.onMessage(msg=>{
     if(msg.t==='call_ack'){onMerchantCallAck()}
     if(msg.t==='done')customerDone(false);
     if(msg.t==='restore'){reviveCustomerCard();if(msg.order&&msg.order.status==='ready'){triggerReady(msg.order.readyAt||msg.ts,true)}else{revertCustomerToWait()}}
-    if(msg.t==='sync'){if(msg.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName}if(msg.estWait!==undefined)State.estWait=msg.estWait||0;if(msg.autoEta!==undefined)State.customer.autoEta=msg.autoEta||0;if(msg.promo!==undefined)updateCustPromoBox(msg.promo);if(msg.hours!==undefined&&typeof updateCustHoursBanner==='function')updateCustHoursBanner(msg.hours);if(msg.curbsideOn!==undefined&&typeof applyCurbsideVisibility==='function')applyCurbsideVisibility(msg.curbsideOn);if(msg.contact!==undefined&&typeof renderCustomerStoreContact==='function')renderCustomerStoreContact(msg.contact);if(Array.isArray(msg.waiting)&&State.customer.num&&!State.customer.ready&&!State.customer.done){const idx=msg.waiting.indexOf(State.customer.num);if(idx!==-1)State.customer.ahead=msg.waiting.length-1-idx}updateCustQueuePill()}if(msg.t==='promo_cfg'){updateCustPromoBox(msg.promo||'')}if(msg.t==='hours_cfg'&&typeof updateCustHoursBanner==='function'){updateCustHoursBanner(msg.hours)}if(msg.t==='curbside_cfg'&&typeof applyCurbsideVisibility==='function'){applyCurbsideVisibility(msg.on)}if(msg.t==='contact_cfg'&&typeof renderCustomerStoreContact==='function'){renderCustomerStoreContact(msg.contact)}if(msg.t==='est_wait'){State.estWait=msg.estWait||0;updateCustQueuePill()}if(msg.t==='note_upd'&&msg.num===State.customer.num){setCustomerNote(msg.note||'')}if(msg.t==='state'){if(typeof msg.ahead==='number')State.customer.ahead=msg.ahead;if(msg.estWait!==undefined)State.estWait=msg.estWait||0;updateCustQueuePill();updateCustomerConnBadge('online');clearInterval(customerRetryTimer);stopBgWorker();State.customer.retries=0;if(msg.storeName&&msg.storeName!==State.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName;LastOrder.save(State.customer.num,State.storeId,msg.storeName)}if(msg.note!==undefined)setCustomerNote(msg.note);if(msg.at&&!State.customer.at)setCustomerCreatedAt(msg.at);if(msg.status==='ready'){reviveCustomerCard();if(msg.readyAt)setCustomerReadyAt(msg.readyAt);triggerReady(msg.readyAt||msg.ts)}if(msg.status==='done'){if(msg.readyAt)setCustomerReadyAt(msg.readyAt);if(msg.doneAt)setCustomerDoneAt(msg.doneAt);customerDone(false)}if(msg.status==='wait'){if(State.customer.done)revertCustomerToWait();else startCustomerRetry()}if(msg.msg){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.msg}}
+    if(msg.t==='sync'){if(msg.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName}if(msg.estWait!==undefined)State.estWait=msg.estWait||0;if(msg.autoEta!==undefined)State.customer.autoEta=msg.autoEta||0;if(msg.promo!==undefined)updateCustPromoBox(msg.promo);if(msg.hours!==undefined&&typeof updateCustHoursBanner==='function')updateCustHoursBanner(msg.hours);if(msg.curbsideOn!==undefined&&typeof applyCurbsideVisibility==='function')applyCurbsideVisibility(msg.curbsideOn);if(msg.contact!==undefined&&typeof renderCustomerStoreContact==='function')renderCustomerStoreContact(msg.contact);if(msg.brand!==undefined&&typeof applyBrandTheme==='function')applyBrandTheme(msg.brand);if(Array.isArray(msg.readyNums)&&State.customer.num&&!State.customer.ready&&!State.customer.done&&msg.readyNums.indexOf(State.customer.num)!==-1){updateCustomerConnBadge('online');triggerReady(msg.ts)}else if(Array.isArray(msg.waiting)&&State.customer.num&&!State.customer.ready&&!State.customer.done){const idx=msg.waiting.indexOf(State.customer.num);if(idx!==-1)State.customer.ahead=msg.waiting.length-1-idx}updateCustQueuePill()}if(msg.t==='promo_cfg'){updateCustPromoBox(msg.promo||'')}if(msg.t==='hours_cfg'&&typeof updateCustHoursBanner==='function'){updateCustHoursBanner(msg.hours)}if(msg.t==='curbside_cfg'&&typeof applyCurbsideVisibility==='function'){applyCurbsideVisibility(msg.on)}if(msg.t==='contact_cfg'&&typeof renderCustomerStoreContact==='function'){renderCustomerStoreContact(msg.contact)}if(msg.t==='brand_cfg'&&typeof applyBrandTheme==='function'){applyBrandTheme(msg.brand)}if(msg.t==='est_wait'){State.estWait=msg.estWait||0;updateCustQueuePill()}if(msg.t==='note_upd'&&msg.num===State.customer.num){setCustomerNote(msg.note||'')}if(msg.t==='state'){if(typeof msg.ahead==='number')State.customer.ahead=msg.ahead;if(msg.estWait!==undefined)State.estWait=msg.estWait||0;updateCustQueuePill();updateCustomerConnBadge('online');clearInterval(customerRetryTimer);stopBgWorker();State.customer.retries=0;if(msg.storeName&&msg.storeName!==State.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName;LastOrder.save(State.customer.num,State.storeId,msg.storeName)}if(msg.note!==undefined)setCustomerNote(msg.note);if(msg.at&&!State.customer.at)setCustomerCreatedAt(msg.at);if(msg.status==='ready'){reviveCustomerCard();if(msg.readyAt)setCustomerReadyAt(msg.readyAt);triggerReady(msg.readyAt||msg.ts)}if(msg.status==='done'){if(msg.readyAt)setCustomerReadyAt(msg.readyAt);if(msg.doneAt)setCustomerDoneAt(msg.doneAt);customerDone(false)}if(msg.status==='wait'){if(State.customer.done)revertCustomerToWait();else startCustomerRetry()}if(msg.msg){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.msg}}
     if(msg.t==='new'&&msg.num===State.customer.num){setCustomerCreatedAt(msg.ts);if(msg.note)setCustomerNote(msg.note)}
     if(msg.t==='reset'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();$('cstat').textContent='⏹ تم إغلاق اليوم — راجع المحل';$('cstat').style.color='#94a3b8'}
     if(msg.t==='not_found'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}State.customer.done=true;LastOrder.clear();SharedRoute.clear();$('ov').classList.remove('on');$('cstat').textContent='❌ هذا الطلب غير موجود في المحل — اطلب باركود طلبك من الكاشير';$('cstat').style.color='#dc2626';const cb=$('callMerchantBtn');if(cb)cb.style.display='none';releaseWakeLock()}
+  }
+  if(State.role==='counter'){
+    if(msg.t==='new'&&msg.num){showCounterOrder(msg.num,msg.note||'')}
+    if(msg.t==='scan'&&counterCurrentNum&&Number(msg.num)===Number(counterCurrentNum)){
+      const sm=$('counterScanMsg');
+      if(sm)sm.textContent=(getAppLang()==='en'?'✅ Scanned! Ready for next order…':'✅ تم مسح الرمز بنجاح!');
+      clearTimeout(counterTimer);
+      counterTimer=setTimeout(resetCounterIdle,3000);
+    }
+    if((msg.t==='cancel'||msg.t==='done')&&counterCurrentNum&&Number(msg.num)===Number(counterCurrentNum)){
+      resetCounterIdle();
+    }
+    if(msg.t==='sync'){
+      if(msg.storeName){State.storeName=msg.storeName;if($('counterStoreName'))$('counterStoreName').textContent=msg.storeName;if($('counterWelcomeStore'))$('counterWelcomeStore').textContent=msg.storeName}
+      if(msg.promo!==undefined)updateCounterPromo(msg.promo);
+      if(msg.brand!==undefined&&typeof applyBrandTheme==='function')applyBrandTheme(msg.brand);
+    }
+    if(msg.t==='promo_cfg'){updateCounterPromo(msg.promo||'')}
+    if(msg.t==='brand_cfg'&&typeof applyBrandTheme==='function'){applyBrandTheme(msg.brand)}
   }
   if(State.role==='tv'){
     if(msg.t==='new'){if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(!State.tv.notes)State.tv.notes={};if(msg.note)State.tv.notes[msg.num]=msg.note;renderTV()}
@@ -2162,11 +2213,12 @@ Transport.onMessage(msg=>{
     if(msg.t==='reset'){State.tv={waiting:[],ready:[],current:null,ticker:State.tv.ticker,notes:{}};renderTV()}
     if(msg.t==='tv_cfg'){State.tv.ticker=msg.ticker||'';renderTV()}
     if(msg.t==='tv_mode'){State.tv.displayMode=msg.mode||'full';renderTV()}
+    if(msg.t==='brand_cfg'&&typeof applyBrandTheme==='function'){applyBrandTheme(msg.brand)}
     if(msg.t==='note_upd'){if(!State.tv.notes)State.tv.notes={};if(msg.note)State.tv.notes[msg.num]=msg.note;else delete State.tv.notes[msg.num];renderTV()}
-    if(msg.t==='sync'){State.tv.waiting=msg.waiting||[];State.tv.ready=(msg.readyNums&&msg.readyNums.length)?msg.readyNums.slice():(msg.readyNum?[msg.readyNum]:[]);State.tv.current=msg.readyNum||State.tv.ready[0]||null;if(msg.notes)State.tv.notes={...msg.notes};if(msg.storeName){State.storeName=msg.storeName;$('tvstore').textContent=msg.storeName}if(msg.ticker!==undefined)State.tv.ticker=msg.ticker;if(msg.tvMode)State.tv.displayMode=msg.tvMode;renderTV()}
+    if(msg.t==='sync'){State.tv.waiting=msg.waiting||[];State.tv.ready=(msg.readyNums&&msg.readyNums.length)?msg.readyNums.slice():(msg.readyNum?[msg.readyNum]:[]);State.tv.current=msg.readyNum||State.tv.ready[0]||null;if(msg.notes)State.tv.notes={...msg.notes};if(msg.storeName){State.storeName=msg.storeName;$('tvstore').textContent=msg.storeName}if(msg.ticker!==undefined)State.tv.ticker=msg.ticker;if(msg.tvMode)State.tv.displayMode=msg.tvMode;if(msg.brand&&typeof applyBrandTheme==='function')applyBrandTheme(msg.brand);renderTV()}
   }
 });
-function openSettings(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';if($('editPromoBanner'))$('editPromoBanner').value=getStoredPromoBanner();const pcfg=loadPushConfig();if($('editPushUrl'))$('editPushUrl').value=pcfg.subscribeUrl||'';if($('editVapidKey'))$('editVapidKey').value=pcfg.vapidPublicKey||'';$('modalCode').textContent=State.storeId||'—';if(typeof syncV1120SettingsUI==='function')syncV1120SettingsUI();updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
+function openSettings(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';if($('editPromoBanner'))$('editPromoBanner').value=getStoredPromoBanner();const pcfg=loadPushConfig();if($('editPushUrl'))$('editPushUrl').value=pcfg.subscribeUrl||'';if($('editVapidKey'))$('editVapidKey').value=pcfg.vapidPublicKey||'';if(typeof populateBrandUI==='function')populateBrandUI();$('modalCode').textContent=State.storeId||'—';if(typeof syncV1120SettingsUI==='function')syncV1120SettingsUI();updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
 function closeSettings(){$('settingsModal').classList.remove('on')}
 function updateStoreName(){const n=$('editName').value.trim();if(!n)return toast('أدخل اسماً');State.storeName=n;qrCache={};lsSet('jr3:store',JSON.stringify({id:State.storeId,name:n}));updateMerchantHeader();renderOrders();closeSettings();Transport.announce();toast('تم التحديث ✅')}
 function updateTvTicker(){State.tvTicker=$('editTvTicker').value.trim();Persist.save();Transport.send({t:'tv_cfg',ticker:State.tvTicker});Transport.announce();toast('✅ تم تحديث شريط التلفزيون')}
@@ -2184,14 +2236,14 @@ function dailyReset(){askConfirm('⚠️ سيتم:\n• مسح كل الطلبا
 function logoutStore(){askConfirm('⚠️ مسح نهائي لكل البيانات.\nهل أنت متأكد؟',()=>{Transport.send({t:'reset'});Persist.clear(State.storeId);lsDel('jr3:store');lsDel('jr3:guide_seen');State.orders=[];State.history=[];State.seq=0;State.storeId=null;State.storeName='';State.tvTicker='';updateMerchantHeader();closeSettings();$('m-setup').style.display='block';$('m-dash').style.display='none';goHome();toast('تم الخروج')})}
 const guideSteps=[{icon:'🎉',title:'أهلاً في جرّس',text:'دليل سريع من 10 خطوات. تقدر تتخطاه و تفتحه لاحقا من زر ❓ دليل'},{icon:'➕',title:'طلب سريع + ملاحظات',text:'أنشئ طلباً بضغطة واحدة من شريط «طلب سريع»، وأضف ملاحظة اختيارية (مثل: طاولة 3 أو سيارة).'},{icon:'🔍',title:'البحث السريع',text:'اكتب رقم الطلب أو الملاحظة أو الرسالة، و تظهر النتائج فورا مع زر «✅ جاهز» مباشر.'},{icon:'📱',title:'دور العميل',text:'العميل يمسح الباركود → يفعّل التنبيه → يختار نغمته → يتابع وقت الانتظار حتى يجهز طلبه.'},{icon:'⏱️',title:'إدارة الطلبات للتاجر',text:'يظهر مؤقت الدقائق ومتوسط التحضير، وزر «↩️» للتراجع إذا ضغطت جاهز بالخطأ، وطباعة حرارية للكاشير.'},{icon:'🔊',title:'الأصوات و التنبيهات',text:'لكل جهة صوت خاص، والعميل يختار بين 3 نغمات مع حماية الخلفية للأندرويد والآيفون.'},{icon:'📲',title:'التثبيت على جهازك',text:'ثبّت التطبيق على شاشة جهازك للوصول السريع وإشعارات النظام.'},{icon:'📺',title:'شاشة التلفزيون',text:'تعرض عدة طلبات جاهزة بشكل بارز، مع شريط أخبار متحرك، ووضع داكن أو فاتح، ونطق عربي.'},{icon:'📜',title:'السجل والتقييمات',text:'السجل يجمع الطلبات بالتاريخ مع تقييمات العملاء بعد الاستلام.'},{icon:'💡',title:'مزامنة الأجهزة',text:'يمكن فتح لوحة التاجر على أكثر من جهاز (كاشير + مطبخ) بنفس الكود وستتزامن الطلبات تلقائياً.'}];
 let guideStep=0;
-function renderGuide(){const s=guideSteps[guideStep];$('guideContent').innerHTML=`<div class="icon">${s.icon}</div><h4>${s.title}</h4><p>${s.text.replace(/\n/g,'<br>')}</p>`;let d='';for(let i=0;i<guideSteps.length;i++)d+=`<div class="d${
+function renderGuide(){if(typeof getAppLang==='function'&&getAppLang()==='en')setTimeout(()=>_translateDomTree(true),15);const s=guideSteps[guideStep];$('guideContent').innerHTML=`<div class="icon">${s.icon}</div><h4>${s.title}</h4><p>${s.text.replace(/\n/g,'<br>')}</p>`;let d='';for(let i=0;i<guideSteps.length;i++)d+=`<div class="d${
     i===guideStep?' on':''
   }"></div>`;$('guideDots').innerHTML=d;$('guidePrevBtn').disabled=guideStep===0;$('guideNextBtn').textContent=guideStep===guideSteps.length-1?'ابدأ الآن ✓':'التالي'}
 function showGuide(){guideStep=0;renderGuide();$('guideModal').classList.add('on');lsSet('jr3:guide_seen','1')}
 function closeGuide(){$('guideModal').classList.remove('on')}
 function guideNext(){if(guideStep<guideSteps.length-1){guideStep++;renderGuide()}else closeGuide()}
 function guidePrev(){if(guideStep>0){guideStep--;renderGuide()}}
-const INSTALL_GUIDE={android:'<b>🤖 أندرويد (جوال / تابلت):</b><br><br><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية:</b><br>1. افتح الرابط في Chrome.<br>2. قائمة ⋮ → «إضافة إلى الشاشة الرئيسية».<br>3. أيقونة 🔔 تفتح بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — تثبيت كامل:</b><br>1. اضغط «📲 تثبيت التطبيق» فوق يسار أو ⋮ → تثبيت.<br>2. وافق.<br>3. تطبيق مستقل + إشعارات نظام أثناء فتح الصفحة أو بالخلفية حسب إعدادات الجهاز.<br><br><b>💡 للإشعارات:</b> فعّل التنبيه، و عطّل تحسين البطارية لهذا الموقع إذا تقدر، و لا تقفل التطبيق من الخلفية إذا تبي جرس فوري.',apple:'<b>🍎 آيفون / آيباد (Safari):</b><div class="ios-visual-steps"><div class="ios-vstep"><div class="ico">⬆️</div>1. مشاركة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico">➕</div>2. إضافة للشاشة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico bell">🔔</div>3. افتح جرس</div></div><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية (= تثبيت):</b><br>1. افتح في Safari.<br>2. مشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → إضافة.<br>3. أيقونة 🔔 بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — داخل Safari بدون تثبيت:</b><br>اترك التبويب مفتوحا؛ يعمل الجرس داخل الصفحة، لكن الإشعارات محدودة.<br><br><b>💡:</b> بعد الإضافة افتح من الأيقونة و فعّل التنبيه. إشعارات النظام من أيقونة التطبيق تحتاج iOS 16.4 أو أحدث.',tablet:'<b>📟 تابلت أندرويد / آيباد:</b><br><br><b>🟠 إضافة للشاشة الرئيسية:</b><br>• أندرويد: Chrome → ⋮ → إضافة للشاشة الرئيسية.<br>• آيباد: Safari → ⬆️ → إضافة للشاشة الرئيسية.<br><br><b>🟢 تثبيت كامل:</b><br>• أندرويد: زر التثبيت أو ⋮ → تثبيت.<br>• آيباد: الإضافة = التثبيت.<br><br><b>📐:</b> الواجهة تتكيف تلقائيا (عمودي/أفقي).',pc:'<b>💻 كمبيوتر (Windows / Mac):</b><br><br><b>🟠 إنشاء اختصار:</b><br>1. Chrome/Edge → ⋮ → أدوات إضافية → إنشاء اختصار.<br>2. علّم «فتح كنافذة».<br><br><b>🟢 تثبيت كامل:</b><br>أيقونة ⊕ بشريط العنوان أو زر التثبيت → وافق.<br><br><b>📐:</b> يتكيف مع أي دقة شاشة.',tv:'<b>📺 تلفزيون / شاشة عرض:</b><br><br><b>🟠 حفظ بالمفضلة:</b><br>1. افتح متصفح التلفزيون → الصق رابط الشاشة (⚙️ → نسخ رابط الشاشة).<br>2. أضف للمفضلة.<br>3. اضغط مرة (أو OK بالريموت) لتفعيل الصوت + ملء الشاشة.<br><br><b>🟢 تثبيت (إن دعم):</b><br>إن ظهر زر تثبيت ثبّته، وإلا المفضلة + ملء الشاشة.<br><br><b>📐:</b> الأرقام تكبر تلقائيا للتلفزيون.'};
+const INSTALL_GUIDE={android:'<b>🤖 أندرويد (كل المتصفحات):</b><br><br><b>• Chrome / Edge / Brave:</b> قائمة ⋮ → «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br><b>• Samsung Internet:</b> زر القائمة ≡ → «إضافة الصفحة إلى» → «الشاشة الرئيسية».<br><b>• Firefox:</b> قائمة ⋮ → «تثبيت» أو «إضافة إلى الشاشة الرئيسية».<br><br><b>💡 للإشعارات الفورية:</b> فعّل التنبيه داخل الطلب، واسمح بالإشعارات للمتصفح، وعطّل تحسين البطارية له لو الجهاز يقفل الخلفية.',apple:'<b>🍎 آيفون / آيباد (Safari):</b><div class="ios-visual-steps"><div class="ios-vstep"><div class="ico">⬆️</div>1. مشاركة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico">➕</div>2. إضافة للشاشة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico bell">🔔</div>3. افتح جرس</div></div><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية (= تثبيت):</b><br>1. افتح في Safari.<br>2. مشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → إضافة.<br>3. أيقونة 🔔 بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — داخل Safari بدون تثبيت:</b><br>اترك التبويب مفتوحا؛ يعمل الجرس داخل الصفحة، لكن الإشعارات محدودة.<br><br><b>💡:</b> بعد الإضافة افتح من الأيقونة و فعّل التنبيه. إشعارات النظام من أيقونة التطبيق تحتاج iOS 16.4 أو أحدث.',tablet:'<b>📟 تابلت أندرويد / آيباد:</b><br><br><b>🟠 إضافة للشاشة الرئيسية:</b><br>• أندرويد: Chrome → ⋮ → إضافة للشاشة الرئيسية.<br>• آيباد: Safari → ⬆️ → إضافة للشاشة الرئيسية.<br><br><b>🟢 تثبيت كامل:</b><br>• أندرويد: زر التثبيت أو ⋮ → تثبيت.<br>• آيباد: الإضافة = التثبيت.<br><br><b>📐:</b> الواجهة تتكيف تلقائيا (عمودي/أفقي).',pc:'<b>💻 كمبيوتر (Windows / Mac):</b><br><br><b>🟠 إنشاء اختصار:</b><br>1. Chrome/Edge → ⋮ → أدوات إضافية → إنشاء اختصار.<br>2. علّم «فتح كنافذة».<br><br><b>🟢 تثبيت كامل:</b><br>أيقونة ⊕ بشريط العنوان أو زر التثبيت → وافق.<br><br><b>📐:</b> يتكيف مع أي دقة شاشة.',tv:'<b>📺 تلفزيون / شاشة عرض (كل الأنظمة):</b><br><br><b>• Android TV / Google TV / Fire TV:</b> افتح المتصفح (مثل TV Bro أو Chrome) → الصق رابط الشاشة من إعدادات التاجر → أضفه للمفضلة.<br><b>• Samsung Tizen / LG webOS:</b> افتح متصفح التلفزيون → الصق رابط الشاشة → اضغط OK بالريموت لتفعيل الصوت وزر ⛶ ملء الشاشة.<br><b>• Apple TV (AirPlay) / Chromecast:</b> اعرض شاشة الجوال أو الكمبيوتر مباشرة.<br><b>ℹ️ ملاحظة:</b> أجهزة Roku OS لا تحتوي على متصفح ويب قياسي لتشغيل التطبيق.'};
 function showInstall(d){
   $$('.inst-tab').forEach(el=>el.classList.toggle('on',el.dataset.d===d));
   const logoPreview='<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);border-radius:14px"><div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#fb923c,#ea580c);display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.25);overflow:hidden"><img src="./icon-192.png" alt="شعار جرّس" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\';this.parentNode.textContent=\'🔔\';"></div><div style="text-align:right"><div style="font-weight:800;font-size:15px;color:#fff">جرّس | نظام البيجر الذكي</div><div style="font-size:12px;color:#cbd5e1">هذا هو الشعار الذي سيظهر على شاشة جهازك</div></div></div>';
@@ -2203,8 +2255,9 @@ function showInstall(d){
   const custPin=(State.role==='customer'&&State.customer&&State.customer.num&&!State.customer.done)?`<div style="margin-bottom:10px;padding:10px 12px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);color:#6ee7b7;border-radius:10px;font-size:12.5px;font-weight:700">🔔 بعد الإضافة أو التثبيت الآن، سيفتح التطبيق مباشرة على طلبك رقم #${State.customer.num} — وتقدر ترجع له بضغطة وحدة.</div>`:'';
   $('installBody').innerHTML=logoPreview+custPin+choiceBox+(INSTALL_GUIDE[d]||INSTALL_GUIDE.android);
   $('installModal').classList.add('on');
+  if(typeof getAppLang==='function'&&getAppLang()==='en')setTimeout(()=>_translateDomTree(true),15);
 }
-function openInstallHelp(){const ua=navigator.userAgent;let d='pc';if(/smart-?tv|tizen|webos|bravia|aquos|googletv|android tv/i.test(ua))d='tv';else if(/ipad/i.test(ua)||(/android/i.test(ua)&&!/mobile/i.test(ua)))d='tablet';else if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';showInstall(d)}
+function openInstallHelp(){if($('settingsModal'))$('settingsModal').classList.remove('on');const ua=navigator.userAgent;let d='pc';if(/smart-?tv|tizen|webos|bravia|aquos|googletv|android tv/i.test(ua))d='tv';else if(/ipad/i.test(ua)||(/android/i.test(ua)&&!/mobile/i.test(ua)))d='tablet';else if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';showInstall(d)}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=$('ibar');if(b){b.textContent='📲 تثبيت التطبيق الآن';b.classList.remove('hide')};updateInstallBtn()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;updateInstallBtn();toast('✅ تم تثبيت التطبيق')});
@@ -2224,11 +2277,11 @@ function installPWA(){
   openInstallHelp();
 }
 updateInstallBtn();
-[['sname',()=>createSession()],['quickNum',()=>createQuickOrder()],['quickNote',()=>createQuickOrder()],['nextnum',()=>{if(createOrder(true))switchTab('orders')}],['newNote',()=>{if(createOrder(true))switchTab('orders')}],['tvcode',()=>openTv()],['editName',()=>updateStoreName()],['editTvTicker',()=>updateTvTicker()],['noteModalInp',()=>saveOrderNote()]].forEach(([id,fn])=>{const el=$(id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}})});
+[['sname',()=>createSession()],['quickNum',()=>createQuickOrder()],['quickNote',()=>createQuickOrder()],['nextnum',()=>{if(createOrder(true))switchTab('orders')}],['newNote',()=>{if(createOrder(true))switchTab('orders')}],['tvcode',()=>openTv()],['editName',()=>updateStoreName()],['editTvTicker',()=>updateTvTicker()],['noteModalInp',()=>saveOrderNote()],['editPromoBanner',()=>{if(typeof updatePromoBanner==='function')updatePromoBanner()}],['editStorePhone',()=>{if(typeof saveStoreContact==='function')saveStoreContact()}],['editStoreMapUrl',()=>{if(typeof saveStoreContact==='function')saveStoreContact()}],['editStoreWebUrl',()=>{if(typeof saveStoreContact==='function')saveStoreContact()}],['editNotePresets',()=>{if(typeof saveCustomNotePresets==='function')saveCustomNotePresets()}],['editBrandLogo',()=>{if(typeof saveBrandConfig==='function')saveBrandConfig()}],['kioskOrderInp',()=>enterKioskOrder()],['custIssueInp',()=>sendCustIssue()],['curbsideInp',()=>{if(typeof sendCurbsideArrival==='function')sendCurbsideArrival()}],['branchNameInp',()=>{if(typeof saveBranchAndPin==='function')saveBranchAndPin()}],['ownerPinInp',()=>{if(typeof saveBranchAndPin==='function')saveBranchAndPin()}]].forEach(([id,fn])=>{const el=$(id);if(el)el.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fn()}})});
 
 if('speechSynthesis'in window){try{speechSynthesis.getVoices()}catch(e){}try{speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
 Transport.init();route();addEventListener('hashchange',route);
-let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.ready&&typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{
+let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.ready&&typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}if(State.role==='counter'){Transport.send({t:'tvhi'});if(!wakeLock)requestWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{
   if(!e.data)return;
   if(e.data.type==='jarres_ack_done'){
     if(State.role==='customer'&&!State.customer.done&&(!e.data.orderNum||String(e.data.orderNum)===String(State.customer.num))){
@@ -2249,8 +2302,61 @@ window.addEventListener('offline',()=>Transport._upd());
 window.addEventListener('beforeunload',e=>{if(State.role==='merchant'&&State.orders.length>0){e.preventDefault();e.returnValue=''}});window.addEventListener('pagehide',()=>{if(State.role==='merchant')Persist.save()});
 document.addEventListener('keydown',e=>{if(State.role==='tv'){const u=$('tvunlock');if(u&&u.style.display!=='none'&&(e.key==='Enter'||e.key===' '||e.key==='Accept'||e.key==='Select'||e.keyCode===13||e.keyCode===23)){e.preventDefault();unlockTv()}}});
 ['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal','ratingModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal','ratingModal','storeLinksQrModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
 
+let counterTimer=null,counterCurrentNum=null;
+function copyCounterLink(){
+  if(!State.storeId)return toast('أنشئ جلسة المحل أولاً');
+  const u=`${baseAppUrl()}#counter/${encodeURIComponent(State.storeId)}?store=${encodeURIComponent(State.storeName||'المحل')}`;
+  copyText(u,'✅ تم نسخ رابط شاشة الكاونتر (QR)');
+}
+function updateCounterPromo(txt){
+  const el=$('counterPromoBox');
+  if(!el)return;
+  const t=String(txt||'').trim();
+  if(t){el.textContent=t;el.style.display='block'}else{el.textContent='';el.style.display='none'}
+}
+function resetCounterIdle(){
+  clearTimeout(counterTimer);
+  counterCurrentNum=null;
+  if($('counterQrState'))$('counterQrState').style.display='none';
+  if($('counterIdle'))$('counterIdle').style.display='flex';
+  if($('counterScanMsg'))$('counterScanMsg').textContent='';
+}
+function showCounterOrder(num,note){
+  if(!State.storeId||!num)return;
+  counterCurrentNum=num;
+  if($('counterIdle'))$('counterIdle').style.display='none';
+  if($('counterQrState'))$('counterQrState').style.display='flex';
+  if($('counterOrderNum'))$('counterOrderNum').textContent='#'+num;
+  const ne=$('counterOrderNote');
+  if(ne){if(note){ne.textContent='🏷️ '+note;ne.style.display='inline-block'}else{ne.style.display='none'}}
+  if($('counterScanMsg'))$('counterScanMsg').textContent='';
+  const u=`${baseAppUrl()}?c=${encodeURIComponent(State.storeId)}/${num}&store=${encodeURIComponent(State.storeName||'المحل')}`;
+  const img=$('counterQrImg');
+  if(img){
+    if(qrCache[u]){img.src=qrCache[u]}
+    else if(typeof QRCode!=='undefined'&&QRCode.toDataURL){QRCode.toDataURL(u,{width:420,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&data='+encodeURIComponent(u)})}
+    else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&data='+encodeURIComponent(u)}
+  }
+  clearTimeout(counterTimer);
+  counterTimer=setTimeout(resetCounterIdle,45000);
+}
+function enterCounter(h){
+  State.role='counter';stopTimers();hideAll();
+  const parts=h.split('/');if(parts.length<2)return enterHome();
+  State.storeId=parts[1].split('?')[0];
+  State.storeName=decodeURIComponent((h.split('store=')[1]||'').split('&')[0]||'المحل');
+  if($('counterStoreName'))$('counterStoreName').textContent=State.storeName;
+  if($('counterWelcomeStore'))$('counterWelcomeStore').textContent=State.storeName;
+  updateCounterPromo('');
+  resetCounterIdle();
+  show('v-counter');document.body.classList.remove('cust');
+  updateInstallBtn();
+  requestWakeLock();
+  Transport.subscribe();
+  setTimeout(()=>Transport.send({t:'tvhi'}),400);
+}
 function enterKiosk(h){
   State.role='kiosk';stopTimers();hideAll();
   const parts=h.split('/');if(parts.length<2)return enterHome();
@@ -2778,11 +2884,83 @@ function loadPushConfig(){
 loadPushConfig();
 
 function savePushConfig(){
-  const subscribeUrl = ($('editPushUrl') ? $('editPushUrl').value : '').trim();
+  const rawUrl = ($('editPushUrl') ? $('editPushUrl').value : '').trim();
+  const subscribeUrl = rawUrl ? _sanitizeSafeUrl(rawUrl) : '';
   const vapidPublicKey = ($('editVapidKey') ? $('editVapidKey').value : '').trim();
+  if(rawUrl && !subscribeUrl){
+    toast('⚠️ رابط سيرفر Push يجب أن يبدأ بـ https:// أو http://');
+    return;
+  }
   window.JARRES_PUSH_CONFIG = { subscribeUrl, vapidPublicKey };
   lsSet('jr3:pushCfg', JSON.stringify(window.JARRES_PUSH_CONFIG));
-  toast(subscribeUrl && vapidPublicKey ? '✅ تم حفظ إعدادات Web Push' : 'تم تحديث إعدادات Push (فارغة)');
+  toast(subscribeUrl && vapidPublicKey ? '✅ تم حفظ سيرفر Web Push الخاص بك' : 'تم تحديث إعدادات Push (فارغة)');
+}
+function clearPushConfig(){
+  if($('editPushUrl')) $('editPushUrl').value = '';
+  if($('editVapidKey')) $('editVapidKey').value = '';
+  window.JARRES_PUSH_CONFIG = { subscribeUrl: '', vapidPublicKey: '' };
+  lsSet('jr3:pushCfg', JSON.stringify(window.JARRES_PUSH_CONFIG));
+  toast('🗑️ تم مسح إعدادات سيرفر Push');
+}
+function _sanitizeHexColor(c){
+  const s = String(c || '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : '#f97316';
+}
+function getBrandConfig(){
+  try{
+    const raw = lsGet('jr3:brand', '');
+    if(raw){
+      const d = JSON.parse(raw);
+      return { color: _sanitizeHexColor(d.color), logoUrl: _sanitizeSafeUrl(d.logoUrl) };
+    }
+  }catch(_){}
+  return { color: '#f97316', logoUrl: '' };
+}
+function populateBrandUI(){
+  const b = getBrandConfig();
+  if($('editBrandColor')) $('editBrandColor').value = b.color;
+  if($('editBrandLogo')) $('editBrandLogo').value = b.logoUrl;
+}
+function setBrandColorPreset(hex){
+  if($('editBrandColor')) $('editBrandColor').value = _sanitizeHexColor(hex);
+}
+function applyBrandTheme(brand){
+  const b = brand || getBrandConfig();
+  const color = _sanitizeHexColor(b.color);
+  const logoUrl = _sanitizeSafeUrl(b.logoUrl);
+  try{ document.documentElement.style.setProperty('--accent', color); }catch(_){}
+  ['custBrandLogo','tvBrandLogo','counterBrandLogo'].forEach(id=>{
+    const img = $(id);
+    if(!img) return;
+    if(logoUrl){ img.src = logoUrl; img.style.display = 'inline-block'; }
+    else { img.removeAttribute('src'); img.style.display = 'none'; }
+  });
+  const idleIcon = $('counterIdleIcon');
+  if(idleIcon) idleIcon.style.display = logoUrl ? 'none' : '';
+}
+function saveBrandConfig(){
+  const color = _sanitizeHexColor($('editBrandColor') ? $('editBrandColor').value : '#f97316');
+  const rawLogo = ($('editBrandLogo') ? $('editBrandLogo').value : '').trim();
+  const logoUrl = rawLogo ? _sanitizeSafeUrl(rawLogo) : '';
+  if(rawLogo && !logoUrl){
+    toast('⚠️ رابط الشعار يجب أن يبدأ بـ https:// أو http://');
+    return;
+  }
+  const brand = { color, logoUrl };
+  lsSet('jr3:brand', JSON.stringify(brand));
+  applyBrandTheme(brand);
+  Transport.send({ t: 'brand_cfg', brand });
+  Transport.announce();
+  toast('✅ تم حفظ وتطبيق هوية المحل');
+}
+function resetBrandConfig(){
+  const def = { color: '#f97316', logoUrl: '' };
+  lsSet('jr3:brand', JSON.stringify(def));
+  populateBrandUI();
+  applyBrandTheme(def);
+  Transport.send({ t: 'brand_cfg', brand: def });
+  Transport.announce();
+  toast('↺ تم استعادة الهوية الافتراضية');
 }
 
 function getStoredPromoBanner(){
@@ -2993,6 +3171,29 @@ const _jarresOrigText = new WeakMap();
 const _jarresOrigPlaceholder = new WeakMap();
 
 const JARRES_EN_MAP = {
+  "🎨 هوية المحل (اللون والشعار — اختياري)": "🎨 Store Branding (Color & Logo — Optional)",
+  "💾 حفظ الهوية": "💾 Save Branding",
+  "↺ افتراضي": "↺ Reset Default",
+  "برتقالي": "Orange",
+  "أخضر": "Green",
+  "أزرق": "Blue",
+  "عنابي": "Burgundy",
+  "ذهبي": "Gold",
+  "💾 حفظ السيرفر": "💾 Save Server",
+  "🗑️ مسح السيرفر": "🗑️ Clear Server",
+  "📱 رابط شاشة الكاونتر (QR)": "📱 Counter QR Screen Link",
+  "⏳ بانتظار طلب جديد…": "⏳ Waiting for next order…",
+  "امسح الرمز بكاميرا جوالك لمتابعة طلبك": "Scan with your phone camera to track your order",
+  "عرض الترحيب الآن": "Show Welcome Screen",
+  "💛 يسعدنا تقييمك للمحل على خرائط Google!": "💛 We'd love a quick review on Google Maps!",
+  "⭐ قيّمنا على Google": "⭐ Rate us on Google",
+  "📷 مسح باركود الطلب": "📷 Scan Order QR",
+  "⛶ ملء الشاشة": "⛶ Fullscreen",
+  "✕ خروج من ملء الشاشة": "✕ Exit Fullscreen",
+  "✅ التنبيهات مفعّلة": "✅ Alerts Enabled",
+  "⚠️ مرفوضة — افتح الإعدادات": "⚠️ Blocked — Open Settings",
+  "🍎 أضف للشاشة الرئيسية": "🍎 Add to Home Screen",
+  "🔊 تفعيل الصوت داخل الصفحة": "🔊 Enable Sound Alerts",
   'جرّس': 'Jarres',
   'جرّس | نظام البيجر الذكي': 'Jarres | Smart Pager',
   'عندك طلب محفوظ!': 'You have a saved order!',
@@ -3953,7 +4154,9 @@ function _waDigits(phone){
   return d;
 }
 
+let _lastStoreMapUrl = '';
 function renderCustomerStoreContact(contact){
+  if(contact && contact.mapUrl) _lastStoreMapUrl = _sanitizeSafeUrl(contact.mapUrl);
   const box = $('custStoreContactBox');
   const btns = $('custStoreContactBtns');
   if(!box || !btns) return;
