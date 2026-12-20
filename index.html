@@ -240,12 +240,17 @@
             <button type="button" class="note-chip" style="border-color:#9f1239" onclick="setBrandColorPreset('#9f1239')">عنابي</button>
             <button type="button" class="note-chip" style="border-color:#b45309" onclick="setBrandColorPreset('#b45309')">ذهبي</button>
           </div>
-          <input class="inp sm" id="editBrandLogo" type="url" placeholder="رابط صورة الشعار (https://...)" style="direction:ltr;margin-bottom:8px">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <img id="brandLogoPreview" alt="" style="display:none;width:40px;height:40px;border-radius:10px;object-fit:contain;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);flex:0 0 auto">
+            <input class="inp sm" id="editBrandLogo" type="text" placeholder="رابط صورة الشعار (https://...)" style="direction:ltr;flex:1" oninput="updateBrandLogoPreview(this.value)">
+            <button type="button" class="btn btn-g sm" style="flex:0 0 auto;white-space:nowrap" onclick="document.getElementById('editBrandLogoFile').click()">🖼️ من الاستوديو</button>
+            <input type="file" id="editBrandLogoFile" accept="image/*" style="display:none" onchange="handleBrandLogoFile(event)">
+          </div>
           <div class="row" style="gap:8px">
             <button type="button" class="btn btn-p sm" onclick="saveBrandConfig()">💾 حفظ الهوية</button>
             <button type="button" class="btn btn-g sm" onclick="resetBrandConfig()">↺ افتراضي</button>
           </div>
-          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. يفضّل رابط صورة مباشر خفيف أقل من 500KB.</div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. اختيار صورة من الاستوديو يضغطها تلقائياً لتبقى خفيفة وسريعة.</div>
         </div>
         <div class="section">
           <div class="section-title">📢 شريط أخبار التلفزيون (اختياري)</div>
@@ -397,7 +402,7 @@
           <button class="btn btn-p" onclick="openMerchantRoute()">🏪 دخول لوحة التاجر</button>
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.39 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.40 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
