@@ -2328,3 +2328,44 @@ body.kitchen-locked #m-dash .oactions button[onclick*="markReady"] {
   min-height: 54px !important;
   font-size: 18px !important;
 }
+
+/* v11.33 — Crisp remote DPAD / keyboard focus states for TV, Desktop, Tablet */
+.btn:focus-visible,
+.tv-ctrl-btn:focus-visible,
+.filt:focus-visible,
+.tab:focus-visible,
+.inst-tab:focus-visible,
+.ring-opt:focus-visible,
+.help-btn:focus-visible,
+.settings-btn:focus-visible,
+.back-btn:focus-visible,
+.note-chip:focus-visible,
+.est-pill:focus-visible {
+  outline: 3px solid #fb923c !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.28);
+}
+.tv-ctrl-btn {
+  min-height: 40px;
+  touch-action: manipulation;
+}
+
+/* v11.35 — Counter QR Tablet display */
+.counter-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px 18px;
+  margin-top: 10px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+}
+.counter-icon {
+  font-size: clamp(48px, 9vw, 76px);
+  margin-bottom: 10px;
+}
