@@ -850,7 +850,7 @@ function setRingStyle(style){
   }catch(_){
   }
 }
-function muteAlert(){
+function muteAlert(){if(typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();
   if(State.role!=='customer')return;
   State.customer.muted=true;
   if(State.alertInterval){
@@ -1368,7 +1368,7 @@ function pushN(title,body,url,tag,extra){
   const t=tag||('jarres-'+Date.now());
   const ex=extra||{};
   const iconUrl=new URL('./icon-192.png',location.href).href;
-  const badgeUrl=new URL('./badge-96.png?v=4',location.href).href;
+  const badgeUrl=new URL('./badge-96.png?v=5',location.href).href;
   const data={url:url||location.href,orderNum:ex.orderNum||null,storeId:ex.storeId||null};
   const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
   const isApple=/iPad|iPhone|iPod/.test(ua)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Android/.test(ua));
@@ -1456,7 +1456,15 @@ function route(){setTimeout(()=>{if(typeof getAppLang==='function'&&getAppLang()
   if(h.startsWith('#kitchen/'))enterKitchen(h);
   else if(h.startsWith('#tv/'))enterTV(h);
   else if(h.startsWith('#k/'))enterKiosk(h);
-  else if(h.startsWith('#c/'))enterCustomer(h);
+  else if(h.startsWith('#c/')){
+    enterCustomer(h);
+    try{
+      const _sp=new URLSearchParams(location.search);
+      if(_sp.get('ack')==='1'&&State.role==='customer'&&State.customer.num&&!State.customer.done){
+        setTimeout(()=>{if(State.role==='customer'&&!State.customer.done)customerDone(true)},250);
+      }
+    }catch(_){}
+  }
   else if(h==='#m')enterMerchant();else if(h==='#tv'){State.role=null;stopTimers();hideAll();show('v-tvcode');document.body.classList.remove('cust');releaseWakeLock();updateInstallBtn()}
   else enterHome()
 }
@@ -2043,7 +2051,7 @@ function customerDone(notify=true){
   const doneStoreId=State.storeId;
   const doneStoreName=State.storeName;
   clearInterval(customerRetryTimer);clearInterval(custWaitTimer);
-  stopBgWorker();stopBgKeepAlive();stopTitleFlash();
+  stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();
   if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}
   vibrate(0);
   if(notify)Transport.send({t:'done',num:doneNum});
@@ -2063,7 +2071,7 @@ function customerDone(notify=true){
 }
 let tvTtsOn=false,lastSpeakNum=null,lastSpeakAt=0;
 let cachedArVoice=null;function loadArVoice(){try{if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return;const vs=window.speechSynthesis.getVoices();if(vs&&vs.length){cachedArVoice=vs.find(v=>/^ar[-_]?SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}}catch(_){}}if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();try{window.speechSynthesis.onvoiceschanged=loadArVoice}catch(_){}}function speakText(text){if(!tvTtsOn||tvMuted)return;if(!window.speechSynthesis||!window.speechSynthesis.speak||typeof SpeechSynthesisUtterance==='undefined')return;try{const ss=window.speechSynthesis;if(ss.paused&&ss.resume)ss.resume();const fire=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;if(!cachedArVoice)loadArVoice();if(cachedArVoice)u.voice=cachedArVoice;if(ss.paused&&ss.resume)ss.resume();ss.speak(u)}catch(_){}};if(ss.speaking){try{ss.cancel()}catch(_){}setTimeout(fire,60)}else{fire()}}catch(e){}}
-function speakReady(num){const now=Date.now();if(num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
+function speakReady(num,forceSpeak){const now=Date.now();if(!forceSpeak&&num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
 function toggleTvTts(){tvTtsOn=!tvTtsOn;const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}}}
 function startClock(){clearInterval(tvClockTimer);const tick=()=>{$('tvclk').textContent=fmtTime(Date.now())};tick();tvClockTimer=setInterval(tick,1000)}
 function renderTV(){
@@ -2136,9 +2144,9 @@ Transport.onMessage(msg=>{
     if(msg.t==='new'){if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(!State.tv.notes)State.tv.notes={};if(msg.note)State.tv.notes[msg.num]=msg.note;renderTV()}
     if(msg.t==='ready'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;flashTV();playTvAlert();speakReady(msg.num);renderTV()}
     if(msg.t==='unready'){State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);if(!State.tv.waiting.includes(msg.num))State.tv.waiting.push(msg.num);if(State.tv.current===msg.num)State.tv.current=State.tv.ready[0]||null;renderTV()}
-    if(msg.t==='remind'){State.tv.current=msg.num;tvPulseNum=msg.num;tvPulseUntil=Date.now()+7000;flashTV();playTvAlert();speakReady(msg.num);renderTV();setTimeout(()=>{if(Date.now()>=tvPulseUntil){tvPulseNum=null;renderTV()}},7100)}if(msg.t==='restore'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;renderTV()}
+    if(msg.t==='remind'){State.tv.current=msg.num;tvPulseNum=msg.num;tvPulseUntil=Date.now()+7000;flashTV();playTvAlert();speakReady(msg.num,true);renderTV();setTimeout(()=>{if(Date.now()>=tvPulseUntil){tvPulseNum=null;renderTV()}},7100)}if(msg.t==='restore'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);if(!State.tv.ready.includes(msg.num))State.tv.ready.unshift(msg.num);State.tv.current=msg.num;renderTV()}
     if(msg.t==='cancel'){State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);if(State.tv.current===msg.num)State.tv.current=State.tv.ready[0]||null;renderTV()}
-    if(msg.t==='done'){State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);State.tv.current=State.tv.ready[0]||null;renderTV()}
+    if(msg.t==='done'){State.tv.ready=State.tv.ready.filter(n=>n!==msg.num);State.tv.waiting=State.tv.waiting.filter(n=>n!==msg.num);State.tv.current=State.tv.ready[0]||null;renderTV()}
     if(msg.t==='reset'){State.tv={waiting:[],ready:[],current:null,ticker:State.tv.ticker,notes:{}};renderTV()}
     if(msg.t==='tv_cfg'){State.tv.ticker=msg.ticker||'';renderTV()}
     if(msg.t==='tv_mode'){State.tv.displayMode=msg.mode||'full';renderTV()}
@@ -2208,7 +2216,22 @@ updateInstallBtn();
 
 if('speechSynthesis'in window){try{speechSynthesis.getVoices()}catch(e){}try{speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
 Transport.init();route();addEventListener('hashchange',route);
-let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='jarres_ack_done'&&State.role==='customer'&&!State.customer.done)customerDone(true)})}
+let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.ready&&typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{
+  if(!e.data)return;
+  if(e.data.type==='jarres_ack_done'){
+    if(State.role==='customer'&&!State.customer.done&&(!e.data.orderNum||String(e.data.orderNum)===String(State.customer.num))){
+      customerDone(true);
+    }
+  }else if(e.data.type==='jarres_notif_opened'){
+    if(State.role==='customer'&&!State.customer.done){
+      if(typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();
+      stopTitleFlash();
+      if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}
+      try{vibrate(0)}catch(_){}
+      if(typeof wakeOledDim==='function')wakeOledDim();
+    }
+  }
+})}
 window.addEventListener('online',()=>syncOnWake());
 window.addEventListener('offline',()=>Transport._upd());
 window.addEventListener('beforeunload',e=>{if(State.role==='merchant'&&State.orders.length>0){e.preventDefault();e.returnValue=''}});window.addEventListener('pagehide',()=>{if(State.role==='merchant')Persist.save()});
@@ -3246,7 +3269,9 @@ const JARRES_EN_MAP = {
   "v11.22 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.23 · Mobile · iPad · Desktop · TV",
   "v11.23 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.24 · Mobile · iPad · Desktop · TV",
   "v11.24 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.25 · Mobile · iPad · Desktop · TV",
-  "v11.25 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.25 · Mobile · iPad · Desktop · TV",
+  "v11.25 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.26 · Mobile · iPad · Desktop · TV",
+  "v11.26 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.27 · Mobile · iPad · Desktop · TV",
+  "v11.27 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.27 · Mobile · iPad · Desktop · TV",
   "كيف كانت تجربتك معنا؟ (اختياري)": "How was your experience? (Optional)",
   "تم استلام طلبك بنجاح!": "Order received successfully!",
   "🏠 العودة للرئيسية": "🏠 Back to Home",
