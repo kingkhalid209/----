@@ -234,13 +234,25 @@ const DoneReceipt={
   TTL:86400000,
   _prune(arr){
     const now=Date.now();
-    return(Array.isArray(arr)?arr:[]).filter(d=>d&&d.num&&(now-(d.doneAt||0)<=this.TTL)).slice(0,15)
+    const seen={};
+    const out=[];
+    const list=Array.isArray(arr)?arr:[];
+    for(let i=0;i<list.length;i++){
+      const d=list[i];
+      if(!d||!d.num||(now-(d.doneAt||0)>this.TTL))continue;
+      const k=String(d.storeId||'')+'|'+String(d.num);
+      if(seen[k])continue;
+      seen[k]=1;
+      out.push(d);
+      if(out.length>=15)break;
+    }
+    return out;
   },
   save(num,storeId,storeName,note,doneAt){
 
     try{
 
-      const list=this.loadAll().filter(d=>!(d.num===num&&d.storeId===storeId));
+      const list=this.loadAll().filter(d=>!(String(d.num)===String(num)&&String(d.storeId||'')===String(storeId||'')));
 
       list.unshift({
         num,storeId,storeName:storeName||'المحل',note:note||'',doneAt:doneAt||Date.now()
@@ -1106,7 +1118,7 @@ const Transport={
       if(o.note)notes[o.num]=o.note
     });
     this.send({
-      t:'sync',waiting:State.orders.filter(o=>o.status==='wait').map(o=>o.num),readyNum:rn,readyNums:readyList,notes,storeName:State.storeName,ticker:State.tvTicker||'',estWait:State.estWait||0,autoEta:calcAutoEtaMins(),promo:getStoredPromoBanner(),tvMode:getTvDisplayMode(),hours:getBusinessHours(),curbsideOn:isCurbsideEnabled()
+      t:'sync',waiting:State.orders.filter(o=>o.status==='wait').map(o=>o.num),readyNum:rn,readyNums:readyList,notes,storeName:State.storeName,ticker:State.tvTicker||'',estWait:State.estWait||0,autoEta:calcAutoEtaMins(),promo:getStoredPromoBanner(),tvMode:getTvDisplayMode(),hours:getBusinessHours(),curbsideOn:isCurbsideEnabled(),contact:getStoreContact()
     })
   },_upd(){
     const online=this.connected&&navigator.onLine!==false;
@@ -1974,7 +1986,7 @@ function remindOrder(num){const o=State.orders.find(x=>x.num===num);if(!o||o.sta
 function cancelOrder(num){const o=State.orders.find(x=>x.num===num);if(!o)return;askConfirm(`⚠️ سيتم إلغاء الطلب #${num} نهائياً بدون تسجيله في السجل.\nهل أنت متأكد؟`,()=>{State.orders=State.orders.filter(x=>x!==o);Persist.save();Transport.send({t:'cancel',num});setTimeout(()=>Transport.send({t:'cancel',num}),300);renderOrders();toast(`✖ تم إلغاء الطلب #${num}`)})}
 function quickMsg(num,text){const el=$('mi'+num);if(el)el.value=text;sendMsg(num)}
 function sendMsg(num){const v=$('mi'+num).value.trim();if(!v)return;const o=State.orders.find(x=>x.num===num);if(!o)return;o.msg=v;Persist.save();Transport.send({t:'msg',num,text:v});toast('تم إرسال الرسالة 💬')}
-function completeOrder(num,via,notify=true){const o=State.orders.find(x=>x.num===num);if(!o||o.status==='done')return;o.status='done';o.doneAt=Date.now();o.via=via;State.history.unshift(o);State.orders=State.orders.filter(x=>x!==o);Persist.save();if(notify){Transport.send({t:'done',num});setTimeout(()=>Transport.send({t:'done',num}),300)}renderOrders();renderHist();toast(`انتهى الطلب #${num}`)}
+function completeOrder(num,via,notify=true){const o=State.orders.find(x=>x.num===num);if(!o||o.status==='done')return;o.status='done';o.doneAt=Date.now();o.via=via;State.history.unshift(o);State.orders=State.orders.filter(x=>x!==o);Persist.save();if(notify){Transport.send({t:'done',num});setTimeout(()=>Transport.send({t:'done',num}),300);Transport.announce()}renderOrders();renderHist();toast(`انتهى الطلب #${num}`)}
 function renderHist(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);renderDailySummary();if(!State.history.length){$('hist').innerHTML='<div class="empty"><div class="big">📜</div>لا سجل بعد</div>';return}const g={};State.history.forEach(o=>{const k=getDateKey(o.doneAt||o.at);(g[k]=g[k]||[]).push(o)});const keys=sortGroupKeys(Object.keys(g));$('hist').innerHTML=keys.map(k=>{const info=getGroupTitle(k);const items=g[k];return`<div class="hist-group"><div class="hist-group-title ${
       info.cls
     }"><span class="hg-icon">${info.icon}</span><span>${info.title}</span><span class="hg-count">${items.length} طلب</span></div>${items.map(o=>`<div class="hist-item"><div class="hi-left"><span class="hi-num">#${o.num}</span>${o.note?` <span class="onote" style="margin:0;font-size:10px">${esc(o.note)}</span>`:''}${o.rating?` <span class="mini-b ready" style="font-size:10px">${esc(o.rating)}</span>`:''}<button type="button" class="note-chip" style="margin-right:6px;padding:2px 8px;font-size:11px" onclick="restoreFromHist(${
@@ -2022,14 +2034,14 @@ function setStep(i){$$('#tl .st').forEach((el,idx)=>{el.classList.toggle('done',
 function updateCustomerConnBadge(s){const el=$('connBadge');if(!el)return;if(s==='online'){el.className='conn-badge online';el.innerHTML='<span class="dot"></span> متصل بالمحل'}else{el.className='conn-badge offline';el.innerHTML='<span class="dot"></span> جاري الاتصال بالمحل'}}
 function startCustomerRetry(){clearInterval(customerRetryTimer);stopBgWorker();const tick=()=>{if(State.role==='customer'&&!State.customer.ready&&!State.customer.done){State.customer.retries++;Transport.send({t:'scan',num:State.customer.num});if(State.customer.retries===8){$('cstat').textContent='⚠️ جارِ إعادة محاولة الاتصال بالمحل...';$('cstat').style.color='#f59e0b'}}};startBgWorker(15000,tick);if(!bgWorker)customerRetryTimer=setInterval(tick,15000)}
 function triggerReady(readyAtTs,force=false){if(State.customer.done)return;if(State.customer.ready&&!force)return;const first=!State.customer.ready;if(force)State.customer.muted=false;State.customer.ready=true;clearInterval(customerRetryTimer);stopBgWorker();stopBgKeepAlive();setStep(2);if(first||!State.customer.readyAt)setCustomerReadyAt(readyAtTs||Date.now());const prow=$('prow');if(prow)prow.style.display='flex';const pd=$('pdone');if(pd)pd.style.display='flex';const pm=$('pmute');if(pm)pm.style.display=State.customer.muted?'none':'flex';$('cstat').textContent='✅ طلبك جاهز — تفضّل بالاستلام';$('cstat').style.color='#10b981';$('ov').classList.add('on');updateCustQueuePill();$('ovnum').textContent=State.customer.num;startTitleFlash(`🔔 طلب #${State.customer.num} جاهز!`);if(!State.customer.muted){try{if(AC&&AC.state==='suspended')AC.resume()}catch(_){}playCustomerAlert();if(custVoiceOn)setTimeout(()=>speakCustomerReady(false),350);let c=0;if(State.alertInterval)clearInterval(State.alertInterval);State.alertInterval=setInterval(()=>{c++;if(c>=4||State.customer.done||State.customer.muted){clearInterval(State.alertInterval);State.alertInterval=null;return}playCustomerAlert()},4000)}wakeOledDim();scheduleEscalatedReadyAlert();pushN(`🔔 ${State.storeName||'جرّس'} — طلب #${State.customer.num} جاهز!`,`طلبك رقم ${State.customer.num}${State.customer.note?' ('+State.customer.note+')':''} جاهز للاستلام الآن`,myOrderLink(),'jarres-ready-'+State.customer.num,{actions:[{action:'ack_done',title:'✅ تم الاستلام'}],orderNum:State.customer.num,storeId:State.storeId})}
-function reviveCustomerCard(){if(!State.customer.done)return;State.customer.done=false;State.customer.ready=false;State.customer.muted=false;if($('doneCard'))$('doneCard').style.display='none';if($('custMain'))$('custMain').style.display='flex';try{const list=DoneReceipt.loadAll().filter(d=>!(d.num===State.customer.num&&d.storeId===State.storeId));localStorage.setItem(DoneReceipt.KEY,JSON.stringify(list))}catch(_){}LastOrder.save(State.customer.num,State.storeId,State.storeName);SharedRoute.save(`#c/${State.storeId}/${State.customer.num}?store=${encodeURIComponent(State.storeName)}`,{num:State.customer.num,storeId:State.storeId,storeName:State.storeName})}
+function reviveCustomerCard(){if(!State.customer.done)return;State.customer.done=false;State.customer.ready=false;State.customer.muted=false;if($('doneCard'))$('doneCard').style.display='none';if($('custMain'))$('custMain').style.display='flex';try{const list=DoneReceipt.loadAll().filter(d=>!(String(d.num)===String(State.customer.num)&&String(d.storeId||'')===String(State.storeId||'')));localStorage.setItem(DoneReceipt.KEY,JSON.stringify(list))}catch(_){}LastOrder.save(State.customer.num,State.storeId,State.storeName);SharedRoute.save(`#c/${State.storeId}/${State.customer.num}?store=${encodeURIComponent(State.storeName)}`,{num:State.customer.num,storeId:State.storeId,storeName:State.storeName})}
 function revertCustomerToWait(){reviveCustomerCard();State.customer.ready=false;State.customer.muted=false;State.customer.readyAt=null;if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}stopTitleFlash();vibrate(0);$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';setStep(1);$('custTimeReadyVal').textContent='بانتظار…';$('custTimeReady').className='cust-time-row pending';$('cstat').textContent='⏳ جاري تحضير طلبك…';$('cstat').style.color='#475569';updateCustWaitCounter();startCustomerRetry()}
 function ensureDoneCard(){let dc=$('doneCard');if(!dc){dc=document.createElement('div');dc.className='card';dc.id='doneCard';dc.style.cssText='display:none;text-align:center;margin:24px auto;max-width:420px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;padding:24px 18px;box-shadow:0 8px 30px rgba(15,23,42,.08)';dc.innerHTML='<div style="font-size:52px;margin-bottom:8px">✅</div><h2 style="font-size:22px;margin-bottom:6px;color:#0f172a">تم استلام طلبك بنجاح!</h2><div style="font-size:32px;font-weight:900;color:#f97316;font-family:Courier New,monospace;margin-bottom:10px">#<span id="dnum">0</span></div><div id="rateBox" style="margin:14px 0"></div><button class="btn btn-ok" style="width:100%;margin-top:10px" onclick="goHome()">🏠 العودة للرئيسية</button>';const vc=$('v-cust');if(vc)vc.appendChild(dc);else document.body.appendChild(dc)}return dc}
 let pendingRatingOrder=null;
 function openRatingModal(num,storeId,storeName){
   pendingRatingOrder={num:num,storeId:storeId||State.storeId||'',storeName:storeName||State.storeName||''};
   if($('rmOrderNum'))$('rmOrderNum').textContent=String(num||'0');
-  const m=$('ratingModal');
+  const m=$('ratingModal','storeLinksQrModal');
   if(m)m.classList.add('on');
 }
 function closeRatingModal(){
@@ -2074,7 +2086,7 @@ let cachedArVoice=null;function loadArVoice(){try{if(!window.speechSynthesis||!w
 function speakReady(num,forceSpeak){const now=Date.now();if(!forceSpeak&&num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
 function toggleTvTts(){tvTtsOn=!tvTtsOn;const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}}}
 function startClock(){clearInterval(tvClockTimer);const tick=()=>{$('tvclk').textContent=fmtTime(Date.now())};tick();tvClockTimer=setInterval(tick,1000)}
-function renderTV(){
+function renderTV(){if(State.tv){if(Array.isArray(State.tv.ready))State.tv.ready=Array.from(new Set(State.tv.ready.map(Number).filter(n=>n>0)));if(Array.isArray(State.tv.waiting))State.tv.waiting=Array.from(new Set(State.tv.waiting.map(Number).filter(n=>n>0&&State.tv.ready.indexOf(n)===-1)));}
   $('tvwait').innerHTML=State.tv.waiting.length?State.tv.waiting.map(n=>`<span class="tvchip">#${n}</span>`).join(''):'<div class="tvempty">لا طلبات</div>';
   $('tvReadyCount').textContent=State.tv.ready.length;$('tvWaitCount').textContent=State.tv.waiting.length;
   const pulseOn=tvPulseNum&&Date.now()<tvPulseUntil;
@@ -2135,7 +2147,7 @@ Transport.onMessage(msg=>{
     if(msg.t==='call_ack'){onMerchantCallAck()}
     if(msg.t==='done')customerDone(false);
     if(msg.t==='restore'){reviveCustomerCard();if(msg.order&&msg.order.status==='ready'){triggerReady(msg.order.readyAt||msg.ts,true)}else{revertCustomerToWait()}}
-    if(msg.t==='sync'){if(msg.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName}if(msg.estWait!==undefined)State.estWait=msg.estWait||0;if(msg.autoEta!==undefined)State.customer.autoEta=msg.autoEta||0;if(msg.promo!==undefined)updateCustPromoBox(msg.promo);if(msg.hours!==undefined&&typeof updateCustHoursBanner==='function')updateCustHoursBanner(msg.hours);if(msg.curbsideOn!==undefined&&typeof applyCurbsideVisibility==='function')applyCurbsideVisibility(msg.curbsideOn);if(Array.isArray(msg.waiting)&&State.customer.num&&!State.customer.ready&&!State.customer.done){const idx=msg.waiting.indexOf(State.customer.num);if(idx!==-1)State.customer.ahead=msg.waiting.length-1-idx}updateCustQueuePill()}if(msg.t==='promo_cfg'){updateCustPromoBox(msg.promo||'')}if(msg.t==='hours_cfg'&&typeof updateCustHoursBanner==='function'){updateCustHoursBanner(msg.hours)}if(msg.t==='curbside_cfg'&&typeof applyCurbsideVisibility==='function'){applyCurbsideVisibility(msg.on)}if(msg.t==='est_wait'){State.estWait=msg.estWait||0;updateCustQueuePill()}if(msg.t==='note_upd'&&msg.num===State.customer.num){setCustomerNote(msg.note||'')}if(msg.t==='state'){if(typeof msg.ahead==='number')State.customer.ahead=msg.ahead;if(msg.estWait!==undefined)State.estWait=msg.estWait||0;updateCustQueuePill();updateCustomerConnBadge('online');clearInterval(customerRetryTimer);stopBgWorker();State.customer.retries=0;if(msg.storeName&&msg.storeName!==State.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName;LastOrder.save(State.customer.num,State.storeId,msg.storeName)}if(msg.note!==undefined)setCustomerNote(msg.note);if(msg.at&&!State.customer.at)setCustomerCreatedAt(msg.at);if(msg.status==='ready'){reviveCustomerCard();if(msg.readyAt)setCustomerReadyAt(msg.readyAt);triggerReady(msg.readyAt||msg.ts)}if(msg.status==='done'){if(msg.readyAt)setCustomerReadyAt(msg.readyAt);if(msg.doneAt)setCustomerDoneAt(msg.doneAt);customerDone(false)}if(msg.status==='wait'){if(State.customer.done)revertCustomerToWait();else startCustomerRetry()}if(msg.msg){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.msg}}
+    if(msg.t==='sync'){if(msg.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName}if(msg.estWait!==undefined)State.estWait=msg.estWait||0;if(msg.autoEta!==undefined)State.customer.autoEta=msg.autoEta||0;if(msg.promo!==undefined)updateCustPromoBox(msg.promo);if(msg.hours!==undefined&&typeof updateCustHoursBanner==='function')updateCustHoursBanner(msg.hours);if(msg.curbsideOn!==undefined&&typeof applyCurbsideVisibility==='function')applyCurbsideVisibility(msg.curbsideOn);if(msg.contact!==undefined&&typeof renderCustomerStoreContact==='function')renderCustomerStoreContact(msg.contact);if(Array.isArray(msg.waiting)&&State.customer.num&&!State.customer.ready&&!State.customer.done){const idx=msg.waiting.indexOf(State.customer.num);if(idx!==-1)State.customer.ahead=msg.waiting.length-1-idx}updateCustQueuePill()}if(msg.t==='promo_cfg'){updateCustPromoBox(msg.promo||'')}if(msg.t==='hours_cfg'&&typeof updateCustHoursBanner==='function'){updateCustHoursBanner(msg.hours)}if(msg.t==='curbside_cfg'&&typeof applyCurbsideVisibility==='function'){applyCurbsideVisibility(msg.on)}if(msg.t==='contact_cfg'&&typeof renderCustomerStoreContact==='function'){renderCustomerStoreContact(msg.contact)}if(msg.t==='est_wait'){State.estWait=msg.estWait||0;updateCustQueuePill()}if(msg.t==='note_upd'&&msg.num===State.customer.num){setCustomerNote(msg.note||'')}if(msg.t==='state'){if(typeof msg.ahead==='number')State.customer.ahead=msg.ahead;if(msg.estWait!==undefined)State.estWait=msg.estWait||0;updateCustQueuePill();updateCustomerConnBadge('online');clearInterval(customerRetryTimer);stopBgWorker();State.customer.retries=0;if(msg.storeName&&msg.storeName!==State.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName;LastOrder.save(State.customer.num,State.storeId,msg.storeName)}if(msg.note!==undefined)setCustomerNote(msg.note);if(msg.at&&!State.customer.at)setCustomerCreatedAt(msg.at);if(msg.status==='ready'){reviveCustomerCard();if(msg.readyAt)setCustomerReadyAt(msg.readyAt);triggerReady(msg.readyAt||msg.ts)}if(msg.status==='done'){if(msg.readyAt)setCustomerReadyAt(msg.readyAt);if(msg.doneAt)setCustomerDoneAt(msg.doneAt);customerDone(false)}if(msg.status==='wait'){if(State.customer.done)revertCustomerToWait();else startCustomerRetry()}if(msg.msg){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.msg}}
     if(msg.t==='new'&&msg.num===State.customer.num){setCustomerCreatedAt(msg.ts);if(msg.note)setCustomerNote(msg.note)}
     if(msg.t==='reset'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();$('cstat').textContent='⏹ تم إغلاق اليوم — راجع المحل';$('cstat').style.color='#94a3b8'}
     if(msg.t==='not_found'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}State.customer.done=true;LastOrder.clear();SharedRoute.clear();$('ov').classList.remove('on');$('cstat').textContent='❌ هذا الطلب غير موجود في المحل — اطلب باركود طلبك من الكاشير';$('cstat').style.color='#dc2626';const cb=$('callMerchantBtn');if(cb)cb.style.display='none';releaseWakeLock()}
@@ -3271,7 +3283,16 @@ const JARRES_EN_MAP = {
   "v11.24 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.25 · Mobile · iPad · Desktop · TV",
   "v11.25 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.26 · Mobile · iPad · Desktop · TV",
   "v11.26 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.27 · Mobile · iPad · Desktop · TV",
-  "v11.27 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.27 · Mobile · iPad · Desktop · TV",
+  "v11.27 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.28 · Mobile · iPad · Desktop · TV",
+  "v11.28 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.29 · Mobile · iPad · Desktop · TV",
+  "v11.29 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.30 · Mobile · iPad · Desktop · TV",
+  "v11.30 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.30 · Mobile · iPad · Desktop · TV",
+  "📞 التواصل والموقع والروابط (اختياري)": "📞 Contact, Map & Links (Optional)",
+  "💾 حفظ البيانات": "💾 Save Info",
+  "🔳 الباركودات": "🔳 QR Codes",
+  "🔳 باركودات التواصل والروابط": "🔳 Contact & Links QR Codes",
+  "📞 تواصل ومعلومات المحل": "📞 Store Contact & Info",
+  "بيانات التواصل والروابط تخص المتجر مباشرة، جرّس وسيط تقني فقط.": "Contact details and links belong directly to the store. Jarres acts only as a technical intermediary.",
   "كيف كانت تجربتك معنا؟ (اختياري)": "How was your experience? (Optional)",
   "تم استلام طلبك بنجاح!": "Order received successfully!",
   "🏠 العودة للرئيسية": "🏠 Back to Home",
@@ -3288,9 +3309,13 @@ const JARRES_EN_MAP = {
   "حفظ الملاحظات السريعة": "Save Quick Notes",
   "🚗 استلام من السيارة (اختياري)": "🚗 Curbside Pickup (Optional)",
   "🚗 زر الاستلام من السيارة: متوقف": "🚗 Curbside button: OFF",
-  "🚗 زر الاستلام من السيارة: شغال": "🚗 Curbside button: ON"
-,
+  "🚗 زر الاستلام من السيارة: شغال": "🚗 Curbside button: ON",
+  "أي حقل تتركه فاضياً لن يظهر للعميل. بيانات التواصل والروابط تخص المتجر مباشرة، جرّس وسيط تقني فقط.": "Any field left blank will stay hidden from customers. Contact details and links belong directly to the store; Jarres acts only as a technical intermediary.",
+  "تُنشأ تلقائياً للبيانات اللي أضفتها فقط — جاهزة للعرض أو الطباعة على الكاونتر.": "Automatically generated only for the info you added — ready to display or print at the counter.",
+  "لخصوصية الطلبات ومنع إدخال أرقام خاطئة، امسح باركود طلبك بالكاميرا لفتحه مباشرة.": "For order privacy and to prevent wrong numbers, scan your order QR code with the camera to open it directly."
+};
 
+const JARRES_PH_MAP = {
   'كود المحل': 'Store Code',
   'رقم الطلب': 'Order Number',
   'مثال: محمصة القهوة': 'e.g. Coffee Roasters',
@@ -3309,7 +3334,12 @@ const JARRES_EN_MAP = {
   "مثال: طاولة 3 أو سيارة بيضاء": "e.g. Table 3 or white car",
   "مفتاح VAPID العام (VAPID Public Key)": "VAPID Public Key",
   "ملاحظة (اختياري: طاولة، سيارة...)": "Note (optional: table, car...)",
-  "🔍 ابحث برقم الطلب أو الملاحظة أو الرسالة...": "🔍 Search order #, note, or message..."
+  "🔍 ابحث برقم الطلب أو الملاحظة أو الرسالة...": "🔍 Search order #, note, or message...",
+  "سفري, محلي, سيارة, تطبيق, VIP": "Takeaway, Dine-in, Car, App, VIP",
+  "لون السيارة أو اللوحة أو الموقف…": "Car color, plate, or spot…",
+  "رقم الجوال / واتساب (مثال: 9665XXXXXXXX)": "Phone / WhatsApp (e.g. 9665XXXXXXXX)",
+  "رابط الموقع على الخريطة (Google Maps)": "Location link (Google Maps)",
+  "رابط الموقع الإلكتروني أو المنيو (https://...)": "Website or menu URL (https://...)"
 };
 
 function _translateDomTree(isEn){
@@ -3802,6 +3832,7 @@ function syncV1120SettingsUI(){
   updateHoursToggleUI();
   updateCurbsideCfgUI();
   if($('editNotePresets')) $('editNotePresets').value = getNotePresets().join(', ');
+  if(typeof populateStoreContactUI==='function') populateStoreContactUI();
 }
 
 function printDailyZReport(){
@@ -3862,3 +3893,129 @@ ${noteRows}
 }
 
 renderNotePresetChips();
+
+/* === v11.29: Optional Store Contact, Map & Website Links + Auto QR Codes === */
+function _sanitizeSafeUrl(raw){
+  const s = String(raw || '').trim();
+  if(!s) return '';
+  if(/^https?:\/\//i.test(s)) return s.slice(0, 400);
+  if(/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(s)) return ('https://' + s).slice(0, 400);
+  return '';
+}
+
+function _sanitizePhone(raw){
+  const s = String(raw || '').trim().replace(/[^\d+]/g, '');
+  return s.slice(0, 20);
+}
+
+function getStoreContact(){
+  try{
+    const raw = lsGet('jr3:storeContact', '');
+    if(raw){
+      const d = JSON.parse(raw);
+      return {
+        phone: _sanitizePhone(d.phone),
+        mapUrl: _sanitizeSafeUrl(d.mapUrl),
+        webUrl: _sanitizeSafeUrl(d.webUrl)
+      };
+    }
+  }catch(_){}
+  return { phone: '', mapUrl: '', webUrl: '' };
+}
+
+function populateStoreContactUI(){
+  const c = getStoreContact();
+  if($('editStorePhone')) $('editStorePhone').value = c.phone;
+  if($('editStoreMapUrl')) $('editStoreMapUrl').value = c.mapUrl;
+  if($('editStoreWebUrl')) $('editStoreWebUrl').value = c.webUrl;
+}
+
+function saveStoreContact(){
+  const phone = _sanitizePhone($('editStorePhone') ? $('editStorePhone').value : '');
+  const mapUrl = _sanitizeSafeUrl($('editStoreMapUrl') ? $('editStoreMapUrl').value : '');
+  const webUrl = _sanitizeSafeUrl($('editStoreWebUrl') ? $('editStoreWebUrl').value : '');
+  const contact = { phone: phone, mapUrl: mapUrl, webUrl: webUrl };
+  lsSet('jr3:storeContact', JSON.stringify(contact));
+  populateStoreContactUI();
+  Transport.send({ t: 'contact_cfg', contact: contact });
+  Transport.announce();
+  toast(getAppLang()==='en' ? '✅ Store contact & links saved' : '✅ تم حفظ بيانات التواصل والروابط');
+}
+
+function _waDigits(phone){
+  let d = String(phone || '').replace(/[^\d]/g, '');
+  if(d.indexOf('05') === 0 && d.length === 10) d = '966' + d.slice(1);
+  return d;
+}
+
+function renderCustomerStoreContact(contact){
+  const box = $('custStoreContactBox');
+  const btns = $('custStoreContactBtns');
+  if(!box || !btns) return;
+  const c = contact || {};
+  const phone = _sanitizePhone(c.phone);
+  const mapUrl = _sanitizeSafeUrl(c.mapUrl);
+  const webUrl = _sanitizeSafeUrl(c.webUrl);
+  const parts = [];
+  const isEn = getAppLang() === 'en';
+  if(phone){
+    parts.push(`<a class="btn btn-g sm" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;text-decoration:none" href="tel:${esc(phone)}">${isEn ? '📞 Call' : '📞 اتصال'}</a>`);
+    const wa = _waDigits(phone);
+    if(wa){
+      parts.push(`<a class="btn btn-ok sm" style="text-decoration:none" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener noreferrer">${isEn ? '💬 WhatsApp' : '💬 واتساب'}</a>`);
+    }
+  }
+  if(mapUrl){
+    parts.push(`<a class="btn btn-g sm" style="background:#eff6ff;color:#1e40af;border:1px solid #93c5fd;text-decoration:none" href="${esc(mapUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? '📍 Map' : '📍 الموقع'}</a>`);
+  }
+  if(webUrl){
+    parts.push(`<a class="btn btn-g sm" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;text-decoration:none" href="${esc(webUrl)}" target="_blank" rel="noopener noreferrer">${isEn ? '🌐 Website' : '🌐 المتجر'}</a>`);
+  }
+  if(!parts.length){
+    box.style.display = 'none';
+    btns.innerHTML = '';
+    return;
+  }
+  btns.innerHTML = parts.join('');
+  box.style.display = 'block';
+}
+
+function _makeQrImgUrl(data){
+  return 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(data);
+}
+
+function openStoreLinksQrModal(){
+  const c = getStoreContact();
+  const grid = $('storeLinksQrGrid');
+  if(!grid) return;
+  const items = [];
+  const isEn = getAppLang() === 'en';
+  if(c.phone){
+    const wa = _waDigits(c.phone);
+    if(wa) items.push({ title: isEn ? '💬 WhatsApp QR' : '💬 باركود واتساب', url: 'https://wa.me/' + wa, label: c.phone });
+  }
+  if(c.mapUrl){
+    items.push({ title: isEn ? '📍 Location QR (Maps)' : '📍 باركود موقع المحل', url: c.mapUrl, label: c.mapUrl });
+  }
+  if(c.webUrl){
+    items.push({ title: isEn ? '🌐 Website / Menu QR' : '🌐 باركود الموقع / المنيو', url: c.webUrl, label: c.webUrl });
+  }
+  if(!items.length){
+    grid.innerHTML = `<div style="padding:18px;color:var(--muted);font-size:13px">${isEn ? 'Add a phone number, map link, or website link first and save.' : 'أضف رقم جوال أو رابط خريطة أو موقع إلكتروني أولاً واضغط حفظ.'}</div>`;
+  }else{
+    grid.innerHTML = items.map(it =>
+      `<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px">
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px">${esc(it.title)}</div>
+        <img src="${esc(_makeQrImgUrl(it.url))}" alt="${esc(it.title)}" style="width:180px;height:180px;background:#fff;padding:6px;border-radius:10px;display:block;margin:0 auto 8px">
+        <div style="font-size:11px;color:var(--muted);word-break:break-all;direction:ltr">${esc(it.label)}</div>
+      </div>`
+    ).join('');
+  }
+  const m = $('storeLinksQrModal');
+  if(m) m.classList.add('on');
+}
+
+function closeStoreLinksQrModal(){
+  const m = $('storeLinksQrModal');
+  if(m) m.classList.remove('on');
+}
