@@ -2136,7 +2136,7 @@ function openTv(){let c=$('tvcode').value.trim();if(!c)return toast('أدخل ا
 Transport.onMessage(msg=>{
   if(State.role==='merchant'&&State.storeId){
     if(msg.node&&msg.node!==merchantNodeId){
-      if(msg.t==='m_sync_req'){Transport.send({t:'m_sync_full',to:msg.node,orders:State.orders,history:State.history.slice(0,50),seq:State.seq,storeName:State.storeName,tvTicker:State.tvTicker,estWait:State.estWait||0,promo:(typeof getStoredPromoBanner==='function'?getStoredPromoBanner():''),hours:(typeof getBusinessHoursCfg==='function'?getBusinessHoursCfg():null),curbsideOn:(typeof isCurbsideEnabled==='function'?isCurbsideEnabled():false),contact:(typeof getStoreContact==='function'?getStoreContact():null),tvMode:(typeof getTvDisplayMode==='function'?getTvDisplayMode():'full'),brand:(typeof getBrandConfig==='function'?getBrandConfig():null),notePresets:(typeof getCustomNotePresets==='function'?getCustomNotePresets():null)})}
+      if(msg.t==='m_sync_req'){Transport.send({t:'m_sync_full',to:msg.node,orders:State.orders,history:State.history.slice(0,50),seq:State.seq,storeName:State.storeName,tvTicker:State.tvTicker,estWait:State.estWait||0,promo:(typeof getStoredPromoBanner==='function'?getStoredPromoBanner():''),hours:(typeof getBusinessHours==='function'?getBusinessHours():null),curbsideOn:(typeof isCurbsideEnabled==='function'?isCurbsideEnabled():false),contact:(typeof getStoreContact==='function'?getStoreContact():null),tvMode:(typeof getTvDisplayMode==='function'?getTvDisplayMode():'full'),brand:(typeof getBrandConfig==='function'?getBrandConfig():null),notePresets:(typeof getNotePresets==='function'?getNotePresets():null)})}
       if(msg.t==='m_sync_full'&&msg.to===merchantNodeId){
         if(Array.isArray(msg.orders)){
           msg.orders.forEach(ro=>{if(!State.orders.find(x=>x.num===ro.num))State.orders.push(ro)});
@@ -2149,12 +2149,14 @@ Transport.onMessage(msg=>{
         State.seq=Math.max(State.seq,msg.seq||0);
         if(msg.tvTicker&&!State.tvTicker)State.tvTicker=msg.tvTicker;
         if(msg.estWait!==undefined)State.estWait=msg.estWait||0;
-        if(msg.promo&&typeof updateCustPromoBox==='function')lsSet('jr3:promo',msg.promo);
-        if(msg.hours&&typeof saveBusinessHoursFromSync==='function')saveBusinessHoursFromSync(msg.hours);
-        if(msg.tvMode&&typeof lsSet==='function')lsSet('jr3:tvDisplayMode',msg.tvMode);
+        if(msg.promo!==undefined&&msg.promo)lsSet('jr3:promoBanner',msg.promo);
+        if(msg.hours&&typeof msg.hours==='object')lsSet('jr3:hours',JSON.stringify(msg.hours));
+        if(msg.curbsideOn!==undefined)lsSet('jr3:curbsideOn',msg.curbsideOn?'1':'0');
+        if(msg.contact&&typeof msg.contact==='object')lsSet('jr3:storeContact',JSON.stringify(msg.contact));
+        if(msg.tvMode)lsSet('jr3:tvDisplayMode',msg.tvMode);
         if(msg.brand&&typeof applyBrandTheme==='function'){lsSet('jr3:brand',JSON.stringify(msg.brand));applyBrandTheme(msg.brand)}
         if(msg.notePresets&&Array.isArray(msg.notePresets)&&msg.notePresets.length)lsSet('jr3:notePresets',JSON.stringify(msg.notePresets));
-        Persist.save();renderOrders();renderHist();if(typeof updateEstWaitUI==='function')updateEstWaitUI();if(typeof renderNotePresetChips==='function')renderNotePresetChips();
+        Persist.save();renderOrders();renderHist();if(typeof updateEstWaitUI==='function')updateEstWaitUI();if(typeof renderNotePresetChips==='function')renderNotePresetChips();if(typeof syncV1120SettingsUI==='function')syncV1120SettingsUI();
       }
       if(msg.t==='new'&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.orders.unshift(msg.order);State.seq=Math.max(State.seq,msg.num);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;Persist.save();renderOrders()}
       if(msg.t==='ready'){const o=State.orders.find(x=>x.num===msg.num);if(o&&o.status==='wait'){o.status='ready';o.readyAt=msg.ts;Persist.save();renderOrders()}}
@@ -3171,6 +3173,10 @@ const _jarresOrigText = new WeakMap();
 const _jarresOrigPlaceholder = new WeakMap();
 
 const JARRES_EN_MAP = {
+  "v11.38 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.38 · Mobile · iPad · Desktop · TV",
+  "📲 سيرفر إشعارات الخلفية الخاص بك (Web Push — اختياري)": "📲 Your Own Background Push Server (Web Push — Optional)",
+  "ملاحظة: يتيح جرّس للتاجر ربط سيرفر الإشعارات الخاص به ويتحمل إدارته بالكامل؛ جرّس وسيط واجهة تقنية فقط ولا يستضيف سيرفرات Push.": "Note: Jarres lets merchants connect and manage their own Web Push server; Jarres is strictly a UI intermediary and does not host Push servers.",
+  "تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. يفضّل رابط صورة مباشر خفيف أقل من 500KB.": "Branding applies automatically to Customer, TV, and Counter (QR) screens without cropping. A lightweight direct image URL (<500KB) is recommended.",
   "🎨 هوية المحل (اللون والشعار — اختياري)": "🎨 Store Branding (Color & Logo — Optional)",
   "💾 حفظ الهوية": "💾 Save Branding",
   "↺ افتراضي": "↺ Reset Default",
@@ -3520,6 +3526,7 @@ const JARRES_EN_MAP = {
 };
 
 const JARRES_PH_MAP = {
+  "رابط صورة الشعار (https://...)": "Logo image URL (https://...)",
   'كود المحل': 'Store Code',
   'رقم الطلب': 'Order Number',
   'مثال: محمصة القهوة': 'e.g. Coffee Roasters',
