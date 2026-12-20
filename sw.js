@@ -1,6 +1,6 @@
 
-/* جرّس — Service Worker v11.25 */
-const CACHE_NAME = 'jarres-shell-v11-25';
+/* جرّس — Service Worker v11.27 */
+const CACHE_NAME = 'jarres-shell-v11-27';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', (event) => {
@@ -57,7 +57,7 @@ function buildNotificationOptions(d, level) {
     storeId: d.storeId || null
   };
   const defaultIcon = new URL('./icon-192.png', self.registration.scope).href;
-  const defaultBadge = new URL('./badge-96.png?v=4', self.registration.scope).href;
+  const defaultBadge = new URL('./badge-96.png?v=5', self.registration.scope).href;
   const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
   const badgeUrl = (typeof d.badge === 'string' && /^https?:\/\//i.test(d.badge)) ? d.badge : defaultBadge;
 
@@ -124,42 +124,114 @@ self.addEventListener('push', (event) => {
   event.waitUntil(jarresNotify(d.title || '🔔 طلبك جاهز!', d));
 });
 
+function appendAckParam(rawUrl) {
+  try {
+    const u = new URL(rawUrl || './', self.registration.scope);
+    u.searchParams.set('ack', '1');
+    return u.href;
+  } catch (_) {
+    const parts = String(rawUrl || './').split('#');
+    const base = parts[0] + (parts[0].indexOf('?') === -1 ? '?ack=1' : '&ack=1');
+    return parts.length > 1 ? base + '#' + parts.slice(1).join('#') : base;
+  }
+}
+
+function isSameOrderClient(clientUrl, targetUrl, orderNum) {
+  try {
+    const cu = new URL(clientUrl);
+    const tu = new URL(targetUrl, self.registration.scope);
+    if (cu.origin !== tu.origin) return false;
+    if (orderNum) {
+      const cParam = cu.searchParams.get('c') || '';
+      const hasQuery = cParam.endsWith('/' + orderNum);
+      const hasHash = (cu.hash || '').indexOf('/' + orderNum) !== -1;
+      if (hasQuery || hasHash) return true;
+    }
+    return cu.href.split('#')[0] === tu.href.split('#')[0];
+  } catch (_) {
+    return false;
+  }
+}
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const notifData = event.notification.data || {};
-  const url = notifData.url || './';
-  const targetBase = url.split('#')[0];
+  const rawUrl = notifData.url || './';
+  let absUrl = rawUrl;
+  try { absUrl = new URL(rawUrl, self.registration.scope).href; } catch (_) {}
+  const orderNum = notifData.orderNum || null;
+  const storeId = notifData.storeId || null;
   const isAck = event.action === 'ack_done';
 
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+    (self.registration && self.registration.getNotifications
+      ? self.registration.getNotifications({ tag: event.notification.tag }).then((list) => {
+          for (let i = 0; i < list.length; i++) {
+            try { list[i].close(); } catch (_) {}
+          }
+        }).catch(() => {})
+      : Promise.resolve()
+    ).then(() => clients.matchAll({ type: 'window', includeUncontrolled: true })).then((clientList) => {
       let matched = null;
+      let sameOrder = false;
       for (let i = 0; i < clientList.length; i++) {
         const c = clientList[i];
-        if (c.url && c.url.split('#')[0] === targetBase) {
+        if (c.url && isSameOrderClient(c.url, absUrl, orderNum)) {
           matched = c;
+          sameOrder = true;
           break;
         }
       }
       if (!matched && clientList.length > 0) {
         matched = clientList[0];
       }
-      if (isAck && matched) {
+
+      if (isAck) {
+        if (matched) {
+          try {
+            matched.postMessage({
+              type: 'jarres_ack_done',
+              orderNum: orderNum,
+              storeId: storeId
+            });
+          } catch (_) {}
+          if (sameOrder && 'focus' in matched) {
+            return matched.focus().catch(() => {});
+          }
+          if ('focus' in matched) {
+            return Promise.resolve('navigate' in matched ? matched.navigate(appendAckParam(absUrl)).catch(() => {}) : null)
+              .then(() => matched.focus().catch(() => {}));
+          }
+        }
+        if (clients.openWindow) {
+          return clients.openWindow(appendAckParam(absUrl));
+        }
+        return;
+      }
+
+      // Clicking notification BODY: always open/focus exact order & silence repeat alerts (without marking done!)
+      if (matched) {
         try {
           matched.postMessage({
-            type: 'jarres_ack_done',
-            orderNum: notifData.orderNum || null,
-            storeId: notifData.storeId || null
+            type: 'jarres_notif_opened',
+            orderNum: orderNum,
+            storeId: storeId
           });
         } catch (_) {}
-        return 'focus' in matched ? matched.focus().catch(() => {}) : null;
-      }
-      if (matched && 'focus' in matched) {
-        return Promise.resolve('navigate' in matched ? matched.navigate(url).catch(() => {}) : null)
-          .then(() => matched.focus());
+        if (sameOrder && 'focus' in matched) {
+          return matched.focus().catch(() => {});
+        }
+        if ('navigate' in matched) {
+          return matched.navigate(absUrl)
+            .catch(() => (clients.openWindow ? clients.openWindow(absUrl) : null))
+            .then((c) => (c && 'focus' in c ? c.focus().catch(() => {}) : (matched && 'focus' in matched ? matched.focus().catch(() => {}) : null)));
+        }
+        if ('focus' in matched) {
+          return matched.focus().catch(() => {});
+        }
       }
       if (clients.openWindow) {
-        return clients.openWindow(url);
+        return clients.openWindow(absUrl);
       }
     })
   );
