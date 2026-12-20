@@ -54,6 +54,10 @@
           <button type="button" class="btn btn-g sm" style="flex:1;min-width:90px" onclick="submitModalRating('جيد 🙂')">🙂 جيد</button>
           <button type="button" class="btn btn-w sm" style="flex:1;min-width:90px" onclick="submitModalRating('يحتاج تحسين 😕')">😕 ملاحظة</button>
         </div>
+        <div id="rmGoogleReviewBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35)">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px">💛 يسعدنا تقييمك للمحل على خرائط Google!</div>
+          <a id="rmGoogleReviewLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ok sm" style="display:inline-flex;align-items:center;justify-content:center;width:100%;text-decoration:none" onclick="closeRatingModal()">⭐ قيّمنا على Google</a>
+        </div>
         <button type="button" class="btn btn-g sm" style="width:100%" onclick="closeRatingModal()">إغلاق</button>
       </div>
     </div>
@@ -219,12 +223,29 @@
         <h3>⚙️ إعدادات المحل</h3>
         <div class="section">
           <div class="section-title">📲 تثبيت التطبيق</div>
-          <button class="btn btn-g" onclick="openInstallHelp()">📲 فتح دليل التثبيت</button>
+          <button class="btn btn-g" onclick="closeSettings();openInstallHelp()">📲 فتح دليل التثبيت</button>
         </div>
         <div class="section">
           <div class="section-title">✏️ تغيير اسم المحل</div>
           <input class="inp" id="editName" placeholder="الاسم الجديد">
           <button class="btn btn-p" style="margin-top:10px" onclick="updateStoreName()">حفظ الاسم</button>
+        </div>
+        <div class="section">
+          <div class="section-title">🎨 هوية المحل (اللون والشعار — اختياري)</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
+            <input type="color" id="editBrandColor" value="#f97316" style="width:44px;height:36px;border:none;background:transparent;cursor:pointer;padding:0">
+            <button type="button" class="note-chip" style="border-color:#f97316" onclick="setBrandColorPreset('#f97316')">برتقالي</button>
+            <button type="button" class="note-chip" style="border-color:#10b981" onclick="setBrandColorPreset('#10b981')">أخضر</button>
+            <button type="button" class="note-chip" style="border-color:#2563eb" onclick="setBrandColorPreset('#2563eb')">أزرق</button>
+            <button type="button" class="note-chip" style="border-color:#9f1239" onclick="setBrandColorPreset('#9f1239')">عنابي</button>
+            <button type="button" class="note-chip" style="border-color:#b45309" onclick="setBrandColorPreset('#b45309')">ذهبي</button>
+          </div>
+          <input class="inp sm" id="editBrandLogo" type="url" placeholder="رابط صورة الشعار (https://...)" style="direction:ltr;margin-bottom:8px">
+          <div class="row" style="gap:8px">
+            <button type="button" class="btn btn-p sm" onclick="saveBrandConfig()">💾 حفظ الهوية</button>
+            <button type="button" class="btn btn-g sm" onclick="resetBrandConfig()">↺ افتراضي</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. يفضّل رابط صورة مباشر خفيف أقل من 500KB.</div>
         </div>
         <div class="section">
           <div class="section-title">📢 شريط أخبار التلفزيون (اختياري)</div>
@@ -237,10 +258,14 @@
           <button class="btn btn-p" style="margin-top:10px" onclick="updatePromoBanner()">حفظ العرض</button>
         </div>
         <div class="section">
-          <div class="section-title">📲 إشعارات الخلفية المغلقة (Web Push — اختياري)</div>
+          <div class="section-title">📲 سيرفر إشعارات الخلفية الخاص بك (Web Push — اختياري)</div>
           <input class="inp" id="editPushUrl" placeholder="رابط سيرفر Push (مثال: https://your-worker.workers.dev/subscribe)" style="direction:ltr;margin-bottom:8px">
           <input class="inp" id="editVapidKey" placeholder="مفتاح VAPID العام (VAPID Public Key)" style="direction:ltr">
-          <button class="btn btn-p" style="margin-top:10px" onclick="savePushConfig()">حفظ إعدادات Push</button>
+          <div class="row" style="gap:8px;margin-top:10px">
+            <button type="button" class="btn btn-p sm" onclick="savePushConfig()">💾 حفظ السيرفر</button>
+            <button type="button" class="btn btn-g sm" onclick="clearPushConfig()">🗑️ مسح السيرفر</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">ملاحظة: يتيح جرّس للتاجر ربط سيرفر الإشعارات الخاص به ويتحمل إدارته بالكامل؛ جرّس وسيط واجهة تقنية فقط ولا يستضيف سيرفرات Push.</div>
         </div>
         <div class="section">
           <div class="section-title">🔑 كود المحل (سري)</div>
@@ -250,8 +275,9 @@
             <button class="btn btn-g sm" onclick="copyCode()">📋 نسخ الكود</button>
             <button class="btn btn-g sm" onclick="copyTvLink()">📺 نسخ رابط الشاشة</button>
             <button class="btn btn-g sm" onclick="copyKitchenLink()">👨‍🍳 نسخ رابط المطبخ المقيد</button>
-            <button class="btn btn-g sm" style="margin-top:8px" onclick="closeSettings();openKioskModal()">🏪 باركود الكاشير الثابت</button>
+            <button class="btn btn-g sm" onclick="copyCounterLink()">📱 رابط شاشة الكاونتر (QR)</button>
           </div>
+          <button class="btn btn-g" style="margin-top:8px" onclick="closeSettings();openKioskModal()">🏪 باركود الكاشير الثابت</button>
           <button class="btn btn-g" style="margin-top:8px" onclick="regenerateCode()">🔄 توليد كود جديد</button>
         </div>
         <div class="section">
@@ -367,10 +393,11 @@
         </div>
         <div style="margin-top:auto;display:flex;flex-direction:column;gap:13px">
           <button class="btn btn-ok" onclick="openCustomerLookup()">🔔 متابعة طلبي</button>
-          <button class="btn btn-p" onclick="location.hash='#m'">🏪 دخول لوحة التاجر</button>
+          <button class="btn btn-g" onclick="openQrScanner()">📷 مسح باركود الطلب</button>
+          <button class="btn btn-p" onclick="openMerchantRoute()">🏪 دخول لوحة التاجر</button>
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.32 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.37 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
@@ -496,6 +523,29 @@
           </div>
         </div>
       </div>
+      <div class="view" id="v-counter">
+        <div class="cust-header">
+          <button class="back-btn" onclick="goHome()">← رجوع</button>
+          <div class="cstore" id="counterStoreName">—</div>
+          <button type="button" class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 10px" onclick="toggleTvFullscreen()" title="ملء الشاشة">⛶</button>
+        </div>
+        <div class="counter-card" id="counterIdle">
+          <div class="counter-icon" id="counterIdleIcon">🔔</div><img id="counterBrandLogo" alt="" style="display:none;width:clamp(64px,12vw,110px);height:clamp(64px,12vw,110px);border-radius:20px;object-fit:contain;margin-bottom:10px;box-shadow:0 8px 24px rgba(0,0,0,.22)" onerror="this.style.display='none'">
+          <h2 id="counterWelcomeStore" style="font-size:clamp(24px,4vw,38px);font-weight:900;margin-bottom:10px">—</h2>
+          <div id="counterPromoBox" style="display:none;margin:10px auto 14px;padding:12px 18px;max-width:460px;border-radius:14px;background:rgba(249,115,22,.14);border:1px dashed rgba(249,115,22,.55);font-size:clamp(14px,2.2vw,18px);font-weight:800;line-height:1.6"></div>
+          <div style="font-size:15px;color:var(--muted);margin-top:8px">⏳ بانتظار طلب جديد…</div>
+        </div>
+        <div class="counter-card" id="counterQrState" style="display:none">
+          <div style="font-size:15px;font-weight:800;color:var(--muted)">امسح الرمز بكاميرا جوالك لمتابعة طلبك</div>
+          <div id="counterOrderNum" style="font-size:clamp(42px,8vw,68px);font-weight:900;color:var(--accent);font-family:'Courier New',monospace;line-height:1.1;margin:6px 0">#0</div>
+          <div id="counterOrderNote" style="display:none;font-size:15px;font-weight:800;color:var(--text);background:rgba(249,115,22,.14);padding:4px 12px;border-radius:99px;margin-bottom:10px"></div>
+          <div style="background:#fff;padding:14px;border-radius:20px;display:inline-block;border:4px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.2);margin:6px auto">
+            <img id="counterQrImg" alt="باركود الطلب" style="width:min(62vw,280px);height:min(62vw,280px);display:block">
+          </div>
+          <div id="counterScanMsg" style="font-size:14px;font-weight:800;color:var(--ok);margin-top:10px;min-height:22px"></div>
+          <button type="button" class="btn btn-g sm" style="margin-top:8px;max-width:200px;margin-inline:auto" onclick="resetCounterIdle()">عرض الترحيب الآن</button>
+        </div>
+      </div>
       <div class="view" id="v-kiosk">
         <div class="cust-header">
           <button class="back-btn" onclick="goHome()">← رجوع</button>
@@ -515,7 +565,7 @@
         <div id="custMain" style="display:flex;flex-direction:column;flex:1">
           <div class="cust-header">
             <button class="back-btn" onclick="goHome()">← رجوع</button>
-            <div class="cstore" id="cstore">—</div>
+            <div class="cstore" style="display:flex;align-items:center;justify-content:center;gap:8px"><img id="custBrandLogo" alt="" style="display:none;width:28px;height:28px;border-radius:8px;object-fit:contain;flex:0 0 auto" onerror="this.style.display='none'"><span id="cstore">—</span></div>
             <div style="width:60px">
             </div>
           </div>
@@ -553,8 +603,8 @@
             <div class="mbox" id="mbox"><b>💬 رسالة من المحل:</b><span id="mboxtxt"></span>
             </div>
             <div class="row" style="margin-top:12px;gap:8px">
-              <button class="btn btn-p sm" onclick="enablePush()">🔔 تفعيل التنبيهات والصوت</button>
-              <button class="btn btn-ok sm" onclick="installPWA()">📲 تثبيت كتطبيق</button>
+              <button class="btn btn-p sm" id="enablePushBtn" onclick="enablePush()">🔔 تفعيل التنبيهات والصوت</button>
+              <button class="btn btn-ok sm" id="custInstallBtn" onclick="installPWA()">📲 تثبيت كتطبيق</button>
             </div>
             <div class="push-status off" id="pushStatus" style="margin-top:8px"><span id="pushStatusIcon">🔕</span><span id="pushStatusText">اضغط «تفعيل التنبيهات والصوت» لضمان وصول الجرس</span>
             </div>
@@ -631,13 +681,14 @@
 <div id="view-tv">
         <div id="tvOffline" style="display:none;background:#ef4444;color:#fff;text-align:center;font-weight:800;padding:8px 14px;border-radius:12px;margin-bottom:10px;font-size:clamp(13px,1.8vw,20px)">📶 انقطع الاتصال — جارِ إعادة المحاولة…</div>
         <div class="tvhead">
-          <button class="btn btn-g sm" style="flex:0 0 auto;padding:6px 14px" onclick="goHome()" title="رجوع للرئيسية">→ رجوع</button>
-          <h2 id="tvstore">—</h2>
+          <button class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 14px" onclick="goHome()" title="رجوع للرئيسية">→ رجوع</button>
+          <h2 style="display:flex;align-items:center;gap:10px"><img id="tvBrandLogo" alt="" style="display:none;width:clamp(28px,3.2vw,44px);height:clamp(28px,3.2vw,44px);border-radius:10px;object-fit:contain;flex:0 0 auto" onerror="this.style.display='none'"><span id="tvstore">—</span></h2>
           <div style="display:flex;align-items:center;gap:clamp(8px,1.5vw,20px);flex-wrap:wrap">
-            <button class="btn btn-g sm" id="tvThemeBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTheme()">☀️ فاتح</button>
-            <button class="btn btn-g sm" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="testSound('tv')">🔊 جرّب الصوت</button>
-            <button class="btn btn-g sm" id="tvMuteBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvMute()">🔊 الصوت: يعمل</button>
-            <button class="btn btn-g sm" id="tvTtsBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTts()">🔊 تشغيل النطق</button>
+            <button class="btn btn-g sm tv-ctrl-btn" id="tvFullscreenBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvFullscreen()">⛶ ملء الشاشة</button>
+            <button class="btn btn-g sm tv-ctrl-btn" id="tvThemeBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTheme()">☀️ فاتح</button>
+            <button class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="testSound('tv')">🔊 جرّب الصوت</button>
+            <button class="btn btn-g sm tv-ctrl-btn" id="tvMuteBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvMute()">🔊 الصوت: يعمل</button>
+            <button class="btn btn-g sm tv-ctrl-btn" id="tvTtsBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTts()">🔊 تشغيل النطق</button>
             <div class="clk" id="tvclk">00:00</div>
             <div style="display:flex;gap:8px;font-size:clamp(11px,1.4vw,16px)"><span style="background:rgba(16,185,129,.2);color:var(--ok);padding:4px 12px;border-radius:99px;font-weight:700">جاهز: <b id="tvReadyCount">0</b></span><span style="background:rgba(249,115,22,.2);color:var(--accent);padding:4px 12px;border-radius:99px;font-weight:700">انتظار: <b id="tvWaitCount">0</b></span>
             </div>
