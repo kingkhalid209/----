@@ -2051,10 +2051,21 @@ function revertCustomerToWait(){reviveCustomerCard();State.customer.ready=false;
 function ensureDoneCard(){let dc=$('doneCard');if(!dc){dc=document.createElement('div');dc.className='card';dc.id='doneCard';dc.style.cssText='display:none;text-align:center;margin:24px auto;max-width:420px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;padding:24px 18px;box-shadow:0 8px 30px rgba(15,23,42,.08)';dc.innerHTML='<div style="font-size:52px;margin-bottom:8px">✅</div><h2 style="font-size:22px;margin-bottom:6px;color:#0f172a">تم استلام طلبك بنجاح!</h2><div style="font-size:32px;font-weight:900;color:#f97316;font-family:Courier New,monospace;margin-bottom:10px">#<span id="dnum">0</span></div><div id="rateBox" style="margin:14px 0"></div><button class="btn btn-ok" style="width:100%;margin-top:10px" onclick="goHome()">🏠 العودة للرئيسية</button>';const vc=$('v-cust');if(vc)vc.appendChild(dc);else document.body.appendChild(dc)}return dc}
 let pendingRatingOrder=null;
 function openRatingModal(num,storeId,storeName){
-  pendingRatingOrder={num:num,storeId:storeId||State.storeId||'',storeName:storeName||State.storeName||'',mapUrl:_lastStoreMapUrl||''};
+  const c = {
+    phone: _sanitizePhone((_lastStoreContact&&_lastStoreContact.phone)||''),
+    mapUrl: _sanitizeSafeUrl((_lastStoreContact&&_lastStoreContact.mapUrl)||_lastStoreMapUrl||''),
+    webUrl: _sanitizeSafeUrl((_lastStoreContact&&_lastStoreContact.webUrl)||'')
+  };
+  pendingRatingOrder={num:num,storeId:storeId||State.storeId||'',storeName:storeName||State.storeName||'',mapUrl:c.mapUrl,contact:c};
   if($('rmOrderNum'))$('rmOrderNum').textContent=String(num||'0');
   if($('rmBtns'))$('rmBtns').style.display='flex';
   if($('rmGoogleReviewBox'))$('rmGoogleReviewBox').style.display='none';
+  const cb=$('rmContactBox'), cbtns=$('rmContactBtns');
+  if(cb&&cbtns){
+    const html=_buildContactBtnsHtml(c,true);
+    if(html){cbtns.innerHTML=html;cb.style.display='block'}
+    else{cbtns.innerHTML='';cb.style.display='none'}
+  }
   const m=$('ratingModal');
   if(m)m.classList.add('on');
 }
@@ -3236,8 +3247,10 @@ const _jarresOrigText = new WeakMap();
 const _jarresOrigPlaceholder = new WeakMap();
 
 const JARRES_EN_MAP = {
+  "🔗 رابط صورة الشعار المباشر (اختياري)": "🔗 Direct Logo Image URL (Optional)",
+  "🖼️ أو اختر صورة من الاستوديو": "🖼️ Or choose from Gallery",
   "🖼️ من الاستوديو": "🖼️ From Gallery",
-  "v11.40 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.40 · Mobile · iPad · Desktop · TV",
+  "v11.41 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.41 · Mobile · iPad · Desktop · TV",
   "📲 سيرفر إشعارات الخلفية الخاص بك (Web Push — اختياري)": "📲 Your Own Background Push Server (Web Push — Optional)",
   "ملاحظة: يتيح جرّس للتاجر ربط سيرفر الإشعارات الخاص به ويتحمل إدارته بالكامل؛ جرّس وسيط واجهة تقنية فقط ولا يستضيف سيرفرات Push.": "Note: Jarres lets merchants connect and manage their own Web Push server; Jarres is strictly a UI intermediary and does not host Push servers.",
   "تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. اختيار صورة من الاستوديو يضغطها تلقائياً لتبقى خفيفة وسريعة.": "Branding applies automatically to Customer, TV, and Counter (QR) screens without cropping. A lightweight direct image URL (<500KB) is recommended.",
@@ -4226,8 +4239,33 @@ function _waDigits(phone){
 }
 
 let _lastStoreMapUrl = '';
+let _lastStoreContact = { phone: '', mapUrl: '', webUrl: '' };
+function _buildContactBtnsHtml(c, isRatingModal){
+  const isEn = (typeof getAppLang==='function' && getAppLang()==='en');
+  const btns = [];
+  if(c.mapUrl){
+    const lbl = isRatingModal ? (isEn ? '⭐ Rate on Google' : '⭐ قيّمنا على Google') : (isEn ? '📍 Location' : '📍 الموقع');
+    btns.push('<a href="' + esc(c.mapUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-ok sm" style="flex:1;min-width:110px;text-decoration:none">' + lbl + '</a>');
+  }
+  if(c.phone){
+    const wa = _waDigits(c.phone);
+    btns.push('<a href="tel:' + esc(c.phone) + '" class="btn btn-g sm" style="flex:1;min-width:95px;text-decoration:none">' + (isEn ? '📞 Call' : '📞 اتصال') + '</a>');
+    if(wa) btns.push('<a href="https://wa.me/' + esc(wa) + '" target="_blank" rel="noopener noreferrer" class="btn btn-g sm" style="flex:1;min-width:95px;text-decoration:none">' + (isEn ? '💬 WhatsApp' : '💬 واتساب') + '</a>');
+  }
+  if(c.webUrl){
+    btns.push('<a href="' + esc(c.webUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-g sm" style="flex:1;min-width:110px;text-decoration:none">' + (isEn ? '🌐 Menu / Site' : '🌐 الموقع / المنيو') + '</a>');
+  }
+  return btns.join('');
+}
 function renderCustomerStoreContact(contact){
-  if(contact && contact.mapUrl) _lastStoreMapUrl = _sanitizeSafeUrl(contact.mapUrl);
+  if(contact && typeof contact === 'object'){
+    _lastStoreContact = {
+      phone: _sanitizePhone(contact.phone || ''),
+      mapUrl: _sanitizeSafeUrl(contact.mapUrl || ''),
+      webUrl: _sanitizeSafeUrl(contact.webUrl || '')
+    };
+    _lastStoreMapUrl = _lastStoreContact.mapUrl;
+  }
   const box = $('custStoreContactBox');
   const btns = $('custStoreContactBtns');
   if(!box || !btns) return;
