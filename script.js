@@ -1,6 +1,6 @@
 
-/* جرّس — Service Worker v11.30 */
-const CACHE_NAME = 'jarres-shell-v11-30';
+/* جرّس — Service Worker v11.32 */
+const CACHE_NAME = 'jarres-shell-v11-32';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', (event) => {
@@ -57,7 +57,7 @@ function buildNotificationOptions(d, level) {
     storeId: d.storeId || null
   };
   const defaultIcon = new URL('./icon-192.png', self.registration.scope).href;
-  const defaultBadge = new URL('./badge-96.png?v=5', self.registration.scope).href;
+  const defaultBadge = new URL('./badge-96.png?v=6', self.registration.scope).href;
   const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
   const badgeUrl = (typeof d.badge === 'string' && /^https?:\/\//i.test(d.badge)) ? d.badge : defaultBadge;
 
