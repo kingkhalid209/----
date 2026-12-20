@@ -113,7 +113,7 @@ function fallbackCopy(txt,msg){
     ta.remove();
     if(ok)return toast(msg)
   }catch(_){
-  }prompt('انسخ النص:',txt)
+  }(typeof prompt==='function'?prompt('انسخ النص:',txt):null)
 }
 const fmtTime=ts=>{
   const d=new Date(ts);
@@ -976,7 +976,7 @@ const Transport={
   },get connected(){
     return this.clients.some(e=>e.ok)
   },reconnectIfNeeded(){
-    if(typeof mqtt==='undefined')return;
+    if(typeof mqtt==='undefined'||!mqtt||typeof mqtt.connect!=='function')return;
     this.clients.forEach(e=>{
       if(!e.ok&&e.client){
         try{
@@ -1001,7 +1001,7 @@ const Transport={
         this.bc.onmessage=e=>this.dispatch(e.data)
       }catch(_){
       }
-    }if(typeof mqtt==='undefined'){
+    }if(typeof mqtt==='undefined'||!mqtt||typeof mqtt.connect!=='function'){
       this._upd();
       return
     }this.brokers.forEach(u=>this._connect(u))
@@ -1628,7 +1628,7 @@ async function enterCustomer(h){
 
   if($('rateBox'))$('rateBox').innerHTML='<div style="font-size:13px;font-weight:700;color:#475569">كيف كانت تجربتك؟ (اختياري)</div><div class="rate-row"><button class="rate-btn" onclick="sendRating(\'ممتاز 😍\')">😍 ممتاز</button><button class="rate-btn" onclick="sendRating(\'جيد 🙂\')">🙂 جيد</button><button class="rate-btn" onclick="sendRating(\'يحتاج تحسين 😕\')">😕 ملاحظة</button></div>';
 
-  const priorDone=(typeof DoneReceipt!=='undefined'&&DoneReceipt.loadAll)?DoneReceipt.loadAll().find(d=>d&&d.num===num&&d.storeId===State.storeId):null;
+  const priorDone=(typeof DoneReceipt!=='undefined'&&DoneReceipt&&typeof DoneReceipt.loadAll==='function')?DoneReceipt.loadAll().find(d=>d&&d.num===num&&d.storeId===State.storeId):null;
   if(priorDone){
     if(priorDone.storeName&&State.storeName==='المحل'){State.storeName=priorDone.storeName;$('cstore').textContent=priorDone.storeName}
     if(priorDone.note)setCustomerNote(priorDone.note);
@@ -2005,7 +2005,7 @@ function renderHist(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&ty
       o.num
     })">↩️ استرجاع</button><div class="hi-time">⏰ ${fmtTime(o.doneAt||o.at)} · أُنشئ ${fmtTime(o.at)}${o.readyAt?' · جَهَز '+fmtTime(o.readyAt):''}</div></div><div class="hi-right"><span class="hi-via">${esc(o.via||'—')}</span></div></div>`).join('')}</div>`}).join('')}
 function toggleQR(num){const o=State.orders.find(x=>x.num===num);if(!o)return;o.qrOpen=!o.qrOpen;Persist.save();renderOrders()}
-function drawQR(num){const u=`${baseAppUrl()}?c=${encodeURIComponent(State.storeId)}/${num}&store=${encodeURIComponent(State.storeName)}`;if($('qu'+num))$('qu'+num).textContent=u;const img=$('qi'+num);if(!img)return;if(qrCache[u]){img.src=qrCache[u];return}if(typeof QRCode!=='undefined'&&QRCode.toDataURL){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)}}
+function drawQR(num){const u=`${baseAppUrl()}?c=${encodeURIComponent(State.storeId)}/${num}&store=${encodeURIComponent(State.storeName)}`;if($('qu'+num))$('qu'+num).textContent=u;const img=$('qi'+num);if(!img)return;if(qrCache[u]){img.src=qrCache[u];return}if(typeof QRCode!=='undefined'&&QRCode&&typeof QRCode.toDataURL==='function'){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)}}
 function dlBlobOrUrl(src,fname){try{const a=document.createElement('a');a.download=fname;a.href=src;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('✅ تم حفظ الباركود')}catch(_){window.open(src,'_blank','noopener,noreferrer')}}
 function dlQR(num){const img=$('qi'+num);if(!img||!img.src)return toast('الباركود غير جاهز');dlBlobOrUrl(img.src,`order-${num}.png`)}
 function printHtmlDoc(docHtml,msg){
@@ -2036,7 +2036,7 @@ function setCustomerCreatedAt(ts){if(!ts)return;State.customer.at=ts;$('custTime
 function setCustomerReadyAt(ts){if(!ts)return;State.customer.readyAt=ts;$('custTimeReadyVal').textContent=fmtDate(ts);$('custTimeReady').className='cust-time-row done';updateCustWaitCounter()}
 function setCustomerDoneAt(ts){if(!ts)ts=Date.now();State.customer.doneAt=ts;$('custTimeDoneVal').textContent=fmtDate(ts);$('custTimeDone').className='cust-time-row done';updateCustWaitCounter()}
 function sendRating(rating){Transport.send({t:'rate',num:State.customer.num,rating});$('rateBox').innerHTML='<div style="color:#059669;font-weight:800;font-size:15px">💛 شكراً لتقييمك! ('+esc(rating)+')</div>';toast('✅ تم إرسال التقييم للمحل')}
-function drawCustomerQR(){const u=`${baseAppUrl()}?c=${encodeURIComponent(State.storeId)}/${State.customer.num}&store=${encodeURIComponent(State.storeName)}`;const img=$('custQrImg');if(qrCache[u]){img.src=qrCache[u];return}if(typeof QRCode!=='undefined'&&QRCode.toDataURL){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)}}
+function drawCustomerQR(){const u=`${baseAppUrl()}?c=${encodeURIComponent(State.storeId)}/${State.customer.num}&store=${encodeURIComponent(State.storeName)}`;const img=$('custQrImg');if(qrCache[u]){img.src=qrCache[u];return}if(typeof QRCode!=='undefined'&&QRCode&&typeof QRCode.toDataURL==='function'){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)}}
 function saveQrImage(){const img=$('custQrImg');if(!img||!img.src)return toast('الباركود غير جاهز');dlBlobOrUrl(img.src,`jarres-order-${State.customer.num}.png`)}
 function printCustomerQR(){const img=$('custQrImg');if(!img||!img.src)return toast('الباركود غير جاهز');const u=`${baseAppUrl()}?c=${encodeURIComponent(State.storeId)}/${State.customer.num}&store=${encodeURIComponent(State.storeName)}`;const createdAt=State.customer.at?fmtDate(State.customer.at):'—';const readyAt=State.customer.readyAt?fmtDate(State.customer.readyAt):'لم يجهز بعد';const html=`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>طلب #${State.customer.num} — ${esc(State.storeName)}</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Tajawal',Arial,sans-serif;padding:30px;text-align:center;background:#fff;color:#000}.store{font-size:26px;font-weight:900;color:#f97316;margin-bottom:6px}.label{color:#64748b;font-size:14px;margin-bottom:8px}.num{font-size:80px;font-weight:900;font-family:'Courier New',monospace;color:#0f172a;margin:10px 0}.qr{display:inline-block;border:3px solid #f97316;padding:16px;border-radius:16px;background:#fff}.qr img{width:280px;height:280px;display:block}.meta{margin-top:20px;font-size:13px;color:#475569;line-height:2;background:#f8fafc;padding:14px;border-radius:10px;text-align:right}.meta div{display:flex;justify-content:space-between;border-bottom:1px dashed #e2e8f0;padding:4px 0}.meta div:last-child{border-bottom:none}.hint{margin-top:20px;font-size:14px;color:#475569;line-height:1.8;background:#fff7ed;padding:12px;border-radius:10px;border:1px solid #fed7aa}.url{margin-top:10px;font-size:10px;color:#64748b;font-family:monospace;word-break:break-all}@media print{body{padding:10mm}.no-print{display:none}}</style></head><body><div class="store">🔔 ${esc(State.storeName)}</div><div class="label">رقم طلبك</div><div class="num">#${State.customer.num}</div><div class="qr"><img src="${
     img.src
@@ -2338,7 +2338,7 @@ function showCounterOrder(num,note){
   const img=$('counterQrImg');
   if(img){
     if(qrCache[u]){img.src=qrCache[u]}
-    else if(typeof QRCode!=='undefined'&&QRCode.toDataURL){QRCode.toDataURL(u,{width:420,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&data='+encodeURIComponent(u)})}
+    else if(typeof QRCode!=='undefined'&&QRCode&&typeof QRCode.toDataURL==='function'){QRCode.toDataURL(u,{width:420,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&data='+encodeURIComponent(u)})}
     else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=420x420&data='+encodeURIComponent(u)}
   }
   clearTimeout(counterTimer);
@@ -2381,7 +2381,7 @@ function openKioskModal(){
   const img=$('kioskQrImg');
   if(img){
     if(qrCache[u]){img.src=qrCache[u]}
-    else if(typeof QRCode!=='undefined'&&QRCode.toDataURL){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}
+    else if(typeof QRCode!=='undefined'&&QRCode&&typeof QRCode.toDataURL==='function'){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}
     else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)}
   }
   const m=$('kioskModal');if(m)m.classList.add('on');
@@ -3173,7 +3173,7 @@ const _jarresOrigText = new WeakMap();
 const _jarresOrigPlaceholder = new WeakMap();
 
 const JARRES_EN_MAP = {
-  "v11.38 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.38 · Mobile · iPad · Desktop · TV",
+  "v11.39 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.39 · Mobile · iPad · Desktop · TV",
   "📲 سيرفر إشعارات الخلفية الخاص بك (Web Push — اختياري)": "📲 Your Own Background Push Server (Web Push — Optional)",
   "ملاحظة: يتيح جرّس للتاجر ربط سيرفر الإشعارات الخاص به ويتحمل إدارته بالكامل؛ جرّس وسيط واجهة تقنية فقط ولا يستضيف سيرفرات Push.": "Note: Jarres lets merchants connect and manage their own Web Push server; Jarres is strictly a UI intermediary and does not host Push servers.",
   "تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. يفضّل رابط صورة مباشر خفيف أقل من 500KB.": "Branding applies automatically to Customer, TV, and Counter (QR) screens without cropping. A lightweight direct image URL (<500KB) is recommended.",
