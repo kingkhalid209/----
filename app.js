@@ -1211,7 +1211,7 @@ function saveMyLink(){
     }).catch(()=>{
     });
     return
-  }const w=window.open('https://wa.me/?text='+encodeURIComponent(txt+'\n'+u),'_blank');
+  }const w=window.open('https://wa.me/?text='+encodeURIComponent(txt+'\n'+u),'_blank','noopener,noreferrer');
   if(!w)copyText(u,'✅ تم نسخ الرابط — أرسله لنفسك في واتساب')
 }
 function copyMyLink(){
@@ -1380,7 +1380,7 @@ function pushN(title,body,url,tag,extra){
   const t=tag||('jarres-'+Date.now());
   const ex=extra||{};
   const iconUrl=new URL('./icon-192.png',location.href).href;
-  const badgeUrl=new URL('./badge-96.png?v=5',location.href).href;
+  const badgeUrl=new URL('./badge-96.png?v=6',location.href).href;
   const data={url:url||location.href,orderNum:ex.orderNum||null,storeId:ex.storeId||null};
   const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
   const isApple=/iPad|iPhone|iPod/.test(ua)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Android/.test(ua));
@@ -1994,7 +1994,7 @@ function renderHist(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&ty
     })">↩️ استرجاع</button><div class="hi-time">⏰ ${fmtTime(o.doneAt||o.at)} · أُنشئ ${fmtTime(o.at)}${o.readyAt?' · جَهَز '+fmtTime(o.readyAt):''}</div></div><div class="hi-right"><span class="hi-via">${esc(o.via||'—')}</span></div></div>`).join('')}</div>`}).join('')}
 function toggleQR(num){const o=State.orders.find(x=>x.num===num);if(!o)return;o.qrOpen=!o.qrOpen;Persist.save();renderOrders()}
 function drawQR(num){const u=`${baseAppUrl()}?c=${encodeURIComponent(State.storeId)}/${num}&store=${encodeURIComponent(State.storeName)}`;if($('qu'+num))$('qu'+num).textContent=u;const img=$('qi'+num);if(!img)return;if(qrCache[u]){img.src=qrCache[u];return}if(typeof QRCode!=='undefined'&&QRCode.toDataURL){QRCode.toDataURL(u,{width:400,margin:2}).then(d=>{qrCache[u]=d;img.src=d}).catch(()=>{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)})}else{img.src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(u)}}
-function dlBlobOrUrl(src,fname){try{const a=document.createElement('a');a.download=fname;a.href=src;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('✅ تم حفظ الباركود')}catch(_){window.open(src,'_blank')}}
+function dlBlobOrUrl(src,fname){try{const a=document.createElement('a');a.download=fname;a.href=src;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('✅ تم حفظ الباركود')}catch(_){window.open(src,'_blank','noopener,noreferrer')}}
 function dlQR(num){const img=$('qi'+num);if(!img||!img.src)return toast('الباركود غير جاهز');dlBlobOrUrl(img.src,`order-${num}.png`)}
 function printHtmlDoc(docHtml,msg){
   try{
@@ -2926,7 +2926,8 @@ function shareOrderWhatsApp(num){
   const msg = `مرحباً! رقم طلبك لدى ${State.storeName || 'المحل'} هو #${num}.\nتابع حالة طلبك مباشرة من هنا:\n${url}`;
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   try {
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+    if(!win) location.href = waUrl;
   } catch(_) {
     copyText(url, 'تم نسخ رابط الطلب');
   }
@@ -3286,7 +3287,9 @@ const JARRES_EN_MAP = {
   "v11.27 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.28 · Mobile · iPad · Desktop · TV",
   "v11.28 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.29 · Mobile · iPad · Desktop · TV",
   "v11.29 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.30 · Mobile · iPad · Desktop · TV",
-  "v11.30 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.30 · Mobile · iPad · Desktop · TV",
+  "v11.30 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.31 · Mobile · iPad · Desktop · TV",
+  "v11.31 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.32 · Mobile · iPad · Desktop · TV",
+  "v11.32 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.32 · Mobile · iPad · Desktop · TV",
   "📞 التواصل والموقع والروابط (اختياري)": "📞 Contact, Map & Links (Optional)",
   "💾 حفظ البيانات": "💾 Save Info",
   "🔳 الباركودات": "🔳 QR Codes",
@@ -3944,7 +3947,9 @@ function saveStoreContact(){
 
 function _waDigits(phone){
   let d = String(phone || '').replace(/[^\d]/g, '');
+  if(d.indexOf('00') === 0) d = d.slice(2);
   if(d.indexOf('05') === 0 && d.length === 10) d = '966' + d.slice(1);
+  else if(d.indexOf('5') === 0 && d.length === 9) d = '966' + d;
   return d;
 }
 
