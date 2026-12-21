@@ -1975,7 +1975,7 @@ function renderOrders(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&
 }
 function cardHTML(o){const cls=o.status==='ready'?'ready':(o.connected?'conn':'');const lbl=o.status==='ready'?'✅ جاهز':(o.connected?'🟢 متصل':'⏳ بانتظار');const mins=waitMins(o);const late=(Date.now()-o.at>600000);return`<div class="ocard ${cls}"><div class="ohead"><span class="onum">#${
     o.num
-  }</span><span class="mini-b ${cls||'wait'}">${lbl}</span></div>${o.note?`<div class="onote" style="cursor:pointer" onclick="openNoteModal(${o.num})" title="تعديل الملاحظة">🏷️ ${esc(o.note)} ✏️</div>`:`<div style="margin-bottom:6px"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openNoteModal(${o.num})">＋ إضافة ملاحظة</button></div>`}<div style="font-size:11px;color:var(--muted);margin-bottom:10px">📅 ${fmtDate(o.at)} <span class="mini-b wait" id="wt${o.num}" style="margin-right:6px">⏱ ${mins} د</span><span class="mini-b late" id="late${o.num}" style="margin-right:6px;display:${late?'inline-flex':'none'}">متأخر</span></div>${o.qrOpen?`<div class="qrbox"><img class="qrimg" id="qi${o.num}" alt="QR #${o.num}"><div class="u" id="qu${o.num}"></div><div class="row" style="margin-top:8px"><button class="btn btn-l sm" onclick="dlQR(${o.num})">⬇️ حفظ</button><button class="btn btn-l sm" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button></div></div>`:''}<div class="oactions"><button class="btn btn-g sm" onclick="toggleQR(${o.num})">🔳 ${o.qrOpen?'إخفاء':'عرض'}</button>${o.status==='wait'?`<button class="btn btn-ok sm" onclick="markReady(${o.num})">✅ جاهز</button>`:`<div style="display:flex;gap:5px"><button class="btn btn-p sm" onclick="remindOrder(${o.num})" title="إعادة نداء">🔔 نداء</button><button class="btn btn-w sm" onclick="undoReady(${o.num})" title="تراجع إلى قيد التحضير">↩️</button><button class="btn btn-g sm" onclick="completeOrder(${o.num},'التاجر',true)">⏹ تسليم</button></div>`}<button class="btn btn-g sm" style="grid-column:1/-1;color:#ef4444" onclick="cancelOrder(${
+  }</span><span class="mini-b ${cls||'wait'}">${lbl}</span></div>${o.note?`<div class="onote" style="cursor:pointer" onclick="openNoteModal(${o.num})" title="تعديل الملاحظة">🏷️ ${esc(o.note)} ✏️</div><div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?'💸 أبلغ بالتحويل — تأكد':'⏳ غير مدفوع'}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`:`<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openNoteModal(${o.num})">＋ إضافة ملاحظة</button><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?'💸 أبلغ بالتحويل — تأكد':'⏳ غير مدفوع'}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`}<div style="font-size:11px;color:var(--muted);margin-bottom:10px">📅 ${fmtDate(o.at)} <span class="mini-b wait" id="wt${o.num}" style="margin-right:6px">⏱ ${mins} د</span><span class="mini-b late" id="late${o.num}" style="margin-right:6px;display:${late?'inline-flex':'none'}">متأخر</span></div>${o.qrOpen?`<div class="qrbox"><img class="qrimg" id="qi${o.num}" alt="QR #${o.num}"><div class="u" id="qu${o.num}"></div><div class="row" style="margin-top:8px"><button class="btn btn-l sm" onclick="dlQR(${o.num})">⬇️ حفظ</button><button class="btn btn-l sm" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button></div></div>`:''}<div class="oactions"><button class="btn btn-g sm" onclick="toggleQR(${o.num})">🔳 ${o.qrOpen?'إخفاء':'عرض'}</button>${o.status==='wait'?`<button class="btn btn-ok sm" onclick="markReady(${o.num})">✅ جاهز</button>`:`<div style="display:flex;gap:5px"><button class="btn btn-p sm" onclick="remindOrder(${o.num})" title="إعادة نداء">🔔 نداء</button><button class="btn btn-w sm" onclick="undoReady(${o.num})" title="تراجع إلى قيد التحضير">↩️</button><button class="btn btn-g sm" onclick="completeOrder(${o.num},'التاجر',true)">⏹ تسليم</button></div>`}<button class="btn btn-g sm" style="grid-column:1/-1;color:#ef4444" onclick="cancelOrder(${
     o.num
   })">✖ إلغاء</button></div>${o.custMsg?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.4);font-size:12px;color:#fed7aa">📩 <b>رسالة من العميل:</b> ${esc(o.custMsg)}</div>`:""}<div class="row" style="margin-top:8px"><input class="inp sm" id="mi${
     o.num
@@ -2176,8 +2176,8 @@ Transport.onMessage(msg=>{
       if(msg.t==='msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.msg=msg.text;Persist.save();renderOrders()}}
       if(msg.t==='tv_cfg'){State.tvTicker=msg.ticker||'';Persist.save()}
     }
-    if(msg.t==='cust_msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>x.num===msg.num);if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0});}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via});else Transport.send({t:'not_found',num:msg.num})}}
-    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o){completeOrder(msg.num,msg.node?'جهاز آخر':'العميل',false);if(!msg.node)playMerchantAlert(false)}}
+    if(msg.t==='cust_msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>x.num===msg.num);if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0,pay:o.pay||null});}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via});else Transport.send({t:'not_found',num:msg.num})}}
+    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='pay_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.pay=msg.pay||null;Persist.save();renderOrders()}}if(msg.t==='pay_ping'){const o=State.orders.find(x=>x.num===msg.num);if(o){if(!o.pay)o.pay={status:'unpaid',amount:'',method:'',url:'',bankInfo:''};o.pay.pingAt=msg.ts||Date.now();o.pay.rejected=false;Persist.save();renderOrders();playMerchantAlert(false);toast('💸 العميل #'+msg.num+' أبلغ أنه حوّل/دفع — يرجى التأكد')}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o){completeOrder(msg.num,msg.node?'جهاز آخر':'العميل',false);if(!msg.node)playMerchantAlert(false)}}
     if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);const o=State.orders.find(x=>x.num===msg.num);if(h){h.rating=msg.rating;Persist.save();renderHist();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}else if(o){o.rating=msg.rating;Persist.save();renderOrders();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
     if(msg.t==='call_merchant'){const o=State.orders.find(x=>x.num===msg.num);showIncomingCall(msg.num,o?o.note:'')}
     if(msg.t==='curbside'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg='🚗 عند الباب: '+String(msg.carInfo||'').slice(0,100);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`🚗 العميل #${msg.num} وصل عند الباب${msg.carInfo?' ('+msg.carInfo+')':''}`)}}
@@ -2192,7 +2192,7 @@ Transport.onMessage(msg=>{
     if(msg.t==='call_ack'){onMerchantCallAck()}
     if(msg.t==='done')customerDone(false);
     if(msg.t==='restore'){reviveCustomerCard();if(msg.order&&msg.order.status==='ready'){triggerReady(msg.order.readyAt||msg.ts,true)}else{revertCustomerToWait()}}
-    if(msg.t==='sync'){if(msg.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName}if(msg.estWait!==undefined)State.estWait=msg.estWait||0;if(msg.autoEta!==undefined)State.customer.autoEta=msg.autoEta||0;if(msg.promo!==undefined)updateCustPromoBox(msg.promo);if(msg.hours!==undefined&&typeof updateCustHoursBanner==='function')updateCustHoursBanner(msg.hours);if(msg.curbsideOn!==undefined&&typeof applyCurbsideVisibility==='function')applyCurbsideVisibility(msg.curbsideOn);if(msg.contact!==undefined&&typeof renderCustomerStoreContact==='function')renderCustomerStoreContact(msg.contact);if(msg.brand!==undefined&&typeof applyBrandTheme==='function')applyBrandTheme(msg.brand);if(Array.isArray(msg.readyNums)&&State.customer.num&&!State.customer.ready&&!State.customer.done&&msg.readyNums.indexOf(State.customer.num)!==-1){updateCustomerConnBadge('online');triggerReady(msg.ts)}else if(Array.isArray(msg.waiting)&&State.customer.num&&!State.customer.ready&&!State.customer.done){const idx=msg.waiting.indexOf(State.customer.num);if(idx!==-1)State.customer.ahead=msg.waiting.length-1-idx}updateCustQueuePill()}if(msg.t==='promo_cfg'){updateCustPromoBox(msg.promo||'')}if(msg.t==='hours_cfg'&&typeof updateCustHoursBanner==='function'){updateCustHoursBanner(msg.hours)}if(msg.t==='curbside_cfg'&&typeof applyCurbsideVisibility==='function'){applyCurbsideVisibility(msg.on)}if(msg.t==='contact_cfg'&&typeof renderCustomerStoreContact==='function'){renderCustomerStoreContact(msg.contact)}if(msg.t==='brand_cfg'&&typeof applyBrandTheme==='function'){applyBrandTheme(msg.brand)}if(msg.t==='est_wait'){State.estWait=msg.estWait||0;updateCustQueuePill()}if(msg.t==='note_upd'&&msg.num===State.customer.num){setCustomerNote(msg.note||'')}if(msg.t==='state'){if(typeof msg.ahead==='number')State.customer.ahead=msg.ahead;if(msg.estWait!==undefined)State.estWait=msg.estWait||0;updateCustQueuePill();updateCustomerConnBadge('online');clearInterval(customerRetryTimer);stopBgWorker();State.customer.retries=0;if(msg.storeName&&msg.storeName!==State.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName;LastOrder.save(State.customer.num,State.storeId,msg.storeName)}if(msg.note!==undefined)setCustomerNote(msg.note);if(msg.at&&!State.customer.at)setCustomerCreatedAt(msg.at);if(msg.status==='ready'){reviveCustomerCard();if(msg.readyAt)setCustomerReadyAt(msg.readyAt);triggerReady(msg.readyAt||msg.ts)}if(msg.status==='done'){if(msg.readyAt)setCustomerReadyAt(msg.readyAt);if(msg.doneAt)setCustomerDoneAt(msg.doneAt);customerDone(false)}if(msg.status==='wait'){if(State.customer.done)revertCustomerToWait();else startCustomerRetry()}if(msg.msg){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.msg}}
+    if(msg.t==='sync'){if(msg.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName}if(msg.estWait!==undefined)State.estWait=msg.estWait||0;if(msg.autoEta!==undefined)State.customer.autoEta=msg.autoEta||0;if(msg.promo!==undefined)updateCustPromoBox(msg.promo);if(msg.hours!==undefined&&typeof updateCustHoursBanner==='function')updateCustHoursBanner(msg.hours);if(msg.curbsideOn!==undefined&&typeof applyCurbsideVisibility==='function')applyCurbsideVisibility(msg.curbsideOn);if(msg.contact!==undefined&&typeof renderCustomerStoreContact==='function')renderCustomerStoreContact(msg.contact);if(msg.brand!==undefined&&typeof applyBrandTheme==='function')applyBrandTheme(msg.brand);if(Array.isArray(msg.readyNums)&&State.customer.num&&!State.customer.ready&&!State.customer.done&&msg.readyNums.indexOf(State.customer.num)!==-1){updateCustomerConnBadge('online');triggerReady(msg.ts)}else if(Array.isArray(msg.waiting)&&State.customer.num&&!State.customer.ready&&!State.customer.done){const idx=msg.waiting.indexOf(State.customer.num);if(idx!==-1)State.customer.ahead=msg.waiting.length-1-idx}updateCustQueuePill()}if(msg.t==='promo_cfg'){updateCustPromoBox(msg.promo||'')}if(msg.t==='hours_cfg'&&typeof updateCustHoursBanner==='function'){updateCustHoursBanner(msg.hours)}if(msg.t==='curbside_cfg'&&typeof applyCurbsideVisibility==='function'){applyCurbsideVisibility(msg.on)}if(msg.t==='contact_cfg'&&typeof renderCustomerStoreContact==='function'){renderCustomerStoreContact(msg.contact)}if(msg.t==='brand_cfg'&&typeof applyBrandTheme==='function'){applyBrandTheme(msg.brand)}if(msg.t==='est_wait'){State.estWait=msg.estWait||0;updateCustQueuePill()}if(msg.t==='note_upd'&&msg.num===State.customer.num){setCustomerNote(msg.note||'')}if(msg.t==='pay_upd'&&msg.num===State.customer.num){renderCustomerPayBox(msg.pay||null)}if(msg.t==='state'){if(typeof msg.ahead==='number')State.customer.ahead=msg.ahead;if(msg.estWait!==undefined)State.estWait=msg.estWait||0;updateCustQueuePill();updateCustomerConnBadge('online');clearInterval(customerRetryTimer);stopBgWorker();State.customer.retries=0;if(msg.storeName&&msg.storeName!==State.storeName){State.storeName=msg.storeName;$('cstore').textContent=msg.storeName;LastOrder.save(State.customer.num,State.storeId,msg.storeName)}if(msg.note!==undefined)setCustomerNote(msg.note);if(msg.pay!==undefined)renderCustomerPayBox(msg.pay);if(msg.at&&!State.customer.at)setCustomerCreatedAt(msg.at);if(msg.status==='ready'){reviveCustomerCard();if(msg.readyAt)setCustomerReadyAt(msg.readyAt);triggerReady(msg.readyAt||msg.ts)}if(msg.status==='done'){if(msg.readyAt)setCustomerReadyAt(msg.readyAt);if(msg.doneAt)setCustomerDoneAt(msg.doneAt);customerDone(false)}if(msg.status==='wait'){if(State.customer.done)revertCustomerToWait();else startCustomerRetry()}if(msg.msg){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.msg}}
     if(msg.t==='new'&&msg.num===State.customer.num){setCustomerCreatedAt(msg.ts);if(msg.note)setCustomerNote(msg.note)}
     if(msg.t==='reset'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();$('cstat').textContent='⏹ تم إغلاق اليوم — راجع المحل';$('cstat').style.color='#94a3b8'}
     if(msg.t==='not_found'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}State.customer.done=true;LastOrder.clear();SharedRoute.clear();$('ov').classList.remove('on');$('cstat').textContent='❌ هذا الطلب غير موجود في المحل — اطلب باركود طلبك من الكاشير';$('cstat').style.color='#dc2626';const cb=$('callMerchantBtn');if(cb)cb.style.display='none';releaseWakeLock()}
@@ -2231,7 +2231,7 @@ Transport.onMessage(msg=>{
     if(msg.t==='sync'){State.tv.waiting=msg.waiting||[];State.tv.ready=(msg.readyNums&&msg.readyNums.length)?msg.readyNums.slice():(msg.readyNum?[msg.readyNum]:[]);State.tv.current=msg.readyNum||State.tv.ready[0]||null;if(msg.notes)State.tv.notes={...msg.notes};if(msg.storeName){State.storeName=msg.storeName;$('tvstore').textContent=msg.storeName}if(msg.ticker!==undefined)State.tv.ticker=msg.ticker;if(msg.tvMode)State.tv.displayMode=msg.tvMode;if(msg.brand&&typeof applyBrandTheme==='function')applyBrandTheme(msg.brand);renderTV()}
   }
 });
-function openSettings(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';if($('editPromoBanner'))$('editPromoBanner').value=getStoredPromoBanner();const pcfg=loadPushConfig();if($('editPushUrl'))$('editPushUrl').value=pcfg.subscribeUrl||'';if($('editVapidKey'))$('editVapidKey').value=pcfg.vapidPublicKey||'';if(typeof populateBrandUI==='function')populateBrandUI();$('modalCode').textContent=State.storeId||'—';if(typeof syncV1120SettingsUI==='function')syncV1120SettingsUI();updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
+function openSettings(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);$('editName').value=State.storeName;$('editTvTicker').value=State.tvTicker||'';if($('editPromoBanner'))$('editPromoBanner').value=getStoredPromoBanner();const pcfg=loadPushConfig();if($('editPushUrl'))$('editPushUrl').value=pcfg.subscribeUrl||'';if($('editVapidKey'))$('editVapidKey').value=pcfg.vapidPublicKey||'';if(typeof populateBrandUI==='function')populateBrandUI();if(typeof populatePayUI==='function')populatePayUI();$('modalCode').textContent=State.storeId||'—';if(typeof syncV1120SettingsUI==='function')syncV1120SettingsUI();updateMerchantSoundBtn();$('settingsModal').classList.add('on')}
 function closeSettings(){$('settingsModal').classList.remove('on')}
 function updateStoreName(){const n=$('editName').value.trim();if(!n)return toast('أدخل اسماً');State.storeName=n;qrCache={};lsSet('jr3:store',JSON.stringify({id:State.storeId,name:n}));updateMerchantHeader();renderOrders();closeSettings();Transport.announce();toast('تم التحديث ✅')}
 function updateTvTicker(){State.tvTicker=$('editTvTicker').value.trim();Persist.save();Transport.send({t:'tv_cfg',ticker:State.tvTicker});Transport.announce();toast('✅ تم تحديث شريط التلفزيون')}
@@ -2315,7 +2315,7 @@ window.addEventListener('offline',()=>Transport._upd());
 window.addEventListener('beforeunload',e=>{if(State.role==='merchant'&&State.orders.length>0){e.preventDefault();e.returnValue=''}});window.addEventListener('pagehide',()=>{if(State.role==='merchant')Persist.save()});
 document.addEventListener('keydown',e=>{if(State.role==='tv'){const u=$('tvunlock');if(u&&u.style.display!=='none'&&(e.key==='Enter'||e.key===' '||e.key==='Accept'||e.key==='Select'||e.keyCode===13||e.keyCode===23)){e.preventDefault();unlockTv()}}});
 ['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal','ratingModal','storeLinksQrModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal','ratingModal','storeLinksQrModal','payModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
 
 let counterTimer=null,counterCurrentNum=null;
 function copyCounterLink(){
@@ -3039,6 +3039,154 @@ function resetBrandConfig(){
   toast('↺ تم استعادة الهوية الافتراضية');
 }
 
+let editingPayNum = null, editingPayStatus = '';
+function getPayConfig(){
+  try{
+    const raw = lsGet('jr3:payCfg', '');
+    if(raw){
+      const d = JSON.parse(raw);
+      return { payLink: _sanitizeSafeUrl(d.payLink || ''), bankInfo: String(d.bankInfo || '').trim().slice(0, 220) };
+    }
+  }catch(_){}
+  return { payLink: '', bankInfo: '' };
+}
+function populatePayUI(){
+  const p = getPayConfig();
+  if($('editPayLink')) $('editPayLink').value = p.payLink;
+  if($('editPayBank')) $('editPayBank').value = p.bankInfo;
+}
+function savePayConfig(){
+  const rawLink = ($('editPayLink') ? $('editPayLink').value : '').trim();
+  const payLink = rawLink ? _sanitizeSafeUrl(rawLink) : '';
+  if(rawLink && !payLink){ toast('⚠️ رابط الدفع يجب أن يبدأ بـ https:// أو http://'); return; }
+  const bankInfo = ($('editPayBank') ? $('editPayBank').value : '').trim().slice(0, 220);
+  lsSet('jr3:payCfg', JSON.stringify({ payLink, bankInfo }));
+  toast('✅ تم حفظ إعدادات الدفع');
+}
+function clearPayConfig(){
+  if($('editPayLink')) $('editPayLink').value = '';
+  if($('editPayBank')) $('editPayBank').value = '';
+  lsSet('jr3:payCfg', JSON.stringify({ payLink: '', bankInfo: '' }));
+  toast('🗑️ تم مسح إعدادات الدفع');
+}
+function setPayModalStatus(st){
+  editingPayStatus = st || '';
+  $$('.pay-st-btn').forEach(b => {
+    const active = (b.dataset.ps || '') === editingPayStatus;
+    b.style.outline = active ? '2.5px solid #fb923c' : '';
+    b.style.opacity = active ? '1' : '0.65';
+  });
+}
+function rejectOrderPayment(){
+  if(editingPayNum===null)return;
+  const o=State.orders.find(x=>x.num===editingPayNum);
+  if(!o){closePayModal();return}
+  if(!o.pay)o.pay={status:'unpaid',amount:'',method:'',url:'',bankInfo:''};
+  o.pay.status='unpaid';
+  o.pay.pingAt=null;
+  o.pay.rejected=true;
+  Persist.save();
+  renderOrders();
+  Transport.send({t:'pay_upd',num:o.num,pay:o.pay});
+  closePayModal();
+  toast('↩️ تم إبلاغ العميل #'+o.num+' بإعادة الإرسال / التأكد');
+}
+let _lastCustomerPay=null;
+function notifyMerchantTransfer(){
+  if(!State.customer||!State.customer.num)return;
+  if(!_lastCustomerPay)_lastCustomerPay={status:'unpaid'};
+  _lastCustomerPay.pingAt=Date.now();
+  _lastCustomerPay.rejected=false;
+  Transport.send({t:'pay_ping',num:State.customer.num,ts:Date.now()});
+  renderCustomerPayBox(_lastCustomerPay);
+  toast(getAppLang()==='en'?'✅ Store notified — awaiting confirmation':'✅ تم إبلاغ المحل — بانتظار التأكيد');
+}
+function openPayModal(num){
+  const o = State.orders.find(x => x.num === num);
+  if(!o) return;
+  editingPayNum = num;
+  const p = o.pay || {};
+  if($('payModalTitle')) $('payModalTitle').textContent = '💳 حالة الدفع — طلب #' + num;
+  if($('payAmountInp')) $('payAmountInp').value = p.amount || '';
+  if($('payMethodSel')) $('payMethodSel').value = p.method || '';
+  if($('payUrlInp')) $('payUrlInp').value = p.url || '';
+  setPayModalStatus(p.status || '');
+  if($('payRejectBtn')) $('payRejectBtn').style.display=(p.status==='unpaid')?'inline-flex':'none';
+  if($('payModal')) $('payModal').classList.add('on');
+}
+function closePayModal(){
+  editingPayNum = null;
+  if($('payModal')) $('payModal').classList.remove('on');
+}
+function saveOrderPayment(){
+  if(editingPayNum === null) return;
+  const o = State.orders.find(x => x.num === editingPayNum);
+  if(!o){ closePayModal(); return; }
+  const rawUrl = ($('payUrlInp') ? $('payUrlInp').value : '').trim();
+  const customUrl = rawUrl ? _sanitizeSafeUrl(rawUrl) : '';
+  if(rawUrl && !customUrl){ toast('⚠️ رابط الدفع يجب أن يبدأ بـ https:// أو http://'); return; }
+  const cfg = getPayConfig();
+  const amount = ($('payAmountInp') ? $('payAmountInp').value : '').trim().slice(0, 16);
+  const method = ($('payMethodSel') ? $('payMethodSel').value : '').trim().slice(0, 60);
+  if(!editingPayStatus){
+    o.pay = null;
+  } else {
+    o.pay = {
+      status: editingPayStatus,
+      amount: amount,
+      method: method,
+      url: customUrl || cfg.payLink || '',
+      bankInfo: (method === 'تحويل بنكي' || !method) ? cfg.bankInfo : ''
+    };
+  }
+  Persist.save();
+  renderOrders();
+  Transport.send({ t: 'pay_upd', num: o.num, pay: o.pay || null });
+  closePayModal();
+  toast('✅ تم تحديث حالة الدفع للطلب #' + o.num);
+}
+function renderCustomerPayBox(pay){
+  _lastCustomerPay = pay || null;
+  const box = $('custPayBox');
+  if(!box) return;
+  const isEn = (typeof getAppLang==='function' && getAppLang()==='en');
+  if(!pay || !pay.status){
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  if(pay.status === 'paid'){
+    box.style.background = '#ecfdf5';
+    box.style.border = '1px solid #6ee7b7';
+    box.style.color = '#065f46';
+    const amt = pay.amount ? (' · ' + esc(pay.amount) + (isEn ? ' SAR' : ' ر.س')) : '';
+    const mth = pay.method ? ('<div style="font-size:12px;margin-top:4px">' + esc(pay.method) + '</div>') : '';
+    box.innerHTML = '<div style="font-size:14px;font-weight:900">' + (isEn ? '✅ Payment Confirmed' : '✅ تم تأكيد الدفع') + amt + '</div>' + mth;
+    box.style.display = 'block';
+    return;
+  }
+  if(pay.status === 'unpaid'){
+    box.style.background = '#fffbeb';
+    box.style.border = '1px solid #fcd34d';
+    box.style.color = '#92400e';
+    const amt = pay.amount ? ('<div style="font-size:18px;font-weight:900;margin:4px 0">' + esc(pay.amount) + (isEn ? ' SAR' : ' ر.س') + '</div>') : '';
+    const mth = pay.method ? ('<div style="font-size:12.5px;font-weight:700;margin-bottom:6px">' + (isEn ? 'Method: ' : 'الطريقة: ') + esc(pay.method) + '</div>') : '';
+    const bank = pay.bankInfo ? ('<div style="font-size:12px;background:#fff;border:1px dashed #f59e0b;border-radius:8px;padding:6px 8px;margin:6px 0;color:#0f172a;user-select:all">' + esc(pay.bankInfo) + '</div>') : '';
+    const safeUrl = _sanitizeSafeUrl(pay.url || '');
+    const rej = pay.rejected ? ('<div style="font-size:12px;font-weight:800;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:6px 8px;margin:6px 0">' + (isEn ? '⚠️ Payment not confirmed yet — please resend a clear receipt or check with the store.' : '⚠️ لم يتم تأكيد الدفع بعد — يرجى إعادة إرسال إيصال واضح أو مراجعة المحل.') + '</div>') : '';
+    const pinged = pay.pingAt ? ('<div style="font-size:12px;font-weight:800;background:#dbeafe;color:#1e40af;border:1px solid #93c5fd;border-radius:8px;padding:6px 8px;margin:6px 0">' + (isEn ? '📨 Store notified — awaiting confirmation' : '📨 تم إبلاغ المحل — بانتظار التأكيد') + '</div>') : '';
+    const btn = safeUrl ? ('<a href="' + esc(safeUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-p sm" style="display:inline-flex;align-items:center;justify-content:center;width:100%;margin-top:6px;text-decoration:none">' + (isEn ? '💳 Pay Now (Store Link)' : '💳 ادفع الآن (رابط المتجر)') + '</a>') : '';
+    const waDigits = _waDigits((_lastStoreContact && _lastStoreContact.phone) || '');
+    const waText = (isEn ? 'Payment receipt for order #' : 'إيصال دفع للطلب #') + (State.customer && State.customer.num ? State.customer.num : '') + (pay.amount ? (' - ' + pay.amount + (isEn ? ' SAR' : ' ر.س')) : '');
+    const waBtn = waDigits ? ('<a href="https://wa.me/' + esc(waDigits) + '?text=' + encodeURIComponent(waText) + '" target="_blank" rel="noopener noreferrer" class="btn btn-ok sm" style="display:inline-flex;align-items:center;justify-content:center;width:100%;margin-top:6px;text-decoration:none">' + (isEn ? '💬 Send Receipt via WhatsApp' : '💬 إرسال الإيصال عبر واتساب') + '</a>') : '';
+    const pingBtn = pay.pingAt ? '' : ('<button type="button" class="btn btn-g sm" style="width:100%;margin-top:6px;background:#fff;color:#0f172a;border:1px solid #f59e0b" onclick="notifyMerchantTransfer()">' + (isEn ? '💸 I Paid / Transferred — Notify Store' : '💸 حوّلت المبلغ — أبلغ التاجر') + '</button>');
+    const note = '<div style="font-size:10px;color:#78350f;margin-top:6px">' + (isEn ? 'Payment goes directly to the store. Jarres is only a technical UI intermediary.' : 'عملية الدفع تتم مباشرة للمتجر، جرّس وسيط تقني فقط ولا يستلم أي مبالغ.') + '</div>';
+    box.innerHTML = '<div style="font-size:14px;font-weight:900">' + (isEn ? '⏳ Awaiting Payment' : '⏳ بانتظار الدفع') + '</div>' + rej + amt + mth + bank + pinged + btn + waBtn + pingBtn + note;
+    box.style.display = 'block';
+  }
+}
+
+
 function getStoredPromoBanner(){
   return lsGet('jr3:promoBanner', '') || '';
 }
@@ -3247,10 +3395,29 @@ const _jarresOrigText = new WeakMap();
 const _jarresOrigPlaceholder = new WeakMap();
 
 const JARRES_EN_MAP = {
+  "↩️ لم يصل — أعد الإرسال": "↩️ Not Received — Resend",
+  "💳 الدفع ورابط الدفع الخاص بالمتجر (اختياري)": "💳 Store Payment Options & Link (Optional)",
+  "💾 حفظ إعدادات الدفع": "💾 Save Payment Settings",
+  "🗑️ مسح": "🗑️ Clear",
+  "تظهر حالة الدفع والرابط فقط إذا حددتها للطلب من زر «💳 دفع». الدفع يتم مباشرة للمتجر، جرّس وسيط تقني فقط.": "Payment status and link appear only when set via the 💳 Pay button. Payment goes directly to the store; Jarres is a technical intermediary only.",
+  "عملية الدفع تتم مباشرة للمتجر، جرّس وسيط تقني فقط ولا يستلم أو يحتفظ بأي مبالغ.": "Payment goes directly to the store. Jarres is a technical UI intermediary only and never receives or holds funds.",
+  "💳 حالة الدفع — طلب #0": "💳 Payment Status — Order #0",
+  "— غير محدد": "— Not set",
+  "⏳ غير مدفوع": "⏳ Unpaid",
+  "✅ مدفوع": "✅ Paid",
+  "المبلغ (اختياري — بالريال)": "Amount (Optional — SAR)",
+  "طريقة الدفع (اختياري)": "Payment Method (Optional)",
+  "رابط الدفع لهذا الطلب (اختياري — يترك فارغاً لاستخدام الرابط الافتراضي)": "Payment link for this order (Optional — leave blank for store default)",
+  "💾 حفظ وإرسال للعميل": "💾 Save & Send to Customer",
+  "— اختر طريقة الدفع —": "— Select Payment Method —",
+  "💵 كاش عند الاستلام": "💵 Cash on Pickup",
+  "💳 شبكة (POS) في المحل": "💳 Card / POS at Store",
+  "🏦 تحويل بنكي": "🏦 Bank Transfer",
+  "🔗 رابط دفع إلكتروني": "🔗 Online Payment Link",
   "🔗 رابط صورة الشعار المباشر (اختياري)": "🔗 Direct Logo Image URL (Optional)",
   "🖼️ أو اختر صورة من الاستوديو": "🖼️ Or choose from Gallery",
   "🖼️ من الاستوديو": "🖼️ From Gallery",
-  "v11.41 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.41 · Mobile · iPad · Desktop · TV",
+  "v11.43 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.43 · Mobile · iPad · Desktop · TV",
   "📲 سيرفر إشعارات الخلفية الخاص بك (Web Push — اختياري)": "📲 Your Own Background Push Server (Web Push — Optional)",
   "ملاحظة: يتيح جرّس للتاجر ربط سيرفر الإشعارات الخاص به ويتحمل إدارته بالكامل؛ جرّس وسيط واجهة تقنية فقط ولا يستضيف سيرفرات Push.": "Note: Jarres lets merchants connect and manage their own Web Push server; Jarres is strictly a UI intermediary and does not host Push servers.",
   "تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. اختيار صورة من الاستوديو يضغطها تلقائياً لتبقى خفيفة وسريعة.": "Branding applies automatically to Customer, TV, and Counter (QR) screens without cropping. A lightweight direct image URL (<500KB) is recommended.",
@@ -3603,6 +3770,10 @@ const JARRES_EN_MAP = {
 };
 
 const JARRES_PH_MAP = {
+  "رابط الدفع الافتراضي (سلة، زد، فاتورة مدى...)": "Default payment link (Salla, Zid, Mada invoice...)",
+  "بيانات التحويل البنكي / الآيبان (اختياري)": "Bank transfer / IBAN details (Optional)",
+  "مثال: 45": "e.g. 45",
+  "https://...": "https://...",
   "رابط صورة الشعار (https://...)": "Logo image URL (https://...)",
   'كود المحل': 'Store Code',
   'رقم الطلب': 'Order Number',
