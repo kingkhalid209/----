@@ -1,0 +1,144 @@
+{
+  "_instructions": "عدّل هذا الملف فقط لإضافة أو إيقاف أو تحديث الإعلانات والكوبونات بدون لمس الكود. غيّر enabled إلى false لإخفاء أي عرض. إذا مر تاريخ expires يختفي العرض تلقائياً.",
+  "enabled": true,
+  "label_ar": "إعلان · عروض وكوبونات",
+  "label_en": "Sponsored · Offers & Coupons",
+  "rotate_seconds": 12,
+  "show_on": {
+    "home": true,
+    "customer": true
+  },
+  "ads": [
+    {
+      "id": "salla-s4zz59ee",
+      "enabled": true,
+      "brand": "سلة (Salla)",
+      "brand_en": "Salla",
+      "badge": "للتجار",
+      "badge_en": "Merchants",
+      "title": "ابدأ متجرك على سلة بخصم على الباقات",
+      "title_en": "Launch your Salla store with plan discounts",
+      "subtitle": "خصم 10% على الباقات الشهرية و20% على الباقات السنوية عند أول اشتراك (الباقات 10%–25%)",
+      "subtitle_en": "10% off monthly and 20% off annual plans on your first subscription",
+      "code": "S4ZZ59EE",
+      "url": "https://s.salla.sa/register?coupon=S4ZZ59EE&utm_source=referral&utm_campaign=salla-demo&utm_medium=dashboard",
+      "cta": "سجّل في سلة",
+      "cta_en": "Start on Salla",
+      "accent": "#004956",
+      "expires": "",
+      "placement": [
+        "home",
+        "customer"
+      ]
+    },
+    {
+      "id": "zid-cm14",
+      "enabled": true,
+      "brand": "زد (Zid)",
+      "brand_en": "Zid",
+      "badge": "للتجار",
+      "badge_en": "Merchants",
+      "title": "خصم 20% على أول دفعة اشتراك في منصة زد",
+      "title_en": "20% off your first Zid subscription payment",
+      "subtitle": "للمتاجر الإلكترونية — يشمل الباقات الشهرية أو السنوية",
+      "subtitle_en": "Valid on first monthly or annual store subscription payment",
+      "code": "CM14",
+      "url": "https://zid.sa/",
+      "cta": "افتح منصة زد",
+      "cta_en": "Visit Zid",
+      "accent": "#5b21b6",
+      "expires": "2030-07-02",
+      "placement": [
+        "home",
+        "customer"
+      ]
+    },
+    {
+      "id": "sweater-gggq",
+      "enabled": true,
+      "brand": "سويتر (Sweater)",
+      "brand_en": "Sweater",
+      "badge": "غسيل سيارات",
+      "badge_en": "Car Wash",
+      "title": "خصم 15% على غسيل السيارات المتنقل",
+      "title_en": "15% off mobile car wash with Sweater",
+      "subtitle": "استخدم الكود داخل تطبيق سويتر — الموقع: sweater.sa",
+      "subtitle_en": "Apply the code inside the Sweater app — sweater.sa",
+      "code": "GGGQ",
+      "url": "http://onelink.to/znupv7",
+      "cta": "حمّل تطبيق سويتر",
+      "cta_en": "Get Sweater App",
+      "accent": "#0284c7",
+      "expires": "2027-05-25",
+      "placement": [
+        "home",
+        "customer"
+      ]
+    },
+    {
+      "id": "salla-f-vuqzr",
+      "enabled": true,
+      "brand": "سلة (Salla)",
+      "brand_en": "Salla",
+      "badge": "كوبون إضافي",
+      "badge_en": "Extra Coupon",
+      "title": "كوبون خصم باقات سلة (5% شهري / 10% سنوي)",
+      "title_en": "Salla plan coupon (5% monthly / 10% annual)",
+      "subtitle": "خصم 5% للباقات الشهرية و10% للباقات السنوية",
+      "subtitle_en": "5% discount on monthly plans and 10% on annual plans",
+      "code": "F-VUQZR",
+      "url": "https://s.salla.sa/",
+      "cta": "افتح سلة",
+      "cta_en": "Open Salla",
+      "accent": "#0d9488",
+      "expires": "",
+      "placement": [
+        "home"
+      ]
+    },
+    {
+      "id": "mtjr-f-qvjmcjwr",
+      "enabled": true,
+      "brand": "رابط خصم المتجر (mtjr)",
+      "brand_en": "Store Discount Link",
+      "badge": "للتجار",
+      "badge_en": "Merchants",
+      "title": "كوبون ورابط خصم مباشر للمتاجر",
+      "title_en": "Direct store referral & discount link",
+      "subtitle": "انسخ الكود أو افتح رابط الخصم مباشرة",
+      "subtitle_en": "Copy the code or open the referral link directly",
+      "code": "F-QVJMCJWR",
+      "url": "https://mtjr.at/YTDFYjElel",
+      "cta": "افتح رابط الخصم",
+      "cta_en": "Open Discount Link",
+      "accent": "#0f766e",
+      "expires": "",
+      "placement": [
+        "home"
+      ]
+    },
+    {
+      "id": "noon-coupon",
+      "enabled": false,
+      "_note": "كود نون مر بسرعة في الفيديو ولم يظهر بوضوح — اكتب الكود الصحيح في خانة code ثم غيّر enabled إلى true ليتفعل فوراً.",
+      "brand": "نون (Noon)",
+      "brand_en": "Noon",
+      "badge": "تسوق",
+      "badge_en": "Shopping",
+      "title": "كاش باك حتى 15% على طلبات نون من 200 ريال",
+      "title_en": "Up to 15% cashback on Noon orders of 200 SAR+",
+      "subtitle": "15% للعملاء الجدد (حتى 75 ريال) و10% للحاليين (حتى 20 ريال) للطلبات من 200 ريال فأكثر",
+      "subtitle_en": "15% new (max 75 SAR) & 10% existing (max 20 SAR) on 200 SAR+ orders",
+      "code": "",
+      "url": "https://www.noon.com",
+      "cta": "تسوق من نون",
+      "cta_en": "Shop on Noon",
+      "accent": "#eab308",
+      "expires": "2027-06-18",
+      "placement": [
+        "home",
+        "customer"
+      ]
+    }
+  ]
+}
