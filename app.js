@@ -1369,8 +1369,8 @@ function pushN(title,body,url,tag,extra){
   if(typeof Notification==='undefined'||!Notification||Notification.permission!=='granted')return;
   const t=tag||('jarres-'+Date.now());
   const ex=extra||{};
-  const iconUrl=new URL('./icon-192.png',location.href).href;
-  const badgeUrl=new URL('./badge-96.png?v=6',location.href).href;
+  let iconUrl='./icon-192.png',badgeUrl='./badge-96.png?v=6';
+  try{iconUrl=new URL('./icon-192.png',location.href).href;badgeUrl=new URL('./badge-96.png?v=6',location.href).href}catch(_){}
   const data={url:url||location.href,orderNum:ex.orderNum||null,storeId:ex.storeId||null};
   const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
   const isApple=/iPad|iPhone|iPod/.test(ua)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Android/.test(ua));
@@ -1412,7 +1412,7 @@ function pushN(title,body,url,tag,extra){
   try{swReady=navigator.serviceWorker&&navigator.serviceWorker.ready}catch(_){}
   if(swReady){
     try{
-      Promise.race([swReady,new Promise((_,rej)=>setTimeout(()=>rej('sw-timeout'),2500))]).then(reg=>{
+      Promise.race([swReady,new Promise((_,rej)=>setTimeout(()=>rej('sw-timeout'),1200))]).then(reg=>{
         if(reg&&reg.showNotification){
           reg.showNotification(title,primaryOpts)
             .catch(()=>reg.showNotification(title,safariOpts))
@@ -2153,22 +2153,23 @@ Transport.onMessage(msg=>{
         Persist.save();renderOrders();renderHist();if(typeof updateEstWaitUI==='function')updateEstWaitUI();if(typeof renderNotePresetChips==='function')renderNotePresetChips();if(typeof syncV1120SettingsUI==='function')syncV1120SettingsUI();
       }
       if(msg.t==='new'&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.orders.unshift(msg.order);State.seq=Math.max(State.seq,msg.num);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;Persist.save();renderOrders()}
-      if(msg.t==='ready'){const o=State.orders.find(x=>x.num===msg.num);if(o&&o.status==='wait'){o.status='ready';o.readyAt=msg.ts;Persist.save();renderOrders()}}
-      if(msg.t==='unready'){const o=State.orders.find(x=>x.num===msg.num);if(o&&o.status==='ready'){o.status='wait';delete o.readyAt;Persist.save();renderOrders()}}
-      if(msg.t==='cancel'){const o=State.orders.find(x=>x.num===msg.num);if(o){State.orders=State.orders.filter(x=>x!==o);Persist.save();renderOrders()}}
-      if(msg.t==='msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.msg=msg.text;Persist.save();renderOrders()}}
+      if(msg.t==='ready'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o&&o.status==='wait'){o.status='ready';o.readyAt=msg.ts;Persist.save();renderOrders()}}
+      if(msg.t==='unready'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o&&o.status==='ready'){o.status='wait';delete o.readyAt;Persist.save();renderOrders()}}
+      if(msg.t==='cancel'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){State.orders=State.orders.filter(x=>x!==o);Persist.save();renderOrders()}}
+      if(msg.t==='msg'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){o.msg=msg.text;Persist.save();renderOrders()}}
       if(msg.t==='tv_cfg'){State.tvTicker=msg.ticker||'';Persist.save()}
     }
-    if(msg.t==='cust_msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>x.num===msg.num);if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0,pay:o.pay||null});}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via});else Transport.send({t:'not_found',num:msg.num})}}
-    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='pay_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.pay=msg.pay||null;Persist.save();renderOrders()}}if(msg.t==='cust_phone'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custPhone=_cleanCustPhone(msg.ph||'');Persist.save();renderOrders();playMerchantAlert(false);toast(o.custPhone?('📱 أضاف العميل #'+msg.num+' رقمه للتنبيه عبر واتساب/اتصال'):('🗑️ مسح العميل #'+msg.num+' رقمه'))}}if(msg.t==='pay_ping'){const o=State.orders.find(x=>x.num===msg.num);if(o){if(!o.pay)o.pay={status:'unpaid',amount:'',method:'',url:'',bankInfo:''};o.pay.pingAt=msg.ts||Date.now();o.pay.rejected=false;Persist.save();renderOrders();playMerchantAlert(false);toast('💸 العميل #'+msg.num+' أبلغ أنه حوّل/دفع — يرجى التأكد')}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o){completeOrder(msg.num,msg.node?'جهاز آخر':'العميل',false);if(!msg.node)playMerchantAlert(false)}}
-    if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);const o=State.orders.find(x=>x.num===msg.num);if(h){h.rating=msg.rating;Persist.save();renderHist();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}else if(o){o.rating=msg.rating;Persist.save();renderOrders();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
-    if(msg.t==='call_merchant'){const o=State.orders.find(x=>x.num===msg.num);showIncomingCall(msg.num,o?o.note:'')}
-    if(msg.t==='curbside'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg='🚗 عند الباب: '+String(msg.carInfo||'').slice(0,100);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`🚗 العميل #${msg.num} وصل عند الباب${msg.carInfo?' ('+msg.carInfo+')':''}`)}}
+    if(msg.t==='cust_msg'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0,pay:o.pay||null});}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via});else Transport.send({t:'not_found',num:msg.num})}}
+    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='pay_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){o.pay=msg.pay||null;Persist.save();renderOrders()}}if(msg.t==='cust_phone'){const _cn=Number(msg.num);const o=State.orders.find(x=>Number(x.num)===_cn);if(o){o.custPhone=_cleanCustPhone(msg.ph||'');o.custPhoneAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);Transport.send({t:'cust_phone_ack',num:_cn,ok:true,hasPhone:!!o.custPhone,ts:Date.now()});if(o.custPhone){pushN('📱 رقم عميل جديد — طلب #'+_cn,'أضاف العميل رقمه ('+o.custPhone+') للتنبيه عبر واتساب أو اتصال','','jarres-phone-'+_cn);toast('📱 وصل رقم العميل #'+_cn+': '+o.custPhone)}else{toast('🗑️ مسح العميل #'+_cn+' رقمه')}}else{Transport.send({t:'cust_phone_ack',num:_cn,ok:false,ts:Date.now()})}}if(msg.t==='pay_ping'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){if(!o.pay)o.pay={status:'unpaid',amount:'',method:'',url:'',bankInfo:''};o.pay.pingAt=msg.ts||Date.now();o.pay.rejected=false;Persist.save();renderOrders();playMerchantAlert(false);toast('💸 العميل #'+msg.num+' أبلغ أنه حوّل/دفع — يرجى التأكد')}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){completeOrder(msg.num,msg.node?'جهاز آخر':'العميل',false);if(!msg.node)playMerchantAlert(false)}}
+    if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(h){h.rating=msg.rating;Persist.save();renderHist();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}else if(o){o.rating=msg.rating;Persist.save();renderOrders();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
+    if(msg.t==='call_merchant'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));showIncomingCall(msg.num,o?o.note:'')}
+    if(msg.t==='curbside'){const o=State.orders.find(x=>Number(x.num)===Number(msg.num));if(o){o.custMsg='🚗 عند الباب: '+String(msg.carInfo||'').slice(0,100);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`🚗 العميل #${msg.num} وصل عند الباب${msg.carInfo?' ('+msg.carInfo+')':''}`)}}
     if(msg.t==='tvhi')Transport.announce();
   }
-  if(State.role==='customer'&&(msg.num===undefined||msg.num===State.customer.num)){
+  if(State.role==='customer'&&(msg.num===undefined||Number(msg.num)===Number(State.customer.num))){
     if(msg.t==='ready'){updateCustomerConnBadge('online');triggerReady(msg.ts)}
     if(msg.t==='unready'){updateCustomerConnBadge('online');revertCustomerToWait()}
+    if(msg.t==='cust_phone_ack'){updateCustomerConnBadge('online');const _st=$('custBackupPhoneStatus');if(msg.ok){_custPhoneAcked=true;if(_st)_st.textContent=msg.hasPhone?'✅ وصل رقمك للتاجر بنجاح':'✅ تم مسح رقمك عند التاجر';toast(msg.hasPhone?'✅ وصل رقمك للتاجر بنجاح':'✅ تم التحديث عند التاجر')}else{if(_st)_st.textContent='⚠️ لم يجد التاجر هذا الطلب بعد — أعد المحاولة'}}
     if(msg.t==='remind'){updateCustomerConnBadge('online');State.customer.muted=false;try{if(AC&&AC.state==='suspended')AC.resume()}catch(_){}if(Date.now()-lastRemindAt>1500){lastRemindAt=Date.now();triggerReady(msg.ts,true)}}
     if(msg.t==='cancel'){clearInterval(customerRetryTimer);clearInterval(custWaitTimer);stopBgWorker();stopBgKeepAlive();stopTitleFlash();if(State.alertInterval){clearInterval(State.alertInterval);State.alertInterval=null}vibrate(0);State.customer.done=true;LastOrder.clear();$('ov').classList.remove('on');const prow=$('prow');if(prow)prow.style.display='none';const pd=$('pdone');if(pd)pd.style.display='none';const pm=$('pmute');if(pm)pm.style.display='none';$('cstat').textContent='✖ تم إلغاء الطلب — راجع المحل';$('cstat').style.color='#dc2626';releaseWakeLock()}
     if(msg.t==='msg'){$('mbox').classList.add('on');$('mboxtxt').textContent=msg.text;chimeMsg();pushN('💬 رسالة من المحل',msg.text,myOrderLink(),'jarres-msg-'+State.customer.num);vibrate([200,80,200])}
@@ -2277,7 +2278,7 @@ updateInstallBtn();
 
 if('speechSynthesis'in window){try{speechSynthesis.getVoices()}catch(e){}try{speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
 Transport.init();route();addEventListener('hashchange',route);
-let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.ready&&typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}if(State.role==='counter'){Transport.send({t:'tvhi'});if(!wakeLock)requestWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(getBgKeepAliveMode()!=='always')pauseKeepAliveSoft();syncOnWake()}else{if(State.role==='customer'&&!State.customer.ready&&!State.customer.done&&getBgKeepAliveMode()==='smart'){startBgKeepAlive()}}});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{
+let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.ready&&typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}if(State.role==='counter'){Transport.send({t:'tvhi'});if(!wakeLock)requestWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(getBgKeepAliveMode()!=='always')pauseKeepAliveSoft();syncOnWake()}else{if(State.role==='customer'&&!State.customer.ready&&!State.customer.done&&getBgKeepAliveMode()==='smart'){startBgKeepAlive()}}});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker&&typeof navigator.serviceWorker.addEventListener==='function'){navigator.serviceWorker.addEventListener('message',e=>{
   if(!e.data)return;
   if(e.data.type==='jarres_ack_done'){
     if(State.role==='customer'&&!State.customer.done&&(!e.data.orderNum||String(e.data.orderNum)===String(State.customer.num))){
@@ -3378,6 +3379,12 @@ const _jarresOrigText = new WeakMap();
 const _jarresOrigPlaceholder = new WeakMap();
 
 const JARRES_EN_MAP = {
+  "⏳ أُرسل — بانتظار تأكيد وصوله للتاجر…": "⏳ Sent — waiting for store confirmation…",
+  "✅ وصل رقمك للتاجر بنجاح": "✅ Your number reached the store",
+  "✅ تم مسح رقمك عند التاجر": "✅ Your number was cleared at the store",
+  "⚠️ لم يجد التاجر هذا الطلب بعد — أعد المحاولة": "⚠️ Store hasn't found this order yet — please retry",
+  "⏳ جارٍ إرسال رقمك للتاجر…": "⏳ Sending your number to the store…",
+  "v11.49 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.49 · Phone · Tablet · PC · TV",
   "💬 تنبيه احتياطي عبر واتساب أو اتصال (اختياري)": "💬 Backup WhatsApp or Call Alert (Optional)",
   "إرسال للتاجر": "Send to Store",
   "اختياري — يظهر للتاجر فقط للتواصل أو التنبيه عند جهوزية طلبك، ولا يظهر على التلفزيون ولا يُحفظ في أي سيرفر.": "Optional — shown only to the store to reach you when ready, never shown on TV or stored on any server.",
@@ -4767,6 +4774,7 @@ function toggleCustBackupPhone(){
   box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
 }
 
+var _custPhoneAcked = false;
 function sendCustBackupPhone(){
   if(State.role !== 'customer' || !State.customer || !State.customer.num) return;
   var inp = $('custBackupPhoneInp');
@@ -4777,9 +4785,18 @@ function sendCustBackupPhone(){
     if(st) st.textContent = '⚠️ تأكد من كتابة الرقم بشكل صحيح';
     return;
   }
-  Transport.send({ t: 'cust_phone', num: State.customer.num, ph: ph, ts: Date.now() });
-  if(st) st.textContent = '✅ تم إرسال رقمك للتاجر للتنبيه الاحتياطي فقط';
-  toast('✅ تم إرسال رقمك للتاجر بنجاح');
+  _custPhoneAcked = false;
+  try{ State.customer.backupPhone = ph; Persist.save(); }catch(_){}
+  try{ if(Transport && typeof Transport.reconnectIfNeeded === 'function') Transport.reconnectIfNeeded(); }catch(_){}
+  var onum = Number(State.customer.num);
+  Transport.send({ t: 'cust_phone', num: onum, ph: ph, ts: Date.now() });
+  if(st) st.textContent = '⏳ أُرسل — بانتظار تأكيد وصوله للتاجر…';
+  toast('⏳ جارٍ إرسال رقمك للتاجر…');
+  setTimeout(function(){
+    if(!_custPhoneAcked && State.role === 'customer' && State.customer && Number(State.customer.num) === onum){
+      Transport.send({ t: 'cust_phone', num: onum, ph: ph, ts: Date.now() });
+    }
+  }, 2200);
 }
 
 function openCustPhoneModal(num){
