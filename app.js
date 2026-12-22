@@ -559,15 +559,7 @@ try{
   tvAudio=makeSound(TV_RINGS,1.7)
 }catch(e){
 }
-try{
-  const ka=new Float32Array(SOUND_SR);
-  for(let i=0;i<ka.length;i++)ka[i]=Math.sin(2*Math.PI*38*i/SOUND_SR)*0.015;
-  keepAliveAudio=new Audio(wavBlobUrl(ka,SOUND_SR));
-  keepAliveAudio.loop=true;
-  keepAliveAudio.volume=0.03;
-  keepAliveAudio.preload='auto'
-}catch(e){
-}
+keepAliveAudio=null; /* v11.47: removed looping 38Hz keepAliveAudio to completely prevent audio ducking in other apps */
 
 let AC=null,mediaUnlocked=false;
 
@@ -646,31 +638,10 @@ function unlockMedia(fromExplicitTap){
   passive:true
 }));
 
-function startBgKeepAlive(force){
-
-  if(!keepAliveAudio||State.role!=='customer'||State.customer.ready||State.customer.done)return;
-  var mode=getBgKeepAliveMode();
-  if(!force&&mode==='off'){pauseKeepAliveSoft();updateBgStatus('🔇 حماية الصوت الخفي متوقفة — صوت جوالك طبيعي 100%',false);return}
-  if(!force&&mode==='smart'&&document.visibilityState==='visible'){pauseKeepAliveSoft();updateBgStatus('✅ صمت تام داخل الصفحة — يشتغل بالخلفية عند الخروج فقط',true);return}
-
-  try{
-    keepAliveAudio.muted=false;
-    keepAliveAudio.volume=0.02;
-    const p=keepAliveAudio.play();
-    if(p&&p.then){
-      p.then(()=>{
-        updateBgStatus('✅ حماية الخلفية نشطة — سيصلك الجرس فوراً',true);if('mediaSession'in navigator){
-          try{
-            navigator.mediaSession.metadata=new MediaMetadata({
-              title:`طلب #${State.customer.num} قيد التحضير`,artist:State.storeName||'جرّس',album:'نظام البيجر الذكي'
-            });navigator.mediaSession.playbackState='playing'
-          }catch(_){
-          }
-        }
-      }).catch(()=>{
-      })
-    }
-  }catch(_){
+function startBgKeepAlive(){
+  /* v11.47: zero background audio playback — never lowers or pulses other apps' volume */
+  if(State.role==='customer'&&!State.customer.ready&&!State.customer.done){
+    updateBgStatus('✅ صمت تام — صوت التطبيقات الأخرى طبيعي 100%',true);
   }
 }
 function stopBgKeepAlive(){
@@ -4693,27 +4664,7 @@ function pauseKeepAliveSoft(){
     try{ navigator.mediaSession.playbackState = 'none'; }catch(_){}
   }
 }
-function primeKeepAlive(){
-  if(_kaPrimed || !keepAliveAudio) return;
-  try{
-    keepAliveAudio.muted = true;
-    keepAliveAudio.volume = 0;
-    var p = keepAliveAudio.play();
-    if(p && p.then){
-      p.then(function(){
-        try{ keepAliveAudio.pause(); keepAliveAudio.currentTime = 0; keepAliveAudio.muted = false; }catch(_){}
-        _kaPrimed = true;
-      }).catch(function(){
-        try{ keepAliveAudio.muted = false; }catch(_){}
-      });
-    }else{
-      keepAliveAudio.pause(); keepAliveAudio.currentTime = 0; keepAliveAudio.muted = false;
-      _kaPrimed = true;
-    }
-  }catch(_){
-    try{ keepAliveAudio.muted = false; }catch(_2){}
-  }
-}
+function primeKeepAlive(){ _kaPrimed = true; /* v11.47: no silent-audio focus grab */ }
 function cycleBgKeepAliveMode(){
   var cur = getBgKeepAliveMode();
   var next = cur === 'smart' ? 'always' : (cur === 'always' ? 'off' : 'smart');
