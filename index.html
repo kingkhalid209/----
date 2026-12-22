@@ -178,19 +178,22 @@
         <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">المبلغ (اختياري — بالريال)</label>
         <input class="inp sm" id="payAmountInp" type="number" step="0.01" min="0" inputmode="decimal" placeholder="مثال: 45" style="margin-bottom:10px;direction:ltr">
         <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">طريقة الدفع (اختياري)</label>
-        <select class="inp sm" id="payMethodSel" style="margin-bottom:10px">
+        <select class="inp sm" id="payMethodSel" onchange="updatePayModalMethodUI()" style="margin-bottom:10px;padding:10px 12px;font-size:14px;min-height:44px;width:100%">
           <option value="">— اختر طريقة الدفع —</option>
           <option value="كاش عند الاستلام">💵 كاش عند الاستلام</option>
           <option value="شبكة (POS) في المحل">💳 شبكة (POS) في المحل</option>
           <option value="تحويل بنكي">🏦 تحويل بنكي</option>
           <option value="رابط دفع إلكتروني">🔗 رابط دفع إلكتروني</option>
         </select>
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">رابط الدفع لهذا الطلب (اختياري — يترك فارغاً لاستخدام الرابط الافتراضي)</label>
-        <input class="inp sm" id="payUrlInp" type="url" placeholder="https://..." style="direction:ltr;margin-bottom:10px">
-        <div class="row" style="gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn btn-p sm" onclick="saveOrderPayment()">💾 حفظ وإرسال للعميل</button>
-          <button type="button" class="btn btn-w sm" id="payRejectBtn" style="display:none" onclick="rejectOrderPayment()">↩️ لم يصل — أعد الإرسال</button>
-          <button type="button" class="btn btn-g sm" onclick="closePayModal()">إغلاق</button>
+        <div id="payInStoreHint" style="display:none;font-size:12px;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.5">سيظهر للعميل تنبيه أن الدفع داخل المحل عند الاستلام (بدون أزرار تحويل بنكي أو إيصال واتساب).</div>
+        <div id="payUrlWrap">
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">رابط الدفع لهذا الطلب (اختياري — يترك فارغاً لاستخدام الرابط الافتراضي)</label>
+          <input class="inp sm" id="payUrlInp" type="url" placeholder="https://..." style="direction:ltr;margin-bottom:10px">
+        </div>
+        <button type="button" class="btn btn-w sm" id="payRejectBtn" style="display:none;width:100%;justify-content:center;margin-bottom:8px" onclick="rejectOrderPayment()">↩️ لم يصل — أعد الإرسال</button>
+        <div class="row" style="gap:8px;flex-wrap:nowrap">
+          <button type="button" class="btn btn-p sm" style="flex:1.4;justify-content:center;white-space:nowrap" onclick="saveOrderPayment()">💾 حفظ وإرسال للعميل</button>
+          <button type="button" class="btn btn-g sm" style="flex:0.8;justify-content:center;white-space:nowrap" onclick="closePayModal()">إغلاق</button>
         </div>
         <div style="font-size:11px;color:var(--muted);text-align:center;line-height:1.5;margin-top:8px">عملية الدفع تتم مباشرة للمتجر، جرّس وسيط تقني فقط ولا يستلم أو يحتفظ بأي مبالغ.</div>
       </div>
@@ -461,7 +464,7 @@
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.49 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.50 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
