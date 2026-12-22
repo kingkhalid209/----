@@ -1,6 +1,6 @@
 
-/* جرّس — Service Worker v11.32 */
-const CACHE_NAME = 'jarres-shell-v11-43';
+/* جرّس — Service Worker v11.46 */
+const CACHE_NAME = 'jarres-shell-v11-46';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png'];
 
 self.addEventListener('install', (event) => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/app.js') || url.pathname.endsWith('/badge-96.png')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/app.js') || url.pathname.endsWith('/badge-96.png') || url.pathname.endsWith('/ads.json')) {
     event.respondWith(
       fetch(req).then((res) => {
         if (res && res.ok) {
@@ -68,7 +68,7 @@ function buildNotificationOptions(d, level) {
       badge: badgeUrl,
       tag: tag,
       renotify: true,
-      vibrate: d.vibrate || [350, 120, 350, 120, 450],
+      vibrate: d.vibrate || [500, 150, 500, 150, 500, 150, 800],
       requireInteraction: true,
       silent: false,
       data: data
