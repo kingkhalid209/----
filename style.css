@@ -2369,3 +2369,131 @@ body.kitchen-locked #m-dash .oactions button[onclick*="markReady"] {
   font-size: clamp(48px, 9vw, 76px);
   margin-bottom: 10px;
 }
+
+/* === v11.44 Sponsored Coupons (calm, non-intrusive, never on merchant/TV) === */
+.jarres-ad-slot {
+  width: 100%;
+  margin-top: 10px;
+}
+.jarres-ad-card {
+  background: var(--card, #1e293b);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-inline-start: 4px solid var(--ad-accent, #f97316);
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-align: start;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  color: var(--txt, #f8fafc);
+}
+.jarres-ad-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+}
+.jarres-ad-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+.jarres-ad-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.jarres-ad-navbtn {
+  background: rgba(148, 163, 184, 0.14);
+  color: inherit;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  border-radius: 8px;
+  padding: 2px 7px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1.3;
+}
+.jarres-ad-navbtn:hover {
+  background: rgba(148, 163, 184, 0.24);
+}
+.jarres-ad-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+.jarres-ad-brand {
+  font-size: 13px;
+  font-weight: 900;
+}
+.jarres-ad-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(249, 115, 22, 0.14);
+  color: var(--accent, #f97316);
+}
+.jarres-ad-title {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+.jarres-ad-sub {
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+  line-height: 1.45;
+  margin-top: 2px;
+}
+.jarres-ad-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.jarres-ad-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px dashed var(--ad-accent, #f97316);
+  background: rgba(148, 163, 184, 0.1);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.jarres-ad-code code {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 900;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.jarres-ad-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--ad-accent, #f97316);
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.jarres-ad-cta:hover {
+  filter: brightness(1.08);
+}
+.jarres-ad-exp {
+  font-size: 10px;
+  color: var(--muted, #94a3b8);
+  margin-inline-start: auto;
+}
