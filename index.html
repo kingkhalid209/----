@@ -154,6 +154,19 @@
         </div>
       </div>
     </div>
+    <div class="modal" id="custPhoneModal" style="z-index:1166" onclick="if(event.target===this)closeCustPhoneModal()">
+      <div class="modal-box" style="max-width:380px">
+        <h3 id="custPhoneModalTitle" style="margin-bottom:10px">📱 رقم العميل — طلب #0</h3>
+        <input class="inp sm" id="custPhoneModalInp" type="tel" dir="ltr" placeholder="05XXXXXXXX أو +9665..." style="width:100%;margin-bottom:10px">
+        <div id="custPhoneModalActions" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+        <div class="row" style="gap:6px">
+          <button class="btn btn-ok sm" type="button" onclick="saveCustPhoneFromModal()">💾 حفظ</button>
+          <button class="btn btn-g sm" type="button" onclick="clearCustPhoneFromModal()">🗑️ مسح</button>
+          <button class="btn btn-g sm" type="button" onclick="closeCustPhoneModal()">إغلاق</button>
+        </div>
+        <div style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.5;text-align:center">يُحفظ لهذا الطلب في متصفحك فقط ولا يظهر على شاشة التلفزيون.</div>
+      </div>
+    </div>
     <div class="modal" id="payModal" style="z-index:1165" onclick="if(event.target===this)closePayModal()">
       <div class="modal-box" style="max-width:400px">
         <h3 id="payModalTitle" style="margin-bottom:10px">💳 حالة الدفع — طلب #0</h3>
@@ -448,7 +461,7 @@
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.47 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.48 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
@@ -692,7 +705,18 @@
                 </div>
               </div>
             </div>
-                        <div id="custStoreContactBox" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">
+                        <div style="margin-top:8px">
+              <button class="btn btn-g sm" id="custBackupPhoneToggle" type="button" style="width:100%;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;font-weight:800" onclick="toggleCustBackupPhone()">💬 تنبيه احتياطي عبر واتساب أو اتصال (اختياري)</button>
+              <div id="custBackupPhoneBox" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #6ee7b7;color:#0f172a">
+                <div class="row" style="gap:6px">
+                  <input class="inp sm" id="custBackupPhoneInp" type="tel" dir="ltr" placeholder="05XXXXXXXX" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1">
+                  <button class="btn btn-ok sm" type="button" style="flex:0 0 auto;padding:8px 12px" onclick="sendCustBackupPhone()">إرسال للتاجر</button>
+                </div>
+                <div id="custBackupPhoneStatus" style="font-size:11px;font-weight:700;margin-top:6px;color:#047857;text-align:center"></div>
+                <div style="font-size:10px;color:#64748b;text-align:center;margin-top:4px;line-height:1.45">اختياري — يظهر للتاجر فقط للتواصل أو التنبيه عند جهوزية طلبك، ولا يظهر على التلفزيون ولا يُحفظ في أي سيرفر.</div>
+              </div>
+            </div>
+            <div id="custStoreContactBox" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">
               <div style="font-size:12px;font-weight:800;margin-bottom:8px;text-align:center">📞 تواصل ومعلومات المحل</div>
               <div id="custStoreContactBtns" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
               <div style="font-size:10px;color:#64748b;text-align:center;margin-top:8px;line-height:1.5">بيانات التواصل والروابط تخص المتجر مباشرة، جرّس وسيط تقني فقط.</div>
