@@ -1958,7 +1958,7 @@ function renderOrders(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&
 }
 function cardHTML(o){const cls=o.status==='ready'?'ready':(o.connected?'conn':'');const lbl=o.status==='ready'?'✅ جاهز':(o.connected?'🟢 متصل':'⏳ بانتظار');const mins=waitMins(o);const late=(Date.now()-o.at>600000);return`<div class="ocard ${cls}"><div class="ohead"><span class="onum">#${
     o.num
-  }</span><span class="mini-b ${cls||'wait'}">${lbl}</span></div>${o.note?`<div class="onote" style="cursor:pointer" onclick="openNoteModal(${o.num})" title="تعديل الملاحظة">🏷️ ${esc(o.note)} ✏️</div><div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?'💸 أبلغ بالتحويل — تأكد':'⏳ غير مدفوع'}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`:`<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openNoteModal(${o.num})">＋ إضافة ملاحظة</button><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?'💸 أبلغ بالتحويل — تأكد':'⏳ غير مدفوع'}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`}<div style="font-size:11px;color:var(--muted);margin-bottom:10px">📅 ${fmtDate(o.at)} <span class="mini-b wait" id="wt${o.num}" style="margin-right:6px">⏱ ${mins} د</span><span class="mini-b late" id="late${o.num}" style="margin-right:6px;display:${late?'inline-flex':'none'}">متأخر</span></div>${o.qrOpen?`<div class="qrbox"><img class="qrimg" id="qi${o.num}" alt="QR #${o.num}"><div class="u" id="qu${o.num}"></div><div class="row" style="margin-top:8px"><button class="btn btn-l sm" onclick="dlQR(${o.num})">⬇️ حفظ</button><button class="btn btn-l sm" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button></div></div>`:''}<div class="oactions"><button class="btn btn-g sm" onclick="toggleQR(${o.num})">🔳 ${o.qrOpen?'إخفاء':'عرض'}</button>${o.status==='wait'?`<button class="btn btn-ok sm" onclick="markReady(${o.num})">✅ جاهز</button>`:`<div style="display:flex;gap:5px"><button class="btn btn-p sm" onclick="remindOrder(${o.num})" title="إعادة نداء">🔔 نداء</button><button class="btn btn-w sm" onclick="undoReady(${o.num})" title="تراجع إلى قيد التحضير">↩️</button><button class="btn btn-g sm" onclick="completeOrder(${o.num},'التاجر',true)">⏹ تسليم</button></div>`}<button class="btn btn-g sm" style="grid-column:1/-1;color:#ef4444" onclick="cancelOrder(${
+  }</span><span class="mini-b ${cls||'wait'}">${lbl}</span></div>${o.note?`<div class="onote" style="cursor:pointer" onclick="openNoteModal(${o.num})" title="تعديل الملاحظة">🏷️ ${esc(o.note)} ✏️</div><div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${_buildCustPhoneChipsHtml(o)}${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?'💸 أبلغ بالتحويل — تأكد':'⏳ غير مدفوع'}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`:`<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openNoteModal(${o.num})">＋ إضافة ملاحظة</button><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${_buildCustPhoneChipsHtml(o)}${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?'💸 أبلغ بالتحويل — تأكد':'⏳ غير مدفوع'}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`}<div style="font-size:11px;color:var(--muted);margin-bottom:10px">📅 ${fmtDate(o.at)} <span class="mini-b wait" id="wt${o.num}" style="margin-right:6px">⏱ ${mins} د</span><span class="mini-b late" id="late${o.num}" style="margin-right:6px;display:${late?'inline-flex':'none'}">متأخر</span></div>${o.qrOpen?`<div class="qrbox"><img class="qrimg" id="qi${o.num}" alt="QR #${o.num}"><div class="u" id="qu${o.num}"></div><div class="row" style="margin-top:8px"><button class="btn btn-l sm" onclick="dlQR(${o.num})">⬇️ حفظ</button><button class="btn btn-l sm" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button></div></div>`:''}<div class="oactions"><button class="btn btn-g sm" onclick="toggleQR(${o.num})">🔳 ${o.qrOpen?'إخفاء':'عرض'}</button>${o.status==='wait'?`<button class="btn btn-ok sm" onclick="markReady(${o.num})">✅ جاهز</button>`:`<div style="display:flex;gap:5px"><button class="btn btn-p sm" onclick="remindOrder(${o.num})" title="إعادة نداء">🔔 نداء</button><button class="btn btn-w sm" onclick="undoReady(${o.num})" title="تراجع إلى قيد التحضير">↩️</button><button class="btn btn-g sm" onclick="completeOrder(${o.num},'التاجر',true)">⏹ تسليم</button></div>`}<button class="btn btn-g sm" style="grid-column:1/-1;color:#ef4444" onclick="cancelOrder(${
     o.num
   })">✖ إلغاء</button></div>${o.custMsg?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.4);font-size:12px;color:#fed7aa">📩 <b>رسالة من العميل:</b> ${esc(o.custMsg)}</div>`:""}<div class="row" style="margin-top:8px"><input class="inp sm" id="mi${
     o.num
@@ -2160,7 +2160,7 @@ Transport.onMessage(msg=>{
       if(msg.t==='tv_cfg'){State.tvTicker=msg.ticker||'';Persist.save()}
     }
     if(msg.t==='cust_msg'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg=String(msg.text||'').slice(0,160);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`💬 رسالة من العميل #${msg.num}: ${o.custMsg}`)}}if(msg.t==='scan'){const o=State.orders.find(x=>x.num===msg.num);if(o){const firstConn=(o.status==='wait'&&!o.connected);if(o.status==='wait')o.connected=true;Persist.save();renderOrders();const ahead=State.orders.filter(x=>x.status==='wait'&&x.at<o.at).length;Transport.send({t:'state',num:msg.num,note:o.note||'',status:o.status,msg:o.msg||'',storeName:State.storeName,at:o.at,readyAt:o.readyAt,doneAt:o.doneAt,ahead,estWait:State.estWait||0,pay:o.pay||null});}else{const h=State.history.find(x=>x.num===msg.num);if(h)Transport.send({t:'state',num:msg.num,note:h.note||'',status:'done',msg:'',storeName:State.storeName,at:h.at,readyAt:h.readyAt,doneAt:h.doneAt,via:h.via});else Transport.send({t:'not_found',num:msg.num})}}
-    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='pay_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.pay=msg.pay||null;Persist.save();renderOrders()}}if(msg.t==='pay_ping'){const o=State.orders.find(x=>x.num===msg.num);if(o){if(!o.pay)o.pay={status:'unpaid',amount:'',method:'',url:'',bankInfo:''};o.pay.pingAt=msg.ts||Date.now();o.pay.rejected=false;Persist.save();renderOrders();playMerchantAlert(false);toast('💸 العميل #'+msg.num+' أبلغ أنه حوّل/دفع — يرجى التأكد')}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o){completeOrder(msg.num,msg.node?'جهاز آخر':'العميل',false);if(!msg.node)playMerchantAlert(false)}}
+    if(msg.t==='note_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.note=msg.note||'';Persist.save();renderOrders()}}if(msg.t==='pay_upd'&&msg.node!==merchantNodeId){const o=State.orders.find(x=>x.num===msg.num);if(o){o.pay=msg.pay||null;Persist.save();renderOrders()}}if(msg.t==='cust_phone'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custPhone=_cleanCustPhone(msg.ph||'');Persist.save();renderOrders();playMerchantAlert(false);toast(o.custPhone?('📱 أضاف العميل #'+msg.num+' رقمه للتنبيه عبر واتساب/اتصال'):('🗑️ مسح العميل #'+msg.num+' رقمه'))}}if(msg.t==='pay_ping'){const o=State.orders.find(x=>x.num===msg.num);if(o){if(!o.pay)o.pay={status:'unpaid',amount:'',method:'',url:'',bankInfo:''};o.pay.pingAt=msg.ts||Date.now();o.pay.rejected=false;Persist.save();renderOrders();playMerchantAlert(false);toast('💸 العميل #'+msg.num+' أبلغ أنه حوّل/دفع — يرجى التأكد')}}if(msg.t==='est_wait'&&msg.node!==merchantNodeId){State.estWait=msg.estWait||0;Persist.save();updateEstWaitUI()}if(msg.t==='restore'&&msg.node!==merchantNodeId&&msg.order&&!State.orders.find(x=>x.num===msg.num)){State.history=State.history.filter(x=>x.num!==msg.num);State.orders.unshift(msg.order);Persist.save();renderOrders();renderHist()}if(msg.t==='done'&&(!msg.node||msg.node!==merchantNodeId)){const o=State.orders.find(x=>x.num===msg.num);if(o){completeOrder(msg.num,msg.node?'جهاز آخر':'العميل',false);if(!msg.node)playMerchantAlert(false)}}
     if(msg.t==='rate'){const h=State.history.find(x=>x.num===msg.num);const o=State.orders.find(x=>x.num===msg.num);if(h){h.rating=msg.rating;Persist.save();renderHist();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}else if(o){o.rating=msg.rating;Persist.save();renderOrders();playMerchantAlert(false);toast(`⭐ تقييم جديد للطلب #${msg.num}: ${msg.rating}`)}}
     if(msg.t==='call_merchant'){const o=State.orders.find(x=>x.num===msg.num);showIncomingCall(msg.num,o?o.note:'')}
     if(msg.t==='curbside'){const o=State.orders.find(x=>x.num===msg.num);if(o){o.custMsg='🚗 عند الباب: '+String(msg.carInfo||'').slice(0,100);o.custMsgAt=msg.ts||Date.now();Persist.save();renderOrders();playMerchantAlert(false);toast(`🚗 العميل #${msg.num} وصل عند الباب${msg.carInfo?' ('+msg.carInfo+')':''}`)}}
@@ -3378,6 +3378,26 @@ const _jarresOrigText = new WeakMap();
 const _jarresOrigPlaceholder = new WeakMap();
 
 const JARRES_EN_MAP = {
+  "💬 تنبيه احتياطي عبر واتساب أو اتصال (اختياري)": "💬 Backup WhatsApp or Call Alert (Optional)",
+  "إرسال للتاجر": "Send to Store",
+  "اختياري — يظهر للتاجر فقط للتواصل أو التنبيه عند جهوزية طلبك، ولا يظهر على التلفزيون ولا يُحفظ في أي سيرفر.": "Optional — shown only to the store to reach you when ready, never shown on TV or stored on any server.",
+  "📱 رقم العميل — طلب #0": "📱 Customer Phone — Order #0",
+  "إغلاق": "Close",
+  "يُحفظ لهذا الطلب في متصفحك فقط ولا يظهر على شاشة التلفزيون.": "Saved only for this order in your browser and never shown on the TV screen.",
+  "📱 رقم العميل": "📱 Customer #",
+  "📱 إضافة رقم": "📱 Add Phone",
+  "💬 واتساب": "💬 WhatsApp",
+  "📞 اتصال": "📞 Call",
+  "💬 تنبيه واتساب": "💬 WhatsApp Alert",
+  "📞 اتصال بالعميل": "📞 Call Customer",
+  "✅ تم إرسال رقمك للتاجر للتنبيه الاحتياطي فقط": "✅ Sent to store for backup alert only",
+  "⚠️ تأكد من كتابة الرقم بشكل صحيح": "⚠️ Please enter a valid phone number",
+  "05XXXXXXXX أو +9665...": "05XXXXXXXX or +9665...",
+  "إعلان · عروض وكوبونات": "Sponsored · Offers & Coupons",
+  "📢 إعلان · عروض وكوبونات": "📢 Sponsored · Offers & Coupons",
+  "بواسطة جرّس · jarres.starsworld0.com": "Powered by Jarres · jarres.starsworld0.com",
+  "✅ صمت تام — صوت التطبيقات الأخرى طبيعي 100%": "✅ Total silence — other apps' audio stays 100% steady",
+  "v11.48 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.48 · Phone · Tablet · PC · TV",
   "↩️ لم يصل — أعد الإرسال": "↩️ Not Received — Resend",
   "💳 الدفع ورابط الدفع الخاص بالمتجر (اختياري)": "💳 Store Payment Options & Link (Optional)",
   "💾 حفظ إعدادات الدفع": "💾 Save Payment Settings",
@@ -4690,4 +4710,128 @@ function cycleBgKeepAliveMode(){
 if(typeof window !== 'undefined'){
   window.addEventListener('load', function(){ try{ updateBgModeBtn(); }catch(_){} });
   setTimeout(function(){ try{ updateBgModeBtn(); }catch(_){} }, 500);
+}
+
+
+/* === v11.48 Optional Customer Backup Phone (WhatsApp wa.me + Direct Call — Privacy Safe) === */
+var _custPhoneModalNum = 0;
+
+function _cleanCustPhone(raw){
+  if(!raw) return '';
+  var s = String(raw).trim().replace(/[^\d+]/g, '');
+  if(s.length < 7 || s.length > 16) return '';
+  return s;
+}
+
+function _toWaIntlDigits(raw){
+  var d = String(raw || '').replace(/\D/g, '');
+  if(!d) return '';
+  if(d.indexOf('00') === 0) d = d.slice(2);
+  if(d.length === 10 && d.indexOf('05') === 0) d = '966' + d.slice(1);
+  else if(d.length === 9 && d.indexOf('5') === 0) d = '966' + d;
+  return d;
+}
+
+function _orderTrackingUrl(num){
+  return baseAppUrl() + '?c=' + encodeURIComponent(State.storeId || '') + '/' + num + '&store=' + encodeURIComponent(State.storeName || '');
+}
+
+function _buildCustWaUrl(o){
+  if(!o || !o.custPhone) return '';
+  var waDigits = _toWaIntlDigits(o.custPhone);
+  if(!waDigits) return '';
+  var store = State.storeName || 'جرّس';
+  var isReady = (o.status === 'ready');
+  var msg = isReady
+    ? ('🔔 ' + store + ' — طلبك رقم #' + o.num + ' جاهز للاستلام الآن!\n' + _orderTrackingUrl(o.num))
+    : ('👋 ' + store + ' — لمتابعة حالة طلبك رقم #' + o.num + ':\n' + _orderTrackingUrl(o.num));
+  return 'https://wa.me/' + waDigits + '?text=' + encodeURIComponent(msg);
+}
+
+function _buildCustPhoneChipsHtml(o){
+  if(!o) return '';
+  var btn = '<button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openCustPhoneModal(' + o.num + ')">📱 ' + (o.custPhone ? 'رقم العميل' : 'إضافة رقم') + '</button>';
+  if(!o.custPhone) return btn;
+  var waUrl = _buildCustWaUrl(o);
+  var telUrl = 'tel:' + esc(o.custPhone);
+  var waChip = waUrl
+    ? '<a class="note-chip" href="' + esc(waUrl) + '" target="_blank" rel="noopener noreferrer" style="font-size:11px;padding:3px 9px;background:rgba(16,185,129,.16);color:#34d399;border-color:rgba(16,185,129,.45);text-decoration:none">💬 واتساب</a>'
+    : '';
+  var telChip = '<a class="note-chip" href="' + telUrl + '" style="font-size:11px;padding:3px 9px;background:rgba(59,130,246,.16);color:#93c5fd;border-color:rgba(59,130,246,.45);text-decoration:none">📞 اتصال</a>';
+  return btn + waChip + telChip;
+}
+
+function toggleCustBackupPhone(){
+  var box = $('custBackupPhoneBox');
+  if(!box) return;
+  box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+}
+
+function sendCustBackupPhone(){
+  if(State.role !== 'customer' || !State.customer || !State.customer.num) return;
+  var inp = $('custBackupPhoneInp');
+  var st = $('custBackupPhoneStatus');
+  var ph = _cleanCustPhone(inp ? inp.value : '');
+  if(!ph){
+    toast('⚠️ اكتب رقم جوال صحيح مثل 05XXXXXXXX');
+    if(st) st.textContent = '⚠️ تأكد من كتابة الرقم بشكل صحيح';
+    return;
+  }
+  Transport.send({ t: 'cust_phone', num: State.customer.num, ph: ph, ts: Date.now() });
+  if(st) st.textContent = '✅ تم إرسال رقمك للتاجر للتنبيه الاحتياطي فقط';
+  toast('✅ تم إرسال رقمك للتاجر بنجاح');
+}
+
+function openCustPhoneModal(num){
+  var o = (State.orders || []).find(function(x){ return x.num === num; });
+  if(!o) return toast('الطلب غير موجود');
+  _custPhoneModalNum = num;
+  var title = $('custPhoneModalTitle');
+  if(title) title.textContent = '📱 رقم العميل — طلب #' + num;
+  var inp = $('custPhoneModalInp');
+  if(inp) inp.value = o.custPhone || '';
+  var act = $('custPhoneModalActions');
+  if(act){
+    if(o.custPhone){
+      var waUrl = _buildCustWaUrl(o);
+      act.innerHTML = (waUrl ? '<a class="btn btn-ok sm" style="text-decoration:none" href="' + esc(waUrl) + '" target="_blank" rel="noopener noreferrer">💬 تنبيه واتساب</a>' : '')
+        + '<a class="btn btn-p sm" style="text-decoration:none" href="tel:' + esc(o.custPhone) + '">📞 اتصال بالعميل</a>';
+    }else{
+      act.innerHTML = '';
+    }
+  }
+  var m = $('custPhoneModal');
+  if(m) m.classList.add('on');
+}
+
+function closeCustPhoneModal(){
+  var m = $('custPhoneModal');
+  if(m) m.classList.remove('on');
+}
+
+function saveCustPhoneFromModal(){
+  var o = (State.orders || []).find(function(x){ return x.num === _custPhoneModalNum; });
+  if(!o) return;
+  var inp = $('custPhoneModalInp');
+  var raw = inp ? inp.value.trim() : '';
+  if(!raw){
+    o.custPhone = '';
+    Persist.save(); renderOrders(); closeCustPhoneModal();
+    toast('🗑️ تم مسح رقم العميل');
+    return;
+  }
+  var ph = _cleanCustPhone(raw);
+  if(!ph) return toast('⚠️ اكتب رقم جوال صحيح');
+  o.custPhone = ph;
+  Persist.save(); renderOrders();
+  openCustPhoneModal(_custPhoneModalNum);
+  toast('✅ تم حفظ رقم العميل');
+}
+
+function clearCustPhoneFromModal(){
+  var o = (State.orders || []).find(function(x){ return x.num === _custPhoneModalNum; });
+  if(!o) return;
+  o.custPhone = '';
+  Persist.save(); renderOrders(); closeCustPhoneModal();
+  toast('🗑️ تم مسح رقم العميل');
 }
