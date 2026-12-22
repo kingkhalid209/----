@@ -584,7 +584,13 @@ function ensureAC(){
 function unlockMedia(fromExplicitTap){
 
   if(State.role==='customer'&&!State.customer.ready&&!State.customer.done){
-    startBgKeepAlive()
+    if(getBgKeepAliveMode()==='always'){
+      startBgKeepAlive()
+    }else if(document.visibilityState==='hidden'&&getBgKeepAliveMode()==='smart'){
+      startBgKeepAlive()
+    }else{
+      primeKeepAlive()
+    }
   }
   if(fromExplicitTap){try{if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();if(window.speechSynthesis.paused&&window.speechSynthesis.resume)window.speechSynthesis.resume()}}catch(_){}}
   if(mediaUnlocked&&AC&&AC.state==='running'){
@@ -640,12 +646,16 @@ function unlockMedia(fromExplicitTap){
   passive:true
 }));
 
-function startBgKeepAlive(){
+function startBgKeepAlive(force){
 
   if(!keepAliveAudio||State.role!=='customer'||State.customer.ready||State.customer.done)return;
+  var mode=getBgKeepAliveMode();
+  if(!force&&mode==='off'){pauseKeepAliveSoft();updateBgStatus('🔇 حماية الصوت الخفي متوقفة — صوت جوالك طبيعي 100%',false);return}
+  if(!force&&mode==='smart'&&document.visibilityState==='visible'){pauseKeepAliveSoft();updateBgStatus('✅ صمت تام داخل الصفحة — يشتغل بالخلفية عند الخروج فقط',true);return}
 
   try{
-    keepAliveAudio.volume=0.03;
+    keepAliveAudio.muted=false;
+    keepAliveAudio.volume=0.02;
     const p=keepAliveAudio.play();
     if(p&&p.then){
       p.then(()=>{
@@ -1330,7 +1340,8 @@ async function enablePush(){
 
   }
   unlockMedia(true);
-  startBgKeepAlive();
+  if(getBgKeepAliveMode()==='always')startBgKeepAlive();
+  else{primeKeepAlive();pauseKeepAliveSoft()}
   if(State.role==='customer')requestWakeLock();
 
   if(!hasNotif){
@@ -1366,7 +1377,8 @@ async function enablePush(){
 
     if(r==='granted'){
       unlockMedia(true);
-      startBgKeepAlive();
+      if(getBgKeepAliveMode()==='always')startBgKeepAlive();
+      else{primeKeepAlive();pauseKeepAliveSoft()}
       toast('✅ تم تفعيل الصوت والإشعارات');
       pushN('🔔 تم التفعيل!',`سيصلك تنبيه جرس حين يجهز طلب #${State.customer.num}`,myOrderLink(),'jarres-test-'+Date.now());
       subscribeWebPush();
@@ -2024,10 +2036,10 @@ function printHtmlDoc(docHtml,msg){
 }
 function printQR(num){const img=$('qi'+num);if(!img||!img.src)return toast('الباركود غير جاهز');const u=$('qu'+num)?$('qu'+num).textContent:'';const o=State.orders.find(x=>x.num===num);const createdAt=o?fmtDate(o.at):'—';const noteHtml=o&&o.note?`<div style="font-size:18px;font-weight:700;color:#ea580c;margin-bottom:8px">🏷️ ${esc(o.note)}</div>`:'';const html=`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>${esc(State.storeName)} — طلب #${num}</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Tajawal',Arial,sans-serif;padding:30px;text-align:center;background:#fff;color:#000}.store{font-size:28px;font-weight:900;color:#f97316;margin-bottom:10px}.sub{color:#64748b;font-size:14px;margin-bottom:14px}.num{font-size:72px;font-weight:900;font-family:'Courier New',monospace;color:#0f172a;margin:8px 0}.qr{display:inline-block;border:3px solid #f97316;padding:16px;border-radius:16px;background:#fff}.qr img{width:300px;height:300px;display:block}.meta{margin-top:20px;font-size:13px;color:#475569;line-height:1.8;background:#f8fafc;padding:12px;border-radius:10px}.hint{margin-top:14px;font-size:14px;color:#475569;line-height:1.8}.url{margin-top:10px;font-size:10px;color:#64748b;font-family:monospace;word-break:break-all}@media print{body{padding:10mm}.no-print{display:none}}</style></head><body><div class="store">🔔 ${esc(State.storeName)}</div><div class="sub">طلبك رقم</div><div class="num">#${num}</div>${noteHtml}<div class="qr"><img src="${
     img.src
-  }" alt="QR"></div><div class="meta">📅 تاريخ الإنشاء: <b>${esc(createdAt)}</b></div><div class="hint">📱 <b>امسح الباركود بكاميرا جوالك</b><br>ستفتح صفحة طلبك تلقائياً و سيصلك إشعار حين يجهز</div><div class="url">${esc(u)}</div><div class="no-print" style="margin-top:30px"><button onclick="window.print()" style="padding:12px 30px;background:#f97316;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer">🖨️ طباعة الآن</button><button onclick="window.close()" style="padding:12px 30px;background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-right:10px">إغلاق</button></div></body></html>`;printHtmlDoc(html,'✅ فتحنا نافذة الطباعة')}
+  }" alt="QR"></div><div class="meta">📅 تاريخ الإنشاء: <b>${esc(createdAt)}</b></div><div class="hint">📱 <b>امسح الباركود بكاميرا جوالك</b><br>ستفتح صفحة طلبك تلقائياً و سيصلك إشعار حين يجهز</div><div class="url">${esc(u)}</div><div style="margin-top:12px;font-size:11px;color:#64748b;direction:ltr">بواسطة جرّس · jarres.starsworld0.com</div><div class="no-print" style="margin-top:30px"><button onclick="window.print()" style="padding:12px 30px;background:#f97316;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer">🖨️ طباعة الآن</button><button onclick="window.close()" style="padding:12px 30px;background:#e2e8f0;color:#0f172a;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-right:10px">إغلاق</button></div></body></html>`;printHtmlDoc(html,'✅ فتحنا نافذة الطباعة')}
 function printThermalQR(num){const img=$('qi'+num);if(!img||!img.src)return toast('الباركود غير جاهز');const o=State.orders.find(x=>x.num===num);const createdAt=o?fmtDate(o.at):'—';const noteHtml=o&&o.note?`<div class="note">${esc(o.note)}</div>`:'';const html=`<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>إيصال #${num}</title><style>@page{size:80mm auto;margin:2mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;width:72mm;margin:0 auto;padding:6px;text-align:center;color:#000;background:#fff}.store{font-size:18px;font-weight:900;border-bottom:1px dashed #000;padding-bottom:6px;margin-bottom:6px}.num{font-size:48px;font-weight:900;font-family:'Courier New',monospace;line-height:1;margin:6px 0}.note{font-size:14px;font-weight:700;margin-bottom:6px;border:1px solid #000;padding:3px 6px;display:inline-block}.qr img{width:170px;height:170px;display:block;margin:6px auto}.meta{font-size:11px;border-top:1px dashed #000;padding-top:6px;margin-top:6px;line-height:1.6}@media print{.no-print{display:none}}</style></head><body><div class="store">🔔 ${esc(State.storeName)}</div><div style="font-size:12px">رقم طلبك</div><div class="num">#${num}</div>${noteHtml}<div class="qr"><img src="${
     img.src
-  }" alt="QR"></div><div class="meta">امسح الباركود بجوالك لمتابعة الطلب<br>${esc(createdAt)}</div><div class="no-print" style="margin-top:14px"><button onclick="window.print()" style="padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer">🧾 طباعة حرارية</button></div></body></html>`;printHtmlDoc(html,'✅ إيصال حراري جاهز')}
+  }" alt="QR"></div><div class="meta">امسح الباركود بجوالك لمتابعة الطلب<br>${esc(createdAt)}<div style="font-size:9px;margin-top:4px;direction:ltr">بواسطة جرّس · jarres.starsworld0.com</div></div><div class="no-print" style="margin-top:14px"><button onclick="window.print()" style="padding:8px 18px;font-size:14px;font-weight:700;cursor:pointer">🧾 طباعة حرارية</button></div></body></html>`;printHtmlDoc(html,'✅ إيصال حراري جاهز')}
 function resetCustomerTimes(){$('custTimeCreatedVal').textContent='—';$('custTimeReadyVal').textContent='بانتظار…';$('custTimeDoneVal').textContent='بانتظار…';$('custTimeCreated').className='cust-time-row pending';$('custTimeReady').className='cust-time-row pending';$('custTimeDone').className='cust-time-row pending';$('custWaitCounter').textContent=''}
 function setCustomerNote(note){State.customer.note=note||'';const el=$('custNote');if(el){if(note){el.textContent='🏷️ '+note;el.classList.add('show')}else{el.textContent='';el.classList.remove('show')}}}
 function updateCustWaitCounter(){const el=$('custWaitCounter');if(!el||State.role!=='customer')return;if(State.customer.done){el.textContent='';return}if(State.customer.ready){if(State.customer.at&&State.customer.readyAt){const m=Math.max(1,Math.round((State.customer.readyAt-State.customer.at)/60000));el.textContent=`⚡ جَهَز خلال ${m} دقيقة`;el.style.color='#059669'}else{el.textContent=''}return}if(State.customer.at){const mins=Math.max(0,Math.floor((Date.now()-State.customer.at)/60000));el.textContent=mins===0?'⏱️ تم إرسال الطلب الآن':'⏱️ وقت الانتظار: '+mins+' دقيقة';el.style.color='#ea580c'}}
@@ -2294,7 +2306,7 @@ updateInstallBtn();
 
 if('speechSynthesis'in window){try{speechSynthesis.getVoices()}catch(e){}try{speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}}
 Transport.init();route();addEventListener('hashchange',route);
-let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.ready&&typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}if(State.role==='counter'){Transport.send({t:'tvhi'});if(!wakeLock)requestWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncOnWake()});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{
+let lastWakeSync=0;function syncOnWake(){const now=Date.now();if(now-lastWakeSync<2500)return;lastWakeSync=now;Transport.reconnectIfNeeded();if(State.role==='customer'){stopTitleFlash();if(State.customer.ready&&typeof clearEscalatedReadyAlert==='function')clearEscalatedReadyAlert();if(State.customer.num&&!State.customer.done){State.customer.retries=0;Transport.send({t:'scan',num:State.customer.num});if(!State.customer.ready)startCustomerRetry();if(!wakeLock)requestWakeLock()}}if(State.role==='merchant'&&State.storeId){Transport.announce();Transport.send({t:'m_sync_req',from:merchantNodeId});if(State.orders.length&&!wakeLock)requestWakeLock()}if(State.role==='tv'){Transport.send({t:'tvhi'});if(!wakeLock)requestTvWakeLock()}if(State.role==='counter'){Transport.send({t:'tvhi'});if(!wakeLock)requestWakeLock()}}document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(getBgKeepAliveMode()!=='always')pauseKeepAliveSoft();syncOnWake()}else{if(State.role==='customer'&&!State.customer.ready&&!State.customer.done&&getBgKeepAliveMode()==='smart'){startBgKeepAlive()}}});window.addEventListener('pageshow',()=>syncOnWake());if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',e=>{
   if(!e.data)return;
   if(e.data.type==='jarres_ack_done'){
     if(State.role==='customer'&&!State.customer.done&&(!e.data.orderNum||String(e.data.orderNum)===String(State.customer.num))){
@@ -3887,7 +3899,7 @@ function buildThermalTicketHtml(ord, widthMm){
   const url = `${baseAppUrl()}?c=${encodeURIComponent(State.storeId)}/${ord.num}&store=${encodeURIComponent(State.storeName || 'المحل')}`;
   const imgEl = $('qi' + ord.num);
   const qrSrc = imgEl && imgEl.src ? imgEl.src : `https://api.qrserver.com/v1/create-qr-code/?size=${qrSize}x${qrSize}&data=${encodeURIComponent(url)}`;
-  return `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>طلب #${ord.num}</title><style>@page{size:${w}mm auto;margin:2mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;width:${w - 4}mm;margin:0 auto;text-align:center;color:#000;background:#fff;padding:4px}.store{font-size:${w === 58 ? 15 : 18}px;font-weight:900;margin-bottom:4px}.num{font-size:${w === 58 ? 42 : 54}px;font-weight:900;line-height:1.1;margin:4px 0}.note{font-size:12px;font-weight:700;margin-bottom:4px}.meta{font-size:11px;margin-bottom:6px}.qr{width:${qrSize}px;height:${qrSize}px;max-width:100%;margin:4px auto;display:block}.hint{font-size:10px;margin-top:6px;line-height:1.4}</style></head><body><div class="store">🔔 ${esc(State.storeName || 'جرّس')}</div><div class="num">#${ord.num}</div>${ord.note ? `<div class="note">${esc(ord.note)}</div>` : ''}<div class="meta">${fmtDate(ord.at || Date.now())}</div><img class="qr" src="${qrSrc}" alt="QR #${ord.num}"><div class="hint">امسح الباركود لمتابعة طلبك والتنبيه عند الجاهزية</div><script>window.onload=function(){window.print();setTimeout(function(){window.close()},400)}</script></body></html>`;
+  return `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><title>طلب #${ord.num}</title><style>@page{size:${w}mm auto;margin:2mm}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;width:${w - 4}mm;margin:0 auto;text-align:center;color:#000;background:#fff;padding:4px}.store{font-size:${w === 58 ? 15 : 18}px;font-weight:900;margin-bottom:4px}.num{font-size:${w === 58 ? 42 : 54}px;font-weight:900;line-height:1.1;margin:4px 0}.note{font-size:12px;font-weight:700;margin-bottom:4px}.meta{font-size:11px;margin-bottom:6px}.qr{width:${qrSize}px;height:${qrSize}px;max-width:100%;margin:4px auto;display:block}.hint{font-size:10px;margin-top:6px;line-height:1.4}</style></head><body><div class="store">🔔 ${esc(State.storeName || 'جرّس')}</div><div class="num">#${ord.num}</div>${ord.note ? `<div class="note">${esc(ord.note)}</div>` : ''}<div class="meta">${fmtDate(ord.at || Date.now())}</div><img class="qr" src="${qrSrc}" alt="QR #${ord.num}"><div class="hint">امسح الباركود لمتابعة طلبك والتنبيه عند الجاهزية</div><div style="font-size:9px;color:#64748b;margin-top:6px;border-top:1px dotted #94a3b8;padding-top:4px;direction:ltr">بواسطة جرّس · jarres.starsworld0.com</div><script>window.onload=function(){window.print();setTimeout(function(){window.close()},400)}</script></body></html>`;
 }
 
 function printThermalOrderTicket(num){
@@ -4506,4 +4518,225 @@ function openStoreLinksQrModal(){
 function closeStoreLinksQrModal(){
   const m = $('storeLinksQrModal');
   if(m) m.classList.remove('on');
+}
+
+/* === v11.44 JarresAds: External ads.json Coupon & Affiliate Banner Engine === */
+var JarresAds = {
+  data: null,
+  loaded: false,
+  dismissed: false,
+  paused: false,
+  idx: { home: 0, customer: 0 },
+  timer: null,
+  _safeUrl: function(u){
+    if(!u || typeof u !== 'string') return '';
+    var s = u.trim();
+    if(/^https?:\/\//i.test(s)) return s;
+    return '';
+  },
+  _isExpired: function(exp){
+    if(!exp || typeof exp !== 'string') return false;
+    var m = exp.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(!m) return false;
+    var end = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59).getTime();
+    return Date.now() > end;
+  },
+  _isEn: function(){
+    try { return (document.documentElement.getAttribute('lang') === 'en'); } catch(_){ return false; }
+  },
+  _itemsForSlot: function(slot){
+    if(!this.data || !this.data.enabled || !Array.isArray(this.data.ads)) return [];
+    if(this.data.show_on && this.data.show_on[slot] === false) return [];
+    var self = this;
+    return this.data.ads.filter(function(a){
+      if(!a || a.enabled === false) return false;
+      if(self._isExpired(a.expires)) return false;
+      var pl = Array.isArray(a.placement) ? a.placement : ['home', 'customer'];
+      if(pl.indexOf(slot) === -1) return false;
+      if(!self._safeUrl(a.url) && !a.code) return false;
+      return true;
+    });
+  },
+  copyCode: function(code){
+    if(!code) return;
+    var msg = this._isEn() ? ('✅ Coupon copied: ' + code) : ('✅ تم نسخ الكود: ' + code);
+    if(typeof copyText === 'function') copyText(code, msg);
+  },
+  step: function(slot, delta){
+    var items = this._itemsForSlot(slot);
+    if(!items.length) return;
+    var cur = this.idx[slot] || 0;
+    this.idx[slot] = (cur + delta + items.length) % items.length;
+    this.paused = true;
+    this.renderSlot(slot);
+  },
+  dismiss: function(){
+    this.dismissed = true;
+    if(this.timer){ clearInterval(this.timer); this.timer = null; }
+    var h = $('homeAdsBox'), c = $('custAdsBox');
+    if(h) h.style.display = 'none';
+    if(c) c.style.display = 'none';
+  },
+  renderSlot: function(slot){
+    var el = $(slot === 'home' ? 'homeAdsBox' : 'custAdsBox');
+    if(!el) return;
+    if(this.dismissed){ el.style.display = 'none'; return; }
+    var items = this._itemsForSlot(slot);
+    if(!items.length){ el.style.display = 'none'; return; }
+    var en = this._isEn();
+    var i = (this.idx[slot] || 0) % items.length;
+    var ad = items[i];
+    var accent = (ad.accent && /^#[0-9a-fA-F]{3,8}$/.test(ad.accent)) ? ad.accent : '#f97316';
+    var label = en ? (this.data.label_en || 'Sponsored · Offers & Coupons') : (this.data.label_ar || 'إعلان · عروض وكوبونات');
+    var brand = en ? (ad.brand_en || ad.brand || '') : (ad.brand || ad.brand_en || '');
+    var badge = en ? (ad.badge_en || ad.badge || '') : (ad.badge || ad.badge_en || '');
+    var title = en ? (ad.title_en || ad.title || '') : (ad.title || ad.title_en || '');
+    var sub = en ? (ad.subtitle_en || ad.subtitle || '') : (ad.subtitle || ad.subtitle_en || '');
+    var cta = en ? (ad.cta_en || ad.cta || 'Open Offer') : (ad.cta || ad.cta_en || 'افتح العرض');
+    var url = this._safeUrl(ad.url);
+    var code = ad.code ? String(ad.code).trim() : '';
+    var codeAttr = code.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    var navHtml = '';
+    if(items.length > 1){
+      navHtml = '<button type="button" class="jarres-ad-navbtn" onclick="JarresAds.step(\'' + slot + '\',-1)" aria-label="السابق">‹</button>'
+        + '<span style="font-size:10px;min-width:26px;text-align:center">' + (i + 1) + '/' + items.length + '</span>'
+        + '<button type="button" class="jarres-ad-navbtn" onclick="JarresAds.step(\'' + slot + '\',1)" aria-label="التالي">›</button>';
+    }
+    var expHtml = ad.expires
+      ? ('<span class="jarres-ad-exp">' + (en ? 'Ends ' : 'حتى ') + esc(ad.expires) + '</span>')
+      : '';
+    var codeBtn = code
+      ? ('<button type="button" class="jarres-ad-code" onclick="JarresAds.copyCode(\'' + codeAttr + '\')">📋 <code>' + esc(code) + '</code></button>')
+      : '';
+    var ctaBtn = url
+      ? ('<a class="jarres-ad-cta" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(cta) + ' ↗</a>')
+      : '';
+    var badgeHtml = badge ? ('<span class="jarres-ad-badge">' + esc(badge) + '</span>') : '';
+    var subHtml = sub ? ('<div class="jarres-ad-sub">' + esc(sub) + '</div>') : '';
+    el.innerHTML = ''
+      + '<div class="jarres-ad-card" style="--ad-accent:' + accent + '" onmouseenter="JarresAds.paused=true" onmouseleave="JarresAds.paused=false">'
+      + '  <div class="jarres-ad-top">'
+      + '    <span class="jarres-ad-label">📢 ' + esc(label) + '</span>'
+      + '    <span class="jarres-ad-top-actions">' + navHtml + '<button type="button" class="jarres-ad-navbtn" onclick="JarresAds.dismiss()" title="' + (en ? 'Hide' : 'إخفاء') + '">×</button></span>'
+      + '  </div>'
+      + '  <div class="jarres-ad-head"><span class="jarres-ad-brand">' + esc(brand) + '</span>' + badgeHtml + '</div>'
+      + '  <div class="jarres-ad-title">' + esc(title) + '</div>'
+      +    subHtml
+      + '  <div class="jarres-ad-actions">' + codeBtn + ctaBtn + expHtml + '</div>'
+      + '</div>';
+    el.style.display = 'block';
+  },
+  renderAll: function(){
+    this.renderSlot('home');
+    this.renderSlot('customer');
+  },
+  startRotation: function(){
+    if(this.timer){ clearInterval(this.timer); this.timer = null; }
+    var secs = (this.data && Number(this.data.rotate_seconds)) || 12;
+    if(secs < 5) secs = 5;
+    var self = this;
+    this.timer = setInterval(function(){
+      if(self.dismissed || self.paused) return;
+      var hItems = self._itemsForSlot('home');
+      var cItems = self._itemsForSlot('customer');
+      if(hItems.length > 1){ self.idx.home = (self.idx.home + 1) % hItems.length; self.renderSlot('home'); }
+      if(cItems.length > 1){ self.idx.customer = (self.idx.customer + 1) % cItems.length; self.renderSlot('customer'); }
+    }, secs * 1000);
+  },
+  init: function(){
+    if(this.loaded) return;
+    this.loaded = true;
+    var self = this;
+    if(typeof fetch !== 'function') return;
+    fetch('./ads.json', { cache: 'no-store' })
+      .then(function(r){ return (r && r.ok) ? r.json() : null; })
+      .then(function(json){
+        if(!json || typeof json !== 'object') return;
+        self.data = json;
+        self.renderAll();
+        self.startRotation();
+      })
+      .catch(function(){});
+  }
+};
+if(typeof window !== 'undefined'){
+  window.addEventListener('load', function(){ try { JarresAds.init(); } catch(_){} });
+  setTimeout(function(){ try { JarresAds.init(); } catch(_){} }, 600);
+}
+
+
+/* === v11.45 Smart Background Keep-Alive (Zero Audio Ducking While Inside Page) === */
+var _kaPrimed = false;
+function getBgKeepAliveMode(){
+  try{
+    var v = localStorage.getItem('jr3:bgKeepAliveMode');
+    if(v === 'always' || v === 'off' || v === 'smart') return v;
+  }catch(_){}
+  return 'smart';
+}
+function updateBgModeBtn(){
+  var btn = $('bgModeBtn');
+  if(!btn) return;
+  var m = getBgKeepAliveMode();
+  if(m === 'smart') btn.textContent = '🛡️ حماية الخلفية: ذكي (لا يخفض الصوت داخل الصفحة)';
+  else if(m === 'always') btn.textContent = '🛡️ حماية الخلفية: دائماً (قد يخفض صوت الجوال)';
+  else btn.textContent = '🛡️ حماية الخلفية: متوقف (صوت الجوال طبيعي 100%)';
+}
+function pauseKeepAliveSoft(){
+  try{
+    if(keepAliveAudio){
+      keepAliveAudio.pause();
+      keepAliveAudio.currentTime = 0;
+    }
+  }catch(_){}
+  if('mediaSession' in navigator){
+    try{ navigator.mediaSession.playbackState = 'none'; }catch(_){}
+  }
+}
+function primeKeepAlive(){
+  if(_kaPrimed || !keepAliveAudio) return;
+  try{
+    keepAliveAudio.muted = true;
+    keepAliveAudio.volume = 0;
+    var p = keepAliveAudio.play();
+    if(p && p.then){
+      p.then(function(){
+        try{ keepAliveAudio.pause(); keepAliveAudio.currentTime = 0; keepAliveAudio.muted = false; }catch(_){}
+        _kaPrimed = true;
+      }).catch(function(){
+        try{ keepAliveAudio.muted = false; }catch(_){}
+      });
+    }else{
+      keepAliveAudio.pause(); keepAliveAudio.currentTime = 0; keepAliveAudio.muted = false;
+      _kaPrimed = true;
+    }
+  }catch(_){
+    try{ keepAliveAudio.muted = false; }catch(_2){}
+  }
+}
+function cycleBgKeepAliveMode(){
+  var cur = getBgKeepAliveMode();
+  var next = cur === 'smart' ? 'always' : (cur === 'always' ? 'off' : 'smart');
+  try{ localStorage.setItem('jr3:bgKeepAliveMode', next); }catch(_){}
+  updateBgModeBtn();
+  if(next === 'always'){
+    startBgKeepAlive(true);
+    toast('🛡️ تم ضبط حماية الخلفية: دائماً');
+  }else if(next === 'off'){
+    pauseKeepAliveSoft();
+    updateBgStatus('🔇 حماية الصوت الخفي متوقفة — صوت جوالك طبيعي 100%', false);
+    toast('🔇 تم إيقاف الصوت الخفي — صوت جوالك طبيعي 100%');
+  }else{
+    if(document.visibilityState === 'visible'){
+      pauseKeepAliveSoft();
+      updateBgStatus('✅ صمت تام داخل الصفحة — يشتغل بالخلفية عند الخروج فقط', true);
+    }else{
+      startBgKeepAlive();
+    }
+    toast('✅ الوضع الذكي: لا يخفض الصوت داخل الصفحة');
+  }
+}
+if(typeof window !== 'undefined'){
+  window.addEventListener('load', function(){ try{ updateBgModeBtn(); }catch(_){} });
+  setTimeout(function(){ try{ updateBgModeBtn(); }catch(_){} }, 500);
 }
