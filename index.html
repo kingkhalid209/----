@@ -447,7 +447,8 @@
           <button class="btn btn-p" onclick="openMerchantRoute()">🏪 دخول لوحة التاجر</button>
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.43 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.46 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
@@ -718,7 +719,8 @@
             </div>
           </div>
             </details>
-          <button class="btn btn-g" style="margin-top:20px" onclick="goHome()">🏠 الرئيسية</button>
+          <div id="custAdsBox" class="jarres-ad-slot" data-slot="customer" style="display:none;margin-top:14px"></div>
+          <button class="btn btn-g" style="margin-top:16px" onclick="goHome()">🏠 الرئيسية</button>
         </div>
         <div class="card" id="doneCard" style="display:none;text-align:center;margin:24px auto;max-width:420px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;padding:24px 18px;box-shadow:0 8px 30px rgba(15,23,42,.08)">
           <div style="font-size:52px;margin-bottom:8px">✅</div>
