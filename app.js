@@ -2520,6 +2520,28 @@ function openCustomerLookup(){
   m.classList.add('on');
 }
 function closeCustomerLookup(){const m=$('custLookupModal');if(m)m.classList.remove('on')}
+function openCustomerByPastedLink(){
+  const inp = $('custPasteLinkInp');
+  const raw = inp ? String(inp.value || '').trim() : '';
+  const isEn = (typeof getAppLang==='function' && getAppLang()==='en');
+  if(!raw){ toast(isEn ? '⚠️ Paste your full order link first' : '⚠️ الصق رابط طلبك الكامل أولاً'); return; }
+  const safe = _sanitizeSafeUrl(raw);
+  if(!safe || (safe.indexOf('?c=') === -1 && safe.indexOf('&c=') === -1 && safe.indexOf('#c/') === -1)){
+    toast(isEn ? '⚠️ Invalid order link — must be a full Jarres link with ?c=' : '⚠️ رابط غير صالح — يجب أن يكون رابط طلب جرّس كامل يحتوي على ?c=');
+    return;
+  }
+  try {
+    const u = new URL(safe);
+    if(u.origin !== location.origin){
+      toast(isEn ? '⚠️ Link must belong to this site' : '⚠️ يجب أن يكون الرابط تابعاً لهذا الموقع فقط');
+      return;
+    }
+    closeCustomerLookup();
+    location.href = u.href;
+  } catch(_) {
+    toast(isEn ? '⚠️ Invalid link format' : '⚠️ صيغة الرابط غير صحيحة');
+  }
+}
 function goToLookupOrder(){
   toast('📷 لخصوصية الطلبات، امسح باركود طلبك بالكاميرا لفتحه');
   openQrScanner();
@@ -3530,7 +3552,9 @@ const JARRES_EN_MAP = {
   "✅ تم مسح رقمك عند التاجر": "✅ Your number was cleared at the store",
   "⚠️ لم يجد التاجر هذا الطلب بعد — أعد المحاولة": "⚠️ Store hasn't found this order yet — please retry",
   "⏳ جارٍ إرسال رقمك للتاجر…": "⏳ Sending your number to the store…",
-  "v11.52 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.52 · Phone · Tablet · PC · TV",
+  "v11.53 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.53 · Phone · Tablet · PC · TV",
+  "أو الصق رابط طلبك الكامل (إذا الكاميرا لا تعمل)": "Or paste your full order link (if camera unavailable)",
+  "لا يقبل رقماً مجرداً لحماية خصوصية العملاء — يقبل فقط رابط الطلب الكامل الخاص بك.": "Bare order numbers are blocked for privacy — paste your full order link only.",
   "اسم الحساب / المتجر (إجباري للتحويل البنكي)": "Account / Store Name (required for bank transfer)",
   "رقم الآيبان / البنك (إجباري للتحويل البنكي)": "IBAN / Bank Number (required for bank transfer)",
   "رابط الدفع لهذا الطلب (إجباري — يُسحب تلقائياً من الإعدادات أو تكتبه يدوياً)": "Payment link for this order (required — auto-filled from Settings or enter manually)",
@@ -4022,6 +4046,12 @@ function applyAppLang(lang){
   const statEl = $('cstat');
   if(statEl && State.role === 'customer' && !State.customer.ready && !State.customer.done){
     statEl.textContent = isEn ? '⏳ Preparing your order…' : '⏳ جاري تحضير طلبك…';
+  }
+  if(typeof JarresAds !== 'undefined' && JarresAds && JarresAds.data){
+    try { JarresAds.render('home'); JarresAds.render('customer'); } catch(_){}
+  }
+  if(typeof _lastCustomerPay !== 'undefined' && _lastCustomerPay && $('custPayBox')){
+    try { renderCustomerPayBox(_lastCustomerPay); } catch(_){}
   }
 }
 
