@@ -3029,28 +3029,35 @@ function getPayConfig(){
     const raw = lsGet('jr3:payCfg', '');
     if(raw){
       const d = JSON.parse(raw);
-      return { payLink: _sanitizeSafeUrl(d.payLink || ''), bankInfo: String(d.bankInfo || '').trim().slice(0, 220) };
+      return {
+        payLink: _sanitizeSafeUrl(d.payLink || ''),
+        bankName: String(d.bankName || '').trim().slice(0, 120),
+        bankInfo: String(d.bankInfo || '').trim().slice(0, 220)
+      };
     }
   }catch(_){}
-  return { payLink: '', bankInfo: '' };
+  return { payLink: '', bankName: '', bankInfo: '' };
 }
 function populatePayUI(){
   const p = getPayConfig();
   if($('editPayLink')) $('editPayLink').value = p.payLink;
+  if($('editPayBankName')) $('editPayBankName').value = p.bankName;
   if($('editPayBank')) $('editPayBank').value = p.bankInfo;
 }
 function savePayConfig(){
   const rawLink = ($('editPayLink') ? $('editPayLink').value : '').trim();
   const payLink = rawLink ? _sanitizeSafeUrl(rawLink) : '';
   if(rawLink && !payLink){ toast('⚠️ رابط الدفع يجب أن يبدأ بـ https:// أو http://'); return; }
+  const bankName = ($('editPayBankName') ? $('editPayBankName').value : '').trim().slice(0, 120);
   const bankInfo = ($('editPayBank') ? $('editPayBank').value : '').trim().slice(0, 220);
-  lsSet('jr3:payCfg', JSON.stringify({ payLink, bankInfo }));
+  lsSet('jr3:payCfg', JSON.stringify({ payLink, bankName, bankInfo }));
   toast('✅ تم حفظ إعدادات الدفع');
 }
 function clearPayConfig(){
   if($('editPayLink')) $('editPayLink').value = '';
+  if($('editPayBankName')) $('editPayBankName').value = '';
   if($('editPayBank')) $('editPayBank').value = '';
-  lsSet('jr3:payCfg', JSON.stringify({ payLink: '', bankInfo: '' }));
+  lsSet('jr3:payCfg', JSON.stringify({ payLink: '', bankName: '', bankInfo: '' }));
   toast('🗑️ تم مسح إعدادات الدفع');
 }
 function setPayModalStatus(st){
@@ -3068,24 +3075,70 @@ function _isInStorePayMethod(method){
   const m = String(method || '').trim();
   return m === 'كاش عند الاستلام' || m === 'شبكة (POS) في المحل';
 }
-function updatePayModalMethodUI(){
+function copyIbanBtn(el){
+  const val = el ? (el.getAttribute('data-copy') || '') : '';
+  const isEn = (typeof getAppLang==='function' && getAppLang()==='en');
+  copyTextSafe(val, isEn ? '✅ IBAN copied' : '✅ تم نسخ الآيبان');
+}
+function copyTextSafe(txt, msg){
+  const val = String(txt || '').trim();
+  if(!val) return;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(val).then(function(){ toast(msg || '✅ تم النسخ'); }).catch(function(){ _fallbackCopy(val, msg); });
+      return;
+    }
+  }catch(_){}
+  _fallbackCopy(val, msg);
+}
+function _fallbackCopy(val, msg){
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = val;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast(msg || '✅ تم النسخ');
+  }catch(_){ toast(val); }
+}
+function updatePayModalMethodUI(autoFill){
   const sel = $('payMethodSel');
   const method = sel ? String(sel.value || '').trim() : '';
   const inStore = _isInStorePayMethod(method);
   const isBank = method === 'تحويل بنكي';
-  if($('payUrlWrap')) $('payUrlWrap').style.display = inStore ? 'none' : 'block';
+  const isPayLink = method === 'رابط دفع إلكتروني';
+  const cfg = getPayConfig();
+  if(autoFill){
+    if(isBank){
+      if($('payBankNameInp') && !$('payBankNameInp').value.trim() && cfg.bankName) $('payBankNameInp').value = cfg.bankName;
+      if($('payBankIbanInp') && !$('payBankIbanInp').value.trim() && cfg.bankInfo) $('payBankIbanInp').value = cfg.bankInfo;
+    } else if(isPayLink){
+      if($('payUrlInp') && !$('payUrlInp').value.trim() && cfg.payLink) $('payUrlInp').value = cfg.payLink;
+    }
+  }
+  if($('payBankWrap')) $('payBankWrap').style.display = isBank ? 'block' : 'none';
+  if($('payUrlWrap')) $('payUrlWrap').style.display = isPayLink ? 'block' : 'none';
   if($('payInStoreHint')){
     const hint = $('payInStoreHint');
+    const isEn = (typeof getAppLang==='function'&&getAppLang()==='en');
     if(inStore){
       hint.style.display = 'block';
-      hint.textContent = (typeof getAppLang==='function'&&getAppLang()==='en')
-        ? 'The customer will see an in-store payment note (no bank transfer or receipt buttons).'
+      hint.textContent = isEn
+        ? 'The customer will see an in-store payment note (no payment link or transfer buttons).'
         : 'سيظهر للعميل تنبيه أن الدفع داخل المحل عند الاستلام (بدون رابط دفع أو أزرار تحويل).';
     } else if(isBank){
       hint.style.display = 'block';
-      hint.textContent = (typeof getAppLang==='function'&&getAppLang()==='en')
-        ? 'Bank info will be shown only. The default payment link is NOT added unless you paste one below.'
-        : 'سيظهر للعميل التحويل البنكي فقط — لن يُضاف رابط الدفع الافتراضي إلا إذا لصقته يدوياً هنا.';
+      hint.textContent = (cfg.bankName || cfg.bankInfo)
+        ? (isEn ? 'Auto-filled from Settings. You can edit or replace them for this order only.' : 'تم السحب تلقائياً من الإعدادات — وتقدر تعدّلها أو تغيّرها لهذا الطلب فقط.')
+        : (isEn ? 'Account name & IBAN are required for bank transfer.' : 'اسم الحساب ورقم الآيبان إجباريان للتحويل البنكي.');
+    } else if(isPayLink){
+      hint.style.display = 'block';
+      hint.textContent = cfg.payLink
+        ? (isEn ? 'Auto-filled from Settings. You can edit or replace the link for this order only.' : 'تم سحب رابط الدفع تلقائياً من الإعدادات — وتقدر تعدّله أو تغيّره لهذا الطلب فقط.')
+        : (isEn ? 'Payment link is required for Online Payment Link.' : 'رابط الدفع إجباري عند اختيار «رابط دفع إلكتروني».');
     } else {
       hint.style.display = 'none';
     }
@@ -3099,7 +3152,7 @@ function rejectOrderPayment(){
   if(editingPayNum===null)return;
   const o=State.orders.find(x=>Number(x.num)===Number(editingPayNum));
   if(!o){closePayModal();return}
-  if(!o.pay)o.pay={status:'unpaid',amount:'',method:'',url:'',bankInfo:''};
+  if(!o.pay)o.pay={status:'unpaid',amount:'',method:'',url:'',bankName:'',bankInfo:''};
   o.pay.status='unpaid';
   o.pay.pingAt=null;
   o.pay.rejected=true;
@@ -3135,12 +3188,15 @@ function openPayModal(num){
   if(!o) return;
   editingPayNum = Number(num);
   const p = o.pay || {};
+  const cfg = getPayConfig();
   if($('payModalTitle')) $('payModalTitle').textContent = '💳 حالة الدفع — طلب #' + num;
   if($('payAmountInp')) $('payAmountInp').value = p.amount || '';
   if($('payMethodSel')) $('payMethodSel').value = p.method || '';
-  if($('payUrlInp')) $('payUrlInp').value = _isInStorePayMethod(p.method) ? '' : (p.url || '');
+  if($('payBankNameInp')) $('payBankNameInp').value = p.bankName || (p.method === 'تحويل بنكي' ? cfg.bankName : '');
+  if($('payBankIbanInp')) $('payBankIbanInp').value = p.bankInfo || (p.method === 'تحويل بنكي' ? cfg.bankInfo : '');
+  if($('payUrlInp')) $('payUrlInp').value = p.url || (p.method === 'رابط دفع إلكتروني' ? cfg.payLink : '');
   setPayModalStatus(p.status || '');
-  updatePayModalMethodUI();
+  updatePayModalMethodUI(false);
   if($('payModal')) $('payModal').classList.add('on');
 }
 function closePayModal(){
@@ -3155,10 +3211,22 @@ function saveOrderPayment(){
   const inStore = _isInStorePayMethod(method);
   const isPayLink = method === 'رابط دفع إلكتروني';
   const isBank = method === 'تحويل بنكي';
-  const rawUrl = inStore ? '' : (($('payUrlInp') ? $('payUrlInp').value : '').trim());
+  const rawUrl = isPayLink ? (($('payUrlInp') ? $('payUrlInp').value : '').trim()) : '';
   const customUrl = rawUrl ? _sanitizeSafeUrl(rawUrl) : '';
   if(rawUrl && !customUrl){ toast('⚠️ رابط الدفع يجب أن يبدأ بـ https:// أو http://'); return; }
-  const cfg = getPayConfig();
+  const bankName = isBank ? (($('payBankNameInp') ? $('payBankNameInp').value : '').trim().slice(0, 120)) : '';
+  const bankInfo = isBank ? (($('payBankIbanInp') ? $('payBankIbanInp').value : '').trim().slice(0, 220)) : '';
+  // Mandatory checks ONLY when status is 'unpaid'
+  if(editingPayStatus === 'unpaid'){
+    if(isBank && (!bankName || !bankInfo)){
+      toast('⚠️ اكتب اسم الحساب ورقم الآيبان للتحويل البنكي أولاً');
+      return;
+    }
+    if(isPayLink && !customUrl){
+      toast('⚠️ أدخل رابط دفع صحيح (يبدأ بـ https://) أولاً');
+      return;
+    }
+  }
   const amount = ($('payAmountInp') ? $('payAmountInp').value : '').trim().slice(0, 16);
   if(!editingPayStatus){
     o.pay = null;
@@ -3168,8 +3236,9 @@ function saveOrderPayment(){
       status: editingPayStatus,
       amount: amount,
       method: method,
-      url: isPayLink ? (customUrl || cfg.payLink || '') : (inStore ? '' : customUrl),
-      bankInfo: isBank ? (cfg.bankInfo || '') : '',
+      url: isPayLink ? customUrl : '',
+      bankName: isBank ? bankName : '',
+      bankInfo: isBank ? bankInfo : '',
       pingAt: (editingPayStatus === 'unpaid' && !inStore) ? (prev.pingAt || null) : null,
       rejected: (editingPayStatus === 'unpaid' && !inStore) ? !!prev.rejected : false
     };
@@ -3221,7 +3290,10 @@ function renderCustomerPayBox(pay){
       const waInqBtn = waDigits ? ('<a href="https://wa.me/' + esc(waDigits) + '?text=' + encodeURIComponent(inqText) + '" target="_blank" rel="noopener noreferrer" class="btn btn-ok sm" style="display:inline-flex;align-items:center;justify-content:center;width:100%;margin-top:6px;text-decoration:none">' + (isEn ? '💬 Contact Store via WhatsApp' : '💬 تواصل مع المحل عبر واتساب') + '</a>') : '';
       bodyHtml = inStoreBox + waInqBtn;
     } else {
-      const bank = pay.bankInfo ? ('<div style="font-size:12px;background:#fff;border:1px dashed #f59e0b;border-radius:8px;padding:6px 8px;margin:6px 0;color:#0f172a;user-select:all">' + esc(pay.bankInfo) + '</div>') : '';
+      const bankNameHtml = pay.bankName ? ('<div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:4px">' + (isEn ? 'Account: ' : 'اسم الحساب: ') + esc(pay.bankName) + '</div>') : '';
+      const rawIban = String(pay.bankInfo || '').trim();
+      const copyBtn = rawIban ? ('<button type="button" class="btn btn-g sm" style="width:100%;margin-top:6px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b" data-copy="' + esc(rawIban) + '" onclick="copyIbanBtn(this)">' + (isEn ? '📋 Copy IBAN' : '📋 نسخ الآيبان') + '</button>') : '';
+      const bank = (pay.bankName || rawIban) ? ('<div style="font-size:12.5px;background:#fff;border:1px dashed #f59e0b;border-radius:10px;padding:9px 10px;margin:6px 0;color:#0f172a">' + bankNameHtml + (rawIban ? '<div style="direction:ltr;font-family:monospace;font-weight:900;user-select:all;word-break:break-all">' + esc(rawIban) + '</div>' : '') + copyBtn + '</div>') : '';
       const safeUrl = _sanitizeSafeUrl(pay.url || '');
       const rej = pay.rejected ? ('<div style="font-size:12px;font-weight:800;background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;border-radius:8px;padding:6px 8px;margin:6px 0">' + (isEn ? '⚠️ Payment not confirmed yet — please resend a clear receipt or check with the store.' : '⚠️ لم يتم تأكيد الدفع بعد — يرجى إعادة إرسال إيصال واضح أو مراجعة المحل.') + '</div>') : '';
       const pingText = pay.pingAcked
@@ -3458,7 +3530,10 @@ const JARRES_EN_MAP = {
   "✅ تم مسح رقمك عند التاجر": "✅ Your number was cleared at the store",
   "⚠️ لم يجد التاجر هذا الطلب بعد — أعد المحاولة": "⚠️ Store hasn't found this order yet — please retry",
   "⏳ جارٍ إرسال رقمك للتاجر…": "⏳ Sending your number to the store…",
-  "v11.51 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.51 · Phone · Tablet · PC · TV",
+  "v11.52 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.52 · Phone · Tablet · PC · TV",
+  "اسم الحساب / المتجر (إجباري للتحويل البنكي)": "Account / Store Name (required for bank transfer)",
+  "رقم الآيبان / البنك (إجباري للتحويل البنكي)": "IBAN / Bank Number (required for bank transfer)",
+  "رابط الدفع لهذا الطلب (إجباري — يُسحب تلقائياً من الإعدادات أو تكتبه يدوياً)": "Payment link for this order (required — auto-filled from Settings or enter manually)",
   "رابط الدفع لهذا الطلب (اختياري — يظهر الرابط الافتراضي فقط عند اختيار «رابط دفع إلكتروني»)": "Payment link for this order (optional — default link is used only for Online Payment Link)",
   "✅ دفعت عبر الرابط — أبلغ التاجر": "✅ I Paid via Link — Notify Store",
   "💸 حوّلت المبلغ — أبلغ التاجر": "💸 I Transferred — Notify Store",
