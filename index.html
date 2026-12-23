@@ -105,6 +105,14 @@
         <h3 style="margin-bottom:8px">🔔 متابعة طلبي</h3>
         <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.7">لخصوصية الطلبات ومنع إدخال أرقام خاطئة، امسح باركود طلبك بالكاميرا لفتحه مباشرة.</p>
         <button class="btn btn-p" style="width:100%;margin-bottom:10px" onclick="openQrScanner()">📷 مسح باركود الطلب بالكاميرا</button>
+        <details style="margin:6px 0 12px;text-align:start">
+          <summary style="font-size:12px;color:var(--muted);cursor:pointer;text-align:center;padding:4px 0">أو الصق رابط طلبك الكامل (إذا الكاميرا لا تعمل)</summary>
+          <div style="margin-top:8px;display:flex;gap:6px">
+            <input class="inp sm" id="custPasteLinkInp" type="url" placeholder="https://jarres.starsworld0.com/?c=..." style="direction:ltr;flex:1">
+            <button type="button" class="btn btn-ok sm" style="width:auto;flex:0 0 auto;white-space:nowrap" onclick="openCustomerByPastedLink()">فتح</button>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.5">لا يقبل رقماً مجرداً لحماية خصوصية العملاء — يقبل فقط رابط الطلب الكامل الخاص بك.</div>
+        </details>
         <button class="btn btn-g sm" style="width:100%" onclick="closeCustomerLookup()">إغلاق</button>
       </div>
     </div>
@@ -471,7 +479,7 @@
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.52 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.53 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
