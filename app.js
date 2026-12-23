@@ -770,6 +770,7 @@ function playTvAlert(){
   const b=$('tvMuteBtn');
   if(b)b.textContent=tvMuted?'🔇 الصوت: مكتوم':'🔊 الصوت: يعمل'
 }
+try{ updateTvMuteBtn(); }catch(_){}
 function testSound(kind){
   unlockMedia(false);
   if(kind==='merchant'){
@@ -3552,7 +3553,10 @@ const JARRES_EN_MAP = {
   "✅ تم مسح رقمك عند التاجر": "✅ Your number was cleared at the store",
   "⚠️ لم يجد التاجر هذا الطلب بعد — أعد المحاولة": "⚠️ Store hasn't found this order yet — please retry",
   "⏳ جارٍ إرسال رقمك للتاجر…": "⏳ Sending your number to the store…",
-  "v11.53 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.53 · Phone · Tablet · PC · TV",
+  "v11.55 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.55 · Phone · Tablet · PC · TV",
+  "📲 تثبيت التطبيق كامل (مستقل)": "📲 Install Full App (Standalone)",
+  "🏠 إضافة عادية للشاشة الرئيسية (اختصار)": "🏠 Add Shortcut to Home Screen",
+  "فتح": "Open",
   "أو الصق رابط طلبك الكامل (إذا الكاميرا لا تعمل)": "Or paste your full order link (if camera unavailable)",
   "لا يقبل رقماً مجرداً لحماية خصوصية العملاء — يقبل فقط رابط الطلب الكامل الخاص بك.": "Bare order numbers are blocked for privacy — paste your full order link only.",
   "اسم الحساب / المتجر (إجباري للتحويل البنكي)": "Account / Store Name (required for bank transfer)",
@@ -4037,7 +4041,7 @@ function applyAppLang(lang){
     if(document.title) document.title = isEn ? 'Jarres | Smart Pager' : 'جرّس | نظام البيجر الذكي';
   } catch(_) {}
   const btn = $('langToggleBtn');
-  if(btn) btn.textContent = isEn ? 'ع' : 'EN';
+  if(btn) btn.textContent = isEn ? 'AR' : 'EN';
   const ibar = $('ibar');
   if(ibar) ibar.textContent = isEn ? '📲 Install App' : '📲 تثبيت التطبيق';
   _translateDomTree(isEn);
@@ -4048,7 +4052,7 @@ function applyAppLang(lang){
     statEl.textContent = isEn ? '⏳ Preparing your order…' : '⏳ جاري تحضير طلبك…';
   }
   if(typeof JarresAds !== 'undefined' && JarresAds && JarresAds.data){
-    try { JarresAds.render('home'); JarresAds.render('customer'); } catch(_){}
+    try { JarresAds.renderSlot('home'); JarresAds.renderSlot('customer'); } catch(_){}
   }
   if(typeof _lastCustomerPay !== 'undefined' && _lastCustomerPay && $('custPayBox')){
     try { renderCustomerPayBox(_lastCustomerPay); } catch(_){}
