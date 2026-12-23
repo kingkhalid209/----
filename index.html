@@ -178,7 +178,7 @@
         <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">المبلغ (اختياري — بالريال)</label>
         <input class="inp sm" id="payAmountInp" type="number" step="0.01" min="0" inputmode="decimal" placeholder="مثال: 45" style="margin-bottom:10px;direction:ltr">
         <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">طريقة الدفع (اختياري)</label>
-        <select class="inp sm" id="payMethodSel" onchange="updatePayModalMethodUI()" style="margin-bottom:10px;padding:10px 12px;font-size:14px;min-height:44px;width:100%">
+        <select class="inp sm" id="payMethodSel" onchange="updatePayModalMethodUI(true)" style="margin-bottom:10px;padding:10px 12px;font-size:14px;min-height:44px;width:100%">
           <option value="">— اختر طريقة الدفع —</option>
           <option value="كاش عند الاستلام">💵 كاش عند الاستلام</option>
           <option value="شبكة (POS) في المحل">💳 شبكة (POS) في المحل</option>
@@ -186,8 +186,14 @@
           <option value="رابط دفع إلكتروني">🔗 رابط دفع إلكتروني</option>
         </select>
         <div id="payInStoreHint" style="display:none;font-size:12px;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.5">سيظهر للعميل تنبيه أن الدفع داخل المحل عند الاستلام (بدون أزرار تحويل بنكي أو إيصال واتساب).</div>
-        <div id="payUrlWrap">
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">رابط الدفع لهذا الطلب (اختياري — يظهر الرابط الافتراضي فقط عند اختيار «رابط دفع إلكتروني»)</label>
+        <div id="payBankWrap" style="display:none">
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">اسم الحساب / المتجر (إجباري للتحويل البنكي)</label>
+          <input class="inp sm" id="payBankNameInp" type="text" placeholder="مثال: مؤسسة / محل ..." style="margin-bottom:8px">
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">رقم الآيبان / البنك (إجباري للتحويل البنكي)</label>
+          <input class="inp sm" id="payBankIbanInp" type="text" placeholder="SA00 0000 0000 0000 0000 0000" style="direction:ltr;margin-bottom:10px">
+        </div>
+        <div id="payUrlWrap" style="display:none">
+          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">رابط الدفع لهذا الطلب (إجباري — يُسحب تلقائياً من الإعدادات أو تكتبه يدوياً)</label>
           <input class="inp sm" id="payUrlInp" type="url" placeholder="https://..." style="direction:ltr;margin-bottom:10px">
         </div>
         <button type="button" class="btn btn-w sm" id="payRejectBtn" style="display:none;width:100%;justify-content:center;margin-bottom:8px" onclick="rejectOrderPayment()">↩️ لم يصل — أعد الإرسال</button>
@@ -358,7 +364,8 @@
         <div class="section">
           <div class="section-title">💳 الدفع ورابط الدفع الخاص بالمتجر (اختياري)</div>
           <input class="inp sm" id="editPayLink" type="url" placeholder="رابط الدفع الافتراضي (سلة، زد، فاتورة مدى...)" style="direction:ltr;margin-bottom:8px">
-          <input class="inp sm" id="editPayBank" type="text" placeholder="بيانات التحويل البنكي / الآيبان (اختياري)" style="margin-bottom:8px">
+          <input class="inp sm" id="editPayBankName" type="text" placeholder="اسم الحساب / المتجر للتحويل البنكي (اختياري)" style="margin-bottom:8px">
+          <input class="inp sm" id="editPayBank" type="text" placeholder="رقم الآيبان / البنك الافتراضي (SA...)" style="direction:ltr;margin-bottom:8px">
           <div class="row" style="gap:8px">
             <button type="button" class="btn btn-p sm" onclick="savePayConfig()">💾 حفظ إعدادات الدفع</button>
             <button type="button" class="btn btn-g sm" onclick="clearPayConfig()">🗑️ مسح</button>
@@ -464,7 +471,7 @@
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.51 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.52 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
