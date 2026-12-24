@@ -283,6 +283,17 @@
     <div class="modal" id="settingsModal">
       <div class="modal-box">
         <h3>⚙️ إعدادات المحل</h3>
+        <details style="margin:8px 0 12px;border:1px solid rgba(249,115,22,.4);background:rgba(249,115,22,.08);border-radius:12px;padding:9px 11px">
+          <summary style="cursor:pointer;font-weight:800;font-size:13px;color:#fdba74">❓ شرح سريع للإعدادات وإخلاء المسؤولية</summary>
+          <div style="font-size:12px;line-height:1.7;margin-top:8px;color:var(--txt)">
+            <p style="margin:0 0 6px"><b>⚠️ إخلاء مسؤولية واضح:</b> تطبيق <b>جرّس</b> وسيط تقني للواجهة والتنبيه فقط. لا يحتفظ بأموال أو إيصالات أو مفاتيح، و<b>التاجر وحده المسؤول</b> عن الطلبات والمدفوعات والحسابات الخارجية وأي مفاتيح أو روابط سيرفر يضيفها هنا.</p>
+            <p style="margin:0 0 4px">• <b>واتساب العادي (wa.me):</b> يعمل جاهزاً بدون إعداد ويفتح تبويباً جديداً برسالة جاهزة (تحتاج ضغطة إرسال).</p>
+            <p style="margin:0 0 4px">• <b>واتساب ميتا (Cloud API):</b> للإرسال التلقائي بمفاتيحك الخاصة؛ وقد يحتاج رابط وسيط (مثل Cloudflare Worker أو Make/n8n) لتفادي CORS.</p>
+            <p style="margin:0 0 4px">• <b>سيرفر Web Push / Cloudflare Worker / Google Cloud:</b> اختياري تماماً ويعمل بشكل مستقل فقط لإرسال إشعارات الخلفية عند إغلاق الصفحة.</p>
+            <p style="margin:0">• <b>تليجرام / ديسكورد / Webhook:</b> اختيارية لإرسال تنبيه فوري لفريقك أو لربط أنظمة أخرى عند جاهزية الطلب.</p>
+          </div>
+        </details>
+
         <div class="section">
           <div class="section-title">📲 تثبيت التطبيق</div>
           <button class="btn btn-g" onclick="closeSettings();openInstallHelp()">📲 فتح دليل التثبيت</button>
@@ -517,7 +528,7 @@
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.57 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.58 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
@@ -812,7 +823,7 @@
       </div>
       </div>
 <div id="view-tv">
-        <div id="tvOffline" style="display:none;background:#ef4444;color:#fff;text-align:center;font-weight:800;padding:8px 14px;border-radius:12px;margin-bottom:10px;font-size:clamp(13px,1.8vw,20px)">📶 انقطع الاتصال — جارِ إعادة المحاولة…</div>
+        <div id="tvOffline" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999;background:#ef4444;color:#fff;text-align:center;font-weight:800;padding:8px 18px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:clamp(12px,1.6vw,17px);max-width:92vw;white-space:nowrap">📶 انقطع الاتصال — جارِ إعادة المحاولة…</div>
         <div class="tvhead">
           <button class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 14px" onclick="goHome()" title="رجوع للرئيسية">→ رجوع</button>
           <h2 style="display:flex;align-items:center;gap:10px"><img id="tvBrandLogo" alt="" style="display:none;width:clamp(28px,3.2vw,44px);height:clamp(28px,3.2vw,44px);border-radius:10px;object-fit:contain;flex:0 0 auto" onerror="this.style.display='none'"><span id="tvstore">—</span></h2>
