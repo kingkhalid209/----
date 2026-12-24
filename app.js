@@ -1977,7 +1977,7 @@ function cardHTML(o){const cls=o.status==='ready'?'ready':(o.connected?'conn':''
 function createOrder(fromTab){const raw=fromTab?$('nextnum').value:$('quickNum').value;const parsed=parseInt(raw,10);const n=(parsed>0)?parsed:(State.seq+1);if(State.orders.find(o=>o.num===n)){toast('الرقم مستخدم');return false}const note=(fromTab?$('newNote').value:$('quickNote').value).trim();State.seq=Math.max(State.seq,n);const ord={num:n,note,status:'wait',connected:false,msg:'',qrOpen:true,at:Date.now()};State.orders.unshift(ord);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;if(fromTab)$('newNote').value='';else $('quickNote').value='';Persist.save();Transport.send({t:'new',num:n,note,order:ord});renderOrders();toast(`تم إنشاء الطلب #${n} ✅`);return true}
 function createQuickOrder(){createOrder(false)}
 function markReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='wait')return;o.status='ready';o.readyAt=Date.now();Persist.save();Transport.send({t:'ready',num});setTimeout(()=>Transport.send({t:'ready',num}),300);if(typeof sendWebPushReady==='function')sendWebPushReady(num,o.note||'');renderOrders();toast(`✅ تم تنبيه العميل #${num}`)}
-function undoReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;o.status='wait';delete o.readyAt;Persist.save();Transport.send({t:'unready',num});Transport.announce();renderOrders();toast(`↩️ تم إرجاع الطلب #${num} للتحضير`)}
+function undoReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;o.status='wait';delete o.readyAt;delete o.autoRemindCount;delete o.lastAutoRemindAt;Persist.save();Transport.send({t:'unready',num});Transport.announce();renderOrders();toast(`↩️ تم إرجاع الطلب #${num} للتحضير`)}
 function remindOrder(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;Transport.send({t:'remind',num});setTimeout(()=>Transport.send({t:'remind',num}),300);toast(`🔔 تم نداء العميل #${num}`)}
 function cancelOrder(num){const o=State.orders.find(x=>x.num===num);if(!o)return;askConfirm(`⚠️ سيتم إلغاء الطلب #${num} نهائياً بدون تسجيله في السجل.\nهل أنت متأكد؟`,()=>{State.orders=State.orders.filter(x=>x!==o);Persist.save();Transport.send({t:'cancel',num});setTimeout(()=>Transport.send({t:'cancel',num}),300);renderOrders();toast(`✖ تم إلغاء الطلب #${num}`)})}
 function quickMsg(num,text){const el=$('mi'+num);if(el)el.value=text;sendMsg(num)}
@@ -4331,14 +4331,14 @@ function enterKitchen(hash){
   State.storeName = storeName;
   kitchenMode = true;
   kitchenLocked = true;
-  Persist.load();
+  Persist.load(storeId);
   stopTimers();
   show('v-merchant');
   document.body.classList.remove('cust');
   document.body.classList.add('kitchen', 'kitchen-locked');
   openDash();
-  Transport.connect(storeId);
-  setTimeout(() => { try { Transport.send({ t: 'm_sync_req', from: merchantNodeId }); } catch(_){} }, 500);
+  Transport.subscribe();
+  setTimeout(() => { try { Transport.send({ t: 'm_sync_req', node: merchantNodeId }); } catch(_){} }, 500);
 }
 
 function getBusinessHours(){
@@ -4980,7 +4980,7 @@ function sendCustBackupPhone(){
     return;
   }
   _custPhoneAcked = false;
-  try{ State.customer.backupPhone = ph; Persist.save(); }catch(_){}
+  try{ State.customer.backupPhone = ph; }catch(_){}
   try{ if(Transport && typeof Transport.reconnectIfNeeded === 'function') Transport.reconnectIfNeeded(); }catch(_){}
   var onum = Number(State.customer.num);
   Transport.send({ t: 'cust_phone', num: onum, ph: ph, ts: Date.now() });
