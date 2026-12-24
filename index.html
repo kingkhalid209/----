@@ -437,6 +437,44 @@
         <div style="font-size:11px;color:var(--muted);line-height:1.5">ملاحظة: رمز المالك يعمل محلياً على هذا الجهاز لحماية أزرار الجرد والتصدير والخروج. حسابات الفروع السحابية تتطلب خادماً مستقلاً.</div>
       </div>
       </div>
+        <div class="section" id="integrationsSection">
+          <div class="section-title">🤖 الربط والتنبيهات التلقائية (اختياري — في جهازك فقط)</div>
+          <p class="tiny muted" style="margin:0 0 8px;line-height:1.6">واتساب العادي (wa.me) يعمل مسبقاً بدون أي إعداد. هذه الخيارات اختيارية لإرسال تنبيهات تلقائية عند جاهزية الطلب؛ وتُحفظ المفاتيح محلياً في متصفح التاجر فقط ولا تُرسل لخوادم جرّس أو روابط العملاء.</p>
+          <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;cursor:pointer">
+            <input type="checkbox" id="intAutoReady" style="width:18px;height:18px">
+            <span>إرسال تنبيه تلقائي للقنوات المفعّلة عند جاهزية الطلب</span>
+          </label>
+          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
+            <summary style="cursor:pointer;font-weight:700;font-size:13px">💬 واتساب ميتا (WhatsApp Cloud API)</summary>
+            <input class="inp" id="intWaPhoneId" placeholder="Phone Number ID (مثال: 123456789012345)" style="margin-top:8px" dir="ltr">
+            <input class="inp" id="intWaToken" type="password" placeholder="Meta Access Token (يُحفظ محلياً فقط)" style="margin-top:6px" dir="ltr">
+            <input class="inp" id="intWaTemplate" placeholder="اسم القالب المعتمد (مثال: order_ready)" style="margin-top:6px" dir="ltr">
+            <input class="inp" id="intWaProxy" placeholder="رابط وسيط Cloudflare Worker / Webhook (اختياري لتفادي CORS)" style="margin-top:6px" dir="ltr">
+            <p class="tiny muted" style="margin:6px 0 0;line-height:1.5">تنبيه أمان: لا تشارك لقطات شاشة فيها Access Token، وقد يمنع المتصفح الاتصال المباشر بـ graph.facebook.com إذا لم تستخدم وسيطاً خاصاً بك.</p>
+          </details>
+          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
+            <summary style="cursor:pointer;font-weight:700;font-size:13px">✈️ بوت تليجرام (Telegram Bot)</summary>
+            <input class="inp" id="intTgToken" type="password" placeholder="Bot Token من @BotFather" style="margin-top:8px" dir="ltr">
+            <input class="inp" id="intTgChatId" placeholder="Chat ID (حسابك أو قروب الفريق)" style="margin-top:6px" dir="ltr">
+            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresTelegram()">🧪 تجربة تليجرام</button>
+          </details>
+          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
+            <summary style="cursor:pointer;font-weight:700;font-size:13px">🎮 ديسكورد (Discord Webhook)</summary>
+            <input class="inp" id="intDiscordUrl" placeholder="https://discord.com/api/webhooks/..." style="margin-top:8px" dir="ltr">
+            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresDiscord()">🧪 تجربة ديسكورد</button>
+          </details>
+          <details style="margin-bottom:10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
+            <summary style="cursor:pointer;font-weight:700;font-size:13px">🔗 Webhook عام (Make / Zapier / n8n / SMS)</summary>
+            <input class="inp" id="intWebhookUrl" placeholder="https://..." style="margin-top:8px" dir="ltr">
+            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresWebhook()">🧪 تجربة Webhook</button>
+          </details>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-p" style="flex:1" onclick="saveJarresIntegrations()">💾 حفظ إعدادات الربط</button>
+            <button type="button" class="btn btn-d" style="flex:0 0 auto" onclick="clearJarresIntegrations()">مسح المفاتيح</button>
+          </div>
+          <div id="intStatusMsg" class="tiny muted" style="margin-top:6px"></div>
+        </div>
+
       <div class="section">
         <div class="section-title">🚪 خروج كامل</div>
           <button class="btn btn-d" onclick="logoutStore()">مسح كل البيانات و الخروج</button>
@@ -479,7 +517,7 @@
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.56 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.57 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
