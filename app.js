@@ -1959,7 +1959,7 @@ function renderOrders(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&
 }
 function cardHTML(o){const cls=o.status==='ready'?'ready':(o.connected?'conn':'');const lbl=o.status==='ready'?'✅ جاهز':(o.connected?'🟢 متصل':'⏳ بانتظار');const mins=waitMins(o);const late=(Date.now()-o.at>600000);return`<div class="ocard ${cls}"><div class="ohead"><span class="onum">#${
     o.num
-  }</span><span class="mini-b ${cls||'wait'}">${lbl}</span></div>${o.note?`<div class="onote" style="cursor:pointer" onclick="openNoteModal(${o.num})" title="تعديل الملاحظة">🏷️ ${esc(o.note)} ✏️</div><div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${_buildCustPhoneChipsHtml(o)}${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?(_isInStorePayMethod(o.pay.method)?'💵 طلب تأكيد الدفع':'💸 أبلغ بالتحويل — تأكد'):(o.pay.method==='شبكة (POS) في المحل'?'💳 شبكة بالمحل':o.pay.method==='كاش عند الاستلام'?'💵 كاش بالاستلام':'⏳ غير مدفوع')}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`:`<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openNoteModal(${o.num})">＋ إضافة ملاحظة</button><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${_buildCustPhoneChipsHtml(o)}${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?(_isInStorePayMethod(o.pay.method)?'💵 طلب تأكيد الدفع':'💸 أبلغ بالتحويل — تأكد'):(o.pay.method==='شبكة (POS) في المحل'?'💳 شبكة بالمحل':o.pay.method==='كاش عند الاستلام'?'💵 كاش بالاستلام':'⏳ غير مدفوع')}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`}<div style="font-size:11px;color:var(--muted);margin-bottom:10px">📅 ${fmtDate(o.at)} <span class="mini-b wait" id="wt${o.num}" style="margin-right:6px">⏱ ${mins} د</span><span class="mini-b late" id="late${o.num}" style="margin-right:6px;display:${late?'inline-flex':'none'}">متأخر</span></div>${o.qrOpen?`<div class="qrbox"><img class="qrimg" id="qi${o.num}" alt="QR #${o.num}"><div class="u" id="qu${o.num}"></div><div class="row" style="margin-top:8px"><button class="btn btn-l sm" onclick="dlQR(${o.num})">⬇️ حفظ</button><button class="btn btn-l sm" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button></div></div>`:''}<div class="oactions"><button class="btn btn-g sm" onclick="toggleQR(${o.num})">🔳 ${o.qrOpen?'إخفاء':'عرض'}</button>${o.status==='wait'?`<button class="btn btn-ok sm" onclick="markReady(${o.num})">✅ جاهز</button>`:`<div style="display:flex;gap:5px"><button class="btn btn-p sm" onclick="remindOrder(${o.num})" title="إعادة نداء">🔔 نداء</button><button class="btn btn-w sm" onclick="undoReady(${o.num})" title="تراجع إلى قيد التحضير">↩️</button><button class="btn btn-g sm" onclick="completeOrder(${o.num},'التاجر',true)">⏹ تسليم</button></div>`}<button class="btn btn-g sm" style="grid-column:1/-1;color:#ef4444" onclick="cancelOrder(${
+  }</span><span class="mini-b ${cls||'wait'}">${lbl}</span></div>${o.note?`<div class="onote" style="cursor:pointer" onclick="openNoteModal(${o.num})" title="تعديل الملاحظة">🏷️ ${esc(o.note)} ✏️</div><div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${_buildCustPhoneChipsHtml(o)}${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?(_isInStorePayMethod(o.pay.method)?'💵 طلب تأكيد الدفع':'💸 أبلغ بالتحويل — تأكد'):(o.pay.method==='شبكة (POS) في المحل'?'💳 شبكة بالمحل':o.pay.method==='كاش عند الاستلام'?'💵 كاش بالاستلام':'⏳ غير مدفوع')}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`:`<div style="margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openNoteModal(${o.num})">＋ إضافة ملاحظة</button><button type="button" class="note-chip" style="font-size:11px;padding:3px 9px" onclick="openPayModal(${o.num})">💳 دفع</button>${_buildCustPhoneChipsHtml(o)}${(o.pay&&o.pay.status==='unpaid')?`<span class="mini-b ${o.pay.pingAt?'late':'wait'}">${o.pay.pingAt?(_isInStorePayMethod(o.pay.method)?'💵 طلب تأكيد الدفع':'💸 أبلغ بالتحويل — تأكد'):(o.pay.method==='شبكة (POS) في المحل'?'💳 شبكة بالمحل':o.pay.method==='كاش عند الاستلام'?'💵 كاش بالاستلام':'⏳ غير مدفوع')}${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:(o.pay&&o.pay.status==='paid')?`<span class="mini-b ok">✅ مدفوع${o.pay.amount?' · '+esc(o.pay.amount)+' ر.س':''}</span>`:''}</div>`}<div style="font-size:11px;color:var(--muted);margin-bottom:10px">📅 ${fmtDate(o.at)} <span class="mini-b wait" id="wt${o.num}" style="margin-right:6px">⏱ ${mins} د</span><span class="mini-b late" id="late${o.num}" style="margin-right:6px;display:${late?'inline-flex':'none'}">متأخر</span></div>${o.qrOpen?`<div class="qrbox"><img class="qrimg" id="qi${o.num}" alt="QR #${o.num}"><div class="u" id="qu${o.num}"></div><div class="row" style="margin-top:8px"><button class="btn btn-l sm" onclick="dlQR(${o.num})">⬇️ حفظ</button><button class="btn btn-l sm" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button><button class="btn btn-l sm" onclick="openCustomerTab(${o.num})">👤 فتح كعميل</button></div></div>`:''}<div class="oactions"><button class="btn btn-g sm" onclick="toggleQR(${o.num})">🔳 ${o.qrOpen?'إخفاء':'عرض'}</button>${o.status==='wait'?`<button class="btn btn-ok sm" onclick="markReady(${o.num})">✅ جاهز</button>`:`<div style="display:flex;gap:5px"><button class="btn btn-p sm" onclick="remindOrder(${o.num})" title="إعادة نداء">🔔 نداء</button><button class="btn btn-w sm" onclick="undoReady(${o.num})" title="تراجع إلى قيد التحضير">↩️</button><button class="btn btn-g sm" onclick="completeOrder(${o.num},'التاجر',true)">⏹ تسليم</button></div>`}<button class="btn btn-g sm" style="grid-column:1/-1;color:#ef4444" onclick="cancelOrder(${
     o.num
   })">✖ إلغاء</button></div>${o.custMsg?`<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.4);font-size:12px;color:#fed7aa">📩 <b>رسالة من العميل:</b> ${esc(o.custMsg)}</div>`:""}<div class="row" style="margin-top:8px"><input class="inp sm" id="mi${
     o.num
@@ -2621,7 +2621,7 @@ async function openQrScanner(){
           : 'تم رفض إذن الكاميرا. اسمح بالكاميرا من إعدادات المتصفح/الجهاز أو استخدم زر «اختيار صورة باركود».')
       : (isEn
           ? 'Could not start camera. Choose a QR image or enter Store Code + Order #.'
-          : 'تعذر تشغيل الكاميرا الآن. جرّب زر «اختيار صورة باركود» أو أدخل كود المحل ورقم الطلب.');
+          : 'تعذر تشغيل الكاميرا الآن. جرّب زر «اختيار صورة باركود» أو الصق رابط الطلب الكامل في نافذة «متابعة طلبي».');
     return;
   }
 
@@ -3482,7 +3482,7 @@ function shareOrderWhatsApp(num){
   const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
   try {
     const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
-    if(!win) location.href = waUrl;
+    if(!win){ copyText(url, 'تعذر فتح نافذة واتساب تلقائياً — تم نسخ رابط الطلب، الصقه في واتساب'); }
   } catch(_) {
     copyText(url, 'تم نسخ رابط الطلب');
   }
@@ -5249,4 +5249,26 @@ async function testJarresWebhook() {
     };
   }
   document.addEventListener('DOMContentLoaded', () => { try { JarresIntegrations.populateForm(); } catch (_) {} });
+})();
+
+
+/* === v11.58 helpers: openCustomerTab + EN footer sync === */
+function openCustomerTab(num){
+  try {
+    const url = (typeof custURL === 'function') ? custURL(num) : '';
+    if(!url){ if(typeof toast === 'function') toast('⚠️ تعذر تجهيز رابط العميل'); return; }
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if(!win && typeof copyText === 'function') copyText(url, 'تم نسخ رابط العميل — افتحه في تبويب جديد');
+  } catch(_) {
+    if(typeof toast === 'function') toast('⚠️ تعذر فتح شاشة العميل');
+  }
+}
+(function(){
+  if(typeof JARRES_EN_MAP !== 'undefined' && JARRES_EN_MAP){
+    JARRES_EN_MAP['v11.58 · جوال · آيباد · كمبيوتر · تلفزيون'] = 'v11.58 · Phone · iPad · PC · TV';
+    JARRES_EN_MAP['تثبيت التطبيق'] = 'Install App';
+    JARRES_EN_MAP['📲 تثبيت التطبيق الآن'] = '📲 Install App Now';
+    JARRES_EN_MAP['👤 فتح كعميل'] = '👤 Open as Customer';
+    JARRES_EN_MAP['❓ شرح سريع للإعدادات وإخلاء المسؤولية'] = '❓ Quick Settings Guide & Disclaimer';
+  }
 })();
