@@ -1976,7 +1976,7 @@ function cardHTML(o){const cls=o.status==='ready'?'ready':(o.connected?'conn':''
   },'نراجعك عند الكاشير')">نراجعك عند الكاشير</button></div><div class="row" style="margin-top:6px;gap:6px"><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="quickMsg(${o.num},'الكاونتر الجانبي')">الكاونتر الجانبي</button><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="quickMsg(${o.num},'باقي دقيقة واحدة')">باقي دقيقة</button><button class="btn btn-ok sm" style="font-size:12px;padding:7px" onclick="shareOrderWhatsApp(${o.num})">📲 واتساب</button><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button></div></div>`}
 function createOrder(fromTab){const raw=fromTab?$('nextnum').value:$('quickNum').value;const parsed=parseInt(raw,10);const n=(parsed>0)?parsed:(State.seq+1);if(State.orders.find(o=>o.num===n)){toast('الرقم مستخدم');return false}const note=(fromTab?$('newNote').value:$('quickNote').value).trim();State.seq=Math.max(State.seq,n);const ord={num:n,note,status:'wait',connected:false,msg:'',qrOpen:true,at:Date.now()};State.orders.unshift(ord);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;if(fromTab)$('newNote').value='';else $('quickNote').value='';Persist.save();Transport.send({t:'new',num:n,note,order:ord});renderOrders();toast(`تم إنشاء الطلب #${n} ✅`);return true}
 function createQuickOrder(){createOrder(false)}
-function markReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='wait')return;o.status='ready';o.readyAt=Date.now();Persist.save();Transport.send({t:'ready',num});setTimeout(()=>Transport.send({t:'ready',num}),300);if(typeof sendWebPushReady==='function')sendWebPushReady(num,o.note||'');renderOrders();toast(`✅ تم تنبيه العميل #${num}`)}
+function markReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='wait')return;o.status='ready';o.readyAt=Date.now();Persist.save();Transport.send({t:'ready',num});setTimeout(()=>Transport.send({t:'ready',num}),300);if(typeof sendWebPushReady==='function')sendWebPushReady(num,o.note||'');if(typeof JarresIntegrations!=='undefined'&&JarresIntegrations.fireOrderReady)JarresIntegrations.fireOrderReady(o);renderOrders();toast(`✅ تم تنبيه العميل #${num}`)}
 function undoReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;o.status='wait';delete o.readyAt;delete o.autoRemindCount;delete o.lastAutoRemindAt;Persist.save();Transport.send({t:'unready',num});Transport.announce();renderOrders();toast(`↩️ تم إرجاع الطلب #${num} للتحضير`)}
 function remindOrder(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;Transport.send({t:'remind',num});setTimeout(()=>Transport.send({t:'remind',num}),300);toast(`🔔 تم نداء العميل #${num}`)}
 function cancelOrder(num){const o=State.orders.find(x=>x.num===num);if(!o)return;askConfirm(`⚠️ سيتم إلغاء الطلب #${num} نهائياً بدون تسجيله في السجل.\nهل أنت متأكد؟`,()=>{State.orders=State.orders.filter(x=>x!==o);Persist.save();Transport.send({t:'cancel',num});setTimeout(()=>Transport.send({t:'cancel',num}),300);renderOrders();toast(`✖ تم إلغاء الطلب #${num}`)})}
@@ -5046,3 +5046,207 @@ function clearCustPhoneFromModal(){
   Persist.save(); renderOrders(); closeCustPhoneModal();
   toast('🗑️ تم مسح رقم العميل');
 }
+
+
+/* =========================================================
+   Jarres v11.57 — Optional Client-Side Integrations
+   (Telegram Bot, Discord Webhook, Generic Webhook, WhatsApp Cloud API)
+   All keys stay strictly in merchant localStorage; never sent in customer URLs.
+   ========================================================= */
+const JarresIntegrations = (function () {
+  const KEY = 'jr3:integrations:v1';
+  function _get(k, d) { try { return (typeof lsGet === 'function') ? lsGet(k, d) : (localStorage.getItem(k) ?? d); } catch (_) { return d; } }
+  function _set(k, v) { try { if (typeof lsSet === 'function') lsSet(k, v); else localStorage.setItem(k, v); } catch (_) {} }
+  function _del(k) { try { localStorage.removeItem(k); } catch (_) {} }
+  function load() {
+    try {
+      const raw = _get(KEY, '');
+      const d = raw ? JSON.parse(raw) : {};
+      return {
+        autoReady: !!d.autoReady,
+        waPhoneId: String(d.waPhoneId || '').trim(),
+        waToken: String(d.waToken || '').trim(),
+        waTemplate: String(d.waTemplate || '').trim(),
+        waProxy: String(d.waProxy || '').trim(),
+        tgToken: String(d.tgToken || '').trim(),
+        tgChatId: String(d.tgChatId || '').trim(),
+        discordUrl: String(d.discordUrl || '').trim(),
+        webhookUrl: String(d.webhookUrl || '').trim()
+      };
+    } catch (_) {
+      return { autoReady: false, waPhoneId: '', waToken: '', waTemplate: '', waProxy: '', tgToken: '', tgChatId: '', discordUrl: '', webhookUrl: '' };
+    }
+  }
+  function save(cfg) { _set(KEY, JSON.stringify(cfg)); }
+  function clear() { _del(KEY); }
+  function populateForm() {
+    const c = load();
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    const ar = document.getElementById('intAutoReady'); if (ar) ar.checked = !!c.autoReady;
+    setVal('intWaPhoneId', c.waPhoneId);
+    setVal('intWaToken', c.waToken);
+    setVal('intWaTemplate', c.waTemplate);
+    setVal('intWaProxy', c.waProxy);
+    setVal('intTgToken', c.tgToken);
+    setVal('intTgChatId', c.tgChatId);
+    setVal('intDiscordUrl', c.discordUrl);
+    setVal('intWebhookUrl', c.webhookUrl);
+  }
+  function readForm() {
+    const val = (id) => { const el = document.getElementById(id); return el ? String(el.value || '').trim() : ''; };
+    const ar = document.getElementById('intAutoReady');
+    return {
+      autoReady: !!(ar && ar.checked),
+      waPhoneId: val('intWaPhoneId'),
+      waToken: val('intWaToken'),
+      waTemplate: val('intWaTemplate'),
+      waProxy: val('intWaProxy'),
+      tgToken: val('intTgToken'),
+      tgChatId: val('intTgChatId'),
+      discordUrl: val('intDiscordUrl'),
+      webhookUrl: val('intWebhookUrl')
+    };
+  }
+  function setStatus(txt) {
+    const el = document.getElementById('intStatusMsg');
+    if (el) el.textContent = txt;
+    if (typeof toast === 'function') toast(txt);
+  }
+  function _toIntlPhone(raw) {
+    let p = String(raw || '').replace(/[^\d]/g, '');
+    if (!p) return '';
+    if (p.startsWith('00')) p = p.slice(2);
+    if (p.startsWith('05') && p.length === 10) p = '966' + p.slice(1);
+    else if (p.startsWith('5') && p.length === 9) p = '966' + p;
+    return p;
+  }
+  async function sendTelegram(cfg, text) {
+    if (!cfg.tgToken || !cfg.tgChatId) throw new Error('أدخل Bot Token و Chat ID أولاً');
+    const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(cfg.tgToken)}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: cfg.tgChatId, text: text })
+    });
+    if (!res.ok) throw new Error('Telegram HTTP ' + res.status);
+    return true;
+  }
+  async function sendDiscord(cfg, text) {
+    if (!cfg.discordUrl || !/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\//i.test(cfg.discordUrl)) {
+      throw new Error('أدخل رابط Discord Webhook صحيح');
+    }
+    const res = await fetch(cfg.discordUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: text })
+    });
+    if (!res.ok) throw new Error('Discord HTTP ' + res.status);
+    return true;
+  }
+  async function sendWebhook(cfg, payload) {
+    if (!cfg.webhookUrl || !/^https:\/\//i.test(cfg.webhookUrl)) throw new Error('أدخل رابط Webhook يبدأ بـ https://');
+    const res = await fetch(cfg.webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('Webhook HTTP ' + res.status);
+    return true;
+  }
+  async function sendWhatsAppCloud(cfg, toPhone, orderNum, storeName) {
+    const intl = _toIntlPhone(toPhone);
+    if (!intl || !cfg.waPhoneId || !cfg.waToken) return false;
+    const url = cfg.waProxy && /^https:\/\//i.test(cfg.waProxy)
+      ? cfg.waProxy
+      : `https://graph.facebook.com/v20.0/${encodeURIComponent(cfg.waPhoneId)}/messages`;
+    const body = cfg.waTemplate
+      ? {
+          messaging_product: 'whatsapp',
+          to: intl,
+          type: 'template',
+          template: { name: cfg.waTemplate, language: { code: 'ar' } }
+        }
+      : {
+          messaging_product: 'whatsapp',
+          to: intl,
+          type: 'text',
+          text: { body: `🔔 طلبك رقم #${orderNum} من ${storeName || 'جرّس'} جاهز للاستلام الآن!` }
+        };
+    const headers = { 'Content-Type': 'application/json' };
+    if (!cfg.waProxy) headers['Authorization'] = 'Bearer ' + cfg.waToken;
+    const res = await fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body) });
+    return res.ok;
+  }
+  function fireOrderReady(order) {
+    try {
+      const cfg = load();
+      if (!cfg.autoReady || !order) return;
+      const storeName = (typeof State !== 'undefined' && State.storeName) ? State.storeName : 'جرّس';
+      const msg = `🔔 [${storeName}] الطلب رقم #${order.num} جاهز للاستلام الآن!` + (order.note ? `\nملاحظة: ${order.note}` : '');
+      const payload = {
+        event: 'order_ready',
+        store: storeName,
+        orderNum: order.num,
+        note: order.note || '',
+        payMethod: order.payMethod || '',
+        ts: Date.now()
+      };
+      if (cfg.tgToken && cfg.tgChatId) sendTelegram(cfg, msg).catch(() => {});
+      if (cfg.discordUrl) sendDiscord(cfg, msg).catch(() => {});
+      if (cfg.webhookUrl) sendWebhook(cfg, payload).catch(() => {});
+      const cPhone = order.phone || order.custPhone || '';
+      if (cPhone && cfg.waPhoneId && cfg.waToken) sendWhatsAppCloud(cfg, cPhone, order.num, storeName).catch(() => {});
+    } catch (_) {}
+  }
+  return { load, save, clear, populateForm, readForm, setStatus, sendTelegram, sendDiscord, sendWebhook, sendWhatsAppCloud, fireOrderReady };
+})();
+
+function saveJarresIntegrations() {
+  JarresIntegrations.save(JarresIntegrations.readForm());
+  JarresIntegrations.setStatus('✅ تم حفظ إعدادات الربط محلياً في جهازك فقط.');
+}
+function clearJarresIntegrations() {
+  JarresIntegrations.clear();
+  JarresIntegrations.populateForm();
+  JarresIntegrations.setStatus('🗑️ تم مسح جميع مفاتيح الربط من هذا الجهاز.');
+}
+async function testJarresTelegram() {
+  const cfg = JarresIntegrations.readForm();
+  JarresIntegrations.save(cfg);
+  try {
+    await JarresIntegrations.sendTelegram(cfg, '✅ رسالة تجربة من تطبيق جرّس — ربط تليجرام شغال بنجاح!');
+    JarresIntegrations.setStatus('✅ وصلت رسالة التجربة إلى تليجرام.');
+  } catch (e) {
+    JarresIntegrations.setStatus('⚠️ تعذر إرسال تجربة تليجرام: ' + (e && e.message ? e.message : 'تحقق من Token و Chat ID'));
+  }
+}
+async function testJarresDiscord() {
+  const cfg = JarresIntegrations.readForm();
+  JarresIntegrations.save(cfg);
+  try {
+    await JarresIntegrations.sendDiscord(cfg, '✅ رسالة تجربة من تطبيق جرّس — ربط ديسكورد شغال بنجاح!');
+    JarresIntegrations.setStatus('✅ وصلت رسالة التجربة إلى ديسكورد.');
+  } catch (e) {
+    JarresIntegrations.setStatus('⚠️ تعذر إرسال تجربة ديسكورد: ' + (e && e.message ? e.message : 'تحقق من الرابط'));
+  }
+}
+async function testJarresWebhook() {
+  const cfg = JarresIntegrations.readForm();
+  JarresIntegrations.save(cfg);
+  try {
+    await JarresIntegrations.sendWebhook(cfg, { event: 'test', source: 'jarres', ts: Date.now() });
+    JarresIntegrations.setStatus('✅ تم إرسال طلب التجربة إلى Webhook بنجاح.');
+  } catch (e) {
+    JarresIntegrations.setStatus('⚠️ تعذر الاتصال بالـ Webhook: ' + (e && e.message ? e.message : 'تحقق من الرابط و CORS'));
+  }
+}
+(function () {
+  if (typeof window.openSettings === 'function') {
+    const _origOpen = window.openSettings;
+    window.openSettings = function () {
+      const r = _origOpen.apply(this, arguments);
+      try { JarresIntegrations.populateForm(); } catch (_) {}
+      return r;
+    };
+  }
+  document.addEventListener('DOMContentLoaded', () => { try { JarresIntegrations.populateForm(); } catch (_) {} });
+})();
