@@ -3427,6 +3427,7 @@ function computeDailyStats(){
 
 function openDailyStats(){if(typeof getAppLang==='function'&&getAppLang()==='en'&&typeof setTimeout==='function')setTimeout(()=>_translateDomTree(true),20);
   const s = computeDailyStats();
+  try{ if(typeof updateJarresV1160DailyStats==='function') updateJarresV1160DailyStats(); }catch(_){}
   if($('dsTotalOrders')) $('dsTotalOrders').textContent = String(s.total);
   if($('dsAvgPrep')) $('dsAvgPrep').textContent = s.avgPrep;
   if($('dsPeakHour')) $('dsPeakHour').textContent = s.peakHour;
@@ -5255,7 +5256,7 @@ async function testJarresWebhook() {
 /* === v11.58 helpers: openCustomerTab + EN footer sync === */
 function openCustomerTab(num){
   try {
-    const url = (typeof custURL === 'function') ? custURL(num) : '';
+    const url = (typeof _orderTrackingUrl === 'function') ? _orderTrackingUrl(num) : ((document.getElementById('qu'+num)||{}).textContent||'').trim();
     if(!url){ if(typeof toast === 'function') toast('⚠️ تعذر تجهيز رابط العميل'); return; }
     const win = window.open(url, '_blank', 'noopener,noreferrer');
     if(!win && typeof copyText === 'function') copyText(url, 'تم نسخ رابط العميل — افتحه في تبويب جديد');
@@ -5265,10 +5266,269 @@ function openCustomerTab(num){
 }
 (function(){
   if(typeof JARRES_EN_MAP !== 'undefined' && JARRES_EN_MAP){
-    JARRES_EN_MAP['v11.58 · جوال · آيباد · كمبيوتر · تلفزيون'] = 'v11.58 · Phone · iPad · PC · TV';
+    JARRES_EN_MAP['v11.60 · جوال · آيباد · كمبيوتر · تلفزيون'] = 'v11.60 · Phone · iPad · PC · TV';
     JARRES_EN_MAP['تثبيت التطبيق'] = 'Install App';
+    JARRES_EN_MAP['تثبيت التطبيق الآن'] = 'Install App Now';
     JARRES_EN_MAP['📲 تثبيت التطبيق الآن'] = '📲 Install App Now';
     JARRES_EN_MAP['👤 فتح كعميل'] = '👤 Open as Customer';
     JARRES_EN_MAP['❓ شرح سريع للإعدادات وإخلاء المسؤولية'] = '❓ Quick Settings Guide & Disclaimer';
+  }
+})();
+
+
+/* =========================================================
+   Jarres v11.60 — 7 Lightweight Zero-Server Features
+   1) Queue ahead count + estimated wait
+   2) "I'm on my way" button
+   3) Offline Coffee Catch mini-game (auto-closes on ready)
+   4) Business type wording (cafe / queue / car)
+   5) Google Maps review CTA after pickup
+   6) Local Avg Prep Time & Pickup Rate in daily stats
+   7) Enhanced Car Pickup details (model / color / plate)
+   ========================================================= */
+const JARRES_BIZ_WORDS = {
+  cafe:  { ar: 'طلبك جاهز للاستلام!', en: 'Your order is ready for pickup!' },
+  queue: { ar: 'حان دورك الآن!',      en: 'It is your turn now!' },
+  car:   { ar: 'سيارتك جاهزة الآن!',  en: 'Your vehicle is ready now!' }
+};
+
+function _sanitizeGoogleReviewUrl(raw){
+  const u = String(raw || '').trim();
+  if(!u) return '';
+  if(!/^https:\/\/[^\s]+$/i.test(u)) return '';
+  return u;
+}
+
+function getJarresV1160Cfg(){
+  try {
+    const raw = (typeof lsGet === 'function') ? lsGet('jr3:v1160cfg', '') : localStorage.getItem('jr3:v1160cfg');
+    const d = raw ? JSON.parse(raw) : {};
+    return {
+      bizType: JARRES_BIZ_WORDS[d.bizType] ? d.bizType : 'cafe',
+      googleReviewUrl: _sanitizeGoogleReviewUrl(d.googleReviewUrl || '')
+    };
+  } catch(_) {
+    return { bizType: 'cafe', googleReviewUrl: '' };
+  }
+}
+
+function populateJarresV1160Cfg(){
+  const c = getJarresV1160Cfg();
+  const bt = document.getElementById('editBizType');
+  const gu = document.getElementById('editGoogleReviewUrl');
+  if(bt) bt.value = c.bizType;
+  if(gu) gu.value = c.googleReviewUrl;
+}
+
+function saveJarresV1160Cfg(){
+  const bt = document.getElementById('editBizType');
+  const gu = document.getElementById('editGoogleReviewUrl');
+  const cfg = {
+    bizType: (bt && JARRES_BIZ_WORDS[bt.value]) ? bt.value : 'cafe',
+    googleReviewUrl: _sanitizeGoogleReviewUrl(gu ? gu.value : '')
+  };
+  try {
+    if(typeof lsSet === 'function') lsSet('jr3:v1160cfg', JSON.stringify(cfg));
+    else localStorage.setItem('jr3:v1160cfg', JSON.stringify(cfg));
+  } catch(_) {}
+  try {
+    if(typeof Transport !== 'undefined' && Transport.send){
+      Transport.send({ t: 'tv_cfg', bizType: cfg.bizType, googleReviewUrl: cfg.googleReviewUrl });
+    }
+  } catch(_) {}
+  if(typeof toast === 'function') toast('✅ تم حفظ نوع النشاط ورابط تقييم Google');
+}
+
+function computeJarresV1160Metrics(ordersArr){
+  const list = Array.isArray(ordersArr) ? ordersArr : [];
+  let prepTotalMs = 0, prepCount = 0, readyOrDone = 0, doneCount = 0;
+  for(let i = 0; i < list.length; i++){
+    const o = list[i];
+    if(!o) continue;
+    if(o.status === 'ready' || o.status === 'done') readyOrDone++;
+    if(o.status === 'done') doneCount++;
+    const start = Number(o.createdAt || o.ts || 0);
+    const rdy = Number(o.readyAt || 0);
+    if(start > 0 && rdy > start && (rdy - start) < 6 * 3600 * 1000){
+      prepTotalMs += (rdy - start);
+      prepCount++;
+    }
+  }
+  const avgPrepMin = prepCount ? Math.max(1, Math.round((prepTotalMs / prepCount) / 60000)) : 0;
+  const pickupRate = readyOrDone ? Math.round((doneCount / readyOrDone) * 100) : 0;
+  return { avgPrepMin, pickupRate, prepCount, readyOrDone, doneCount };
+}
+
+function updateJarresV1160DailyStats(){
+  const orders = (typeof State !== 'undefined' && Array.isArray(State.orders)) ? State.orders : [];
+  const hist = (typeof State !== 'undefined' && Array.isArray(State.history)) ? State.history : [];
+  const m = computeJarresV1160Metrics(orders.concat(hist));
+  const avgEl = document.getElementById('dsAvgPrepV1160');
+  const rateEl = document.getElementById('dsPickupRate');
+  if(avgEl) avgEl.textContent = m.avgPrepMin ? (m.avgPrepMin + ' د') : '—';
+  if(rateEl) rateEl.textContent = m.readyOrDone ? (m.pickupRate + '%') : '—';
+}
+
+function updateCustAheadUI(aheadCount, estMinutes){
+  const box = document.getElementById('v1160AheadBox');
+  if(!box) return;
+  const n = Number(aheadCount || 0);
+  if(n <= 0){ box.style.display = 'none'; return; }
+  const mins = Number(estMinutes || Math.max(2, n * 3));
+  const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+  box.textContent = isEn
+    ? (`⏳ ${n} order(s) ahead of you · ~${mins} min est.`)
+    : (`⏳ قبلك ${n} طلب · الوقت التقريبي ~${mins} دقيقة`);
+  box.style.display = 'block';
+}
+
+function showCustOnMyWayBtn(show){
+  const b = document.getElementById('v1160OnMyWayBtn');
+  if(!b) return;
+  b.style.display = show ? 'block' : 'none';
+  if(show){ b.disabled = false; b.textContent = (typeof getAppLang === 'function' && getAppLang() === 'en') ? "🚶 I'm on my way" : '🚶 أنا في الطريق للاستلام'; }
+}
+
+function custOnMyWay(){
+  try {
+    const num = (typeof State !== 'undefined' && State.customer) ? State.customer.num : 0;
+    if(!num) return;
+    if(typeof Transport !== 'undefined' && Transport.send){
+      Transport.send({ t: 'cust_msg', num: Number(num), msg: '🚶 العميل في الطريق للاستلام!', ts: Date.now() });
+    }
+    const b = document.getElementById('v1160OnMyWayBtn');
+    if(b){
+      b.disabled = true;
+      b.textContent = (typeof getAppLang === 'function' && getAppLang() === 'en') ? '✅ Store notified you are coming' : '✅ تم إبلاغ المحل أنك في الطريق';
+    }
+    if(typeof toast === 'function') toast('🚶 تم إبلاغ الكاشير أنك في الطريق!');
+  } catch(_) {}
+}
+
+function sendV1160CarDetails(){
+  try {
+    const num = (typeof State !== 'undefined' && State.customer) ? State.customer.num : 0;
+    if(!num) return;
+    const model = (document.getElementById('v1160CarModel') || {}).value || '';
+    const color = (document.getElementById('v1160CarColor') || {}).value || '';
+    const plate = (document.getElementById('v1160CarPlate') || {}).value || '';
+    const parts = [model.trim(), color.trim(), plate.trim() ? ('لوحة: ' + plate.trim()) : ''].filter(Boolean);
+    const label = parts.length ? parts.join(' · ') : 'وصل عند السيارة';
+    if(typeof Transport !== 'undefined' && Transport.send){
+      Transport.send({ t: 'curbside', num: Number(num), car: label, ts: Date.now() });
+      Transport.send({ t: 'cust_msg', num: Number(num), msg: '🚗 استلام سيارة: ' + label, ts: Date.now() });
+    }
+    if(typeof toast === 'function') toast('🚗 تم إرسال تفاصيل السيارة للمحل: ' + label);
+  } catch(_) {}
+}
+
+function renderGoogleReviewCta(url){
+  const box = document.getElementById('v1160GoogleReviewBox');
+  if(!box) return;
+  const safe = _sanitizeGoogleReviewUrl(url || getJarresV1160Cfg().googleReviewUrl);
+  if(!safe){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  const isEn = (typeof getAppLang === 'function' && getAppLang() === 'en');
+  box.innerHTML = `<a class="btn btn-ok" style="display:block;width:100%;text-decoration:none;text-align:center" href="${safe}" target="_blank" rel="noopener noreferrer">${isEn ? '⭐ Rate us on Google Maps' : '⭐ قيّمنا على خرائط Google'}</a>`;
+  box.style.display = 'block';
+}
+
+/* === Offline Coffee Catch Mini-Game === */
+let _wgTimer = null, _wgScore = 0, _wgCupX = 125, _wgDrops = [], _wgRunning = false;
+function openWaitGame(){
+  const m = document.getElementById('waitGameModal');
+  if(m) m.classList.add('on');
+  startWaitGame();
+}
+function closeWaitGame(){
+  _wgRunning = false;
+  if(_wgTimer){ clearInterval(_wgTimer); _wgTimer = null; }
+  const m = document.getElementById('waitGameModal');
+  if(m) m.classList.remove('on');
+}
+function startWaitGame(){
+  const cv = document.getElementById('waitGameCanvas');
+  if(!cv) return;
+  const ctx = cv.getContext('2d');
+  _wgScore = 0; _wgCupX = 125; _wgDrops = []; _wgRunning = true;
+  const scEl = document.getElementById('wgScore');
+  if(scEl) scEl.textContent = '0';
+  const moveCup = (clientX) => {
+    const r = cv.getBoundingClientRect();
+    const rel = ((clientX - r.left) / r.width) * cv.width;
+    _wgCupX = Math.max(22, Math.min(cv.width - 22, rel));
+  };
+  cv.onmousemove = (e) => moveCup(e.clientX);
+  cv.ontouchmove = (e) => { if(e.touches && e.touches[0]){ e.preventDefault(); moveCup(e.touches[0].clientX); } };
+  if(_wgTimer) clearInterval(_wgTimer);
+  _wgTimer = setInterval(() => {
+    if(!_wgRunning) return;
+    if(Math.random() < 0.08) _wgDrops.push({ x: 18 + Math.random() * (cv.width - 36), y: -12, sp: 2.6 + Math.random() * 1.8 });
+    ctx.fillStyle = '#0b1120';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    // draw drops
+    ctx.font = '20px sans-serif';
+    ctx.textAlign = 'center';
+    for(let i = _wgDrops.length - 1; i >= 0; i--){
+      const d = _wgDrops[i];
+      d.y += d.sp;
+      if(d.y > cv.height - 44 && d.y < cv.height - 10 && Math.abs(d.x - _wgCupX) < 30){
+        _wgScore++;
+        if(scEl) scEl.textContent = String(_wgScore);
+        _wgDrops.splice(i, 1);
+        continue;
+      }
+      if(d.y > cv.height + 20){ _wgDrops.splice(i, 1); continue; }
+      ctx.fillText('☕', d.x, d.y);
+    }
+    // draw cup/basket
+    ctx.fillStyle = '#f97316';
+    ctx.fillRect(_wgCupX - 24, cv.height - 30, 48, 12);
+    ctx.font = '18px sans-serif';
+    ctx.fillText('🥤', _wgCupX, cv.height - 32);
+  }, 33);
+}
+
+// Broadcast ahead count periodically from merchant when orders change
+function broadcastEstWait(){
+  try {
+    if(typeof State === 'undefined' || State.role !== 'merchant' || !Array.isArray(State.orders)) return;
+    const waits = State.orders.filter(o => o && o.status === 'wait');
+    const m = computeJarresV1160Metrics(State.orders.concat(State.history || []));
+    const avgMin = m.avgPrepMin || 3;
+    waits.forEach((o, idx) => {
+      if(typeof Transport !== 'undefined' && Transport.send){
+        Transport.send({ t: 'est_wait', num: Number(o.num), ahead: idx + 1, mins: Math.max(2, (idx + 1) * avgMin) });
+      }
+    });
+  } catch(_) {}
+}
+
+// Safe init + hooks
+(function(){
+  if(typeof window.openSettings === 'function'){
+    const _orig = window.openSettings;
+    window.openSettings = function(){
+      const r = _orig.apply(this, arguments);
+      try { populateJarresV1160Cfg(); } catch(_) {}
+      return r;
+    };
+  }
+  if(typeof window.markReady === 'function'){
+    const _origMr = window.markReady;
+    window.markReady = function(){
+      const r = _origMr.apply(this, arguments);
+      try { setTimeout(broadcastEstWait, 250); } catch(_) {}
+      return r;
+    };
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    try { populateJarresV1160Cfg(); } catch(_) {}
+    try { renderGoogleReviewCta(); } catch(_) {}
+  });
+  if(typeof JARRES_EN_MAP !== 'undefined' && JARRES_EN_MAP){
+    JARRES_EN_MAP['✨ نوع النشاط وتقييم Google (اختياري)'] = '✨ Business Type & Google Review (Optional)';
+    JARRES_EN_MAP['🚶 أنا في الطريق للاستلام'] = "🚶 I'm on my way";
+    JARRES_EN_MAP['🎮 العب لعبة خفيفة أثناء الانتظار'] = '🎮 Play a quick game while waiting';
+    JARRES_EN_MAP['🚗 تفاصيل سيارتك للاستلام من السيارة (اختياري)'] = '🚗 Car details for curbside pickup (optional)';
   }
 })();
