@@ -1370,8 +1370,8 @@ function pushN(title,body,url,tag,extra){
   if(typeof Notification==='undefined'||!Notification||Notification.permission!=='granted')return;
   const t=tag||('jarres-'+Date.now());
   const ex=extra||{};
-  let iconUrl='./icon-192.png',badgeUrl='./badge-96.png?v=6';
-  try{iconUrl=new URL('./icon-192.png',location.href).href;badgeUrl=new URL('./badge-96.png?v=6',location.href).href}catch(_){}
+  let iconUrl='./icon-192.png',badgeUrl='./badge-96.png?v=8';
+  try{iconUrl=new URL('./icon-192.png',location.href).href;badgeUrl=new URL('./badge-96.png?v=8',location.href).href}catch(_){}
   const data={url:url||location.href,orderNum:ex.orderNum||null,storeId:ex.storeId||null};
   const ua=(typeof navigator!=='undefined'&&navigator.userAgent)||'';
   const isApple=/iPad|iPhone|iPod/.test(ua)||(/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Android/.test(ua));
@@ -1536,6 +1536,7 @@ function enterHome(){
 }
 function enterMerchant(){
   State.role='merchant';
+  try{if(window.JarresAnalytics)JarresAnalytics.track('merchant');}catch(_){}
   stopTimers();
   show('v-merchant');
   document.body.classList.remove('cust');
@@ -1561,6 +1562,7 @@ function enterMerchant(){
 async function enterCustomer(h){
 
   State.role='customer';
+  try{if(window.JarresAnalytics)JarresAnalytics.track('customer');}catch(_){}
   const parts=h.split('/');
   if(parts.length<3)return enterHome();
   State.storeId=parts[1];
@@ -1637,6 +1639,7 @@ async function enterCustomer(h){
 function enterTV(h){
 
   State.role='tv';
+  try{if(window.JarresAnalytics)JarresAnalytics.track('tv');}catch(_){}
   stopTimers();
   State.storeId=h.split('/')[1].split('?')[0];
   State.storeName=decodeURIComponent((h.split('store=')[1]||'').split('&')[0]||'المحل');
@@ -1974,11 +1977,11 @@ function cardHTML(o){const cls=o.status==='ready'?'ready':(o.connected?'conn':''
   },'تفضل للكاونتر')">تفضل للكاونتر</button><button class="btn btn-g sm" style="font-size:12px;padding:8px" onclick="quickMsg(${
     o.num
   },'نراجعك عند الكاشير')">نراجعك عند الكاشير</button></div><div class="row" style="margin-top:6px;gap:6px"><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="quickMsg(${o.num},'الكاونتر الجانبي')">الكاونتر الجانبي</button><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="quickMsg(${o.num},'باقي دقيقة واحدة')">باقي دقيقة</button><button class="btn btn-ok sm" style="font-size:12px;padding:7px" onclick="shareOrderWhatsApp(${o.num})">📲 واتساب</button><button class="btn btn-g sm" style="font-size:12px;padding:7px" onclick="printThermalOrderTicket(${o.num})">🧾 طباعة</button></div></div>`}
-function createOrder(fromTab){const raw=fromTab?$('nextnum').value:$('quickNum').value;const parsed=parseInt(raw,10);const n=(parsed>0)?parsed:(State.seq+1);if(State.orders.find(o=>o.num===n)){toast('الرقم مستخدم');return false}const note=(fromTab?$('newNote').value:$('quickNote').value).trim();State.seq=Math.max(State.seq,n);const ord={num:n,note,status:'wait',connected:false,msg:'',qrOpen:true,at:Date.now()};State.orders.unshift(ord);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;if(fromTab)$('newNote').value='';else $('quickNote').value='';Persist.save();Transport.send({t:'new',num:n,note,order:ord});renderOrders();toast(`تم إنشاء الطلب #${n} ✅`);return true}
+function createOrder(fromTab){const raw=fromTab?$('nextnum').value:$('quickNum').value;const parsed=parseInt(raw,10);const n=(parsed>0)?parsed:(State.seq+1);if(!State.orders.find(o=>o.num===n)){try{if(window.JarresAnalytics)JarresAnalytics.track('order_create');}catch(_){}}if(State.orders.find(o=>o.num===n)){toast('الرقم مستخدم');return false}const note=(fromTab?$('newNote').value:$('quickNote').value).trim();State.seq=Math.max(State.seq,n);const ord={num:n,note,status:'wait',connected:false,msg:'',qrOpen:true,at:Date.now()};State.orders.unshift(ord);$('nextnum').value=State.seq+1;if($('quickNum'))$('quickNum').value=State.seq+1;if(fromTab)$('newNote').value='';else $('quickNote').value='';Persist.save();Transport.send({t:'new',num:n,note,order:ord});renderOrders();toast(`تم إنشاء الطلب #${n} ✅`);return true}
 function createQuickOrder(){createOrder(false)}
-function markReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='wait')return;o.status='ready';o.readyAt=Date.now();Persist.save();Transport.send({t:'ready',num});setTimeout(()=>Transport.send({t:'ready',num}),300);if(typeof sendWebPushReady==='function')sendWebPushReady(num,o.note||'');if(typeof JarresIntegrations!=='undefined'&&JarresIntegrations.fireOrderReady)JarresIntegrations.fireOrderReady(o);renderOrders();toast(`✅ تم تنبيه العميل #${num}`)}
+function markReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='wait')return;o.status='ready';o.readyAt=Date.now();try{if(window.JarresAnalytics)JarresAnalytics.track('order_ready');}catch(_){}Persist.save();Transport.send({t:'ready',num});setTimeout(()=>Transport.send({t:'ready',num}),300);if(typeof sendWebPushReady==='function')sendWebPushReady(num,o.note||'');if(typeof JarresIntegrations!=='undefined'&&JarresIntegrations.fireOrderReady)JarresIntegrations.fireOrderReady(o);renderOrders();toast(`✅ تم تنبيه العميل #${num}`)}
 function undoReady(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;o.status='wait';delete o.readyAt;delete o.autoRemindCount;delete o.lastAutoRemindAt;Persist.save();Transport.send({t:'unready',num});Transport.announce();renderOrders();toast(`↩️ تم إرجاع الطلب #${num} للتحضير`)}
-function remindOrder(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;Transport.send({t:'remind',num});setTimeout(()=>Transport.send({t:'remind',num}),300);toast(`🔔 تم نداء العميل #${num}`)}
+function remindOrder(num){const o=State.orders.find(x=>x.num===num);if(!o||o.status!=='ready')return;try{if(window.JarresAnalytics)JarresAnalytics.track('order_remind');}catch(_){}Transport.send({t:'remind',num});setTimeout(()=>Transport.send({t:'remind',num}),300);toast(`🔔 تم نداء العميل #${num}`)}
 function cancelOrder(num){const o=State.orders.find(x=>x.num===num);if(!o)return;askConfirm(`⚠️ سيتم إلغاء الطلب #${num} نهائياً بدون تسجيله في السجل.\nهل أنت متأكد؟`,()=>{State.orders=State.orders.filter(x=>x!==o);Persist.save();Transport.send({t:'cancel',num});setTimeout(()=>Transport.send({t:'cancel',num}),300);renderOrders();toast(`✖ تم إلغاء الطلب #${num}`)})}
 function quickMsg(num,text){const el=$('mi'+num);if(el)el.value=text;sendMsg(num)}
 function sendMsg(num){const v=$('mi'+num).value.trim();if(!v)return;const o=State.orders.find(x=>x.num===num);if(!o)return;o.msg=v;Persist.save();Transport.send({t:'msg',num,text:v});toast('تم إرسال الرسالة 💬')}
@@ -2272,6 +2275,7 @@ function triggerNativeInstall(){
   }
 }
 function installPWA(){
+  try{if(window.JarresAnalytics)JarresAnalytics.track('install');}catch(_){}
   openInstallHelp();
 }
 updateInstallBtn();
@@ -5393,6 +5397,7 @@ function custOnMyWay(){
   try {
     const num = (typeof State !== 'undefined' && State.customer) ? State.customer.num : 0;
     if(!num) return;
+    if(window.JarresAnalytics)JarresAnalytics.track('cust_on_my_way');
     if(typeof Transport !== 'undefined' && Transport.send){
       Transport.send({ t: 'cust_msg', num: Number(num), msg: '🚶 العميل في الطريق للاستلام!', ts: Date.now() });
     }
@@ -5435,6 +5440,7 @@ function renderGoogleReviewCta(url){
 /* === Offline Coffee Catch Mini-Game === */
 let _wgTimer = null, _wgScore = 0, _wgCupX = 125, _wgDrops = [], _wgRunning = false;
 function openWaitGame(){
+  try{if(window.JarresAnalytics)JarresAnalytics.track('wait_game_open');}catch(_){}
   const m = document.getElementById('waitGameModal');
   if(m) m.classList.add('on');
   startWaitGame();
@@ -5532,3 +5538,138 @@ function broadcastEstWait(){
     JARRES_EN_MAP['🚗 تفاصيل سيارتك للاستلام من السيارة (اختياري)'] = '🚗 Car details for curbside pickup (optional)';
   }
 })();
+
+
+/* ===== JarresAnalytics (v11.61) — مركز الإحصائيات المتعددة المجهولة =====
+   يربط اختيارياً بين: GA4 + Cloudflare Web Analytics + Microsoft Clarity + Cloudflare Worker D1.
+   لا يرسل أي بيانات شخصية أو أرقام طلبات أو أسماء متاجر أو روابط عملاء. */
+const JarresAnalytics = (function(){
+  const WORKER_EVENTS = new Set(['visit','merchant','customer','tv','install']);
+  const LOCAL_KEY = 'jarres_local_analytics_v1';
+  let initialized = false;
+
+  function cfg(){
+    return (typeof window !== 'undefined' && window.JARRES_ANALYTICS) ? window.JARRES_ANALYTICS : {};
+  }
+
+  function todayKSA(){
+    try {
+      return new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+    } catch(_) {
+      return new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  function bumpLocal(ev){
+    try {
+      const day = todayKSA();
+      const raw = localStorage.getItem(LOCAL_KEY);
+      const data = raw ? JSON.parse(raw) : {};
+      if(!data[day] || typeof data[day] !== 'object') data[day] = {};
+      data[day][ev] = (Number(data[day][ev]) || 0) + 1;
+      // احتفاظ بآخر 30 يوم فقط محلياً
+      const keys = Object.keys(data).sort();
+      while(keys.length > 30){
+        delete data[keys.shift()];
+      }
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
+    } catch(_) {}
+  }
+
+  function loadScript(src, attrs){
+    try {
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = src;
+      if(attrs){
+        Object.keys(attrs).forEach(k => s.setAttribute(k, attrs[k]));
+      }
+      document.head.appendChild(s);
+    } catch(_) {}
+  }
+
+  function init(){
+    if(initialized) return;
+    initialized = true;
+    const c = cfg();
+
+    // 1) Google Analytics 4
+    const ga4 = String(c.ga4Id || '').trim();
+    if(/^G-[A-Z0-9]+$/i.test(ga4)){
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function(){ window.dataLayer.push(arguments); };
+      window.gtag('js', new Date());
+      window.gtag('config', ga4, { anonymize_ip: true });
+      loadScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4));
+    }
+
+    // 2) Cloudflare Web Analytics (بدون كوكيز)
+    const cf = String(c.cfBeaconToken || '').trim();
+    if(cf && /^[a-zA-Z0-9_-]+$/.test(cf)){
+      loadScript('https://static.cloudflareinsights.com/beacon.min.js', {
+        'data-cf-beacon': JSON.stringify({ token: cf })
+      });
+    }
+
+    // 3) Microsoft Clarity (خريطة النقرات)
+    const cl = String(c.clarityId || '').trim();
+    if(cl && /^[a-zA-Z0-9]+$/.test(cl)){
+      window.clarity = window.clarity || function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
+      loadScript('https://www.clarity.ms/tag/' + encodeURIComponent(cl));
+    }
+  }
+
+  function sendWorker(ev){
+    const base = String(cfg().workerUrl || '').trim().replace(/\/+$/, '');
+    if(!base || !/^https:\/\//i.test(base) || !WORKER_EVENTS.has(ev)) return;
+    const url = base + '/hit?e=' + encodeURIComponent(ev);
+    try {
+      if(navigator.sendBeacon){
+        navigator.sendBeacon(url, '');
+      } else {
+        fetch(url, { method: 'POST', keepalive: true, mode: 'cors' }).catch(() => {});
+      }
+    } catch(_) {}
+  }
+
+  function track(eventName){
+    const ev = String(eventName || '').trim().toLowerCase();
+    if(!ev) return;
+    init();
+    bumpLocal(ev);
+
+    // إرسال إلى GA4
+    try {
+      if(typeof window.gtag === 'function'){
+        window.gtag('event', 'jarres_' + ev);
+      }
+    } catch(_) {}
+
+    // إرسال إلى Microsoft Clarity
+    try {
+      if(typeof window.clarity === 'function'){
+        window.clarity('event', 'jarres_' + ev);
+      }
+    } catch(_) {}
+
+    // إرسال إلى Cloudflare Worker D1 (للأحداث الخمسة الأساسية)
+    sendWorker(ev);
+  }
+
+  function getLocalSummary(){
+    try {
+      const raw = localStorage.getItem(LOCAL_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch(_) {
+      return {};
+    }
+  }
+
+  return { init, track, getLocalSummary };
+})();
+
+window.JarresAnalytics = JarresAnalytics;
+try {
+  JarresAnalytics.init();
+  JarresAnalytics.track('visit');
+} catch(_) {}
