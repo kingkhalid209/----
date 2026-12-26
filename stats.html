@@ -1,196 +1,393 @@
 
-// جرّس — Cloudflare Worker للإحصائيات الداخلية المجهولة باستخدام Cloudflare D1
-// مجاني حتى 100,000 كتابة/يوم (~3 مليون حدث شهرياً) و5 مليون قراءة/يوم.
-// لا يحفظ أي بيانات شخصية أو أرقام طلبات أو روابط عملاء.
-//
-// المطلوب في إعدادات الـ Worker:
-//   1) D1 Database Binding باسم: DB
-//      (الجدول ينشئه الكود تلقائياً من أول طلب — ما تحتاج تشغل SQL يدوياً)
-//   2) Environment Variables (Secrets):
-//      - ADMIN_KEY      (كلمة سر خاصة بك لفتح صفحة stats.html المحلية)
-//      - ALLOWED_ORIGIN (اختياري: https://jarres.starsworld0.com)
-//      - TG_BOT_TOKEN   (اختياري فقط إذا تبي إشعار تليجرام يومي)
-//      - TG_CHAT_ID     (اختياري فقط إذا تبي إشعار تليجرام يومي)
-//   3) Cron Trigger اختياري:
-//      - 55 20 * * *    (11:55 مساءً بتوقيت السعودية UTC+3)
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>جرّس — لوحة الإحصائيات الموحّدة (خاصة بالمطوّر)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0b1120;--card:#111a2e;--card2:#16223b;--border:rgba(148,163,184,.18);--text:#f8fafc;--muted:#94a3b8;--accent:#f97316;--ok:#10b981;--info:#38bdf8;--warn:#fbbf24;--bad:#ef4444}
+    *{box-sizing:border-box;font-family:'Tajawal',system-ui,-apple-system,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);padding:16px;min-height:100vh}
+    .wrap{max-width:920px;margin:0 auto}
+    .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#f97316,#ea580c);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 6px 18px rgba(249,115,22,.3)}
+    .brand h1{margin:0;font-size:20px;font-weight:900}
+    .brand small{color:var(--muted);font-size:12px}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(251,191,36,.15);color:var(--warn);border:1px solid rgba(251,191,36,.35)}
+    .badge.live{background:rgba(16,185,129,.15);color:#34d399;border-color:rgba(16,185,129,.35)}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .tab{flex:1;min-width:140px;padding:10px 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;text-align:center}
+    .tab.on{background:rgba(249,115,22,.16);color:#fff;border-color:rgba(249,115,22,.5)}
+    .pane{display:none}.pane.on{display:block}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+    .card h2{margin:0 0 10px;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .notice{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.3);color:#fde68a;border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.7;margin-bottom:14px}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+    .kpi{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+    .kpi .val{font-size:28px;font-weight:900;line-height:1.1;margin-bottom:4px}
+    .kpi .lbl{font-size:12px;color:var(--muted)}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .inp{flex:1;min-width:210px;background:#0f172a;border:1px solid var(--border);color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;outline:none}
+    .inp:focus{border-color:var(--accent)}
+    .btn{padding:10px 14px;border-radius:10px;border:none;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .btn-main{background:var(--accent);color:#fff}
+    .btn-sec{background:rgba(148,163,184,.16);color:#e2e8f0;border:1px solid var(--border)}
+    .btn-ok{background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(16,185,129,.35)}
+    .btn-info{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+    .sel{background:#0f172a;border:1px solid var(--border);color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700}
+    .chart{display:flex;align-items:flex-end;gap:8px;height:170px;padding:12px 6px 6px;overflow-x:auto}
+    .bar-col{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+    .bar-val{font-size:11px;font-weight:800;color:#fff;margin-bottom:4px}
+    .bar{width:100%;max-width:38px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#fb923c,#ea580c);min-height:6px;transition:height .25s ease}
+    .bar-lbl{font-size:10px;color:var(--muted);margin-top:6px;white-space:nowrap}
+    .tbl-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:10px 8px;border-bottom:1px solid var(--border);text-align:center}
+    th{color:var(--muted);font-weight:700;font-size:12px}
+    .plat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+    .plat{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px}
+    .plat h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;justify-content:space-between}
+    .plat p{margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.6}
+    .pill-on{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,.18);color:#6ee7b7}
+    .pill-off{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(148,163,184,.16);color:#94a3b8}
+    pre{background:#090f1d;border:1px solid var(--border);border-radius:12px;padding:12px;color:#e2e8f0;font-size:12px;overflow-x:auto;direction:ltr;text-align:left;line-height:1.6;margin:10px 0 0}
+    .map-row{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--border);margin-bottom:10px}
+    .map-row b{display:block;margin-bottom:4px;font-size:14px}
+    .map-row span{font-size:12px;color:var(--muted);line-height:1.7}
+    .status{font-size:12px;color:var(--muted)}
+    .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid rgba(249,115,22,.6);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:700;display:none;z-index:99}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">🔔</div>
+      <div>
+        <h1>جرّس — لوحة الإحصائيات الموحّدة</h1>
+        <small>خاصة بالمطوّر فقط · احفظ هذا الملف على جهازك ولا ترفعه في GitHub</small>
+      </div>
+    </div>
+    <div class="badge" id="modeBadge">معاينة تجريبية</div>
+  </div>
 
-const VALID_EVENTS = new Set(["visit", "merchant", "customer", "tv", "install"]);
+  <div class="tabs">
+    <button class="tab on" data-pane="paneLive" onclick="switchTab('paneLive',this)">📊 الأرقام الحية (Worker D1)</button>
+    <button class="tab" data-pane="panePlat" onclick="switchTab('panePlat',this)">🔗 ربط جميع المنصات</button>
+    <button class="tab" data-pane="paneMap" onclick="switchTab('paneMap',this)">📍 أين أضع كل ملف؟</button>
+  </div>
 
-let schemaReady = false;
+  <!-- Tab 1: Live Worker D1 Stats -->
+  <div class="pane on" id="paneLive">
+    <div class="notice" id="modeNotice">
+      💡 أنت حالياً في <b>وضع المعاينة التجريبية</b> لأنك ما ربطت رابط <b>Cloudflare Worker D1</b> و<b>ADMIN_KEY</b> بعد.
+      أدخلهم في تبويب <b>«🔗 ربط جميع المنصات»</b> أو بالأسفل لتتحول اللوحة لأرقامك الحقيقية فوراً.
+    </div>
 
-function todayKeyKSA(date = new Date()) {
-  const ksa = new Date(date.getTime() + 3 * 3600 * 1000);
-  return ksa.toISOString().slice(0, 10); // YYYY-MM-DD
+    <div class="kpis">
+      <div class="kpi"><div class="val" id="kVisit" style="color:#fb923c">0</div><div class="lbl">👥 زيارات اليوم</div></div>
+      <div class="kpi"><div class="val" id="kMerch" style="color:#38bdf8">0</div><div class="lbl">🏪 دخول التاجر</div></div>
+      <div class="kpi"><div class="val" id="kCust" style="color:#34d399">0</div><div class="lbl">🔔 دخول العميل</div></div>
+      <div class="kpi"><div class="val" id="kTv" style="color:#c084fc">0</div><div class="lbl">📺 شاشة TV</div></div>
+      <div class="kpi"><div class="val" id="kInst" style="color:#fbbf24">0</div><div class="lbl">📲 ضغطات التثبيت</div></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>📈 حركة الزيارات</span>
+        <span class="row" style="gap:6px">
+          <select id="daysRange" class="sel" onchange="loadStats()">
+            <option value="7">آخر 7 أيام</option>
+            <option value="14">آخر 14 يوم</option>
+            <option value="30">آخر 30 يوم</option>
+          </select>
+          <button class="btn btn-sec" style="padding:7px 10px;font-size:12px" onclick="exportCsv()">⬇️ CSV</button>
+          <button class="btn btn-main" style="padding:7px 10px;font-size:12px" onclick="loadStats()">🔄 تحديث</button>
+        </span>
+      </h2>
+      <div class="status" id="weekTotal" style="margin-bottom:6px">الإجمالي: 0 زيارة</div>
+      <div class="chart" id="chart"></div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>🗓️ السجل اليومي التفصيلي</span>
+        <span class="status" id="statusTxt">يعرض بيانات تجريبية</span>
+      </h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>التاريخ</th><th>الزيارات</th><th>التاجر</th><th>العميل</th><th>TV</th><th>التثبيت</th></tr>
+          </thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Multi-Platform Integrations -->
+  <div class="pane" id="panePlat">
+    <div class="card">
+      <h2><span>🔗 اربط المنصات اللي تناسبك (كلها مجانية واختيارية)</span></h2>
+      <div class="plat-grid">
+        <div class="plat">
+          <h3><span>Google Analytics 4</span><span id="stGa4" class="pill-off">غير مربوط</span></h3>
+          <p>الأسهل للمتابعة من تطبيق الجوال. مجاني بدون سقف شهري للزيارات ويتتبع كل الأزرار الـ 10.</p>
+          <input class="inp" id="cfgGa4" placeholder="G-XXXXXXXXXX" dir="ltr" style="width:100%;margin-bottom:8px">
+          <a class="btn btn-info" href="https://analytics.google.com" target="_blank" rel="noopener">↗ فتح GA4</a>
+        </div>
+
+        <div class="plat">
+          <h3><span>Cloudflare Web Analytics</span><span id="stCf" class="pill-off">غير مربوط</span></h3>
+          <p>مجاني 100% للزيارات بدون كوكيز ولا يبطّئ الموقع.</p>
+          <input class="inp" id="cfgCf" placeholder="Beacon Token" dir="ltr" style="width:100%;margin-bottom:8px">
+          <a class="btn btn-info" href="https://dash.cloudflare.com" target="_blank" rel="noopener">↗ فتح Cloudflare</a>
+        </div>
+
+        <div class="plat">
+          <h3><span>Microsoft Clarity</span><span id="stCl" class="pill-off">غير مربوط</span></h3>
+          <p>مجاني 100% يعطيك خريطة النقرات (وين يضغطون الناس أكثر داخل جرّس).</p>
+          <input class="inp" id="cfgCl" placeholder="Clarity Project ID" dir="ltr" style="width:100%;margin-bottom:8px">
+          <a class="btn btn-info" href="https://clarity.microsoft.com" target="_blank" rel="noopener">↗ فتح Clarity</a>
+        </div>
+
+        <div class="plat">
+          <h3><span>Cloudflare Worker D1</span><span id="stWk" class="pill-off">غير مربوط</span></h3>
+          <p>خاص ومخفي بالكامل: يملأ الأرقام داخل هذه اللوحة + يرسل تقرير تليجرام يومي.</p>
+          <input class="inp" id="workerUrl" placeholder="https://jarres-stats.xxxx.workers.dev" dir="ltr" style="width:100%;margin-bottom:6px">
+          <input class="inp" id="adminKey" type="password" placeholder="ADMIN_KEY (كلمة السر)" dir="ltr" style="width:100%">
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-main" onclick="saveAllCfg()">💾 حفظ الإعدادات وتحديث اللوحة</button>
+        <button class="btn btn-ok" onclick="copyIndexSnippet()">📋 نسخ كود index.html الجاهز</button>
+        <button class="btn btn-sec" onclick="clearCfg()">🗑️ مسح الكل</button>
+      </div>
+      <pre id="snippetPreview"></pre>
+    </div>
+  </div>
+
+  <!-- Tab 3: Where to put each file -->
+  <div class="pane" id="paneMap">
+    <div class="card">
+      <h2><span>📍 خريطة وضع الملفات (وين تحط كل ملف بالضبط؟)</span></h2>
+      <div class="map-row">
+        <div style="font-size:24px">🌐</div>
+        <div>
+          <b>1. GitHub Pages (المجلد الرئيسي للمستودع)</b>
+          <span>ضع هنا <b>الـ 10 ملفات الأساسية فقط</b> (مع إبقاء <b>CNAME</b> كما هو):<br>
+          <code dir="ltr">CNAME, index.html, style.css, app.js, sw.js, manifest.json, ads.json, badge-96.png, icon-192.png, icon-512.png</code><br>
+          ملف <b>index.html</b> الجديد يستبدل القديم في نفس المكان تماماً.</span>
+        </div>
+      </div>
+      <div class="map-row">
+        <div style="font-size:24px">📱</div>
+        <div>
+          <b>2. جوالك أو جهازك الشخصي فقط (لا ترفعه في GitHub)</b>
+          <span>ملف <b>stats.html</b> (هذه اللوحة) يُحفظ على جوالك أو كمبيوترك وتفتحه محلياً عشان يبقى <b>مخفي لك لحالك</b>.</span>
+        </div>
+      </div>
+      <div class="map-row">
+        <div style="font-size:24px">☁️</div>
+        <div>
+          <b>3. Cloudflare Workers فقط (لا ترفعه في GitHub أبداً)</b>
+          <span>ملف <b>stats-worker-d1.js</b> يُلصق داخل محرر <b>Cloudflare Worker</b> مع ربط قاعدة بيانات D1 باسم <b>DB</b> ووضع <b>ADMIN_KEY</b> في Secrets.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CFG_KEY = 'jarres_stats_hub_cfg_v2';
+let LAST_DAYS = [];
+const DEMO_DAYS = [
+  { day:'2026-12-20', visit:42, merchant:6, customer:28, tv:2, install:5 },
+  { day:'2026-12-21', visit:55, merchant:8, customer:39, tv:3, install:7 },
+  { day:'2026-12-22', visit:49, merchant:7, customer:34, tv:2, install:4 },
+  { day:'2026-12-23', visit:71, merchant:11, customer:51, tv:4, install:9 },
+  { day:'2026-12-24', visit:64, merchant:10, customer:46, tv:3, install:6 },
+  { day:'2026-12-25', visit:83, merchant:13, customer:62, tv:5, install:11 },
+  { day:'2026-12-26', visit:96, merchant:15, customer:70, tv:6, install:14 }
+];
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.style.display = 'none'; }, 2400);
 }
 
-function dayKeyOffsetKSA(daysAgo) {
-  return todayKeyKSA(new Date(Date.now() - daysAgo * 86400 * 1000));
+function switchTab(id, btn){
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  const p = document.getElementById(id);
+  if(p) p.classList.add('on');
+  if(btn) btn.classList.add('on');
 }
 
-function corsHeaders(env) {
-  const allowed = (env.ALLOWED_ORIGIN || "https://jarres.starsworld0.com").trim();
+function getCfg(){
+  try {
+    const raw = localStorage.getItem(CFG_KEY);
+    if(raw) return JSON.parse(raw);
+  } catch(_) {}
+  // ترحيل الإعدادات القديمة إن وجدت
   return {
-    "Access-Control-Allow-Origin": allowed,
-    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
+    url: localStorage.getItem('jarres_stats_url') || '',
+    key: localStorage.getItem('jarres_stats_key') || '',
+    ga4: '', cf: '', cl: ''
   };
 }
 
-function emptyStats() {
-  return { visit: 0, merchant: 0, customer: 0, tv: 0, install: 0 };
+function buildSnippet(c){
+  return `<script>
+  window.JARRES_ANALYTICS = {
+    ga4Id: ${JSON.stringify(c.ga4 || '')},
+    cfBeaconToken: ${JSON.stringify(c.cf || '')},
+    clarityId: ${JSON.stringify(c.cl || '')},
+    workerUrl: ${JSON.stringify((c.url || '').replace(/\/+$/, ''))}
+  };
+<\/script>`;
 }
 
-async function ensureSchema(db) {
-  if (schemaReady) return;
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS daily_stats (
-        day TEXT NOT NULL,
-        event TEXT NOT NULL,
-        count INTEGER NOT NULL DEFAULT 0,
-        PRIMARY KEY (day, event)
-      )`
-    )
-    .run();
-  schemaReady = true;
+function updatePills(c){
+  const setPill = (id, ok) => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.textContent = ok ? 'مربوط ✅' : 'غير مربوط';
+    el.className = ok ? 'pill-on' : 'pill-off';
+  };
+  setPill('stGa4', !!c.ga4);
+  setPill('stCf', !!c.cf);
+  setPill('stCl', !!c.cl);
+  setPill('stWk', !!(c.url && c.key));
+  const pre = document.getElementById('snippetPreview');
+  if(pre) pre.textContent = buildSnippet(c);
 }
 
-async function readDayStats(db, day) {
-  const stats = emptyStats();
-  const { results } = await db
-    .prepare("SELECT event, count FROM daily_stats WHERE day = ?")
-    .bind(day)
-    .all();
-  for (const row of results || []) {
-    if (VALID_EVENTS.has(row.event)) {
-      stats[row.event] = Number(row.count) || 0;
-    }
-  }
-  return stats;
+function saveAllCfg(){
+  const c = {
+    ga4: (document.getElementById('cfgGa4').value || '').trim(),
+    cf: (document.getElementById('cfgCf').value || '').trim(),
+    cl: (document.getElementById('cfgCl').value || '').trim(),
+    url: (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/, ''),
+    key: (document.getElementById('adminKey').value || '').trim()
+  };
+  localStorage.setItem(CFG_KEY, JSON.stringify(c));
+  updatePills(c);
+  toast('تم حفظ الإعدادات محلياً ✅');
+  loadStats();
 }
 
-async function readRangeStats(db, daysCount) {
-  const dayKeys = [];
-  for (let i = daysCount - 1; i >= 0; i--) {
-    dayKeys.push(dayKeyOffsetKSA(i));
-  }
-  const startDay = dayKeys[0];
-  const endDay = dayKeys[dayKeys.length - 1];
-  const map = new Map();
-  for (const d of dayKeys) {
-    map.set(d, { day: d, ...emptyStats() });
-  }
-  const { results } = await db
-    .prepare("SELECT day, event, count FROM daily_stats WHERE day >= ? AND day <= ?")
-    .bind(startDay, endDay)
-    .all();
-  for (const row of results || []) {
-    const entry = map.get(row.day);
-    if (entry && VALID_EVENTS.has(row.event)) {
-      entry[row.event] = Number(row.count) || 0;
-    }
-  }
-  return dayKeys.map((d) => map.get(d));
-}
-
-async function sendTelegramReport(env, day, stats) {
-  if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return { ok: false, skipped: true };
-  const text =
-    `📊 تقرير إحصائيات جرّس اليومي (${day})\n` +
-    `━━━━━━━━━━━━━━\n` +
-    `👥 الزيارات: ${stats.visit}\n` +
-    `🏪 دخول التاجر: ${stats.merchant}\n` +
-    `🔔 دخول العميل: ${stats.customer}\n` +
-    `📺 شاشة العرض (TV): ${stats.tv}\n` +
-    `📲 ضغطات التثبيت: ${stats.install}\n` +
-    `━━━━━━━━━━━━━━\n` +
-    `jarres.starsworld0.com`;
-  const res = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text }),
+function clearCfg(){
+  localStorage.removeItem(CFG_KEY);
+  localStorage.removeItem('jarres_stats_url');
+  localStorage.removeItem('jarres_stats_key');
+  ['cfgGa4','cfgCf','cfgCl','workerUrl','adminKey'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.value = '';
   });
-  return { ok: res.ok, status: res.status };
+  const empty = { ga4:'', cf:'', cl:'', url:'', key:'' };
+  updatePills(empty);
+  renderData(DEMO_DAYS, false);
+  toast('تم مسح الإعدادات');
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    const headers = corsHeaders(env);
+function copyIndexSnippet(){
+  const c = getCfg();
+  const txt = buildSnippet(c);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(() => toast('تم نسخ كود index.html ✅')).catch(() => toast('انسخه يدوياً من المربع'));
+  } else {
+    toast('انسخه يدوياً من المربع');
+  }
+}
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers });
-    }
+function exportCsv(){
+  const rows = LAST_DAYS.length ? LAST_DAYS : DEMO_DAYS;
+  const header = 'day,visit,merchant,customer,tv,install';
+  const lines = rows.map(d => [d.day, d.visit, d.merchant, d.customer, d.tv, d.install].join(','));
+  const blob = new Blob([[header].concat(lines).join('\n')], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'jarres-stats.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 
-    if (!env.DB) {
-      return new Response(JSON.stringify({ ok: false, error: "missing_d1_binding_DB" }), {
-        status: 500,
-        headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
+function renderData(days, isLive){
+  LAST_DAYS = days;
+  const today = days[days.length - 1] || { visit:0, merchant:0, customer:0, tv:0, install:0 };
+  document.getElementById('kVisit').textContent = today.visit;
+  document.getElementById('kMerch').textContent = today.merchant;
+  document.getElementById('kCust').textContent = today.customer;
+  document.getElementById('kTv').textContent = today.tv;
+  document.getElementById('kInst').textContent = today.install;
 
-    await ensureSchema(env.DB);
+  const badge = document.getElementById('modeBadge');
+  badge.textContent = isLive ? 'مباشر (Live)' : 'معاينة تجريبية';
+  badge.classList.toggle('live', isLive);
+  document.getElementById('modeNotice').style.display = isLive ? 'none' : 'block';
 
-    // 1) تسجيل حدث مجهول: POST /hit?e=visit
-    if (request.method === "POST" && url.pathname === "/hit") {
-      let ev = (url.searchParams.get("e") || "").trim().toLowerCase();
-      if (!VALID_EVENTS.has(ev)) {
-        try {
-          const body = await request.json();
-          ev = String(body.e || "").trim().toLowerCase();
-        } catch (_) {}
-      }
-      if (!VALID_EVENTS.has(ev)) {
-        return new Response(JSON.stringify({ ok: false, error: "invalid_event" }), {
-          status: 400,
-          headers: { ...headers, "Content-Type": "application/json" },
-        });
-      }
-      const day = todayKeyKSA();
-      await env.DB.prepare(
-        `INSERT INTO daily_stats (day, event, count) VALUES (?, ?, 1)
-         ON CONFLICT(day, event) DO UPDATE SET count = count + 1`
-      )
-        .bind(day, ev)
-        .run();
-      return new Response(JSON.stringify({ ok: true }), {
-        status: 200,
-        headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
+  const maxV = Math.max(1, ...days.map(d => Number(d.visit) || 0));
+  const totalPeriod = days.reduce((s, d) => s + (Number(d.visit) || 0), 0);
+  document.getElementById('weekTotal').textContent = 'إجمالي الفترة: ' + totalPeriod + ' زيارة';
 
-    // 2) قراءة الملخص للوحة stats.html المحلية (محمي بـ ADMIN_KEY)
-    if (request.method === "GET" && url.pathname === "/summary") {
-      const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
-      if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) {
-        return new Response(JSON.stringify({ ok: false, error: "unauthorized" }), {
-          status: 401,
-          headers: { ...headers, "Content-Type": "application/json" },
-        });
-      }
-      const daysCount = Math.min(365, Math.max(1, Number(url.searchParams.get("days") || 7)));
-      const rows = await readRangeStats(env.DB, daysCount);
-      return new Response(JSON.stringify({ ok: true, today: rows[rows.length - 1], days: rows }), {
-        status: 200,
-        headers: { ...headers, "Content-Type": "application/json" },
-      });
-    }
+  const chart = document.getElementById('chart');
+  chart.innerHTML = days.map(d => {
+    const pct = Math.max(6, Math.round(((Number(d.visit) || 0) / maxV) * 100));
+    const short = String(d.day || '').slice(5);
+    return `<div class="bar-col"><span class="bar-val">${d.visit}</span><div class="bar" style="height:${pct}%"></div><span class="bar-lbl">${short}</span></div>`;
+  }).join('');
 
-    if (request.method === "GET" && url.pathname === "/") {
-      return new Response("Jarres Internal Stats Worker (D1) is running.", {
-        status: 200,
-        headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
-      });
-    }
+  const body = document.getElementById('tblBody');
+  body.innerHTML = days.slice().reverse().map(d =>
+    `<tr><td dir="ltr" style="text-align:right">${d.day}</td><td><b>${d.visit}</b></td><td>${d.merchant}</td><td>${d.customer}</td><td>${d.tv}</td><td>${d.install}</td></tr>`
+  ).join('');
+}
 
-    return new Response("Not Found", { status: 404, headers });
-  },
+async function loadStats(){
+  const cfg = getCfg();
+  const st = document.getElementById('statusTxt');
+  const range = Number((document.getElementById('daysRange') || {}).value || 7);
+  if(!cfg.url || !cfg.key){
+    renderData(DEMO_DAYS, false);
+    if(st) st.textContent = 'يعرض بيانات تجريبية';
+    return;
+  }
+  if(st) st.textContent = 'جاري جلب الأرقام الحقيقية...';
+  try {
+    const res = await fetch(cfg.url + '/summary?days=' + range, { headers: { 'X-Admin-Key': cfg.key } });
+    if(!res.ok) throw new Error(res.status === 401 ? 'الرقم السري غير صحيح' : ('HTTP ' + res.status));
+    const data = await res.json();
+    if(!data.ok || !Array.isArray(data.days)) throw new Error('صيغة بيانات غير متوقعة');
+    renderData(data.days, true);
+    if(st) st.textContent = '✅ تم التحديث من Worker D1';
+  } catch(e) {
+    renderData(DEMO_DAYS, false);
+    if(st) st.textContent = '⚠️ ' + (e && e.message ? e.message : 'تعذر الاتصال');
+  }
+}
 
-  async scheduled(event, env, ctx) {
-    if (!env.DB) return;
-    await ensureSchema(env.DB);
-    const day = todayKeyKSA();
-    const stats = await readDayStats(env.DB, day);
-    ctx.waitUntil(sendTelegramReport(env, day, stats));
-  },
-};
+(function(){
+  const c = getCfg();
+  if(c.ga4) document.getElementById('cfgGa4').value = c.ga4;
+  if(c.cf) document.getElementById('cfgCf').value = c.cf;
+  if(c.cl) document.getElementById('cfgCl').value = c.cl;
+  if(c.url) document.getElementById('workerUrl').value = c.url;
+  if(c.key) document.getElementById('adminKey').value = c.key;
+  updatePills(c);
+  loadStats();
+})();
+</script>
+</body>
+</html>
