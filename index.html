@@ -76,6 +76,16 @@
     <div class="modal" id="dailyStatsModal" style="z-index:1175" onclick="if(event.target===this)closeDailyStats()">
       <div class="modal-box" style="max-width:400px">
         <h3 style="margin-bottom:12px;text-align:center">📊 إحصائيات اليوم</h3>
+        <div id="v1160ExtraStats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px;text-align:center">
+            <div style="font-size:11px;color:#a7f3d0">متوسط وقت التحضير</div>
+            <div id="dsAvgPrepV1160" style="font-size:20px;font-weight:900;color:#6ee7b7">—</div>
+          </div>
+          <div style="background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px;text-align:center">
+            <div style="font-size:11px;color:#bae6fd">نسبة الاستلام</div>
+            <div id="dsPickupRate" style="font-size:20px;font-weight:900;color:#7dd3fc">—</div>
+          </div>
+        </div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
           <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;text-align:center">
             <div style="font-size:12px;color:var(--muted)">إجمالي الطلبات</div>
@@ -409,6 +419,18 @@
           <div class="section-title">🚗 استلام من السيارة (اختياري)</div>
           <button class="btn btn-g sm" id="curbsideCfgBtn" style="width:100%" onclick="toggleCurbsideEnabled()">🚗 زر الاستلام من السيارة: متوقف</button>
         </div>
+        <div class="section" id="v1160SettingsSec">
+          <div class="section-title">✨ نوع النشاط وتقييم Google (اختياري)</div>
+          <label class="tiny muted" for="editBizType" style="display:block;margin-bottom:4px">نوع النشاط (يغيّر صياغة التنبيه تلقائياً للعميل والتلفزيون)</label>
+          <select class="inp" id="editBizType" style="margin-bottom:8px">
+            <option value="cafe">☕ مقهى / مطعم (طلبك جاهز)</option>
+            <option value="queue">🩺 عيادة / بنك / صالون / خدمة (حان دورك)</option>
+            <option value="car">🚗 مغسلة / صيانة سيارات (سيارتك جاهزة)</option>
+          </select>
+          <label class="tiny muted" for="editGoogleReviewUrl" style="display:block;margin-bottom:4px">رابط تقييم المحل على خرائط Google (يظهر للعميل بعد الاستلام)</label>
+          <input class="inp" id="editGoogleReviewUrl" placeholder="https://g.page/r/.../review" dir="ltr" style="margin-bottom:8px">
+          <button type="button" class="btn btn-p" onclick="saveJarresV1160Cfg()">💾 حفظ نوع النشاط وتقييم Google</button>
+        </div>
         <div class="section">
           <div class="section-title">🧾 عرض ورق الطابعة الحرارية</div>
           <div class="row" style="gap:8px">
@@ -528,7 +550,7 @@
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.58 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.60 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
@@ -694,6 +716,21 @@
       </div>
       <div class="view" id="v-cust">
         <div id="custMain" style="display:flex;flex-direction:column;flex:1">
+        <div id="v1160CustTools" style="margin:10px 0;display:flex;flex-direction:column;gap:8px">
+          <div id="v1160AheadBox" style="display:none;background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.4);border-radius:12px;padding:9px 12px;text-align:center;font-size:13px;font-weight:800;color:#fdba74"></div>
+          <button type="button" class="btn btn-ok" id="v1160OnMyWayBtn" style="display:none;width:100%" onclick="custOnMyWay()">🚶 أنا في الطريق للاستلام</button>
+          <button type="button" class="btn btn-g sm" id="v1160GameBtn" style="width:100%" onclick="openWaitGame()">🎮 العب لعبة خفيفة أثناء الانتظار</button>
+          <details id="v1160CarBox" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px">
+            <summary style="cursor:pointer;font-size:12.5px;font-weight:800">🚗 تفاصيل سيارتك للاستلام من السيارة (اختياري)</summary>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
+              <input class="inp" id="v1160CarModel" placeholder="النوع (مثال: كامري)">
+              <input class="inp" id="v1160CarColor" placeholder="اللون (مثال: أبيض)">
+            </div>
+            <input class="inp" id="v1160CarPlate" placeholder="اللوحة (اختياري — مثال: أ ب ج 1234)" style="margin-top:6px">
+            <button type="button" class="btn btn-p sm" style="width:100%;margin-top:8px" onclick="sendV1160CarDetails()">🚗 أرسل تفاصيل السيارة / وصلت عند السيارة</button>
+          </details>
+        </div>
+
           <div class="cust-header">
             <button class="back-btn" onclick="goHome()">← رجوع</button>
             <div class="cstore" style="display:flex;align-items:center;justify-content:center;gap:8px"><img id="custBrandLogo" alt="" style="display:none;width:28px;height:28px;border-radius:8px;object-fit:contain;flex:0 0 auto" onerror="this.style.display='none'"><span id="cstore">—</span></div>
@@ -818,6 +855,7 @@
           <h2 style="font-size:22px;margin-bottom:6px">تم استلام طلبك بنجاح!</h2>
           <div style="font-size:32px;font-weight:900;color:var(--accent);font-family:'Courier New',monospace;margin-bottom:10px">#<span id="dnum">0</span></div>
           <div id="rateBox" style="margin:14px 0"></div>
+          <div id="v1160GoogleReviewBox" style="display:none;margin:10px 0"></div>
           <button class="btn btn-g" style="width:100%;margin-top:10px" onclick="goHome()">🏠 العودة للرئيسية</button>
         </div>
       </div>
@@ -883,5 +921,22 @@
         }
       },1200);
     </script>
-    </body>
+    
+<div class="modal" id="waitGameModal" style="z-index:1300" onclick="if(event.target===this)closeWaitGame()">
+  <div class="modal-box" style="max-width:360px;text-align:center">
+    <h3 style="margin-bottom:6px">🎮 اصطد حبات القهوة</h3>
+    <div class="tiny muted" style="margin-bottom:8px">لعبة خفيفة أثناء الانتظار — تتوقف تلقائياً فور جاهزية طلبك!</div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px">
+      <span>النقاط: <b id="wgScore" style="color:#6ee7b7">0</b></span>
+      <span style="color:#fdba74">حرّك الكوب بإصبعك</span>
+    </div>
+    <canvas id="waitGameCanvas" width="300" height="260" style="width:100%;max-width:300px;background:#0b1120;border:1px solid rgba(255,255,255,.15);border-radius:14px;touch-action:none"></canvas>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button type="button" class="btn btn-p sm" style="flex:1" onclick="startWaitGame()">🔄 إعادة البدء</button>
+      <button type="button" class="btn btn-g sm" style="flex:1" onclick="closeWaitGame()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+</body>
   </html>
