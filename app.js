@@ -2106,7 +2106,7 @@ let tvTtsOn=false,lastSpeakNum=null,lastSpeakAt=0;
 let cachedArVoice=null;function loadArVoice(){try{if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return;const vs=window.speechSynthesis.getVoices();if(vs&&vs.length){cachedArVoice=vs.find(v=>/^ar[-_]?SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}}catch(_){}}if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();try{window.speechSynthesis.onvoiceschanged=loadArVoice}catch(_){}}function speakText(text){if(!tvTtsOn||tvMuted)return;if(!window.speechSynthesis||!window.speechSynthesis.speak||typeof SpeechSynthesisUtterance==='undefined')return;try{const ss=window.speechSynthesis;if(ss.paused&&ss.resume)ss.resume();const fire=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;if(!cachedArVoice)loadArVoice();if(cachedArVoice)u.voice=cachedArVoice;if(ss.paused&&ss.resume)ss.resume();ss.speak(u)}catch(_){}};if(ss.speaking){try{ss.cancel()}catch(_){}setTimeout(fire,60)}else{fire()}}catch(e){}}
 function speakReady(num,forceSpeak){const now=Date.now();if(!forceSpeak&&num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
 function toggleTvTts(){tvTtsOn=!tvTtsOn;if(tvTtsOn&&tvMuted){tvMuted=false;const mb=$('tvMuteBtn');if(mb)mb.textContent='🔊 الصوت: يعمل';try{lsSet('jr3:tvMuted','0')}catch(_){}}const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}}}
-function updateTvFullscreenBtn(){const b=$('tvFullscreenBtn');if(!b)return;const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);const isEn=(typeof getAppLang==='function'&&getAppLang()==='en');b.textContent=fs?(isEn?'✕ Exit Fullscreen':'✕ خروج من ملء الشاشة'):(isEn?'⛶ Fullscreen':'⛶ ملء الشاشة')}
+function updateTvFullscreenBtn(){const b=$('tvFullscreenBtn');if(!b)return;const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);const isEn=(typeof getAppLang==='function'&&getAppLang()==='en');b.textContent=fs?(isEn?'✕ Exit Fullscreen':'✕ خروج من ملء الشاشة'):(isEn?'🖥️ Fullscreen':'🖥️ ملء الشاشة')}
 function toggleTvFullscreen(){try{const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);if(fs){if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح'));else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح')}}catch(_){toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح')}setTimeout(updateTvFullscreenBtn,150)}
 document.addEventListener('fullscreenchange',updateTvFullscreenBtn);
 document.addEventListener('webkitfullscreenchange',updateTvFullscreenBtn);
@@ -2244,7 +2244,7 @@ function showGuide(){guideStep=0;renderGuide();$('guideModal').classList.add('on
 function closeGuide(){$('guideModal').classList.remove('on')}
 function guideNext(){if(guideStep<guideSteps.length-1){guideStep++;renderGuide()}else closeGuide()}
 function guidePrev(){if(guideStep>0){guideStep--;renderGuide()}}
-const INSTALL_GUIDE={android:'<b>🤖 أندرويد (كل المتصفحات):</b><br><br><b>• Chrome / Edge / Brave:</b> قائمة ⋮ → «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br><b>• Samsung Internet:</b> زر القائمة ≡ → «إضافة الصفحة إلى» → «الشاشة الرئيسية».<br><b>• Firefox:</b> قائمة ⋮ → «تثبيت» أو «إضافة إلى الشاشة الرئيسية».<br><br><b>💡 للإشعارات الفورية:</b> فعّل التنبيه داخل الطلب، واسمح بالإشعارات للمتصفح، وعطّل تحسين البطارية له لو الجهاز يقفل الخلفية.',apple:'<b>🍎 آيفون / آيباد (Safari):</b><div class="ios-visual-steps"><div class="ios-vstep"><div class="ico">⬆️</div>1. مشاركة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico">➕</div>2. إضافة للشاشة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico bell">🔔</div>3. افتح جرس</div></div><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية (= تثبيت):</b><br>1. افتح في Safari.<br>2. مشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → إضافة.<br>3. أيقونة 🔔 بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — داخل Safari بدون تثبيت:</b><br>اترك التبويب مفتوحا؛ يعمل الجرس داخل الصفحة، لكن الإشعارات محدودة.<br><br><b>💡:</b> بعد الإضافة افتح من الأيقونة و فعّل التنبيه. إشعارات النظام من أيقونة التطبيق تحتاج iOS 16.4 أو أحدث.',tablet:'<b>📟 تابلت أندرويد / آيباد:</b><br><br><b>🟠 إضافة للشاشة الرئيسية:</b><br>• أندرويد: Chrome → ⋮ → إضافة للشاشة الرئيسية.<br>• آيباد: Safari → ⬆️ → إضافة للشاشة الرئيسية.<br><br><b>🟢 تثبيت كامل:</b><br>• أندرويد: زر التثبيت أو ⋮ → تثبيت.<br>• آيباد: الإضافة = التثبيت.<br><br><b>📐:</b> الواجهة تتكيف تلقائيا (عمودي/أفقي).',pc:'<b>💻 كمبيوتر (Windows / Mac):</b><br><br><b>🟠 إنشاء اختصار:</b><br>1. Chrome/Edge → ⋮ → أدوات إضافية → إنشاء اختصار.<br>2. علّم «فتح كنافذة».<br><br><b>🟢 تثبيت كامل:</b><br>أيقونة ⊕ بشريط العنوان أو زر التثبيت → وافق.<br><br><b>📐:</b> يتكيف مع أي دقة شاشة.',tv:'<b>📺 تلفزيون / شاشة عرض (كل الأنظمة):</b><br><br><b>• Android TV / Google TV / Fire TV:</b> افتح المتصفح (مثل TV Bro أو Chrome) → الصق رابط الشاشة من إعدادات التاجر → أضفه للمفضلة.<br><b>• Samsung Tizen / LG webOS:</b> افتح متصفح التلفزيون → الصق رابط الشاشة → اضغط OK بالريموت لتفعيل الصوت وزر ⛶ ملء الشاشة.<br><b>• Apple TV (AirPlay) / Chromecast:</b> اعرض شاشة الجوال أو الكمبيوتر مباشرة.<br><b>ℹ️ ملاحظة:</b> أجهزة Roku OS لا تحتوي على متصفح ويب قياسي لتشغيل التطبيق.'};
+const INSTALL_GUIDE={android:'<b>🤖 أندرويد (كل المتصفحات):</b><br><br><b>• Chrome / Edge / Brave:</b> قائمة ••• → «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br><b>• Samsung Internet:</b> زر القائمة ≡ → «إضافة الصفحة إلى» → «الشاشة الرئيسية».<br><b>• Firefox:</b> قائمة ••• → «تثبيت» أو «إضافة إلى الشاشة الرئيسية».<br><br><b>💡 للإشعارات الفورية:</b> فعّل التنبيه داخل الطلب، واسمح بالإشعارات للمتصفح، وعطّل تحسين البطارية له لو الجهاز يقفل الخلفية.',apple:'<b>🍎 آيفون / آيباد (Safari):</b><div class="ios-visual-steps"><div class="ios-vstep"><div class="ico">⬆️</div>1. مشاركة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico">➕</div>2. إضافة للشاشة</div><div class="ios-varr">←</div><div class="ios-vstep"><div class="ico bell">🔔</div>3. افتح جرس</div></div><b>🟠 الطريقة ١ — إضافة للشاشة الرئيسية (= تثبيت):</b><br>1. افتح في Safari.<br>2. مشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية» → إضافة.<br>3. أيقونة 🔔 بشاشة كاملة.<br><br><b>🟢 الطريقة ٢ — داخل Safari بدون تثبيت:</b><br>اترك التبويب مفتوحا؛ يعمل الجرس داخل الصفحة، لكن الإشعارات محدودة.<br><br><b>💡:</b> بعد الإضافة افتح من الأيقونة و فعّل التنبيه. إشعارات النظام من أيقونة التطبيق تحتاج iOS 16.4 أو أحدث.',tablet:'<b>📟 تابلت أندرويد / آيباد:</b><br><br><b>🟠 إضافة للشاشة الرئيسية:</b><br>• أندرويد: Chrome → ••• → إضافة للشاشة الرئيسية.<br>• آيباد: Safari → ⬆️ → إضافة للشاشة الرئيسية.<br><br><b>🟢 تثبيت كامل:</b><br>• أندرويد: زر التثبيت أو ••• → تثبيت.<br>• آيباد: الإضافة = التثبيت.<br><br><b>📐:</b> الواجهة تتكيف تلقائيا (عمودي/أفقي).',pc:'<b>💻 كمبيوتر (Windows / Mac):</b><br><br><b>🟠 إنشاء اختصار:</b><br>1. Chrome/Edge → ••• → أدوات إضافية → إنشاء اختصار.<br>2. علّم «فتح كنافذة».<br><br><b>🟢 تثبيت كامل:</b><br>أيقونة ⊕ بشريط العنوان أو زر التثبيت → وافق.<br><br><b>📐:</b> يتكيف مع أي دقة شاشة.',tv:'<b>📺 تلفزيون / شاشة عرض (كل الأنظمة):</b><br><br><b>• Android TV / Google TV / Fire TV:</b> افتح المتصفح (مثل TV Bro أو Chrome) → الصق رابط الشاشة من إعدادات التاجر → أضفه للمفضلة.<br><b>• Samsung Tizen / LG webOS:</b> افتح متصفح التلفزيون → الصق رابط الشاشة → اضغط OK بالريموت لتفعيل الصوت وزر 🖥️ ملء الشاشة.<br><b>• Apple TV (AirPlay) / Chromecast:</b> اعرض شاشة الجوال أو الكمبيوتر مباشرة.<br><b>ℹ️ ملاحظة:</b> أجهزة Roku OS لا تحتوي على متصفح ويب قياسي لتشغيل التطبيق.'};
 function showInstall(d){
   $$('.inst-tab').forEach(el=>el.classList.toggle('on',el.dataset.d===d));
   const logoPreview='<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:10px 12px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);border-radius:14px"><div style="width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#fb923c,#ea580c);display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 auto;box-shadow:0 4px 12px rgba(0,0,0,.25);overflow:hidden"><img src="./icon-192.png" alt="شعار جرّس" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display=\'none\';this.parentNode.textContent=\'🔔\';"></div><div style="text-align:right"><div style="font-weight:800;font-size:15px;color:#fff">جرّس | نظام البيجر الذكي</div><div style="font-size:12px;color:#cbd5e1">هذا هو الشعار الذي سيظهر على شاشة جهازك</div></div></div>';
@@ -3047,7 +3047,7 @@ function resetBrandConfig(){
   applyBrandTheme(def);
   Transport.send({ t: 'brand_cfg', brand: def });
   Transport.announce();
-  toast('↺ تم استعادة الهوية الافتراضية');
+  toast('🔄 تم استعادة الهوية الافتراضية');
 }
 
 let editingPayNum = null, editingPayStatus = '';
@@ -3626,7 +3626,7 @@ const JARRES_EN_MAP = {
   "تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. اختيار صورة من الاستوديو يضغطها تلقائياً لتبقى خفيفة وسريعة.": "Branding applies automatically to Customer, TV, and Counter (QR) screens without cropping. A lightweight direct image URL (<500KB) is recommended.",
   "🎨 هوية المحل (اللون والشعار — اختياري)": "🎨 Store Branding (Color & Logo — Optional)",
   "💾 حفظ الهوية": "💾 Save Branding",
-  "↺ افتراضي": "↺ Reset Default",
+  "🔄 افتراضي": "🔄 Reset Default",
   "برتقالي": "Orange",
   "أخضر": "Green",
   "أزرق": "Blue",
@@ -3641,7 +3641,7 @@ const JARRES_EN_MAP = {
   "💛 يسعدنا تقييمك للمحل على خرائط Google!": "💛 We'd love a quick review on Google Maps!",
   "⭐ قيّمنا على Google": "⭐ Rate us on Google",
   "📷 مسح باركود الطلب": "📷 Scan Order QR",
-  "⛶ ملء الشاشة": "⛶ Fullscreen",
+  "🖥️ ملء الشاشة": "🖥️ Fullscreen",
   "✕ خروج من ملء الشاشة": "✕ Exit Fullscreen",
   "✅ التنبيهات مفعّلة": "✅ Alerts Enabled",
   "⚠️ مرفوضة — افتح الإعدادات": "⚠️ Blocked — Open Settings",
@@ -5370,7 +5370,7 @@ function updateJarresV1160DailyStats(){
   const avgEl = document.getElementById('dsAvgPrepV1160');
   const rateEl = document.getElementById('dsPickupRate');
   if(avgEl) avgEl.textContent = m.avgPrepMin ? (m.avgPrepMin + ' د') : '—';
-  if(rateEl) rateEl.textContent = m.readyOrDone ? (m.pickupRate + '%') : '—';
+  if(rateEl) rateEl.textContent = (m.readyOrDone > 0) ? (Math.round((m.doneCount / m.readyOrDone) * 100) + '%') : '—';
 }
 
 function updateCustAheadUI(aheadCount, estMinutes){
@@ -5567,9 +5567,9 @@ const JarresAnalytics = (function(){
       const data = raw ? JSON.parse(raw) : {};
       if(!data[day] || typeof data[day] !== 'object') data[day] = {};
       data[day][ev] = (Number(data[day][ev]) || 0) + 1;
-      // احتفاظ بآخر 30 يوم فقط محلياً
+      // احتفاظ بآخر 365 يوم (سنة كاملة) محلياً
       const keys = Object.keys(data).sort();
-      while(keys.length > 30){
+      while(keys.length > 365){
         delete data[keys.shift()];
       }
       localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
@@ -5673,3 +5673,56 @@ try {
   JarresAnalytics.init();
   JarresAnalytics.track('visit');
 } catch(_) {}
+
+
+/* ===== v11.64 Developer Reports Helper (داخل dailyStatsModal) ===== */
+function renderDevAnalyticsSummary(){
+  const statusEl = document.getElementById('devReportsStatus');
+  const gridEl = document.getElementById('devReportsGrid');
+  if(!statusEl || !gridEl) return;
+  const c = (typeof window !== 'undefined' && window.JARRES_ANALYTICS) ? window.JARRES_ANALYTICS : {};
+  const badge = (label, val) => val
+    ? `<span style="color:#4ade80">✅ ${label}</span>`
+    : `<span style="color:#94a3b8">⚪ ${label} (غير مربوط)</span>`;
+  statusEl.innerHTML = [
+    badge('Google Analytics 4', c.ga4Id),
+    badge('Cloudflare Web Analytics', c.cfBeaconToken),
+    badge('Microsoft Clarity', c.clarityId),
+    badge('Worker D1', c.workerUrl)
+  ].join(' · ');
+
+  const all = (window.JarresAnalytics && window.JarresAnalytics.getLocalSummary)
+    ? window.JarresAnalytics.getLocalSummary()
+    : {};
+  const totals = {};
+  Object.keys(all).forEach(day => {
+    const row = all[day] || {};
+    Object.keys(row).forEach(k => { totals[k] = (totals[k] || 0) + (Number(row[k]) || 0); });
+  });
+  const labels = [
+    ['visit', '👥 الزيارات'],
+    ['merchant', '🏪 التاجر'],
+    ['customer', '🔔 العميل'],
+    ['tv', '📺 شاشة TV'],
+    ['install', '📲 التثبيت'],
+    ['order_create', '➕ إنشاء طلب'],
+    ['order_ready', '✅ جاهز/نداء'],
+    ['order_remind', '🔁 تذكير'],
+    ['cust_on_my_way', '🚶 في الطريق'],
+    ['wait_game_open', '🎮 لعبة الانتظار']
+  ];
+  gridEl.innerHTML = labels.map(([k, lbl]) =>
+    `<div style="background:rgba(30,41,59,.7);border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;font-size:11px"><span style="color:#cbd5e1">${lbl}</span><b style="color:#f8fafc">${totals[k] || 0}</b></div>`
+  ).join('');
+}
+function copyDevAnalyticsJson(){
+  try {
+    const data = (window.JarresAnalytics && window.JarresAnalytics.getLocalSummary)
+      ? window.JarresAnalytics.getLocalSummary() : {};
+    const txt = JSON.stringify(data, null, 2);
+    if(typeof copyText === 'function') copyText(txt, 'تم نسخ ملخص تقارير المطوّر ✅');
+    else if(navigator.clipboard) navigator.clipboard.writeText(txt);
+  } catch(_) {}
+}
+window.renderDevAnalyticsSummary = renderDevAnalyticsSummary;
+window.copyDevAnalyticsJson = copyDevAnalyticsJson;
