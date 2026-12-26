@@ -1,0 +1,136 @@
+
+// جرّس — Cloudflare Worker للإحصائيات اليومية المجهولة + واجهة لوحة stats.html
+// لا يحفظ أي بيانات شخصية أو أرقام طلبات أو روابط عملاء.
+// المطلوب في إعدادات الـ Worker:
+//   1) KV Namespace باسم: STATS_KV
+//   2) Environment Variables (Secrets):
+//      - ADMIN_KEY      (رقم/كلمة سر خاصة بك لفتح صفحة stats.html)
+//      - ALLOWED_ORIGIN (اختياري: https://jarres.starsworld0.com)
+//      - TG_BOT_TOKEN   (اختياري فقط إذا تبي إشعار تليجرام يومي)
+//      - TG_CHAT_ID     (اختياري فقط إذا تبي إشعار تليجرام يومي)
+//   3) Cron Trigger اختياري:
+//      - 55 20 * * *    (11:55 مساءً بتوقيت السعودية UTC+3)
+
+const VALID_EVENTS = new Set(["visit", "merchant", "customer", "tv", "install"]);
+
+function todayKeyKSA(date = new Date()) {
+  const ksa = new Date(date.getTime() + 3 * 3600 * 1000);
+  return ksa.toISOString().slice(0, 10); // YYYY-MM-DD
+}
+
+function dayKeyOffsetKSA(daysAgo) {
+  return todayKeyKSA(new Date(Date.now() - daysAgo * 86400 * 1000));
+}
+
+function corsHeaders(env) {
+  const allowed = (env.ALLOWED_ORIGIN || "https://jarres.starsworld0.com").trim();
+  return {
+    "Access-Control-Allow-Origin": allowed,
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
+  };
+}
+
+async function readDayStats(kv, day) {
+  const empty = { visit: 0, merchant: 0, customer: 0, tv: 0, install: 0 };
+  const raw = await kv.get("day:" + day);
+  if (!raw) return empty;
+  try {
+    return Object.assign(empty, JSON.parse(raw));
+  } catch (_) {
+    return empty;
+  }
+}
+
+async function sendTelegramReport(env, day, stats) {
+  if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return { ok: false, skipped: true };
+  const text =
+    `📊 تقرير إحصائيات جرّس اليومي (${day})\n` +
+    `━━━━━━━━━━━━━━\n` +
+    `👥 الزيارات: ${stats.visit}\n` +
+    `🏪 دخول التاجر: ${stats.merchant}\n` +
+    `🔔 دخول العميل: ${stats.customer}\n` +
+    `📺 شاشة العرض (TV): ${stats.tv}\n` +
+    `📲 ضغطات التثبيت: ${stats.install}\n` +
+    `━━━━━━━━━━━━━━\n` +
+    `jarres.starsworld0.com`;
+  const res = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text }),
+  });
+  return { ok: res.ok, status: res.status };
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const headers = corsHeaders(env);
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers });
+    }
+
+    // 1) تسجيل حدث مجهول: POST /hit?e=visit
+    if (request.method === "POST" && url.pathname === "/hit") {
+      let ev = (url.searchParams.get("e") || "").trim().toLowerCase();
+      if (!VALID_EVENTS.has(ev)) {
+        try {
+          const body = await request.json();
+          ev = String(body.e || "").trim().toLowerCase();
+        } catch (_) {}
+      }
+      if (!VALID_EVENTS.has(ev)) {
+        return new Response(JSON.stringify({ ok: false, error: "invalid_event" }), {
+          status: 400,
+          headers: { ...headers, "Content-Type": "application/json" },
+        });
+      }
+      const day = todayKeyKSA();
+      const stats = await readDayStats(env.STATS_KV, day);
+      stats[ev] = (Number(stats[ev]) || 0) + 1;
+      await env.STATS_KV.put("day:" + day, JSON.stringify(stats), { expirationTtl: 60 * 60 * 24 * 60 });
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
+
+    // 2) قراءة الملخص لصفحة stats.html الداخلية (محمي بـ ADMIN_KEY)
+    if (request.method === "GET" && url.pathname === "/summary") {
+      const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
+      if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) {
+        return new Response(JSON.stringify({ ok: false, error: "unauthorized" }), {
+          status: 401,
+          headers: { ...headers, "Content-Type": "application/json" },
+        });
+      }
+      const daysCount = Math.min(30, Math.max(1, Number(url.searchParams.get("days") || 7)));
+      const rows = [];
+      for (let i = daysCount - 1; i >= 0; i--) {
+        const d = dayKeyOffsetKSA(i);
+        const s = await readDayStats(env.STATS_KV, d);
+        rows.push({ day: d, ...s });
+      }
+      return new Response(JSON.stringify({ ok: true, today: rows[rows.length - 1], days: rows }), {
+        status: 200,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
+
+    if (request.method === "GET" && url.pathname === "/") {
+      return new Response("Jarres Stats Worker is running.", {
+        status: 200,
+        headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+
+    return new Response("Not Found", { status: 404, headers });
+  },
+
+  async scheduled(event, env, ctx) {
+    const day = todayKeyKSA();
+    const stats = await readDayStats(env.STATS_KV, day);
+    ctx.waitUntil(sendTelegramReport(env, day, stats));
+  },
+};
