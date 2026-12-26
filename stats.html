@@ -1,10 +1,13 @@
 
-// جرّس — Cloudflare Worker للإحصائيات اليومية المجهولة + واجهة لوحة stats.html
+// جرّس — Cloudflare Worker للإحصائيات الداخلية المجهولة باستخدام Cloudflare D1
+// مجاني حتى 100,000 كتابة/يوم (~3 مليون حدث شهرياً) و5 مليون قراءة/يوم.
 // لا يحفظ أي بيانات شخصية أو أرقام طلبات أو روابط عملاء.
+//
 // المطلوب في إعدادات الـ Worker:
-//   1) KV Namespace باسم: STATS_KV
+//   1) D1 Database Binding باسم: DB
+//      (الجدول ينشئه الكود تلقائياً من أول طلب — ما تحتاج تشغل SQL يدوياً)
 //   2) Environment Variables (Secrets):
-//      - ADMIN_KEY      (رقم/كلمة سر خاصة بك لفتح صفحة stats.html)
+//      - ADMIN_KEY      (كلمة سر خاصة بك لفتح صفحة stats.html المحلية)
 //      - ALLOWED_ORIGIN (اختياري: https://jarres.starsworld0.com)
 //      - TG_BOT_TOKEN   (اختياري فقط إذا تبي إشعار تليجرام يومي)
 //      - TG_CHAT_ID     (اختياري فقط إذا تبي إشعار تليجرام يومي)
@@ -12,6 +15,8 @@
 //      - 55 20 * * *    (11:55 مساءً بتوقيت السعودية UTC+3)
 
 const VALID_EVENTS = new Set(["visit", "merchant", "customer", "tv", "install"]);
+
+let schemaReady = false;
 
 function todayKeyKSA(date = new Date()) {
   const ksa = new Date(date.getTime() + 3 * 3600 * 1000);
@@ -31,15 +36,61 @@ function corsHeaders(env) {
   };
 }
 
-async function readDayStats(kv, day) {
-  const empty = { visit: 0, merchant: 0, customer: 0, tv: 0, install: 0 };
-  const raw = await kv.get("day:" + day);
-  if (!raw) return empty;
-  try {
-    return Object.assign(empty, JSON.parse(raw));
-  } catch (_) {
-    return empty;
+function emptyStats() {
+  return { visit: 0, merchant: 0, customer: 0, tv: 0, install: 0 };
+}
+
+async function ensureSchema(db) {
+  if (schemaReady) return;
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS daily_stats (
+        day TEXT NOT NULL,
+        event TEXT NOT NULL,
+        count INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, event)
+      )`
+    )
+    .run();
+  schemaReady = true;
+}
+
+async function readDayStats(db, day) {
+  const stats = emptyStats();
+  const { results } = await db
+    .prepare("SELECT event, count FROM daily_stats WHERE day = ?")
+    .bind(day)
+    .all();
+  for (const row of results || []) {
+    if (VALID_EVENTS.has(row.event)) {
+      stats[row.event] = Number(row.count) || 0;
+    }
   }
+  return stats;
+}
+
+async function readRangeStats(db, daysCount) {
+  const dayKeys = [];
+  for (let i = daysCount - 1; i >= 0; i--) {
+    dayKeys.push(dayKeyOffsetKSA(i));
+  }
+  const startDay = dayKeys[0];
+  const endDay = dayKeys[dayKeys.length - 1];
+  const map = new Map();
+  for (const d of dayKeys) {
+    map.set(d, { day: d, ...emptyStats() });
+  }
+  const { results } = await db
+    .prepare("SELECT day, event, count FROM daily_stats WHERE day >= ? AND day <= ?")
+    .bind(startDay, endDay)
+    .all();
+  for (const row of results || []) {
+    const entry = map.get(row.day);
+    if (entry && VALID_EVENTS.has(row.event)) {
+      entry[row.event] = Number(row.count) || 0;
+    }
+  }
+  return dayKeys.map((d) => map.get(d));
 }
 
 async function sendTelegramReport(env, day, stats) {
@@ -71,6 +122,15 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
+    if (!env.DB) {
+      return new Response(JSON.stringify({ ok: false, error: "missing_d1_binding_DB" }), {
+        status: 500,
+        headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
+
+    await ensureSchema(env.DB);
+
     // 1) تسجيل حدث مجهول: POST /hit?e=visit
     if (request.method === "POST" && url.pathname === "/hit") {
       let ev = (url.searchParams.get("e") || "").trim().toLowerCase();
@@ -87,16 +147,19 @@ export default {
         });
       }
       const day = todayKeyKSA();
-      const stats = await readDayStats(env.STATS_KV, day);
-      stats[ev] = (Number(stats[ev]) || 0) + 1;
-      await env.STATS_KV.put("day:" + day, JSON.stringify(stats), { expirationTtl: 60 * 60 * 24 * 60 });
+      await env.DB.prepare(
+        `INSERT INTO daily_stats (day, event, count) VALUES (?, ?, 1)
+         ON CONFLICT(day, event) DO UPDATE SET count = count + 1`
+      )
+        .bind(day, ev)
+        .run();
       return new Response(JSON.stringify({ ok: true }), {
         status: 200,
         headers: { ...headers, "Content-Type": "application/json" },
       });
     }
 
-    // 2) قراءة الملخص لصفحة stats.html الداخلية (محمي بـ ADMIN_KEY)
+    // 2) قراءة الملخص للوحة stats.html المحلية (محمي بـ ADMIN_KEY)
     if (request.method === "GET" && url.pathname === "/summary") {
       const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
       if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) {
@@ -105,13 +168,8 @@ export default {
           headers: { ...headers, "Content-Type": "application/json" },
         });
       }
-      const daysCount = Math.min(30, Math.max(1, Number(url.searchParams.get("days") || 7)));
-      const rows = [];
-      for (let i = daysCount - 1; i >= 0; i--) {
-        const d = dayKeyOffsetKSA(i);
-        const s = await readDayStats(env.STATS_KV, d);
-        rows.push({ day: d, ...s });
-      }
+      const daysCount = Math.min(365, Math.max(1, Number(url.searchParams.get("days") || 7)));
+      const rows = await readRangeStats(env.DB, daysCount);
       return new Response(JSON.stringify({ ok: true, today: rows[rows.length - 1], days: rows }), {
         status: 200,
         headers: { ...headers, "Content-Type": "application/json" },
@@ -119,7 +177,7 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/") {
-      return new Response("Jarres Stats Worker is running.", {
+      return new Response("Jarres Internal Stats Worker (D1) is running.", {
         status: 200,
         headers: { ...headers, "Content-Type": "text/plain; charset=utf-8" },
       });
@@ -129,8 +187,10 @@ export default {
   },
 
   async scheduled(event, env, ctx) {
+    if (!env.DB) return;
+    await ensureSchema(env.DB);
     const day = todayKeyKSA();
-    const stats = await readDayStats(env.STATS_KV, day);
+    const stats = await readDayStats(env.DB, day);
     ctx.waitUntil(sendTelegramReport(env, day, stats));
   },
 };
