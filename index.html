@@ -31,6 +31,17 @@
 
     <style id="critical-guard">.view:not(.on),.modal:not(.on),#tvunlock,#ov:not(.on),#view-tv:not(.on),#custSoundHint{display:none}</style>
     <link rel="stylesheet" href="./style.css">
+    <script>
+      /* جرّس — إعدادات الإحصائيات المتعددة (v11.61)
+         اترك أي خانة فارغة "" لتعطيلها، أو الصق المعرّف الخاص بك فقط.
+         لا تُرسَل أي بيانات شخصية أو أرقام طلبات أو روابط عملاء. */
+      window.JARRES_ANALYTICS = {
+        ga4Id: "",          // Google Analytics 4 (مثال: "G-XXXXXXXXXX") — مجاني بدون سقف زيارات
+        cfBeaconToken: "",  // Cloudflare Web Analytics (من لوحة Cloudflare) — مجاني 100% بدون كوكيز
+        clarityId: "",      // Microsoft Clarity — مجاني 100% (خريطة النقرات وسلوك الاستخدام)
+        workerUrl: ""       // Cloudflare Worker D1 (مثال: "https://jarres-stats.xxxx.workers.dev")
+      };
+    </script>
   </head>
   <body>
     <div id="connBar">
