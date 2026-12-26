@@ -11,8 +11,7 @@
     <meta name="apple-mobile-web-app-title" content="جرّس">
     <title>جرّس | نظام البيجر الذكي</title>
     <link rel="icon" type="image/png" id="dyn-fav" href="./icon-192.png">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23f97316'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle'%3E%F0%9F%94%94%3C/text%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" id="dyn-apple" href="./icon-192.png">
+<link rel="apple-touch-icon" id="dyn-apple" href="./icon-192.png">
     <link rel="apple-touch-icon" sizes="180x180" id="dyn-apple-180" href="./icon-192.png">
     <link rel="apple-touch-icon" sizes="192x192" id="dyn-apple-192" href="./icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" id="dyn-apple-512" href="./icon-512.png">
@@ -32,7 +31,7 @@
     <style id="critical-guard">.view:not(.on),.modal:not(.on),#tvunlock,#ov:not(.on),#view-tv:not(.on),#custSoundHint{display:none}</style>
     <link rel="stylesheet" href="./style.css">
     <script>
-      /* جرّس — إعدادات الإحصائيات المتعددة (v11.61)
+      /* جرّس — إعدادات الإحصائيات المتعددة (v11.66)
          اترك أي خانة فارغة "" لتعطيلها، أو الصق المعرّف الخاص بك فقط.
          لا تُرسَل أي بيانات شخصية أو أرقام طلبات أو روابط عملاء. */
       window.JARRES_ANALYTICS = {
@@ -89,7 +88,7 @@
         <h3 style="margin-bottom:12px;text-align:center">📊 إحصائيات اليوم</h3>
         <div id="v1160ExtraStats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
           <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px;text-align:center">
-            <div style="font-size:11px;color:#a7f3d0">متوسط وقت التحضير</div>
+            <div style="font-size:11px;color:#a7f3d0">متوسط التحضير (شامل)</div>
             <div id="dsAvgPrepV1160" style="font-size:20px;font-weight:900;color:#6ee7b7">—</div>
           </div>
           <div style="background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px;text-align:center">
@@ -115,6 +114,15 @@
             <div id="dsRating" style="font-size:22px;font-weight:900;color:#f97316">—</div>
           </div>
         </div>
+        <details id="devReportsPanel" ontoggle="if(this.open && window.renderDevAnalyticsSummary)renderDevAnalyticsSummary()" style="margin-bottom:12px;background:rgba(15,23,42,.55);border:1px solid rgba(251,146,60,.3);border-radius:12px;padding:10px 12px;text-align:right">
+          <summary style="cursor:pointer;font-weight:800;font-size:12px;color:#fb923c">📈 تقارير المطوّر السريعة (هذا الجهاز + حالة الربط)</summary>
+          <div id="devReportsStatus" style="font-size:11px;color:#cbd5e1;margin-top:8px;line-height:1.8"></div>
+          <div id="devReportsGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px"></div>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <button type="button" class="btn btn-l sm" style="flex:1;font-size:11px" onclick="if(window.renderDevAnalyticsSummary)renderDevAnalyticsSummary()">🔄 تحديث</button>
+            <button type="button" class="btn btn-l sm" style="flex:1;font-size:11px" onclick="if(window.copyDevAnalyticsJson)copyDevAnalyticsJson()">📋 نسخ JSON</button>
+          </div>
+        </details>
         <div id="dsSubInfo" style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:12px"></div>
         <button class="btn btn-p" style="width:100%;margin-bottom:8px" onclick="printDailyZReport()">🧾 طباعة تقرير إغلاق يومي (Z-Report)</button>
         <button class="btn btn-ok" style="width:100%;margin-bottom:8px" onclick="exportDailyCsv()">⬇️ تصدير تقرير CSV اليوم</button>
@@ -309,7 +317,7 @@
           <div style="font-size:12px;line-height:1.7;margin-top:8px;color:var(--txt)">
             <p style="margin:0 0 6px"><b>⚠️ إخلاء مسؤولية واضح:</b> تطبيق <b>جرّس</b> وسيط تقني للواجهة والتنبيه فقط. لا يحتفظ بأموال أو إيصالات أو مفاتيح، و<b>التاجر وحده المسؤول</b> عن الطلبات والمدفوعات والحسابات الخارجية وأي مفاتيح أو روابط سيرفر يضيفها هنا.</p>
             <p style="margin:0 0 4px">• <b>واتساب العادي (wa.me):</b> يعمل جاهزاً بدون إعداد ويفتح تبويباً جديداً برسالة جاهزة (تحتاج ضغطة إرسال).</p>
-            <p style="margin:0 0 4px">• <b>واتساب ميتا (Cloud API):</b> للإرسال التلقائي بمفاتيحك الخاصة؛ وقد يحتاج رابط وسيط (مثل Cloudflare Worker أو Make/n8n) لتفادي CORS.</p>
+            <p style="margin:0 0 4px">• <b>واتساب ميتا (Cloud API):</b> للإرسال التلقائي بمفاتيحك الخاصة؛ وقد يحتاج رابط وسيط (مثل Cloudflare Worker أو Make/n8n) لتفادي <span dir="ltr">CORS</span>.</p>
             <p style="margin:0 0 4px">• <b>سيرفر Web Push / Cloudflare Worker / Google Cloud:</b> اختياري تماماً ويعمل بشكل مستقل فقط لإرسال إشعارات الخلفية عند إغلاق الصفحة.</p>
             <p style="margin:0">• <b>تليجرام / ديسكورد / Webhook:</b> اختيارية لإرسال تنبيه فوري لفريقك أو لربط أنظمة أخرى عند جاهزية الطلب.</p>
           </div>
@@ -345,7 +353,7 @@
           </div>
           <div class="row" style="gap:8px">
             <button type="button" class="btn btn-p sm" onclick="saveBrandConfig()">💾 حفظ الهوية</button>
-            <button type="button" class="btn btn-g sm" onclick="resetBrandConfig()">↺ افتراضي</button>
+            <button type="button" class="btn btn-g sm" onclick="resetBrandConfig()">🔄 افتراضي</button>
           </div>
           <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. اختيار صورة من الاستوديو يضغطها تلقائياً لتبقى خفيفة وسريعة.</div>
         </div>
@@ -561,7 +569,7 @@
           <button class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.60 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v11.66 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
@@ -691,7 +699,7 @@
         <div class="cust-header">
           <button class="back-btn" onclick="goHome()">← رجوع</button>
           <div class="cstore" id="counterStoreName">—</div>
-          <button type="button" class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 10px" onclick="toggleTvFullscreen()" title="ملء الشاشة">⛶</button>
+          <button type="button" class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 10px" onclick="toggleTvFullscreen()" title="ملء الشاشة">🖥️</button>
         </div>
         <div class="counter-card" id="counterIdle">
           <div class="counter-icon" id="counterIdleIcon">🔔</div><img id="counterBrandLogo" alt="" style="display:none;width:clamp(64px,12vw,110px);height:clamp(64px,12vw,110px);border-radius:20px;object-fit:contain;margin-bottom:10px;box-shadow:0 8px 24px rgba(0,0,0,.22)" onerror="this.style.display='none'">
@@ -748,7 +756,7 @@
             <div style="width:60px">
             </div>
           </div>
-          <div style="text-align:center;color:#64748b;font-size:12px;margin-top:3px">رقم طلبك</div>
+          <div style="text-align:center;color:#cbd5e1;font-size:12px;margin-top:3px">رقم طلبك</div>
           <div style="text-align:center"><span class="cust-note-pill" id="custNote"></span>
           </div>
           <div class="led">
@@ -828,13 +836,13 @@
                   <button class="btn btn-ok sm" type="button" style="flex:0 0 auto;padding:8px 12px" onclick="sendCustBackupPhone()">إرسال للتاجر</button>
                 </div>
                 <div id="custBackupPhoneStatus" style="font-size:11px;font-weight:700;margin-top:6px;color:#047857;text-align:center"></div>
-                <div style="font-size:10px;color:#64748b;text-align:center;margin-top:4px;line-height:1.45">اختياري — يظهر للتاجر فقط للتواصل أو التنبيه عند جهوزية طلبك، ولا يظهر على التلفزيون ولا يُحفظ في أي سيرفر.</div>
+                <div style="font-size:10px;color:#cbd5e1;text-align:center;margin-top:4px;line-height:1.45">اختياري — يظهر للتاجر فقط للتواصل أو التنبيه عند جهوزية طلبك، ولا يظهر على التلفزيون ولا يُحفظ في أي سيرفر.</div>
               </div>
             </div>
             <div id="custStoreContactBox" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">
               <div style="font-size:12px;font-weight:800;margin-bottom:8px;text-align:center">📞 تواصل ومعلومات المحل</div>
               <div id="custStoreContactBtns" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
-              <div style="font-size:10px;color:#64748b;text-align:center;margin-top:8px;line-height:1.5">بيانات التواصل والروابط تخص المتجر مباشرة، جرّس وسيط تقني فقط.</div>
+              <div style="font-size:10px;color:#cbd5e1;text-align:center;margin-top:8px;line-height:1.5">بيانات التواصل والروابط تخص المتجر مباشرة، جرّس وسيط تقني فقط.</div>
             </div>
             <details class="cust-more">
           <summary>⚙️ خيارات إضافية — باركود الطلب، حفظ، طباعة، استرجاع</summary>
@@ -877,7 +885,7 @@
           <button class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 14px" onclick="goHome()" title="رجوع للرئيسية">→ رجوع</button>
           <h2 style="display:flex;align-items:center;gap:10px"><img id="tvBrandLogo" alt="" style="display:none;width:clamp(28px,3.2vw,44px);height:clamp(28px,3.2vw,44px);border-radius:10px;object-fit:contain;flex:0 0 auto" onerror="this.style.display='none'"><span id="tvstore">—</span></h2>
           <div style="display:flex;align-items:center;gap:clamp(8px,1.5vw,20px);flex-wrap:wrap">
-            <button class="btn btn-g sm tv-ctrl-btn" id="tvFullscreenBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvFullscreen()">⛶ ملء الشاشة</button>
+            <button class="btn btn-g sm tv-ctrl-btn" id="tvFullscreenBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvFullscreen()">🖥️ ملء الشاشة</button>
             <button class="btn btn-g sm tv-ctrl-btn" id="tvThemeBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTheme()">☀️ فاتح</button>
             <button class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="testSound('tv')">🔊 جرّب الصوت</button>
             <button class="btn btn-g sm tv-ctrl-btn" id="tvMuteBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvMute()">🔊 الصوت: يعمل</button>
