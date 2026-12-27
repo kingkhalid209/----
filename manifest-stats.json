@@ -1,10 +1,10 @@
 {
-  "id": "./stats.html",
+  "id": "/stats/",
   "name": "إحصائيات جرّس",
   "short_name": "إحصائيات جرّس",
-  "description": "لوحة إحصائيات جرّس الخاصة بالمطوّر",
-  "start_url": "./stats.html",
-  "scope": "./stats.html",
+  "description": "لوحة إحصائيات جرّس المستقلة",
+  "start_url": "/stats/",
+  "scope": "/stats/",
   "display": "standalone",
   "orientation": "portrait-primary",
   "lang": "ar",
@@ -13,19 +13,19 @@
   "theme_color": "#090f1d",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "../icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "../icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "../icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
