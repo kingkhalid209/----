@@ -2511,3 +2511,28 @@ body.kitchen-locked #m-dash .oactions button[onclick*="markReady"] {
   color: var(--muted, #94a3b8);
   margin-inline-start: auto;
 }
+
+/* ===== v11.64 Live Audit Fixes ===== */
+button, input, select, textarea { font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+#view-tv.light .tvsection.ready-sec h3,
+#view-tv.light .tvsection.ready-sec .sec-title { color: #047857 !important; }
+#view-tv.light .tvsection.wait-sec h3,
+#view-tv.light .tvsection.wait-sec .sec-title { color: #c2410c !important; }
+#view-tv.light .tvnum-huge.wait,
+#view-tv.light .wait-num { color: #c2410c !important; }
+#view-tv.light .tvnum-huge.ready,
+#view-tv.light .ready-num { color: #047857 !important; }
+.actions .btn, .row .btn { white-space: nowrap; }
+.qrbox .u { word-break: break-all; direction: ltr; text-align: center; font-size: 11px; }
+
+/* ===== v11.66 High-Contrast Text & Light-Mode TV Fix ===== */
+#view-tv.light { color: #0f172a !important; }
+#view-tv.light .tvhead .clk,
+#view-tv.light .tvempty { color: #334155 !important; }
+#view-tv.light .tv-ctrl-btn { background: #e2e8f0 !important; color: #0f172a !important; border-color: #94a3b8 !important; }
+#view-tv.light .tvsection { background: #ffffff !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+#view-tv.light .tvsection.ready-sec { background: #ecfdf5 !important; border-color: #10b981 !important; }
+#view-tv.light .tvready-card { background: #d1fae5 !important; color: #064e3b !important; border-color: #059669 !important; }
+#view-tv.light .tvticker { background: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important; }
+#view-tv.light .tvnote-huge { background: #fef3c7 !important; color: #78350f !important; }
+#view-tv.light .tvready-note { background: #d1fae5 !important; color: #064e3b !important; }
