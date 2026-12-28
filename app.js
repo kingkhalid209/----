@@ -5544,7 +5544,7 @@ function broadcastEstWait(){
    يربط اختيارياً بين: GA4 + Cloudflare Web Analytics + Microsoft Clarity + Cloudflare Worker D1.
    لا يرسل أي بيانات شخصية أو أرقام طلبات أو أسماء متاجر أو روابط عملاء. */
 const JarresAnalytics = (function(){
-  const WORKER_EVENTS = new Set(['visit','merchant','customer','tv','install']);
+  const WORKER_EVENTS = new Set(['visit', 'merchant', 'customer', 'tv', 'install', 'order_create', 'order_ready', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit']);
   const LOCAL_KEY = 'jarres_local_analytics_v1';
   let initialized = false;
 
@@ -5726,3 +5726,440 @@ function copyDevAnalyticsJson(){
 }
 window.renderDevAnalyticsSummary = renderDevAnalyticsSummary;
 window.copyDevAnalyticsJson = copyDevAnalyticsJson;
+
+// v11.67 missing EN button translations
+if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
+  JARRES_EN_MAP['🧪 تجربة تليجرام'] = '🧪 Test Telegram';
+  JARRES_EN_MAP['🧪 تجربة ديسكورد'] = '🧪 Test Discord';
+  JARRES_EN_MAP['🧪 تجربة Webhook'] = '🧪 Test Webhook';
+  JARRES_EN_MAP['🔄 إعادة البدء'] = '🔄 Restart';
+}
+
+/* ===== v11.68 JarresGrowth: Loyalty, Tiers, Dual Referral & Platform Promo ===== */
+const JarresGrowth = (function(){
+  const CFG_KEY = 'jarres_loyalty_cfg_v1';
+  const PTS_KEY = 'jarres_cust_loyalty_pts_v1';
+  const RECEIPTS_KEY = 'jarres_loyalty_receipts_v1';
+  const MREF_KEY = 'jarres_merchant_ref_code_v1';
+  const MREF_DONE_KEY = 'jarres_merchant_ref_reward_unlocked_v1';
+  const WELCOME_SHOWN_KEY = 'jarres_new_merchant_welcome_v1';
+
+  const DEFAULT_PROMO = {
+    enabled: true,
+    brand: 'StarsWorld0.com',
+    brand_ar: 'نجوم العالم زيرو',
+    title_ar: 'هدية من جرّس × StarsWorld0.com',
+    title_en: 'Gift from Jarres × StarsWorld0.com',
+    code: 'S3848482',
+    discount_ar: 'خصم 5%',
+    discount_en: '5% OFF',
+    terms_ar: 'خصم 5% (حتى 150 ر.س) • للطلبات من 500 ر.س فأعلى • باستثناء المنتجات المخفضة • مرة واحدة لكل عميل',
+    terms_en: '5% off (up to 150 SAR) • Min order 500 SAR • Excludes discounted items • Once per customer',
+    url: 'https://starsworld0.com/?utm_source=jarres'
+  };
+
+  const DEFAULT_CFG = {
+    enabled: true,
+    mode: 'tiers',
+    ptsPerOrder: 10,
+    goalPts: 50,
+    rewardText: 'مشروب مجاني أو خصم 15%',
+    silverPts: 50,
+    silverReward: 'خصم 10% على طلبك القادم',
+    goldPts: 150,
+    goldReward: 'هدية مجانية أو خصم 20%',
+    storeCoupon: '',
+    storeRefGoal: 3,
+    storeReward: ''
+  };
+
+  let platformPromo = Object.assign({}, DEFAULT_PROMO);
+
+  function loadJson(k, fb){
+    try { const raw = localStorage.getItem(k); return raw ? JSON.parse(raw) : fb; } catch(_){ return fb; }
+  }
+  function saveJson(k, v){
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch(_){}
+  }
+  function isEn(){ return (typeof getAppLang === 'function' && getAppLang() === 'en'); }
+  function track(ev){
+    try {
+      if (window.JarresAnalytics && typeof window.JarresAnalytics.track === 'function') {
+        window.JarresAnalytics.track(ev);
+      }
+    } catch(_){}
+  }
+  function notify(msg){
+    if (typeof toast === 'function') toast(msg);
+  }
+
+  function getCfg(){ return Object.assign({}, DEFAULT_CFG, loadJson(CFG_KEY, {})); }
+  function getPts(){ return Number(loadJson(PTS_KEY, 0)) || 0; }
+  function setPts(n){ saveJson(PTS_KEY, Math.max(0, Math.round(Number(n) || 0))); }
+  function getReceipts(){ return loadJson(RECEIPTS_KEY, []); }
+  function setReceipts(arr){ saveJson(RECEIPTS_KEY, Array.isArray(arr) ? arr.slice(0, 50) : []); }
+
+  function getMerchantRefCode(){
+    let c = localStorage.getItem(MREF_KEY);
+    if (!c) {
+      c = 'M-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      try { localStorage.setItem(MREF_KEY, c); } catch(_){}
+    }
+    return c;
+  }
+  function getMerchantRefUrl(){
+    const baseUrl = (location.origin + location.pathname).replace(/index\.html$/, '');
+    return baseUrl + '?ref=' + encodeURIComponent(getMerchantRefCode());
+  }
+
+  function getTierInfo(pts, cfg){
+    if (cfg.mode === 'simple') {
+      const goal = Math.max(1, Number(cfg.goalPts) || 50);
+      const pct = Math.min(100, Math.round((pts / goal) * 100));
+      const rem = Math.max(0, goal - pts);
+      return { name: isEn() ? 'Member' : 'عضو مميز', icon: '⭐', pct, nextPts: goal, rem, reward: cfg.rewardText || (isEn() ? 'Special reward' : 'مكافأة خاصة') };
+    }
+    const silver = Math.max(1, Number(cfg.silverPts) || 50);
+    const gold = Math.max(silver + 1, Number(cfg.goldPts) || 150);
+    if (pts >= gold) {
+      return { name: isEn() ? 'Gold' : 'ذهبي', icon: '🥇', pct: 100, nextPts: gold, rem: 0, reward: cfg.goldReward || (isEn() ? 'Free gift or 20% off' : 'هدية مجانية أو خصم 20%') };
+    }
+    if (pts >= silver) {
+      const pct = Math.min(100, Math.round(((pts - silver) / (gold - silver)) * 100));
+      return { name: isEn() ? 'Silver' : 'فضي', icon: '🥈', pct, nextPts: gold, rem: gold - pts, reward: cfg.silverReward || (isEn() ? '10% off' : 'خصم 10%') };
+    }
+    const pct = Math.min(100, Math.round((pts / silver) * 100));
+    return { name: isEn() ? 'Bronze' : 'برونزي', icon: '🥉', pct, nextPts: silver, rem: silver - pts, reward: cfg.silverReward || (isEn() ? '10% off at Silver' : 'خصم 10% عند الفضي') };
+  }
+
+  function renderPlatformPromoHtml(lockedNote){
+    if (!platformPromo || !platformPromo.enabled) return '';
+    const en = isEn();
+    const title = en ? platformPromo.title_en : platformPromo.title_ar;
+    const disc = en ? platformPromo.discount_en : platformPromo.discount_ar;
+    const terms = en ? platformPromo.terms_en : platformPromo.terms_ar;
+    const copyLbl = en ? '📋 Copy Code' : '📋 نسخ الكوبون';
+    const shopLbl = en ? '🛍️ Shop Now' : '🛍️ تسوق الآن';
+    const shareLbl = en ? '🤝 Share Jarres' : '🤝 شارك جرّس';
+    const lockHtml = lockedNote
+      ? `<div class="ly-terms" style="color:#fde68a">🔒 ${en ? 'Managed by Jarres platform — cannot be edited or hidden by merchants.' : 'مُدار من منصة جرّس مباشرة — ثابت ولا يمكن تعديله أو إخفاؤه من التاجر.'}</div>`
+      : '';
+    return `
+      <div class="ly-card promo">
+        <div class="ly-head">
+          <span class="ly-badge">⭐ ${en ? 'Platform Gift' : 'هدية من المنصة'}</span>
+          <span class="ly-badge" style="background:rgba(249,115,22,.22);color:#fed7aa">${disc}</span>
+        </div>
+        <div class="ly-title">${title}</div>
+        <div class="ly-code-row">
+          <div class="ly-code">${platformPromo.code}</div>
+          <button class="ly-btn amber" style="flex:0 0 auto" onclick="JarresGrowth.copyPromo()">${copyLbl}</button>
+        </div>
+        <div class="ly-actions">
+          <a class="ly-btn orange" href="${platformPromo.url}" target="_blank" rel="noopener" onclick="JarresGrowth.onPromoClick()">${shopLbl}</a>
+          <button class="ly-btn ghost" onclick="JarresGrowth.shareCustRef()">${shareLbl}</button>
+        </div>
+        <div class="ly-terms">${terms}</div>
+        ${lockHtml}
+      </div>`;
+  }
+
+  function renderMerchantRefHtml(cfg){
+    if (!cfg.storeCoupon && !cfg.storeReward) return '';
+    const en = isEn();
+    const goal = Math.max(1, Number(cfg.storeRefGoal) || 3);
+    const title = cfg.storeReward || (en ? `Share with ${goal} friends for a reward` : `شارك مع ${goal} أصدقاء واحصل على مكافأة`);
+    return `
+      <div class="ly-card mref">
+        <div class="ly-head">
+          <span class="ly-badge green">🎁 ${en ? 'Store Offer' : 'عرض من التاجر'}</span>
+          <span class="ly-badge green">${goal} ${en ? 'referrals' : 'إحالات'}</span>
+        </div>
+        <div class="ly-title">${title}</div>
+        ${cfg.storeCoupon ? `<div class="ly-code-row"><div class="ly-code green">${cfg.storeCoupon}</div><button class="ly-btn green" style="flex:0 0 auto" onclick="JarresGrowth.copyText('${String(cfg.storeCoupon).replace(/'/g,"")}', '${en ? 'Store coupon copied ✅' : 'تم نسخ كوبون المتجر ✅'}')">${en ? '📋 Copy' : '📋 نسخ'}</button></div>` : ''}
+      </div>`;
+  }
+
+  function renderLoyaltyCardHtml(cfg, pts){
+    if (!cfg.enabled) return '';
+    const en = isEn();
+    const ti = getTierInfo(pts, cfg);
+    const tiersRow = cfg.mode === 'tiers'
+      ? `<div class="ly-tiers">
+          <span class="ly-tier-pill ${pts < (Number(cfg.silverPts)||50) ? 'active' : ''}">🥉 ${en ? 'Bronze' : 'برونزي'} (0)</span>
+          <span class="ly-tier-pill ${pts >= (Number(cfg.silverPts)||50) && pts < (Number(cfg.goldPts)||150) ? 'active' : ''}">🥈 ${en ? 'Silver' : 'فضي'} (${cfg.silverPts||50})</span>
+          <span class="ly-tier-pill ${pts >= (Number(cfg.goldPts)||150) ? 'active' : ''}">🥇 ${en ? 'Gold' : 'ذهبي'} (${cfg.goldPts||150}+)</span>
+        </div>` : '';
+    const remMsg = ti.rem > 0
+      ? (en ? `${ti.rem} pts left for your next reward` : `باقي لك ${ti.rem} نقطة على المكافأة القادمة`)
+      : (en ? 'Top tier unlocked! Claim your reward 🎉' : 'وصلت أعلى رتبة! استمتع بمكافأتك 🎉');
+
+    return `
+      <div class="ly-card">
+        <div class="ly-head">
+          <span class="ly-badge blue">🏆 ${en ? 'Loyalty Program' : 'برنامج نقاط الولاء'}</span>
+          <span class="ly-badge blue">${ti.icon} ${ti.name}</span>
+        </div>
+        <div class="ly-title">${pts} ${en ? 'pts' : 'نقطة'} <span style="font-size:12px;color:#cbd5e1;font-weight:700">• ${ti.reward}</span></div>
+        <div class="ly-bar-wrap"><div class="ly-bar-fill" style="width:${ti.pct}%"></div></div>
+        <p class="ly-sub">${remMsg}</p>
+        ${tiersRow}
+        <details class="ly-details">
+          <summary>🧾 ${en ? 'Attach receipt to request points' : 'إرفاق فاتورة لطلب نقاط (اختياري)'}</summary>
+          <div style="margin-top:8px">
+            <div class="ly-grid-2">
+              <div class="ly-field"><label>${en ? 'Invoice #' : 'رقم الفاتورة'}</label><input class="ly-inp" id="custRecNum" placeholder="1042"></div>
+              <div class="ly-field"><label>${en ? 'Amount (SAR)' : 'المبلغ (ر.س)'}</label><input class="ly-inp" id="custRecAmt" type="number" min="1" placeholder="75"></div>
+            </div>
+            <div class="ly-field"><label>${en ? 'Receipt photo (optional)' : 'صورة الفاتورة (اختياري)'}</label><input class="ly-inp" id="custRecFile" type="file" accept="image/*" capture="environment"></div>
+            <button class="ly-btn orange" style="width:100%" onclick="JarresGrowth.submitReceipt()">📤 ${en ? 'Send for merchant review' : 'إرسال للمراجعة وكسب النقاط'}</button>
+          </div>
+        </details>
+      </div>`;
+  }
+
+  function renderCustomerBoxes(){
+    const cfg = getCfg();
+    const pts = getPts();
+    const htmlCust = renderLoyaltyCardHtml(cfg, pts) + renderMerchantRefHtml(cfg) + renderPlatformPromoHtml(false);
+    const box1 = document.getElementById('jarresCustGrowthBox');
+    if (box1) box1.innerHTML = htmlCust;
+    const box2 = document.getElementById('jarresDoneGrowthBox');
+    if (box2) box2.innerHTML = renderMerchantRefHtml(cfg) + renderPlatformPromoHtml(false);
+  }
+
+  function renderReceiptsList(){
+    const list = getReceipts();
+    const pending = list.filter(r => r.status === 'pending').length;
+    const cntEl = document.getElementById('lyPendingCnt');
+    if (cntEl) cntEl.textContent = String(pending);
+    const box = document.getElementById('lyReceiptsList');
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = `<div class="ly-receipt-empty">لا توجد فواتير مرسلة للمراجعة حالياً.</div>`;
+      return;
+    }
+    box.innerHTML = list.map((r, i) => `
+      <div class="ly-receipt-item">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b>🧾 فاتورة #${r.num} — ${r.amt} ر.س</b>
+          <span class="ly-badge ${r.status==='approved'?'green':(r.status==='rejected'?'':'blue')}">${r.status==='approved'?'مقبولة ✅':(r.status==='rejected'?'مرفوضة':'قيد المراجعة')}</span>
+        </div>
+        <div class="ly-receipt-meta">الوقت: ${r.time}${r.fileName ? ' • صورة: ' + r.fileName : ''}</div>
+        ${r.status === 'pending' ? `
+          <div class="ly-actions">
+            <button class="ly-btn green" onclick="JarresGrowth.reviewReceipt(${i},'approved')">✅ موافقة (+نقاط)</button>
+            <button class="ly-btn ghost" onclick="JarresGrowth.reviewReceipt(${i},'rejected')">❌ رفض</button>
+          </div>` : ''}
+      </div>`).join('');
+  }
+
+  function populateModal(){
+    const cfg = getCfg();
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const enEl = document.getElementById('lyEnabled'); if (enEl) enEl.checked = !!cfg.enabled;
+    set('lyMode', cfg.mode || 'tiers');
+    set('lyPtsPerOrder', cfg.ptsPerOrder || 10);
+    set('lyGoalPts', cfg.goalPts || 50);
+    set('lyRewardText', cfg.rewardText || '');
+    set('lySilverPts', cfg.silverPts || 50);
+    set('lySilverReward', cfg.silverReward || '');
+    set('lyGoldPts', cfg.goldPts || 150);
+    set('lyGoldReward', cfg.goldReward || '');
+    set('lyStoreCoupon', cfg.storeCoupon || '');
+    set('lyStoreRefGoal', cfg.storeRefGoal || 3);
+    set('lyStoreReward', cfg.storeReward || '');
+    toggleTierInputs();
+    const linkEl = document.getElementById('lyMerchantRefLink');
+    if (linkEl) linkEl.textContent = getMerchantRefUrl();
+    const pv = document.getElementById('lyPlatformLockedPreview');
+    if (pv) pv.innerHTML = renderPlatformPromoHtml(true);
+    renderReceiptsList();
+  }
+
+  function toggleTierInputs(){
+    const m = (document.getElementById('lyMode') || {}).value || 'tiers';
+    const s = document.getElementById('lySimpleFields');
+    const t = document.getElementById('lyTierFields');
+    if (s) s.style.display = (m === 'simple') ? 'block' : 'none';
+    if (t) t.style.display = (m === 'tiers') ? 'block' : 'none';
+  }
+
+  function saveConfig(showToast){
+    const val = (id, fb) => { const el = document.getElementById(id); return el ? el.value : fb; };
+    const cfg = {
+      enabled: !!(document.getElementById('lyEnabled') || {}).checked,
+      mode: val('lyMode', 'tiers'),
+      ptsPerOrder: Math.max(1, Number(val('lyPtsPerOrder', 10)) || 10),
+      goalPts: Math.max(1, Number(val('lyGoalPts', 50)) || 50),
+      rewardText: String(val('lyRewardText', '')).trim(),
+      silverPts: Math.max(1, Number(val('lySilverPts', 50)) || 50),
+      silverReward: String(val('lySilverReward', '')).trim(),
+      goldPts: Math.max(2, Number(val('lyGoldPts', 150)) || 150),
+      goldReward: String(val('lyGoldReward', '')).trim(),
+      storeCoupon: String(val('lyStoreCoupon', '')).trim(),
+      storeRefGoal: Math.max(1, Number(val('lyStoreRefGoal', 3)) || 3),
+      storeReward: String(val('lyStoreReward', '')).trim()
+    };
+    saveJson(CFG_KEY, cfg);
+    renderCustomerBoxes();
+    if (showToast) notify('تم حفظ إعدادات الولاء والإحالات ✅');
+  }
+
+  function copyTxt(txt, msg){
+    if (typeof copyText === 'function') copyText(txt, msg);
+    else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => notify(msg)).catch(() => {});
+  }
+
+  function copyPromo(){
+    copyTxt(platformPromo.code, isEn() ? 'Coupon copied ✅' : 'تم نسخ كوبون ' + platformPromo.code + ' ✅');
+    track('promo_copy');
+  }
+  function onPromoClick(){ track('promo_click'); }
+
+  function awardDirectPoint(){
+    const cfg = getCfg();
+    const add = Math.max(1, Number(cfg.ptsPerOrder) || 10);
+    setPts(getPts() + add);
+    track('loyalty_point_add');
+    renderCustomerBoxes();
+    notify(`تمت إضافة ${add} نقطة مباشرة للولاء ✅`);
+  }
+
+  function submitReceipt(){
+    const numEl = document.getElementById('custRecNum');
+    const amtEl = document.getElementById('custRecAmt');
+    const fEl = document.getElementById('custRecFile');
+    const num = numEl ? numEl.value.trim() : '';
+    const amt = amtEl ? Number(amtEl.value) : 0;
+    if (!num || !(amt > 0)) { notify('أدخل رقم الفاتورة والمبلغ أولاً'); return; }
+    const fileName = (fEl && fEl.files && fEl.files[0]) ? fEl.files[0].name : '';
+    const arr = getReceipts();
+    arr.unshift({ num, amt, fileName, status: 'pending', time: new Date().toLocaleTimeString('ar-SA', {hour:'2-digit',minute:'2-digit'}) });
+    setReceipts(arr);
+    if (numEl) numEl.value = '';
+    if (amtEl) amtEl.value = '';
+    if (fEl) fEl.value = '';
+    track('receipt_submit');
+    renderReceiptsList();
+    notify('تم إرسال الفاتورة لصندوق مراجعة التاجر ✅');
+  }
+
+  function reviewReceipt(idx, status){
+    const arr = getReceipts();
+    if (!arr[idx] || arr[idx].status !== 'pending') return;
+    arr[idx].status = status;
+    setReceipts(arr);
+    if (status === 'approved') {
+      const cfg = getCfg();
+      const add = Math.max(1, Number(cfg.ptsPerOrder) || 10);
+      setPts(getPts() + add);
+      track('loyalty_point_add');
+      notify(`تمت الموافقة وإضافة ${add} نقطة ✅`);
+    } else {
+      notify('تم رفض الفاتورة');
+    }
+    renderReceiptsList();
+    renderCustomerBoxes();
+  }
+
+  function shareCustRef(){
+    track('ref_share_cust');
+    const url = (location.origin + location.pathname).replace(/index\.html$/, '') + '?ref=C-SHARE';
+    const txt = 'جرّب نظام البيجر الذكي جرّس — بدون جهاز بيجر! ' + url;
+    if (navigator.share) navigator.share({ title: 'جرّس', text: txt, url }).catch(() => {});
+    else copyTxt(url, 'تم نسخ رابط مشاركة جرّس ✅');
+  }
+
+  function shareMerchantRef(){
+    track('ref_share_merchant');
+    const url = getMerchantRefUrl();
+    const txt = 'أنصحك بتجربة جرّس لإدارة طلباتك وتنبيه العملاء بدون أجهزة: ' + url;
+    if (navigator.share) navigator.share({ title: 'جرّس للتجار', text: txt, url }).catch(() => {});
+    else copyTxt(url, 'تم نسخ رابط إحالتك ✅');
+    try { localStorage.setItem(MREF_DONE_KEY, '1'); } catch(_){}
+    setTimeout(() => notify('🎁 شكراً لمشاركتك جرّس! كوبونك في StarsWorld0.com: ' + platformPromo.code), 800);
+  }
+  function copyMerchantRef(){
+    track('ref_share_merchant');
+    copyTxt(getMerchantRefUrl(), 'تم نسخ رابط الإحالة ✅');
+  }
+
+  function maybeWelcomeNewMerchant(){
+    try {
+      const params = new URLSearchParams(location.search);
+      if (params.get('ref') && !localStorage.getItem(WELCOME_SHOWN_KEY)) {
+        localStorage.setItem(WELCOME_SHOWN_KEY, '1');
+        setTimeout(() => notify('🎁 هدية ترحيب من جرّس × StarsWorld0.com — كوبون 5%: ' + platformPromo.code), 900);
+      }
+    } catch(_){}
+  }
+
+  function loadRemotePromo(){
+    fetch('./ads.json?v=1168', { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (d && d.platformPromo && d.platformPromo.code) {
+          platformPromo = Object.assign({}, DEFAULT_PROMO, d.platformPromo);
+          renderCustomerBoxes();
+        }
+      })
+      .catch(() => {});
+  }
+
+  function init(){
+    renderCustomerBoxes();
+    renderReceiptsList();
+    loadRemotePromo();
+    maybeWelcomeNewMerchant();
+  }
+
+  return {
+    init, populateModal, toggleTierInputs, saveConfig, copyPromo, onPromoClick,
+    copyText: copyTxt, awardDirectPoint, submitReceipt, reviewReceipt,
+    shareCustRef, shareMerchantRef, copyMerchantRef, renderCustomerBoxes, renderReceiptsList
+  };
+})();
+
+function openLoyaltyModal(){
+  JarresGrowth.populateModal();
+  const m = document.getElementById('loyaltyModal');
+  if (m) m.style.display = 'flex';
+}
+function closeLoyaltyModal(){
+  const m = document.getElementById('loyaltyModal');
+  if (m) m.style.display = 'none';
+}
+function switchLoyaltyTab(tab){
+  ['loyalty','receipts','refs'].forEach(t => {
+    const b = document.getElementById('lyTabBtn-' + t);
+    const p = document.getElementById('lyPane-' + t);
+    if (b) b.classList.toggle('on', t === tab);
+    if (p) p.classList.toggle('on', t === tab);
+  });
+  if (tab === 'receipts') JarresGrowth.renderReceiptsList();
+  if (tab === 'refs') JarresGrowth.populateModal();
+}
+function toggleLoyaltyTierInputs(){ JarresGrowth.toggleTierInputs(); }
+function saveLoyaltyConfig(show){ JarresGrowth.saveConfig(show); }
+function awardDirectLoyaltyPoint(){ JarresGrowth.awardDirectPoint(); }
+function shareJarresMerchantRef(){ JarresGrowth.shareMerchantRef(); }
+function copyJarresMerchantRef(){ JarresGrowth.copyMerchantRef(); }
+
+if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
+  JARRES_EN_MAP['🎁 الولاء'] = '🎁 Loyalty';
+  JARRES_EN_MAP['🎁 نقاط الولاء والإحالات'] = '🎁 Loyalty & Referrals';
+  JARRES_EN_MAP['🏆 النقاط والرتب'] = '🏆 Points & Tiers';
+  JARRES_EN_MAP['🔗 الإحالات'] = '🔗 Referrals';
+  JARRES_EN_MAP['💾 حفظ الإعدادات'] = '💾 Save Settings';
+  JARRES_EN_MAP['💾 حفظ عرض متجري'] = '💾 Save Store Offer';
+  JARRES_EN_MAP['📤 مشاركة رابط الإحالة'] = '📤 Share Referral Link';
+  JARRES_EN_MAP['📋 نسخ الرابط'] = '📋 Copy Link';
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => JarresGrowth.init());
+else setTimeout(() => JarresGrowth.init(), 120);
+
+if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
+  JARRES_EN_MAP['➕ منح نقاط طلب مباشرة (بدون فاتورة)'] = '➕ Award order points (no receipt)';
+}
