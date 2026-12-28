@@ -2790,7 +2790,7 @@ function playIncomingCallRing(){
   } catch(_) {}
 }
 
-function callMerchant(){
+function callMerchant(){try{if(window.JarresAnalytics)JarresAnalytics.track('order_call');}catch(_){}
   if(State.role !== 'customer' || !State.customer || !State.customer.num){
     return toast('افتح طلبك أولاً لإرسال نداء');
   }
@@ -5544,7 +5544,7 @@ function broadcastEstWait(){
    يربط اختيارياً بين: GA4 + Cloudflare Web Analytics + Microsoft Clarity + Cloudflare Worker D1.
    لا يرسل أي بيانات شخصية أو أرقام طلبات أو أسماء متاجر أو روابط عملاء. */
 const JarresAnalytics = (function(){
-  const WORKER_EVENTS = new Set(['visit', 'merchant', 'customer', 'tv', 'install', 'order_create', 'order_ready', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit']);
+  const WORKER_EVENTS = new Set(['visit', 'merchant', 'customer', 'tv', 'install', 'order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit']);
   const LOCAL_KEY = 'jarres_local_analytics_v1';
   let initialized = false;
 
@@ -5706,7 +5706,8 @@ function renderDevAnalyticsSummary(){
     ['tv', '📺 شاشة TV'],
     ['install', '📲 التثبيت'],
     ['order_create', '➕ إنشاء طلب'],
-    ['order_ready', '✅ جاهز/نداء'],
+    ['order_ready', '✅ طلب جاهز'],
+    ['order_call', '📞 نداء / رنين'],
     ['order_remind', '🔁 تذكير'],
     ['cust_on_my_way', '🚶 في الطريق'],
     ['wait_game_open', '🎮 لعبة الانتظار']
@@ -6163,3 +6164,61 @@ else setTimeout(() => JarresGrowth.init(), 120);
 if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   JARRES_EN_MAP['➕ منح نقاط طلب مباشرة (بدون فاتورة)'] = '➕ Award order points (no receipt)';
 }
+
+/* ===== v11.70 Auto Button & Link Analytics ===== */
+(function(){
+  const BTN_KEY = 'jarres_btn_stats_v1';
+  const LINK_KEY = 'jarres_link_stats_v1';
+
+  function loadMap(k){
+    try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch(_){ return {}; }
+  }
+  function saveMap(k, obj){
+    try {
+      const keys = Object.keys(obj);
+      if (keys.length > 120) {
+        keys.sort((a,b) => (obj[b]||0) - (obj[a]||0)).slice(120).forEach(x => delete obj[x]);
+      }
+      localStorage.setItem(k, JSON.stringify(obj));
+    } catch(_){}
+  }
+  function cleanLabel(el){
+    let t = (el.getAttribute('data-track') || el.getAttribute('title') || el.getAttribute('aria-label') || el.innerText || el.textContent || '').trim();
+    t = t.replace(/\s+/g, ' ').slice(0, 42);
+    // Strip order numbers / phone-like digits for privacy
+    t = t.replace(/#\d+/g, '#N').replace(/\d{6,}/g, '****');
+    return t || el.id || 'button';
+  }
+  function cleanLink(href){
+    try {
+      const u = new URL(href, location.href);
+      if (u.protocol === 'tel:' || u.protocol === 'mailto:') return u.protocol;
+      if (u.origin === location.origin) return u.pathname + (u.hash || '');
+      return u.hostname + (u.pathname !== '/' ? u.pathname.slice(0, 28) : '');
+    } catch(_){ return ''; }
+  }
+  function bump(key, name){
+    if (!name) return;
+    const m = loadMap(key);
+    m[name] = (Number(m[name]) || 0) + 1;
+    saveMap(key, m);
+  }
+
+  document.addEventListener('click', function(ev){
+    const target = ev.target && ev.target.closest ? ev.target.closest('button, a[href], [role="button"]') : null;
+    if (!target) return;
+    if (target.tagName === 'A' && target.getAttribute('href')) {
+      const lk = cleanLink(target.getAttribute('href'));
+      if (lk) bump(LINK_KEY, lk);
+      return;
+    }
+    const lbl = cleanLabel(target);
+    if (lbl) bump(BTN_KEY, lbl);
+  }, true);
+
+  window.JarresClickStats = {
+    getButtons: () => loadMap(BTN_KEY),
+    getLinks: () => loadMap(LINK_KEY),
+    clear: () => { try { localStorage.removeItem(BTN_KEY); localStorage.removeItem(LINK_KEY); } catch(_){} }
+  };
+})();
