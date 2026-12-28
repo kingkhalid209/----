@@ -183,6 +183,16 @@
     </div>
 
     <div class="card">
+      <div class="card-hd"><h2>الأزرار الأكثر استخداماً</h2></div>
+      <div id="topBtnsBox" class="ev-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>الروابط الأكثر نقراً</h2></div>
+      <div id="topLinksBox" class="ev-grid"></div>
+    </div>
+
+    <div class="card">
       <div class="card-hd"><h2>السجل اليومي</h2></div>
       <div class="tbl-wrap">
         <table>
@@ -276,7 +286,8 @@ const EV_CORE = [
 ];
 const EV_ORDERS = [
   ['order_create', 'إنشاء طلب'],
-  ['order_ready', 'جاهز / نداء'],
+  ['order_ready', 'طلب جاهز'],
+  ['order_call', 'نداء / رنين'],
   ['order_remind', 'تذكير'],
   ['cust_on_my_way', 'في الطريق'],
   ['wait_game_open', 'لعبة الانتظار']
@@ -307,6 +318,8 @@ function closeModal(id){ document.getElementById(id).classList.remove('on'); }
 function openConfirmClear(){ document.getElementById('clearSheet').classList.add('on'); }
 function confirmClearLocal(){
   localStorage.removeItem(LOCAL_KEY);
+  localStorage.removeItem('jarres_btn_stats_v1');
+  localStorage.removeItem('jarres_link_stats_v1');
   closeModal('clearSheet');
   showToast('تم تصفير البيانات المحلية');
   loadStats();
@@ -360,7 +373,7 @@ async function testWorkerHealth(){
     const r = await fetch(url + '/health');
     const j = await r.json();
     st.textContent = (r.ok && j.ok)
-      ? `يعمل بنجاح ✅ (${j.events || 16} حدث • قاعدة البيانات: ${j.hasDB ? 'متصلة' : 'غير متصلة'})`
+      ? `يعمل بنجاح ✅ (${j.events || 17} حدث • قاعدة البيانات: ${j.hasDB ? 'متصلة' : 'غير متصلة'})`
       : 'الرابط يرد لكن هناك خطأ في الإعداد';
   } catch(_){
     st.textContent = 'تعذر الوصول للرابط — تأكد من الرابط أو CORS';
@@ -401,6 +414,22 @@ function renderGroup(id, list, totals){
     `<div class="ev"><b>${Number(totals[k]) || 0}</b><span>${lbl}</span></div>`
   ).join('');
 }
+
+function renderTopMap(boxId, key, emptyMsg){
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  let obj = {};
+  try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
+  const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0)).slice(0, 12);
+  if (!items.length) {
+    box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${emptyMsg}</span></div>`;
+    return;
+  }
+  box.innerHTML = items.map(([k, v]) =>
+    `<div class="ev"><b>${Number(v)||0}</b><span dir="auto">${String(k).replace(/</g,'&lt;')}</span></div>`
+  ).join('');
+}
+
 function renderAll(days, totals, isLive){
   LAST_DAYS = days;
   const pill = document.getElementById('modePill');
@@ -418,6 +447,8 @@ function renderAll(days, totals, isLive){
   renderGroup('evCore', EV_CORE, totals);
   renderGroup('evOrders', EV_ORDERS, totals);
   renderGroup('evGrowth', EV_GROWTH, totals);
+  renderTopMap('topBtnsBox', 'jarres_btn_stats_v1', 'لا توجد نقرات أزرار مسجّلة بعد');
+  renderTopMap('topLinksBox', 'jarres_link_stats_v1', 'لا توجد نقرات روابط مسجّلة بعد');
 
   const barsBox = document.getElementById('barsBox');
   if (!days.length) {
