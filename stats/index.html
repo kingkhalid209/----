@@ -1,50 +1,483 @@
-{
-  "id": "/stats/",
-  "name": "إحصائيات جرّس",
-  "short_name": "إحصائيات جرّس",
-  "description": "لوحة إحصائيات وزيارات ونمو جرّس المستقلة",
-  "start_url": "/stats/",
-  "scope": "/stats/",
-  "display": "standalone",
-  "orientation": "portrait-primary",
-  "lang": "ar",
-  "dir": "rtl",
-  "background_color": "#090f1d",
-  "theme_color": "#090f1d",
-  "categories": [
-    "business",
-    "utilities"
-  ],
-  "icons": [
-    {
-      "src": "../icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "../icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "../icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>إحصائيات جرّس</title>
+  <meta name="theme-color" content="#0b1120">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="إحصائيات جرّس">
+  <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="../icon-512.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="../icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="../icon-512.png">
+  <link rel="manifest" href="./manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1120;--surface:#131c31;--surface2:#19253f;--line:rgba(148,163,184,.16);
+      --txt:#f8fafc;--muted:#cbd5e1;--brand:#f97316;--brand-dark:#c2410c;
+      --ok:#10b981;--ok-dark:#047857;--warn:#f59e0b;--radius:16px;
     }
-  ],
-  "shortcuts": [
-    {
-      "name": "لوحة الزيارات",
-      "short_name": "الزيارات",
-      "url": "/stats/"
-    },
-    {
-      "name": "ربط المنصات",
-      "short_name": "الربط",
-      "url": "/stats/#connect"
-    }
-  ]
+    *{box-sizing:border-box;font-family:'Tajawal',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:var(--bg);color:var(--txt);padding:14px 14px 28px;min-height:100vh}
+    .wrap{max-width:760px;margin:0 auto}
+
+    /* Header */
+    .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .logo{width:42px;height:42px;border-radius:12px;overflow:hidden;flex:0 0 auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .brand h1{margin:0;font-size:18px;font-weight:900;line-height:1.2;white-space:nowrap}
+    .brand p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.3;white-space:nowrap}
+    .hdr-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+    .dot-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+    .dot-pill .d{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+    .dot-pill.live{color:#d1fae5;border-color:rgba(16,185,129,.4);background:rgba(4,120,87,.2)}
+    .dot-pill.live .d{background:#34d399}
+    .icon-btn{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.14);color:#fde68a;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+
+    /* Segmented Tabs */
+    .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:14px}
+    .seg button{border:0;background:transparent;color:var(--muted);padding:10px 8px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;transition:.18s}
+    .seg button.on{background:var(--brand-dark);color:#fff;box-shadow:0 4px 12px rgba(194,65,12,.35)}
+
+    .panel{display:none}.panel.on{display:block}
+
+    /* KPI Grid */
+    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+    @media (min-width:560px){.kpis{grid-template-columns:repeat(4,1fr)}}
+    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+    .kpi.wide{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#19253f,#131c31)}
+    @media (min-width:560px){.kpi.wide{grid-column:auto;display:block}}
+    .kpi .lbl{font-size:12px;color:var(--muted);font-weight:700}
+    .kpi .val{font-size:26px;font-weight:900;margin-top:3px;color:var(--txt);line-height:1.1}
+    .kpi.wide .val{font-size:30px;color:#fde68a}
+
+    /* Cards */
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+    .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+    .card-hd h2{margin:0;font-size:14px;font-weight:900}
+    .ranges{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line)}
+    .rbtn{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer}
+    .rbtn.on{background:var(--warn);color:#0f172a}
+
+    /* Chart */
+    .bars{display:flex;align-items:flex-end;gap:6px;height:128px;padding:10px 4px 2px;border-bottom:1px solid var(--line)}
+    .bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+    .bar{width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f59e0b,#c2410c);min-height:4px;transition:height .25s}
+    .bval{font-size:11px;font-weight:800;color:var(--txt);margin-bottom:3px}
+    .blbl{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap}
+    .empty{text-align:center;width:100%;color:var(--muted);font-size:12px;line-height:1.7;padding:24px 10px}
+
+    /* Action Row */
+    .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+    .btn-p{background:var(--brand-dark);color:#fff}
+    .btn-ok{background:var(--ok-dark);color:#fff}
+    .btn-a{background:var(--warn);color:#0f172a}
+    .btn-g{background:var(--surface2);color:var(--txt);border:1px solid var(--line)}
+
+    /* Compact 2-col Event Grid */
+    .grp{font-size:12px;font-weight:800;color:#fde68a;margin:12px 0 6px}
+    .grp:first-of-type{margin-top:4px}
+    .ev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .ev{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:8px}
+    .ev b{font-size:18px;font-weight:900;color:var(--txt);line-height:1;flex:0 0 auto}
+    .ev span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ev-grid .ev:last-child:nth-child(odd){grid-column:1 / -1}
+
+    /* Table */
+    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+    th{color:var(--muted);font-weight:800;font-size:11px}
+    td.dt{text-align:right;direction:ltr;color:var(--muted)}
+
+    /* Forms */
+    label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
+    .inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:13px;direction:ltr;text-align:left}
+    .fgrid{display:grid;grid-template-columns:1fr;gap:4px}
+    @media (min-width:560px){.fgrid{grid-template-columns:1fr 1fr;gap:10px}}
+    .hint{font-size:12px;color:var(--muted);line-height:1.65;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.26);border-radius:12px;padding:10px 12px;margin-top:10px}
+    pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:#e2e8f0;overflow-x:auto;direction:ltr;text-align:left;line-height:1.55;margin:0}
+    .status{font-size:12px;font-weight:800;margin-top:8px;min-height:18px;color:#a7f3d0}
+
+    /* Clean In-Page Sheet Modal (replaces ugly alert) */
+    .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
+    @media (min-width:560px){.mb{align-items:center}}
+    .mb.on{display:flex}
+    .ms{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+    .ms h3{margin:0 0 8px;font-size:16px;font-weight:900}
+    .step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}
+    .step:last-of-type{border-bottom:0}
+    .snum{width:24px;height:24px;border-radius:50%;background:var(--brand-dark);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+    .step b{color:var(--txt)}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4)}
+    .toast.on{display:block}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div class="brand">
+      <div class="logo"><img src="../icon-192.png" alt="جرّس"></div>
+      <div>
+        <h1>إحصائيات جرّس</h1>
+        <p>متابعة الزيارات والنمو</p>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <span class="dot-pill" id="modePill"><span class="d"></span><span id="modeTxt">محلي</span></span>
+      <button class="icon-btn" id="installStatsBtn" onclick="installStatsApp()">📲 تثبيت</button>
+    </div>
+  </header>
+
+  <nav class="seg">
+    <button class="on" id="tabBtn-dash" onclick="switchTab('dash')">📊 الملخص</button>
+    <button id="tabBtn-conn" onclick="switchTab('conn')">🔗 الربط</button>
+  </nav>
+
+  <!-- Dashboard Tab -->
+  <section class="panel on" id="panel-dash">
+    <div class="kpis">
+      <div class="kpi wide">
+        <div class="lbl">زيارات اليوم</div>
+        <div class="val" id="kVisit">0</div>
+      </div>
+      <div class="kpi"><div class="lbl">التاجر</div><div class="val" id="kMerch">0</div></div>
+      <div class="kpi"><div class="lbl">العميل</div><div class="val" id="kCust">0</div></div>
+      <div class="kpi"><div class="lbl">شاشة العرض</div><div class="val" id="kTv">0</div></div>
+      <div class="kpi"><div class="lbl">التثبيت</div><div class="val" id="kInst">0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>الزيارات اليومية</h2>
+        <div class="ranges">
+          <button class="rbtn" id="r7" onclick="setRange(7)">7 أيام</button>
+          <button class="rbtn on" id="r14" onclick="setRange(14)">14 يوم</button>
+          <button class="rbtn" id="r30" onclick="setRange(30)">30 يوم</button>
+        </div>
+      </div>
+      <div id="barsBox" class="bars"></div>
+      <div class="acts">
+        <button class="btn btn-p" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
+        <button class="btn btn-g" onclick="exportCsv()">⬇️ تصدير</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>التفاصيل</h2>
+        <button class="btn btn-g" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px">تصفير الجهاز</button>
+      </div>
+      <div class="grp">الزيارات والشاشات</div>
+      <div class="ev-grid" id="evCore"></div>
+      <div class="grp">الطلبات والتنبيهات</div>
+      <div class="ev-grid" id="evOrders"></div>
+      <div class="grp">النمو والولاء والكوبون</div>
+      <div class="ev-grid" id="evGrowth"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>السجل اليومي</h2></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>التاريخ</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>عرض</th><th>تثبيت</th><th>طلبات</th><th>ولاء</th></tr></thead>
+          <tbody id="daysBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Connections Tab -->
+  <section class="panel" id="panel-conn">
+    <div class="card">
+      <div class="card-hd"><h2>ربط الحسابات (اختياري)</h2></div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.6">بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.</p>
+      <div class="fgrid">
+        <div>
+          <label for="workerUrl">رابط Cloudflare Worker</label>
+          <input class="inp" id="workerUrl" placeholder="https://jarres-stats.workers.dev">
+        </div>
+        <div>
+          <label for="adminKey">كلمة سر الإدارة</label>
+          <input class="inp" id="adminKey" type="password" placeholder="••••••••">
+        </div>
+        <div>
+          <label for="ga4Id">Google Analytics (اختياري)</label>
+          <input class="inp" id="ga4Id" placeholder="G-XXXXXXXXXX">
+        </div>
+        <div>
+          <label for="cfBeaconToken">Cloudflare Analytics (اختياري)</label>
+          <input class="inp" id="cfBeaconToken" placeholder="token">
+        </div>
+      </div>
+      <label for="clarityId">Microsoft Clarity (اختياري)</label>
+      <input class="inp" id="clarityId" placeholder="Project ID">
+      <div class="acts" style="margin-top:12px">
+        <button class="btn btn-ok" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
+        <button class="btn btn-a" onclick="testWorkerHealth()">فحص الربط</button>
+        <button class="btn btn-g" onclick="clearConn()">مسح</button>
+      </div>
+      <div class="status" id="connStatus"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2>كود الربط لـ app.js</h2>
+        <button class="btn btn-p" onclick="copySnippet()" style="padding:6px 12px;font-size:11px">📋 نسخ</button>
+      </div>
+      <pre id="snippetBox"></pre>
+      <div class="hint">النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات <b>كل</b> المستخدمين مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.</div>
+    </div>
+  </section>
+</div>
+
+<!-- Sleek In-Page Install Sheet (No raw alert!) -->
+<div class="mb" id="installSheet" onclick="if(event.target===this)closeModal('installSheet')">
+  <div class="ms">
+    <h3>📲 تثبيت «إحصائيات جرّس» منفصلاً</h3>
+    <div class="step"><span class="snum">1</span><div>تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.</div></div>
+    <div class="step"><span class="snum">2</span><div>اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.</div></div>
+    <div class="step"><span class="snum">3</span><div>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.</div></div>
+    <div class="acts" style="margin-top:12px">
+      <button class="btn btn-p" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
+    </div>
+  </div>
+</div>
+
+<!-- Clean Confirm Clear Modal -->
+<div class="mb" id="clearSheet" onclick="if(event.target===this)closeModal('clearSheet')">
+  <div class="ms">
+    <h3>تصفير بيانات هذا الجهاز؟</h3>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6">سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.</p>
+    <div class="acts">
+      <button class="btn btn-a" style="flex:1" onclick="confirmClearLocal()">نعم، تصفير</button>
+      <button class="btn btn-g" style="flex:1" onclick="closeModal('clearSheet')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CONN_KEY = 'jarres_stats_conn_v1';
+const LOCAL_KEY = 'jarres_local_analytics_v1';
+const EV_CORE = [
+  ['visit', 'الزيارات'],
+  ['merchant', 'دخول التاجر'],
+  ['customer', 'دخول العميل'],
+  ['tv', 'شاشة العرض'],
+  ['install', 'التثبيتات']
+];
+const EV_ORDERS = [
+  ['order_create', 'إنشاء طلب'],
+  ['order_ready', 'جاهز / نداء'],
+  ['order_remind', 'تذكير'],
+  ['cust_on_my_way', 'في الطريق'],
+  ['wait_game_open', 'لعبة الانتظار']
+];
+const EV_GROWTH = [
+  ['promo_copy', 'نسخ الكوبون'],
+  ['promo_click', 'فتح المتجر'],
+  ['ref_share_merchant', 'إحالة تاجر'],
+  ['ref_share_cust', 'إحالة عميل'],
+  ['loyalty_point_add', 'نقاط ولاء'],
+  ['receipt_submit', 'فواتير مرسلة']
+];
+const EV_ALL = EV_CORE.concat(EV_ORDERS, EV_GROWTH);
+
+let LAST_DAYS = [];
+let CUR_RANGE = 14;
+let deferredPrompt = null;
+let toastTimer = null;
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
 }
+function closeModal(id){ document.getElementById(id).classList.remove('on'); }
+function openConfirmClear(){ document.getElementById('clearSheet').classList.add('on'); }
+function confirmClearLocal(){
+  localStorage.removeItem(LOCAL_KEY);
+  closeModal('clearSheet');
+  showToast('تم تصفير البيانات المحلية');
+  loadStats();
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+function installStatsApp(){
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+  } else {
+    document.getElementById('installSheet').classList.add('on');
+  }
+}
+
+function getConn(){
+  try { return JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){ return {}; }
+}
+function saveConn(){
+  const obj = {
+    url: (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,''),
+    key: (document.getElementById('adminKey').value || '').trim(),
+    ga4Id: (document.getElementById('ga4Id').value || '').trim(),
+    cfBeaconToken: (document.getElementById('cfBeaconToken').value || '').trim(),
+    clarityId: (document.getElementById('clarityId').value || '').trim()
+  };
+  localStorage.setItem(CONN_KEY, JSON.stringify(obj));
+  updateSnippet();
+  document.getElementById('connStatus').textContent = 'تم الحفظ ✅';
+  showToast('تم حفظ الإعدادات ✅');
+  loadStats();
+}
+function clearConn(){
+  localStorage.removeItem(CONN_KEY);
+  ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  updateSnippet();
+  document.getElementById('connStatus').textContent = 'تم مسح الربط';
+  loadStats();
+}
+async function testWorkerHealth(){
+  const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
+  const st = document.getElementById('connStatus');
+  if (!url) { st.textContent = 'اكتب رابط Cloudflare Worker أولاً'; return; }
+  st.textContent = 'جاري الفحص...';
+  try {
+    const r = await fetch(url + '/health');
+    const j = await r.json();
+    st.textContent = (r.ok && j.ok)
+      ? `يعمل بنجاح ✅ (${j.events || 16} حدث • قاعدة البيانات: ${j.hasDB ? 'متصلة' : 'غير متصلة'})`
+      : 'الرابط يرد لكن هناك خطأ في الإعداد';
+  } catch(_){
+    st.textContent = 'تعذر الوصول للرابط — تأكد من الرابط أو CORS';
+  }
+}
+function updateSnippet(){
+  const c = getConn();
+  document.getElementById('snippetBox').textContent =
+`window.JARRES_ANALYTICS = {
+  ga4Id: "${c.ga4Id || ''}",
+  cfBeaconToken: "${c.cfBeaconToken || ''}",
+  clarityId: "${c.clarityId || ''}",
+  workerUrl: "${c.url || ''}"
+};`;
+}
+function copySnippet(){
+  const t = document.getElementById('snippetBox').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(t).then(() => showToast('تم نسخ الكود ✅'));
+  }
+}
+function switchTab(id){
+  ['dash','conn'].forEach(t => {
+    document.getElementById('tabBtn-' + t).classList.toggle('on', t === id);
+    document.getElementById('panel-' + t).classList.toggle('on', t === id);
+  });
+}
+function setRange(n){
+  CUR_RANGE = n;
+  [7, 14, 30].forEach(d => document.getElementById('r' + d).classList.toggle('on', d === n));
+  loadStats();
+}
+function readLocal(){
+  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; }
+}
+function renderGroup(id, list, totals){
+  document.getElementById(id).innerHTML = list.map(([k, lbl]) =>
+    `<div class="ev"><b>${Number(totals[k]) || 0}</b><span>${lbl}</span></div>`
+  ).join('');
+}
+function renderAll(days, totals, isLive){
+  LAST_DAYS = days;
+  const pill = document.getElementById('modePill');
+  const mtxt = document.getElementById('modeTxt');
+  pill.classList.toggle('live', isLive);
+  mtxt.textContent = isLive ? 'مباشر' : 'محلي';
+
+  const today = days[days.length - 1] || {};
+  document.getElementById('kVisit').textContent = Number(today.visit) || 0;
+  document.getElementById('kMerch').textContent = Number(totals.merchant) || 0;
+  document.getElementById('kCust').textContent = Number(totals.customer) || 0;
+  document.getElementById('kTv').textContent = Number(totals.tv) || 0;
+  document.getElementById('kInst').textContent = Number(totals.install) || 0;
+
+  renderGroup('evCore', EV_CORE, totals);
+  renderGroup('evOrders', EV_ORDERS, totals);
+  renderGroup('evGrowth', EV_GROWTH, totals);
+
+  const barsBox = document.getElementById('barsBox');
+  if (!days.length) {
+    barsBox.innerHTML = '<div class="empty">لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».</div>';
+  } else {
+    const show = days.slice(-CUR_RANGE);
+    const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
+    barsBox.innerHTML = show.map(d => {
+      const v = Number(d.visit) || 0;
+      const pct = v > 0 ? Math.max(10, Math.round((v / maxV) * 100)) : 4;
+      return `<div class="bcol"><span class="bval">${v}</span><div class="bar" style="height:${pct}%;opacity:${v>0?1:.28}"></div><span class="blbl">${String(d.day).slice(5)}</span></div>`;
+    }).join('');
+  }
+
+  document.getElementById('daysBody').innerHTML = days.slice().reverse().map(d =>
+    `<tr><td class="dt">${d.day}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
+  ).join('') || '<tr><td colspan="8" style="color:#cbd5e1;padding:16px">لا توجد بيانات بعد</td></tr>';
+}
+async function loadStats(){
+  const c = getConn();
+  if (c.url && c.key) {
+    try {
+      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE + '&key=' + encodeURIComponent(c.key));
+      if (res.ok) {
+        const data = await res.json();
+        const days = Array.isArray(data.days) ? data.days : [];
+        const totals = data.totals || {};
+        if (!data.totals) EV_ALL.forEach(([k]) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+        renderAll(days, totals, true);
+        return;
+      }
+    } catch(_){}
+  }
+  const local = readLocal();
+  const keys = Object.keys(local).sort().slice(-CUR_RANGE);
+  const days = keys.map(day => Object.assign({ day }, local[day] || {}));
+  const totals = {};
+  EV_ALL.forEach(([k]) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+  renderAll(days, totals, false);
+}
+function exportCsv(){
+  const cols = ['day'].concat(EV_ALL.map(([k]) => k));
+  const lines = LAST_DAYS.map(d => cols.map(c => c === 'day' ? d.day : (Number(d[c]) || 0)).join(','));
+  const blob = new Blob([[cols.join(',')].concat(lines).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'jarres-stats-' + CUR_RANGE + 'd.csv';
+  a.click();
+}
+(function init(){
+  const c = getConn();
+  document.getElementById('workerUrl').value = c.url || '';
+  document.getElementById('adminKey').value = c.key || '';
+  document.getElementById('ga4Id').value = c.ga4Id || '';
+  document.getElementById('cfBeaconToken').value = c.cfBeaconToken || '';
+  document.getElementById('clarityId').value = c.clarityId || '';
+  updateSnippet();
+  if (location.hash === '#connect') switchTab('conn');
+  loadStats();
+})();
+</script>
+</body>
+</html>
