@@ -1,5 +1,5 @@
 
-// جرّس — Cloudflare Worker للإحصائيات الحية (D1) — نسخة محسّنة v11.69
+// جرّس — Cloudflare Worker للإحصائيات الحية (D1) — نسخة محسّنة v11.71
 // يدعم جميع الأحداث الـ 16 المجهولة + /hit + /summary + /stats + /health + تقرير تليجرام يومي اختياري.
 // الإعدادات المطلوبة في Cloudflare Worker:
 //   1) ربط D1 Database باسم: DB  (الجدول ينشأ تلقائياً من أول طلب)
@@ -10,12 +10,7 @@
 //      - TG_CHAT_ID     (اختياري لتقرير تليجرام اليومي)
 //   3) Cron Trigger اختياري: 55 20 * * * (11:55 مساءً بتوقيت السعودية)
 
-const VALID_EVENTS = new Set([
-  "visit", "merchant", "customer", "tv", "install",
-  "order_create", "order_ready", "order_remind", "cust_on_my_way", "wait_game_open",
-  "promo_copy", "promo_click", "ref_share_merchant", "ref_share_cust",
-  "loyalty_point_add", "receipt_submit"
-]);
+const VALID_EVENTS = new Set(["visit", "merchant", "customer", "tv", "install", "order_create", "order_ready", "order_call", "order_remind", "cust_on_my_way", "wait_game_open", "promo_copy", "promo_click", "ref_share_merchant", "ref_share_cust", "loyalty_point_add", "receipt_submit"]);
 
 let schemaReady = false;
 
@@ -112,7 +107,8 @@ async function sendTelegramReport(env, day, stats) {
     `📲 ضغطات التثبيت: ${stats.install}\n` +
     `━━━━━━━━━━━━━━\n` +
     `➕ إنشاء طلب: ${stats.order_create}\n` +
-    `✅ جاهز / نداء: ${stats.order_ready}\n` +
+    `✅ طلب جاهز: ${stats.order_ready}\n` +
+    `📞 نداء / رنين: ${stats.order_call}\n` +
     `🔁 تذكير عميل: ${stats.order_remind}\n` +
     `🚶 أنا في الطريق: ${stats.cust_on_my_way}\n` +
     `🎮 لعبة الانتظار: ${stats.wait_game_open}\n` +
