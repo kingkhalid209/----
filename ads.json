@@ -141,5 +141,18 @@
         "customer"
       ]
     }
-  ]
+  ],
+  "platformPromo": {
+    "enabled": true,
+    "brand": "StarsWorld0.com",
+    "brand_ar": "نجوم العالم زيرو",
+    "title_ar": "هدية من جرّس × StarsWorld0.com",
+    "title_en": "Gift from Jarres × StarsWorld0.com",
+    "code": "S3848482",
+    "discount_ar": "خصم 5%",
+    "discount_en": "5% OFF",
+    "terms_ar": "خصم 5% (حتى 150 ر.س) • للطلبات من 500 ر.س فأعلى • باستثناء المنتجات المخفضة • مرة واحدة لكل عميل",
+    "terms_en": "5% off (up to 150 SAR) • Min order 500 SAR • Excludes discounted items • Once per customer",
+    "url": "https://starsworld0.com/?utm_source=jarres"
+  }
 }
