@@ -5835,6 +5835,39 @@ const JarresGrowth = (function(){
     return { name: isEn() ? 'Bronze' : 'برونزي', icon: '🥉', pct, nextPts: silver, rem: silver - pts, reward: sRew, currentReward: '', nextReward: sRew };
   }
 
+  const PROMO_UNLOCK_KEY = 'jarres_promo_unlocked_v1';
+  function isPromoUnlocked(){
+    try {
+      const qs = new URLSearchParams(location.search || '');
+      if (qs.get('ref')) {
+        localStorage.setItem(PROMO_UNLOCK_KEY, '1');
+        return true;
+      }
+      return localStorage.getItem(PROMO_UNLOCK_KEY) === '1';
+    } catch(_){ return false; }
+  }
+  function unlockPromoNow(reason){
+    const was = (() => { try { return localStorage.getItem(PROMO_UNLOCK_KEY) === '1'; } catch(_){ return false; } })();
+    try { localStorage.setItem(PROMO_UNLOCK_KEY, '1'); } catch(_){}
+    if (!was && window.JarresNotifs && platformPromo && platformPromo.code) {
+      window.JarresNotifs.push({
+        id: 'gift-' + platformPromo.code,
+        type: 'gift',
+        title: reason === 'ref'
+          ? (isEn() ? '🎁 Welcome Gift from a Friend!' : '🎁 هدية لك من صديق شاركك جرّس!')
+          : (isEn() ? '🎁 Your Gift Coupon is Unlocked!' : '🎁 تم فتح كوبون الهدية لك!'),
+        body: isEn() ? (platformPromo.title_en + ' — ' + platformPromo.discount_en) : (platformPromo.title_ar + ' — ' + platformPromo.discount_ar),
+        coupon: platformPromo.code,
+        url: platformPromo.url,
+        terms: isEn() ? platformPromo.terms_en : platformPromo.terms_ar
+      });
+    }
+    renderCustomerBoxes();
+  }
+  function getGiftShareUrl(){
+    return location.origin + location.pathname + '?ref=gift';
+  }
+
   function renderPlatformPromoHtml(lockedNote){
     if (!platformPromo || !platformPromo.enabled) return '';
     const en = isEn();
@@ -5844,9 +5877,28 @@ const JarresGrowth = (function(){
     const copyLbl = en ? '📋 Copy Code' : '📋 نسخ الكوبون';
     const shopLbl = en ? '🛍️ Shop Now' : '🛍️ تسوق الآن';
     const shareLbl = en ? '🤝 Share Jarres' : '🤝 شارك جرّس';
+    const unlocked = !!lockedNote || isPromoUnlocked();
     const lockHtml = lockedNote
       ? `<div class="ly-terms" style="color:#fde68a">🔒 ${en ? 'Managed by Jarres platform — cannot be edited or hidden by merchants.' : 'مُدار من منصة جرّس مباشرة — ثابت ولا يمكن تعديله أو إخفاؤه من التاجر.'}</div>`
       : '';
+    if (!unlocked) {
+      return `
+      <div class="ly-card promo">
+        <div class="ly-head">
+          <span class="ly-badge">🔒 ${en ? 'Share to Unlock' : 'مقفل — شارك لفتح الهدية'}</span>
+        </div>
+        <div class="ly-locked-box" style="margin-top:4px">
+          <p class="ly-locked-title">${en ? 'Share Jarres to reveal your reward' : 'شارك تطبيق جرّس لتفتح لك الهدية والكوبون'}</p>
+          <p class="ly-locked-sub">${en
+            ? 'Tap Share or Copy Link below. Once shared, your coupon appears here and arrives inside Notifications for your friend.'
+            : 'اضغط «شارك جرّس» أو «نسخ الرابط» بالأسفل. بعدها يظهر لك الكوبون فوراً مع زر النسخ والتسوق، ويصل للطرف الثاني داخل «🔔 الإشعارات».'}</p>
+        </div>
+        <div class="ly-ref-btns" style="margin-top:10px">
+          <button type="button" class="ly-btn orange" onclick="JarresGrowth.shareCustRef()">${shareLbl}</button>
+          <button type="button" class="ly-btn ghost" onclick="JarresGrowth.copyCustRef()">${en ? '📋 Copy Link' : '📋 نسخ الرابط'}</button>
+        </div>
+      </div>`;
+    }
     return `
       <div class="ly-card promo">
         <div class="ly-head">
@@ -5856,7 +5908,7 @@ const JarresGrowth = (function(){
         <div class="ly-title">${title}</div>
         <div class="ly-code-row">
           <div class="ly-code">${platformPromo.code}</div>
-          <button class="ly-btn amber" style="flex:0 0 auto" onclick="JarresGrowth.copyPromo()">${copyLbl}</button>
+          <button type="button" class="ly-btn amber" style="flex:0 0 auto" onclick="JarresGrowth.copyPromo()">${copyLbl}</button>
         </div>
         <div class="ly-actions">
           <a class="ly-btn orange" style="width:100%" href="${platformPromo.url}" target="_blank" rel="noopener" onclick="JarresGrowth.onPromoClick()">${shopLbl}</a>
@@ -5867,8 +5919,8 @@ const JarresGrowth = (function(){
         }</div>
         <div class="ly-ref-box">
           <p class="ly-ref-msg">${en
-            ? 'Like Jarres? Share it with friends or café owners so they can use it free too.'
-            : 'أعجبك جرّس؟ شاركه مع أصحاب المطاعم والكافيهات أو أصدقائك ليستفيدون منه مجاناً.'}</p>
+            ? 'Share Jarres with friends or café owners — both of you get the coupon unlocked.'
+            : 'شارك جرّس مع أصحاب المطاعم والكافيهات أو أصدقائك — ويفتح لك ولهم كوبون الخصم.'}</p>
           <div class="ly-ref-btns">
             <button type="button" class="ly-btn orange" onclick="JarresGrowth.shareCustRef()">${shareLbl}</button>
             <button type="button" class="ly-btn ghost" onclick="JarresGrowth.copyCustRef()">${en ? '📋 Copy Link' : '📋 نسخ الرابط'}</button>
@@ -5881,8 +5933,18 @@ const JarresGrowth = (function(){
   function renderMerchantRefHtml(cfg){
     if (!cfg.storeCoupon && !cfg.storeReward) return '';
     const en = isEn();
+    const unlocked = isPromoUnlocked();
     const goal = Math.max(1, Number(cfg.storeRefGoal) || 3);
     const title = cfg.storeReward || (en ? `Share with ${goal} friends for a reward` : `شارك مع ${goal} أصدقاء واحصل على مكافأة`);
+    if (!unlocked) {
+      return `
+      <div class="ly-card mref">
+        <div class="ly-head">
+          <span class="ly-badge green">🔒 ${en ? 'Store Offer (Locked)' : 'عرض المتجر (مقفول)'}</span>
+        </div>
+        <p class="ly-sub">${en ? 'Share Jarres using the button below to unlock the store reward.' : 'شارك التطبيق عبر زر المشاركة بالأسفل لفتح عرض وكوبون المتجر.'}</p>
+      </div>`;
+    }
     return `
       <div class="ly-card mref">
         <div class="ly-head">
@@ -5890,7 +5952,7 @@ const JarresGrowth = (function(){
           <span class="ly-badge green">${goal} ${en ? 'referrals' : 'إحالات'}</span>
         </div>
         <div class="ly-title">${title}</div>
-        ${cfg.storeCoupon ? `<div class="ly-code-row"><div class="ly-code green">${cfg.storeCoupon}</div><button class="ly-btn green" style="flex:0 0 auto" onclick="JarresGrowth.copyText('${String(cfg.storeCoupon).replace(/'/g,"")}', '${en ? 'Store coupon copied ✅' : 'تم نسخ كوبون المتجر ✅'}')">${en ? '📋 Copy' : '📋 نسخ'}</button></div>` : ''}
+        ${cfg.storeCoupon ? `<div class="ly-code-row"><div class="ly-code green">${cfg.storeCoupon}</div><button type="button" class="ly-btn green" style="flex:0 0 auto" onclick="JarresGrowth.copyText('${String(cfg.storeCoupon).replace(/'/g,"")}', '${en ? 'Store coupon copied ✅' : 'تم نسخ كوبون المتجر ✅'}')">${en ? '📋 Copy' : '📋 نسخ'}</button></div>` : ''}
       </div>`;
   }
 
@@ -6082,6 +6144,7 @@ const JarresGrowth = (function(){
   }
 
   function shareCustRef(){
+    unlockPromoNow("share");
     track('ref_share_cust');
     const url = (location.origin + location.pathname).replace(/index\.html$/, '') + '?ref=C-SHARE';
     const txt = 'جرّب نظام البيجر الذكي جرّس — بدون جهاز بيجر! ' + url;
