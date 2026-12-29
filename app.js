@@ -5857,10 +5857,21 @@ const JarresGrowth = (function(){
           <button class="ly-btn amber" style="flex:0 0 auto" onclick="JarresGrowth.copyPromo()">${copyLbl}</button>
         </div>
         <div class="ly-actions">
-          <a class="ly-btn orange" href="${platformPromo.url}" target="_blank" rel="noopener" onclick="JarresGrowth.onPromoClick()">${shopLbl}</a>
-          <button class="ly-btn ghost" onclick="JarresGrowth.shareCustRef()">${shareLbl}</button>
+          <a class="ly-btn orange" style="width:100%" href="${platformPromo.url}" target="_blank" rel="noopener" onclick="JarresGrowth.onPromoClick()">${shopLbl}</a>
         </div>
-        <div class="ly-terms">${terms}</div>
+        <div class="ly-terms-chips">${
+          String(terms || '').split('•').map(s => s.trim()).filter(Boolean)
+            .map(s => `<span class="ly-tchip">${s}</span>`).join('')
+        }</div>
+        <div class="ly-ref-box">
+          <p class="ly-ref-msg">${en
+            ? 'Like Jarres? Share it with friends or café owners so they can use it free too.'
+            : 'أعجبك جرّس؟ شاركه مع أصحاب المطاعم والكافيهات أو أصدقائك ليستفيدون منه مجاناً.'}</p>
+          <div class="ly-ref-btns">
+            <button type="button" class="ly-btn orange" onclick="JarresGrowth.shareCustRef()">${shareLbl}</button>
+            <button type="button" class="ly-btn ghost" onclick="JarresGrowth.copyCustRef()">${en ? '📋 Copy Link' : '📋 نسخ الرابط'}</button>
+          </div>
+        </div>
         ${lockHtml}
       </div>`;
   }
@@ -5901,7 +5912,11 @@ const JarresGrowth = (function(){
           <span class="ly-badge blue">🏆 ${en ? 'Loyalty Program' : 'برنامج نقاط الولاء'}</span>
           <span class="ly-badge blue">${ti.icon} ${ti.name}</span>
         </div>
-        <div class="ly-title">${pts} ${en ? 'pts' : 'نقطة'} <span style="font-size:12px;color:#cbd5e1;font-weight:700">• ${ti.reward}</span></div>
+        <div class="ly-title">${pts} ${en ? 'pts' : 'نقطة'}</div>
+        <div class="ly-goal-line">${ti.rem > 0
+          ? (en ? `Next reward at ${ti.nextPts} pts: ${ti.reward}` : `المكافأة القادمة عند ${ti.nextPts} نقطة: ${ti.reward}`)
+          : (en ? `Unlocked: ${ti.reward}` : `مكافأتك المتاحة: ${ti.reward}`)
+        }</div>
         <div class="ly-bar-wrap"><div class="ly-bar-fill" style="width:${ti.pct}%"></div></div>
         <p class="ly-sub">${remMsg}</p>
         ${tiersRow}
