@@ -6197,11 +6197,24 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
       return u.hostname + (u.pathname !== '/' ? u.pathname.slice(0, 28) : '');
     } catch(_){ return ''; }
   }
+  function sendClickRemote(kind, name){
+    try {
+      const base = String((window.JARRES_ANALYTICS && window.JARRES_ANALYTICS.workerUrl) || '').trim().replace(/\/+$/, '');
+      if (!base || !/^https:\/\//i.test(base)) return;
+      fetch(base + '/click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, name }),
+        keepalive: true
+      }).catch(() => {});
+    } catch(_){}
+  }
   function bump(key, name){
     if (!name) return;
     const m = loadMap(key);
     m[name] = (Number(m[name]) || 0) + 1;
     saveMap(key, m);
+    sendClickRemote(key === LINK_KEY ? 'link' : 'btn', name);
   }
 
   document.addEventListener('click', function(ev){
