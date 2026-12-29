@@ -184,7 +184,7 @@ body.cust .inp::placeholder {
 
 .inp.sm {
   padding:10px;
-  font-size:14px;
+  font-size:16px;
   flex:1
 }
 
@@ -252,7 +252,7 @@ body.cust .qnum-wrap {
   flex:1;
   min-width:130px;
   padding:11px 12px;
-  font-size:14px
+  font-size:16px
 }
 
 .quick-bar .btn {
@@ -1117,7 +1117,7 @@ body.cust .ocard {
   background:#f1f5f9;
   color:#0f172a;
   border-color:#e2e8f0;
-  font-size:15px;
+  font-size:16px;
   padding:11px
 }
 
@@ -2583,3 +2583,9 @@ button, input, select, textarea { font-family: 'Tajawal', system-ui, -apple-syst
 .ly-details { margin-top:10px; border-top:1px solid rgba(148,163,184,.18); padding-top:8px; }
 .ly-details summary { cursor:pointer; font-size:12px; font-weight:800; color:#fde68a; list-style:none; }
 .ly-details summary::-webkit-details-marker { display:none; }
+
+/* ===== v11.74 Cross-Device / iOS Safari / Android Touch Polish ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button,[role="button"],a,input,select,textarea{touch-action:manipulation}
+button,[role="button"]{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+input,select,textarea{font-size:16px}
