@@ -2661,3 +2661,13 @@ body:has(#view-tv.on) #langToggleBtn,body:has(#view-tv.on) #ibar{display:none!im
 .ly-locked-box{margin-top:10px;padding:12px;border-radius:12px;border:1.5px dashed rgba(245,158,11,.48);background:rgba(15,23,42,.58);text-align:center}
 .ly-locked-title{font-size:13px;font-weight:800;color:#fde68a;margin:0 0 4px}
 .ly-locked-sub{font-size:12px;color:#cbd5e1;line-height:1.5;margin:0}
+
+/* ===== v11.81 In-App Notifications Center & Strict Share-Lock ===== */
+.notif-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;line-height:1;margin-inline-start:4px}
+.nf-item{border-radius:14px;padding:12px;border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.62);text-align:right}
+.nf-item.gift{border-color:rgba(245,158,11,.45);background:linear-gradient(145deg,rgba(120,53,15,.2),rgba(15,23,42,.7))}
+.nf-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.nf-title{font-size:13px;font-weight:900;color:#f8fafc;margin:0}
+.nf-time{font-size:11px;color:#94a3b8;white-space:nowrap}
+.nf-body{font-size:12px;color:#cbd5e1;line-height:1.5;margin:0}
+.nf-empty{text-align:center;color:#94a3b8;font-size:13px;padding:24px 12px;line-height:1.7}
