@@ -7,13 +7,16 @@
   <meta name="robots" content="noindex,nofollow">
   <title>إحصائيات جرّس</title>
   <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="إحصائيات جرّس">
-  <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
-  <link rel="icon" type="image/png" sizes="512x512" href="../icon-512.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="../icon-192.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="../icon-512.png">
-  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png">
+  <link rel="manifest" href="/stats/manifest.json">
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root{
@@ -123,7 +126,7 @@
 <div class="wrap">
   <header class="hdr">
     <div class="brand">
-      <div class="logo"><img src="../icon-192.png" alt="جرّس"></div>
+      <div class="logo"><img src="/icon-192.png" alt="جرّس"></div>
       <div>
         <h1>إحصائيات جرّس</h1>
         <p>متابعة الزيارات والنمو</p>
@@ -329,6 +332,12 @@ window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
 });
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const btn = document.getElementById('installStatsBtn');
+  if (btn) btn.style.display = 'none';
+  showToast('تم تثبيت «إحصائيات جرّس» بنجاح ✅');
+});
 function installStatsApp(){
   if (deferredPrompt) {
     deferredPrompt.prompt();
@@ -368,13 +377,14 @@ async function testWorkerHealth(){
   const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
   const st = document.getElementById('connStatus');
   if (!url) { st.textContent = 'اكتب رابط Cloudflare Worker أولاً'; return; }
+  if (!/^https?:\/\//i.test(url)) { st.textContent = 'الرابط يجب أن يبدأ بـ https://'; return; }
   st.textContent = 'جاري الفحص...';
   try {
-    const r = await fetch(url + '/health');
-    const j = await r.json();
+    const r = await fetch(url + '/health', { cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
     st.textContent = (r.ok && j.ok)
       ? `يعمل بنجاح ✅ (${j.events || 17} حدث • قاعدة البيانات: ${j.hasDB ? 'متصلة' : 'غير متصلة'})`
-      : 'الرابط يرد لكن هناك خطأ في الإعداد';
+      : 'الرابط يرد لكن هناك خطأ في الإعداد (HTTP ' + r.status + ')';
   } catch(_){
     st.textContent = 'تعذر الوصول للرابط — تأكد من الرابط أو CORS';
   }
@@ -391,9 +401,17 @@ function updateSnippet(){
 }
 function copySnippet(){
   const t = document.getElementById('snippetBox').textContent;
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(t).then(() => showToast('تم نسخ الكود ✅'));
-  }
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast('تم نسخ الكود ✅'); }
+    catch(_){ showToast('انسخ الكود يدوياً'); }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => showToast('تم نسخ الكود ✅')).catch(fallback);
+  } else fallback();
 }
 function switchTab(id){
   ['dash','conn'].forEach(t => {
@@ -415,6 +433,9 @@ function renderGroup(id, list, totals){
   ).join('');
 }
 
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 function renderTopMap(boxId, key, emptyMsg){
   const box = document.getElementById(boxId);
   if (!box) return;
@@ -422,11 +443,11 @@ function renderTopMap(boxId, key, emptyMsg){
   try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
   const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0)).slice(0, 12);
   if (!items.length) {
-    box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${emptyMsg}</span></div>`;
+    box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${escHtml(emptyMsg)}</span></div>`;
     return;
   }
   box.innerHTML = items.map(([k, v]) =>
-    `<div class="ev"><b>${Number(v)||0}</b><span dir="auto">${String(k).replace(/</g,'&lt;')}</span></div>`
+    `<div class="ev"><b>${Number(v)||0}</b><span dir="auto">${escHtml(k)}</span></div>`
   ).join('');
 }
 
@@ -471,7 +492,7 @@ async function loadStats(){
   const c = getConn();
   if (c.url && c.key) {
     try {
-      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE + '&key=' + encodeURIComponent(c.key));
+      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE + '&key=' + encodeURIComponent(c.key), { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         const days = Array.isArray(data.days) ? data.days : [];
@@ -480,7 +501,10 @@ async function loadStats(){
         renderAll(days, totals, true);
         return;
       }
-    } catch(_){}
+      showToast('تعذر جلب السيرفر (' + res.status + ') — تم عرض المحلي');
+    } catch(_){
+      showToast('لا يوجد اتصال بالسيرفر — تم عرض المحلي');
+    }
   }
   const local = readLocal();
   const keys = Object.keys(local).sort().slice(-CUR_RANGE);
@@ -491,14 +515,30 @@ async function loadStats(){
 }
 function exportCsv(){
   const cols = ['day'].concat(EV_ALL.map(([k]) => k));
-  const lines = LAST_DAYS.map(d => cols.map(c => c === 'day' ? d.day : (Number(d[c]) || 0)).join(','));
-  const blob = new Blob([[cols.join(',')].concat(lines).join('\n')], { type: 'text/csv;charset=utf-8' });
+  const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = LAST_DAYS.map(d => cols.map(c => c === 'day' ? escCsv(d.day) : (Number(d[c]) || 0)).join(','));
+  const csv = '\uFEFF' + [cols.join(',')].concat(lines).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  a.href = url;
   a.download = 'jarres-stats-' + CUR_RANGE + 'd.csv';
+  document.body.appendChild(a);
   a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 (function init(){
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/stats/sw.js', { scope: '/stats/', updateViaCache: 'none' }).catch(() => {});
+  }
+  window.addEventListener('hashchange', () => {
+    switchTab(location.hash === '#connect' ? 'conn' : 'dash');
+  });
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    const btn = document.getElementById('installStatsBtn');
+    if (btn) btn.style.display = 'none';
+  }
   const c = getConn();
   document.getElementById('workerUrl').value = c.url || '';
   document.getElementById('adminKey').value = c.key || '';
