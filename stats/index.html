@@ -29,18 +29,19 @@
     .wrap{max-width:760px;margin:0 auto}
 
     /* Header */
-    .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
     .brand{display:flex;align-items:center;gap:10px;min-width:0}
     .logo{width:42px;height:42px;border-radius:12px;overflow:hidden;flex:0 0 auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
     .logo img{width:100%;height:100%;object-fit:cover;display:block}
     .brand h1{margin:0;font-size:18px;font-weight:900;line-height:1.2;white-space:nowrap}
     .brand p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.3;white-space:nowrap}
     .hdr-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-    .dot-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+    .dot-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
     .dot-pill .d{width:7px;height:7px;border-radius:50%;background:var(--warn)}
     .dot-pill.live{color:#d1fae5;border-color:rgba(16,185,129,.4);background:rgba(4,120,87,.2)}
     .dot-pill.live .d{background:#34d399}
-    .icon-btn{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.14);color:#fde68a;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+    .lang-btn{border:1px solid rgba(148,163,184,.35);background:var(--surface2);color:var(--txt);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:900;cursor:pointer;min-width:38px;white-space:nowrap}
+    .icon-btn{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.14);color:#fde68a;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 
     /* Segmented Tabs */
     .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:14px}
@@ -85,11 +86,24 @@
     .btn-a{background:var(--warn);color:#0f172a}
     .btn-g{background:var(--surface2);color:var(--txt);border:1px solid var(--line)}
 
+    /* Conversion Cards (Percentage + Raw Ratio + Subtle Progress Bar) */
+    .conv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .conv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+    .conv-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .conv-lbl{font-size:12px;color:var(--muted);font-weight:700;line-height:1.25}
+    .conv-pct{font-size:19px;font-weight:900;color:#fde68a;line-height:1}
+    .conv.ok .conv-pct{color:#6ee7b7}
+    .conv-sub{font-size:11px;color:var(--muted);font-weight:700}
+    .conv-bar{height:4px;background:rgba(148,163,184,.16);border-radius:999px;overflow:hidden}
+    .conv-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px;transition:width .25s}
+    .conv.ok .conv-fill{background:linear-gradient(90deg,#10b981,#34d399)}
+
     /* Compact 2-col Event Grid */
     .grp{font-size:12px;font-weight:800;color:#fde68a;margin:12px 0 6px}
     .grp:first-of-type{margin-top:4px}
     .ev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    .ev{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:8px}
+    .ev{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    html[dir="rtl"] .ev{flex-direction:row-reverse}
     .ev b{font-size:18px;font-weight:900;color:var(--txt);line-height:1;flex:0 0 auto}
     .ev span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .ev-grid .ev:last-child:nth-child(odd){grid-column:1 / -1}
@@ -99,7 +113,7 @@
     table{width:100%;border-collapse:collapse;font-size:12px}
     th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
     th{color:var(--muted);font-weight:800;font-size:11px}
-    td.dt{text-align:right;direction:ltr;color:var(--muted)}
+    td.dt{text-align:start;direction:ltr;color:var(--muted)}
 
     /* Forms */
     label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
@@ -110,7 +124,7 @@
     pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:#e2e8f0;overflow-x:auto;direction:ltr;text-align:left;line-height:1.55;margin:0}
     .status{font-size:12px;font-weight:800;margin-top:8px;min-height:18px;color:#a7f3d0}
 
-    /* Clean In-Page Sheet Modal (replaces ugly alert) */
+    /* Clean In-Page Sheet Modal */
     .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
     @media (min-width:560px){.mb{align-items:center}}
     .mb.on{display:flex}
@@ -120,7 +134,7 @@
     .step:last-of-type{border-bottom:0}
     .snum{width:24px;height:24px;border-radius:50%;background:var(--brand-dark);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
     .step b{color:var(--txt)}
-    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4)}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4);white-space:nowrap}
     .toast.on{display:block}
   </style>
 </head>
@@ -128,14 +142,15 @@
 <div class="wrap">
   <header class="hdr">
     <div class="brand">
-      <div class="logo"><img src="/icon-192.png" alt="جرّس"></div>
+      <div class="logo"><img src="/icon-192.png" alt="Jarres"></div>
       <div>
-        <h1>إحصائيات جرّس</h1>
-        <p>متابعة الزيارات والنمو</p>
+        <h1 id="tAppTitle">إحصائيات جرّس</h1>
+        <p id="tAppSub">متابعة الزيارات والنمو</p>
       </div>
     </div>
     <div class="hdr-right">
       <span class="dot-pill" id="modePill"><span class="d"></span><span id="modeTxt">محلي</span></span>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()" title="AR / EN">EN</button>
       <button class="icon-btn" id="installStatsBtn" onclick="installStatsApp()">📲 تثبيت</button>
     </div>
   </header>
@@ -149,18 +164,18 @@
   <section class="panel on" id="panel-dash">
     <div class="kpis">
       <div class="kpi wide">
-        <div class="lbl">زيارات اليوم</div>
+        <div class="lbl" id="tKVisit">زيارات اليوم</div>
         <div class="val" id="kVisit">0</div>
       </div>
-      <div class="kpi"><div class="lbl">التاجر</div><div class="val" id="kMerch">0</div></div>
-      <div class="kpi"><div class="lbl">العميل</div><div class="val" id="kCust">0</div></div>
-      <div class="kpi"><div class="lbl">شاشة العرض</div><div class="val" id="kTv">0</div></div>
-      <div class="kpi"><div class="lbl">التثبيت</div><div class="val" id="kInst">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKMerch">التاجر</div><div class="val" id="kMerch">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKCust">العميل</div><div class="val" id="kCust">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKTv">شاشة العرض</div><div class="val" id="kTv">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKInst">التثبيت</div><div class="val" id="kInst">0</div></div>
     </div>
 
     <div class="card">
       <div class="card-hd">
-        <h2>الزيارات اليومية</h2>
+        <h2 id="tDailyTitle">الزيارات اليومية</h2>
         <div class="ranges">
           <button class="rbtn" id="r7" onclick="setRange(7)">7 أيام</button>
           <button class="rbtn on" id="r14" onclick="setRange(14)">14 يوم</button>
@@ -169,45 +184,54 @@
       </div>
       <div id="barsBox" class="bars"></div>
       <div class="acts">
-        <button class="btn btn-p" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
-        <button class="btn btn-g" onclick="exportCsv()">⬇️ تصدير</button>
+        <button class="btn btn-p" id="tRefreshBtn" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
+        <button class="btn btn-g" id="tExportBtn" onclick="exportCsv()">⬇️ تصدير</button>
       </div>
       <div class="upd-txt" id="lastUpdated">آخر تحديث: —</div>
     </div>
 
     <div class="card">
-      <div class="card-hd"><h2>نسب التحويل</h2><span class="sub-tag">خلال المدة المختارة</span></div>
-      <div class="ev-grid" id="convGrid"></div>
+      <div class="card-hd">
+        <h2 id="tConvTitle">نسب التحويل</h2>
+        <span class="sub-tag" id="tConvSub">خلال المدة المختارة</span>
+      </div>
+      <div class="conv-grid" id="convGrid"></div>
     </div>
 
     <div class="card">
       <div class="card-hd">
-        <h2>التفاصيل</h2>
-        <button class="btn btn-g" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px">تصفير الجهاز</button>
+        <h2 id="tDetailsTitle">التفاصيل</h2>
+        <button class="btn btn-g" id="tClearLocalBtn" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px">تصفير الجهاز</button>
       </div>
-      <div class="grp">الزيارات والشاشات</div>
+      <div class="grp" id="tGrpCore">الزيارات والشاشات</div>
       <div class="ev-grid" id="evCore"></div>
-      <div class="grp">الطلبات والتنبيهات</div>
+      <div class="grp" id="tGrpOrders">الطلبات والتنبيهات</div>
       <div class="ev-grid" id="evOrders"></div>
-      <div class="grp">النمو والولاء والكوبون</div>
+      <div class="grp" id="tGrpGrowth">النمو والولاء والكوبون</div>
       <div class="ev-grid" id="evGrowth"></div>
     </div>
 
     <div class="card">
-      <div class="card-hd"><h2>الأزرار الأكثر استخداماً</h2><span class="sub-tag" id="topBtnsSrc">محلي</span></div>
+      <div class="card-hd">
+        <h2 id="tTopBtnsTitle">الأزرار الأكثر استخداماً</h2>
+        <span class="sub-tag" id="topBtnsSrc">محلي</span>
+      </div>
       <div id="topBtnsBox" class="ev-grid"></div>
     </div>
 
     <div class="card">
-      <div class="card-hd"><h2>الروابط الأكثر نقراً</h2><span class="sub-tag" id="topLinksSrc">محلي</span></div>
+      <div class="card-hd">
+        <h2 id="tTopLinksTitle">الروابط الأكثر نقراً</h2>
+        <span class="sub-tag" id="topLinksSrc">محلي</span>
+      </div>
       <div id="topLinksBox" class="ev-grid"></div>
     </div>
 
     <div class="card">
-      <div class="card-hd"><h2>السجل اليومي</h2></div>
+      <div class="card-hd"><h2 id="tLogTitle">السجل اليومي</h2></div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>التاريخ</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>عرض</th><th>تثبيت</th><th>طلبات</th><th>ولاء</th></tr></thead>
+          <thead id="tblHead"><tr><th>التاريخ</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>عرض</th><th>تثبيت</th><th>طلبات</th><th>ولاء</th></tr></thead>
           <tbody id="daysBody"></tbody>
         </table>
       </div>
@@ -217,68 +241,68 @@
   <!-- Connections Tab -->
   <section class="panel" id="panel-conn">
     <div class="card">
-      <div class="card-hd"><h2>ربط الحسابات (اختياري)</h2></div>
-      <p style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.6">بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.</p>
+      <div class="card-hd"><h2 id="tConnTitle">ربط الحسابات (اختياري)</h2></div>
+      <p id="tConnDesc" style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.6">بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.</p>
       <div class="fgrid">
         <div>
-          <label for="workerUrl">رابط Cloudflare Worker</label>
+          <label for="workerUrl" id="tLblWorker">رابط Cloudflare Worker</label>
           <input class="inp" id="workerUrl" placeholder="https://jarres-stats.workers.dev">
         </div>
         <div>
-          <label for="adminKey">كلمة سر الإدارة</label>
+          <label for="adminKey" id="tLblKey">كلمة سر الإدارة</label>
           <input class="inp" id="adminKey" type="password" placeholder="••••••••">
         </div>
         <div>
-          <label for="ga4Id">Google Analytics (اختياري)</label>
+          <label for="ga4Id" id="tLblGa4">Google Analytics (اختياري)</label>
           <input class="inp" id="ga4Id" placeholder="G-XXXXXXXXXX">
         </div>
         <div>
-          <label for="cfBeaconToken">Cloudflare Analytics (اختياري)</label>
+          <label for="cfBeaconToken" id="tLblCf">Cloudflare Analytics (اختياري)</label>
           <input class="inp" id="cfBeaconToken" placeholder="token">
         </div>
       </div>
-      <label for="clarityId">Microsoft Clarity (اختياري)</label>
+      <label for="clarityId" id="tLblClarity">Microsoft Clarity (اختياري)</label>
       <input class="inp" id="clarityId" placeholder="Project ID">
       <div class="acts" style="margin-top:12px">
-        <button class="btn btn-ok" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
-        <button class="btn btn-a" onclick="testWorkerHealth()">فحص الربط</button>
-        <button class="btn btn-g" onclick="clearConn()">مسح</button>
+        <button class="btn btn-ok" id="tSaveBtn" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
+        <button class="btn btn-a" id="tHealthBtn" onclick="testWorkerHealth()">فحص الربط</button>
+        <button class="btn btn-g" id="tClearBtn" onclick="clearConn()">مسح</button>
       </div>
       <div class="status" id="connStatus"></div>
     </div>
 
     <div class="card">
       <div class="card-hd">
-        <h2>كود الربط لـ app.js</h2>
-        <button class="btn btn-p" onclick="copySnippet()" style="padding:6px 12px;font-size:11px">📋 نسخ</button>
+        <h2 id="tSnippetTitle">كود الربط لـ app.js</h2>
+        <button class="btn btn-p" id="tCopyBtn" onclick="copySnippet()" style="padding:6px 12px;font-size:11px">📋 نسخ</button>
       </div>
       <pre id="snippetBox"></pre>
-      <div class="hint">النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات <b>كل</b> المستخدمين مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.</div>
+      <div class="hint" id="tSnippetHint">النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.</div>
     </div>
   </section>
 </div>
 
-<!-- Sleek In-Page Install Sheet (No raw alert!) -->
+<!-- In-Page Install Sheet -->
 <div class="mb" id="installSheet" onclick="if(event.target===this)closeModal('installSheet')">
   <div class="ms">
-    <h3>📲 تثبيت «إحصائيات جرّس» منفصلاً</h3>
-    <div class="step"><span class="snum">1</span><div>تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.</div></div>
-    <div class="step"><span class="snum">2</span><div>اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.</div></div>
-    <div class="step"><span class="snum">3</span><div>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.</div></div>
+    <h3 id="tInstModalTitle">📲 تثبيت «إحصائيات جرّس» منفصلاً</h3>
+    <div class="step"><span class="snum">1</span><div id="tInstStep1">تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.</div></div>
+    <div class="step"><span class="snum">2</span><div id="tInstStep2">اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.</div></div>
+    <div class="step"><span class="snum">3</span><div id="tInstStep3">اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.</div></div>
     <div class="acts" style="margin-top:12px">
-      <button class="btn btn-p" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
+      <button class="btn btn-p" id="tInstOk" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
     </div>
   </div>
 </div>
 
-<!-- Clean Confirm Clear Modal -->
+<!-- Confirm Clear Modal -->
 <div class="mb" id="clearSheet" onclick="if(event.target===this)closeModal('clearSheet')">
   <div class="ms">
-    <h3>تصفير بيانات هذا الجهاز؟</h3>
-    <p style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6">سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.</p>
+    <h3 id="tClrModalTitle">تصفير بيانات هذا الجهاز؟</h3>
+    <p id="tClrModalDesc" style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6">سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.</p>
     <div class="acts">
-      <button class="btn btn-a" style="flex:1" onclick="confirmClearLocal()">نعم، تصفير</button>
-      <button class="btn btn-g" style="flex:1" onclick="closeModal('clearSheet')">إلغاء</button>
+      <button class="btn btn-a" id="tClrConfirm" style="flex:1" onclick="confirmClearLocal()">نعم، تصفير</button>
+      <button class="btn btn-g" id="tClrCancel" style="flex:1" onclick="closeModal('clearSheet')">إلغاء</button>
     </div>
   </div>
 </div>
@@ -288,42 +312,258 @@
 <script>
 const CONN_KEY = 'jarres_stats_conn_v1';
 const LOCAL_KEY = 'jarres_local_analytics_v1';
-const EV_CORE = [
-  ['visit', 'الزيارات'],
-  ['merchant', 'دخول التاجر'],
-  ['customer', 'دخول العميل'],
-  ['tv', 'شاشة العرض'],
-  ['install', 'التثبيتات']
-];
-const EV_ORDERS = [
-  ['order_create', 'إنشاء طلب'],
-  ['order_ready', 'طلب جاهز'],
-  ['order_call', 'نداء / رنين'],
-  ['order_remind', 'تذكير'],
-  ['cust_on_my_way', 'في الطريق'],
-  ['wait_game_open', 'لعبة الانتظار']
-];
-const EV_GROWTH = [
-  ['promo_copy', 'نسخ الكوبون'],
-  ['promo_click', 'فتح المتجر'],
-  ['ref_share_merchant', 'إحالة تاجر'],
-  ['ref_share_cust', 'إحالة عميل'],
-  ['loyalty_point_add', 'نقاط ولاء'],
-  ['receipt_submit', 'فواتير مرسلة']
-];
+const LANG_KEY = 'jr3:lang';
+
+const I18N = {
+  ar: {
+    appTitle: 'إحصائيات جرّس',
+    appSub: 'متابعة الزيارات والنمو',
+    live: 'مباشر',
+    local: 'محلي',
+    install: '📲 تثبيت',
+    tabDash: '📊 الملخص',
+    tabConn: '🔗 الربط',
+    kVisit: 'زيارات اليوم',
+    kMerch: 'التاجر',
+    kCust: 'العميل',
+    kTv: 'شاشة العرض',
+    kInst: 'التثبيت',
+    dailyTitle: 'الزيارات اليومية',
+    r7: '7 أيام', r14: '14 يوم', r30: '30 يوم',
+    refresh: '🔄 تحديث',
+    exportBtn: '⬇️ تصدير',
+    lastUpd: 'آخر تحديث:',
+    convTitle: 'نسب التحويل',
+    convSub: 'خلال المدة المختارة',
+    convOrder: 'تحويل الطلب',
+    convInst: 'نسبة التثبيت',
+    convPromo: 'تفاعل الكوبون',
+    convWay: 'في الطريق',
+    ofWord: 'من',
+    detailsTitle: 'التفاصيل',
+    clearLocalBtn: 'تصفير الجهاز',
+    grpCore: 'الزيارات والشاشات',
+    grpOrders: 'الطلبات والتنبيهات',
+    grpGrowth: 'النمو والولاء والكوبون',
+    topBtnsTitle: 'الأزرار الأكثر استخداماً',
+    topLinksTitle: 'الروابط الأكثر نقراً',
+    noBtns: 'لا توجد نقرات أزرار مسجّلة بعد',
+    noLinks: 'لا توجد نقرات روابط مسجّلة بعد',
+    logTitle: 'السجل اليومي',
+    th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'],
+    noDays: 'لا توجد بيانات بعد',
+    emptyBars: 'لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».',
+    connTitle: 'ربط الحسابات (اختياري)',
+    connDesc: 'بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.',
+    lblWorker: 'رابط Cloudflare Worker',
+    lblKey: 'كلمة سر الإدارة',
+    lblGa4: 'Google Analytics (اختياري)',
+    lblCf: 'Cloudflare Analytics (اختياري)',
+    lblClarity: 'Microsoft Clarity (اختياري)',
+    saveBtn: '💾 حفظ وتحديث',
+    healthBtn: 'فحص الربط',
+    clearBtn: 'مسح',
+    snippetTitle: 'كود الربط لـ app.js',
+    copyBtn: '📋 نسخ',
+    snippetHint: 'النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.',
+    instModalTitle: '📲 تثبيت «إحصائيات جرّس» منفصلاً',
+    instStep1: 'تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.',
+    instStep2: 'اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.',
+    instStep3: 'اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.',
+    instOk: 'فهمت',
+    clrModalTitle: 'تصفير بيانات هذا الجهاز؟',
+    clrModalDesc: 'سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.',
+    clrConfirm: 'نعم، تصفير',
+    clrCancel: 'إلغاء',
+    tCleared: 'تم تصفير البيانات المحلية',
+    tInstalled: 'تم تثبيت «إحصائيات جرّس» بنجاح ✅',
+    tSaved: 'تم الحفظ ✅',
+    tConnCleared: 'تم مسح الربط',
+    tNeedUrl: 'اكتب رابط Cloudflare Worker أولاً',
+    tBadUrl: 'الرابط يجب أن يبدأ بـ https://',
+    tChecking: 'جاري الفحص...',
+    tHealthOk: (ev, db) => `يعمل بنجاح ✅ (${ev} حدث • قاعدة البيانات: ${db ? 'متصلة' : 'غير متصلة'})`,
+    tHealthErr: (st) => `الرابط يرد لكن هناك خطأ في الإعداد (HTTP ${st})`,
+    tHealthFail: 'تعذر الوصول للرابط — تأكد من الرابط أو CORS',
+    tCopied: 'تم نسخ الكود ✅',
+    tCopyManual: 'انسخ الكود يدوياً',
+    tServerErr: (st) => `تعذر جلب السيرفر (${st}) — تم عرض المحلي`,
+    tServerOff: 'لا يوجد اتصال بالسيرفر — تم عرض المحلي',
+    ev: {
+      visit: 'الزيارات', merchant: 'دخول التاجر', customer: 'دخول العميل', tv: 'شاشة العرض', install: 'التثبيتات',
+      order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير', cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار',
+      promo_copy: 'نسخ الكوبون', promo_click: 'فتح المتجر', ref_share_merchant: 'إحالة تاجر', ref_share_cust: 'إحالة عميل', loyalty_point_add: 'نقاط ولاء', receipt_submit: 'فواتير مرسلة'
+    }
+  },
+  en: {
+    appTitle: 'Jarres Stats',
+    appSub: 'Visits & Growth Overview',
+    live: 'Live',
+    local: 'Local',
+    install: '📲 Install',
+    tabDash: '📊 Summary',
+    tabConn: '🔗 Connect',
+    kVisit: 'Visits Today',
+    kMerch: 'Merchant',
+    kCust: 'Customer',
+    kTv: 'TV Display',
+    kInst: 'Installs',
+    dailyTitle: 'Daily Visits',
+    r7: '7d', r14: '14d', r30: '30d',
+    refresh: '🔄 Refresh',
+    exportBtn: '⬇️ Export',
+    lastUpd: 'Updated:',
+    convTitle: 'Conversion Rates',
+    convSub: 'Selected period',
+    convOrder: 'Order Conv.',
+    convInst: 'Install Rate',
+    convPromo: 'Coupon Rate',
+    convWay: 'On My Way',
+    ofWord: 'of',
+    detailsTitle: 'Event Details',
+    clearLocalBtn: 'Reset Device',
+    grpCore: 'Visits & Screens',
+    grpOrders: 'Orders & Alerts',
+    grpGrowth: 'Growth, Loyalty & Coupon',
+    topBtnsTitle: 'Most Used Buttons',
+    topLinksTitle: 'Most Clicked Links',
+    noBtns: 'No button clicks recorded yet',
+    noLinks: 'No link clicks recorded yet',
+    logTitle: 'Daily Log',
+    th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'],
+    noDays: 'No data yet',
+    emptyBars: 'No visits recorded on this device yet.<br>Open Jarres, then come back and tap Refresh.',
+    connTitle: 'Connections (Optional)',
+    connDesc: 'Without any connection, only this browser’s stats appear. Fill only the fields you want.',
+    lblWorker: 'Cloudflare Worker URL',
+    lblKey: 'Admin Secret Key',
+    lblGa4: 'Google Analytics (Optional)',
+    lblCf: 'Cloudflare Analytics (Optional)',
+    lblClarity: 'Microsoft Clarity (Optional)',
+    saveBtn: '💾 Save & Refresh',
+    healthBtn: 'Check',
+    clearBtn: 'Clear',
+    snippetTitle: 'Snippet for app.js',
+    copyBtn: '📋 Copy',
+    snippetHint: 'Connect Cloudflare D1 to read live visits and button/link clicks across all users while keeping this app installed separately from Jarres.',
+    instModalTitle: '📲 Install Jarres Stats Separately',
+    instStep1: 'Make sure you are currently on <b><span dir="ltr">/stats/</span></b>.',
+    instStep2: 'Tap the browser menu <b>(⋮)</b> at the top in Chrome.',
+    instStep3: 'Choose <b>Install app</b> or <b>Add to Home screen</b> for its own icon.',
+    instOk: 'Got it',
+    clrModalTitle: 'Reset this device’s data?',
+    clrModalDesc: 'This clears only the local counters stored in this browser and will not affect server data.',
+    clrConfirm: 'Yes, Reset',
+    clrCancel: 'Cancel',
+    tCleared: 'Local data reset',
+    tInstalled: 'Jarres Stats installed ✅',
+    tSaved: 'Saved ✅',
+    tConnCleared: 'Connection cleared',
+    tNeedUrl: 'Enter the Cloudflare Worker URL first',
+    tBadUrl: 'URL must start with https://',
+    tChecking: 'Checking...',
+    tHealthOk: (ev, db) => `Healthy ✅ (${ev} events • DB: ${db ? 'connected' : 'missing'})`,
+    tHealthErr: (st) => `Server responded with error (HTTP ${st})`,
+    tHealthFail: 'Could not reach URL — check address or CORS',
+    tCopied: 'Snippet copied ✅',
+    tCopyManual: 'Copy the snippet manually',
+    tServerErr: (st) => `Server error (${st}) — showing local`,
+    tServerOff: 'Server unreachable — showing local',
+    ev: {
+      visit: 'Visits', merchant: 'Merchant', customer: 'Customer', tv: 'TV Display', install: 'Installs',
+      order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder', cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game',
+      promo_copy: 'Coupon Copy', promo_click: 'Store Click', ref_share_merchant: 'Merchant Ref', ref_share_cust: 'Customer Ref', loyalty_point_add: 'Loyalty Pts', receipt_submit: 'Receipts Sent'
+    }
+  }
+};
+
+const EV_CORE = ['visit', 'merchant', 'customer', 'tv', 'install'];
+const EV_ORDERS = ['order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open'];
+const EV_GROWTH = ['promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit'];
 const EV_ALL = EV_CORE.concat(EV_ORDERS, EV_GROWTH);
 
-let LAST_DAYS = [];
+let CUR_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ar';
+let LAST_STATE = { days: [], totals: {}, isLive: false, remoteClicks: null };
 let CUR_RANGE = 14;
 let deferredPrompt = null;
 let toastTimer = null;
 
+function T(){ return I18N[CUR_LANG] || I18N.ar; }
+
+function applyLang(){
+  const t = T();
+  const isEn = CUR_LANG === 'en';
+  document.documentElement.lang = isEn ? 'en' : 'ar';
+  document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+  document.title = t.appTitle;
+  const set = (id, v, html) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (html) el.innerHTML = v; else el.textContent = v;
+  };
+  set('tAppTitle', t.appTitle);
+  set('tAppSub', t.appSub);
+  set('langBtn', isEn ? 'ع' : 'EN');
+  set('installStatsBtn', t.install);
+  set('tabBtn-dash', t.tabDash);
+  set('tabBtn-conn', t.tabConn);
+  set('tKVisit', t.kVisit);
+  set('tKMerch', t.kMerch);
+  set('tKCust', t.kCust);
+  set('tKTv', t.kTv);
+  set('tKInst', t.kInst);
+  set('tDailyTitle', t.dailyTitle);
+  set('r7', t.r7); set('r14', t.r14); set('r30', t.r30);
+  set('tRefreshBtn', t.refresh);
+  set('tExportBtn', t.exportBtn);
+  set('tConvTitle', t.convTitle);
+  set('tConvSub', t.convSub);
+  set('tDetailsTitle', t.detailsTitle);
+  set('tClearLocalBtn', t.clearLocalBtn);
+  set('tGrpCore', t.grpCore);
+  set('tGrpOrders', t.grpOrders);
+  set('tGrpGrowth', t.grpGrowth);
+  set('tTopBtnsTitle', t.topBtnsTitle);
+  set('tTopLinksTitle', t.topLinksTitle);
+  set('tLogTitle', t.logTitle);
+  set('tblHead', '<tr>' + t.th.map(h => `<th>${h}</th>`).join('') + '</tr>', true);
+  set('tConnTitle', t.connTitle);
+  set('tConnDesc', t.connDesc);
+  set('tLblWorker', t.lblWorker);
+  set('tLblKey', t.lblKey);
+  set('tLblGa4', t.lblGa4);
+  set('tLblCf', t.lblCf);
+  set('tLblClarity', t.lblClarity);
+  set('tSaveBtn', t.saveBtn);
+  set('tHealthBtn', t.healthBtn);
+  set('tClearBtn', t.clearBtn);
+  set('tSnippetTitle', t.snippetTitle);
+  set('tCopyBtn', t.copyBtn);
+  set('tSnippetHint', t.snippetHint);
+  set('tInstModalTitle', t.instModalTitle);
+  set('tInstStep1', t.instStep1, true);
+  set('tInstStep2', t.instStep2, true);
+  set('tInstStep3', t.instStep3, true);
+  set('tInstOk', t.instOk);
+  set('tClrModalTitle', t.clrModalTitle);
+  set('tClrModalDesc', t.clrModalDesc);
+  set('tClrConfirm', t.clrConfirm);
+  set('tClrCancel', t.clrCancel);
+  renderAll(LAST_STATE.days, LAST_STATE.totals, LAST_STATE.isLive, LAST_STATE.remoteClicks);
+}
+
+function toggleLang(){
+  CUR_LANG = CUR_LANG === 'en' ? 'ar' : 'en';
+  try { localStorage.setItem(LANG_KEY, CUR_LANG); } catch(_){}
+  applyLang();
+}
+
 function showToast(msg){
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('on');
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('on'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2400);
 }
 function closeModal(id){ document.getElementById(id).classList.remove('on'); }
 function openConfirmClear(){ document.getElementById('clearSheet').classList.add('on'); }
@@ -332,7 +572,7 @@ function confirmClearLocal(){
   localStorage.removeItem('jarres_btn_stats_v1');
   localStorage.removeItem('jarres_link_stats_v1');
   closeModal('clearSheet');
-  showToast('تم تصفير البيانات المحلية');
+  showToast(T().tCleared);
   loadStats();
 }
 
@@ -344,7 +584,7 @@ window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
   const btn = document.getElementById('installStatsBtn');
   if (btn) btn.style.display = 'none';
-  showToast('تم تثبيت «إحصائيات جرّس» بنجاح ✅');
+  showToast(T().tInstalled);
 });
 function installStatsApp(){
   if (deferredPrompt) {
@@ -368,8 +608,8 @@ function saveConn(){
   };
   localStorage.setItem(CONN_KEY, JSON.stringify(obj));
   updateSnippet();
-  document.getElementById('connStatus').textContent = 'تم الحفظ ✅';
-  showToast('تم حفظ الإعدادات ✅');
+  document.getElementById('connStatus').textContent = T().tSaved;
+  showToast(T().tSaved);
   loadStats();
 }
 function clearConn(){
@@ -378,23 +618,23 @@ function clearConn(){
     document.getElementById(id).value = '';
   });
   updateSnippet();
-  document.getElementById('connStatus').textContent = 'تم مسح الربط';
+  document.getElementById('connStatus').textContent = T().tConnCleared;
   loadStats();
 }
 async function testWorkerHealth(){
   const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
   const st = document.getElementById('connStatus');
-  if (!url) { st.textContent = 'اكتب رابط Cloudflare Worker أولاً'; return; }
-  if (!/^https?:\/\//i.test(url)) { st.textContent = 'الرابط يجب أن يبدأ بـ https://'; return; }
-  st.textContent = 'جاري الفحص...';
+  if (!url) { st.textContent = T().tNeedUrl; return; }
+  if (!/^https?:\/\//i.test(url)) { st.textContent = T().tBadUrl; return; }
+  st.textContent = T().tChecking;
   try {
     const r = await fetch(url + '/health', { cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
     st.textContent = (r.ok && j.ok)
-      ? `يعمل بنجاح ✅ (${j.events || 17} حدث • قاعدة البيانات: ${j.hasDB ? 'متصلة' : 'غير متصلة'})`
-      : 'الرابط يرد لكن هناك خطأ في الإعداد (HTTP ' + r.status + ')';
+      ? T().tHealthOk(j.events || 17, !!j.hasDB)
+      : T().tHealthErr(r.status);
   } catch(_){
-    st.textContent = 'تعذر الوصول للرابط — تأكد من الرابط أو CORS';
+    st.textContent = T().tHealthFail;
   }
 }
 function updateSnippet(){
@@ -413,12 +653,12 @@ function copySnippet(){
     const ta = document.createElement('textarea');
     ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast('تم نسخ الكود ✅'); }
-    catch(_){ showToast('انسخ الكود يدوياً'); }
+    try { document.execCommand('copy'); showToast(T().tCopied); }
+    catch(_){ showToast(T().tCopyManual); }
     document.body.removeChild(ta);
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(t).then(() => showToast('تم نسخ الكود ✅')).catch(fallback);
+    navigator.clipboard.writeText(t).then(() => showToast(T().tCopied)).catch(fallback);
   } else fallback();
 }
 function switchTab(id){
@@ -435,14 +675,14 @@ function setRange(n){
 function readLocal(){
   try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; }
 }
-function renderGroup(id, list, totals){
-  document.getElementById(id).innerHTML = list.map(([k, lbl]) =>
-    `<div class="ev"><b>${Number(totals[k]) || 0}</b><span>${lbl}</span></div>`
-  ).join('');
-}
-
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function renderGroup(id, keys, totals){
+  const evNames = T().ev;
+  document.getElementById(id).innerHTML = keys.map((k) =>
+    `<div class="ev"><b>${Number(totals[k]) || 0}</b><span>${escHtml(evNames[k] || k)}</span></div>`
+  ).join('');
 }
 function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
   const box = document.getElementById(boxId);
@@ -452,10 +692,10 @@ function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
   let obj = {};
   if (hasRemote) {
     obj = remoteObj;
-    if (srcEl) srcEl.textContent = 'مباشر';
+    if (srcEl) srcEl.textContent = T().live;
   } else {
     try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
-    if (srcEl) srcEl.textContent = 'محلي';
+    if (srcEl) srcEl.textContent = T().local;
   }
   const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0)).slice(0, 12);
   if (!items.length) {
@@ -466,26 +706,32 @@ function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
     `<div class="ev"><b>${Number(v)||0}</b><span dir="auto">${escHtml(k)}</span></div>`
   ).join('');
 }
-
 function fmtPct(num, den){
   if (!den || den <= 0) return '0%';
   const p = (num / den) * 100;
   return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
 }
+function barWidth(num, den){
+  if (!den || den <= 0 || num <= 0) return 0;
+  return Math.min(100, Math.round((num / den) * 100));
+}
 function renderAll(days, totals, isLive, remoteClicks){
-  LAST_DAYS = days;
+  LAST_STATE = { days: days || [], totals: totals || {}, isLive: !!isLive, remoteClicks: remoteClicks || null };
+  const t = T();
   const pill = document.getElementById('modePill');
   const mtxt = document.getElementById('modeTxt');
-  pill.classList.toggle('live', isLive);
-  mtxt.textContent = isLive ? 'مباشر' : 'محلي';
+  pill.classList.toggle('live', !!isLive);
+  mtxt.textContent = isLive ? t.live : t.local;
 
   const upd = document.getElementById('lastUpdated');
   if (upd) {
-    try { upd.textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
-    catch(_){ upd.textContent = 'آخر تحديث: الآن'; }
+    try {
+      const loc = CUR_LANG === 'en' ? 'en-US' : 'ar-SA';
+      upd.textContent = t.lastUpd + ' ' + new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch(_){ upd.textContent = t.lastUpd + ' —'; }
   }
 
-  const today = days[days.length - 1] || {};
+  const today = (days && days.length) ? days[days.length - 1] : {};
   document.getElementById('kVisit').textContent = Number(today.visit) || 0;
   document.getElementById('kMerch').textContent = Number(totals.merchant) || 0;
   document.getElementById('kCust').textContent = Number(totals.customer) || 0;
@@ -499,23 +745,30 @@ function renderAll(days, totals, isLive, remoteClicks){
   const wSum = Number(totals.cust_on_my_way) || 0;
   const convGrid = document.getElementById('convGrid');
   if (convGrid) {
-    convGrid.innerHTML = [
-      ['تحويل الطلب', fmtPct(oSum, vSum)],
-      ['نسبة التثبيت', fmtPct(iSum, vSum)],
-      ['تفاعل الكوبون', fmtPct(pSum, vSum)],
-      ['في الطريق', fmtPct(wSum, oSum)]
-    ].map(([lbl, val]) => `<div class="ev"><b>${val}</b><span>${lbl}</span></div>`).join('');
+    const cards = [
+      { lbl: t.convOrder, num: oSum, den: vSum, cls: '' },
+      { lbl: t.convInst, num: iSum, den: vSum, cls: 'ok' },
+      { lbl: t.convPromo, num: pSum, den: vSum, cls: '' },
+      { lbl: t.convWay, num: wSum, den: oSum, cls: 'ok' }
+    ];
+    convGrid.innerHTML = cards.map(c =>
+      `<div class="conv ${c.cls}">
+        <div class="conv-top"><span class="conv-lbl">${escHtml(c.lbl)}</span><span class="conv-pct">${fmtPct(c.num, c.den)}</span></div>
+        <div class="conv-sub">${c.num} ${escHtml(t.ofWord)} ${c.den}</div>
+        <div class="conv-bar"><div class="conv-fill" style="width:${barWidth(c.num, c.den)}%"></div></div>
+      </div>`
+    ).join('');
   }
 
   renderGroup('evCore', EV_CORE, totals);
   renderGroup('evOrders', EV_ORDERS, totals);
   renderGroup('evGrowth', EV_GROWTH, totals);
-  renderTopMap('topBtnsBox', 'topBtnsSrc', 'jarres_btn_stats_v1', 'لا توجد نقرات أزرار مسجّلة بعد', remoteClicks && remoteClicks.topButtons);
-  renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', 'لا توجد نقرات روابط مسجّلة بعد', remoteClicks && remoteClicks.topLinks);
+  renderTopMap('topBtnsBox', 'topBtnsSrc', 'jarres_btn_stats_v1', t.noBtns, remoteClicks && remoteClicks.topButtons);
+  renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', t.noLinks, remoteClicks && remoteClicks.topLinks);
 
   const barsBox = document.getElementById('barsBox');
-  if (!days.length) {
-    barsBox.innerHTML = '<div class="empty">لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».</div>';
+  if (!days || !days.length) {
+    barsBox.innerHTML = `<div class="empty">${t.emptyBars}</div>`;
   } else {
     const show = days.slice(-CUR_RANGE);
     const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
@@ -526,10 +779,11 @@ function renderAll(days, totals, isLive, remoteClicks){
     }).join('');
   }
 
-  document.getElementById('daysBody').innerHTML = days.slice().reverse().map(d =>
-    `<tr><td class="dt">${d.day}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
-  ).join('') || '<tr><td colspan="8" style="color:#cbd5e1;padding:16px">لا توجد بيانات بعد</td></tr>';
+  document.getElementById('daysBody').innerHTML = (days || []).slice().reverse().map(d =>
+    `<tr><td class="dt">${escHtml(d.day)}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
+  ).join('') || `<tr><td colspan="8" style="color:#cbd5e1;padding:16px">${escHtml(t.noDays)}</td></tr>`;
 }
+
 async function loadStats(){
   const c = getConn();
   if (c.url && c.key) {
@@ -539,26 +793,27 @@ async function loadStats(){
         const data = await res.json();
         const days = Array.isArray(data.days) ? data.days : [];
         const totals = data.totals || {};
-        if (!data.totals) EV_ALL.forEach(([k]) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+        if (!data.totals) EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
         renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks });
         return;
       }
-      showToast('تعذر جلب السيرفر (' + res.status + ') — تم عرض المحلي');
+      showToast(T().tServerErr(res.status));
     } catch(_){
-      showToast('لا يوجد اتصال بالسيرفر — تم عرض المحلي');
+      showToast(T().tServerOff);
     }
   }
   const local = readLocal();
   const keys = Object.keys(local).sort().slice(-CUR_RANGE);
   const days = keys.map(day => Object.assign({ day }, local[day] || {}));
   const totals = {};
-  EV_ALL.forEach(([k]) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
-  renderAll(days, totals, false);
+  EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+  renderAll(days, totals, false, null);
 }
+
 function exportCsv(){
-  const cols = ['day'].concat(EV_ALL.map(([k]) => k));
+  const cols = ['day'].concat(EV_ALL);
   const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-  const lines = LAST_DAYS.map(d => cols.map(c => c === 'day' ? escCsv(d.day) : (Number(d[c]) || 0)).join(','));
+  const lines = LAST_STATE.days.map(d => cols.map(c => c === 'day' ? escCsv(d.day) : (Number(d[c]) || 0)).join(','));
   const csv = '\uFEFF' + [cols.join(',')].concat(lines).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -570,6 +825,7 @@ function exportCsv(){
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
 (function init(){
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/stats/sw.js', { scope: '/stats/', updateViaCache: 'none' }).catch(() => {});
@@ -589,6 +845,7 @@ function exportCsv(){
   document.getElementById('clarityId').value = c.clarityId || '';
   updateSnippet();
   if (location.hash === '#connect') switchTab('conn');
+  applyLang();
   loadStats();
 })();
 </script>
