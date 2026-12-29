@@ -1,6 +1,6 @@
 
-/* جرّس — Service Worker v11.70 */
-const CACHE_NAME = 'jarres-shell-v11-70';
+/* جرّس — Service Worker v11.72 */
+const CACHE_NAME = 'jarres-shell-v11-72';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png?v=8'];
 
 self.addEventListener('install', (event) => {
@@ -14,7 +14,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('jarres-shell-') && k !== CACHE_NAME).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -24,7 +24,12 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith('/stats/')) return;
+  if (
+    url.pathname === '/stats' ||
+    url.pathname.startsWith('/stats/') ||
+    url.pathname === '/stats.html' ||
+    url.pathname === '/manifest-stats.json'
+  ) return;
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/manifest.json') || url.pathname.endsWith('/style.css') || url.pathname.endsWith('/app.js') || url.pathname.endsWith('/badge-96.png') || url.pathname.endsWith('/ads.json')) {
     event.respondWith(
       fetch(req).then((res) => {
