@@ -1,6 +1,6 @@
 
-/* إحصائيات جرّس — Service Worker مستقل تماماً (v11.72) */
-const CACHE_NAME = 'jarres-stats-v11-72';
+/* إحصائيات جرّس — Service Worker مستقل تماماً (v11.73) */
+const CACHE_NAME = 'jarres-stats-v11-73';
 const ASSETS = [
   '/stats/',
   '/stats/index.html',
