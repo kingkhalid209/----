@@ -6138,13 +6138,13 @@ const JarresGrowth = (function(){
 })();
 
 function openLoyaltyModal(){
-  JarresGrowth.populateModal();
+  try { JarresGrowth.populateModal(); } catch(_){}
   const m = document.getElementById('loyaltyModal');
-  if (m) m.style.display = 'flex';
+  if (m) { m.style.display = ''; m.classList.add('on'); }
 }
 function closeLoyaltyModal(){
   const m = document.getElementById('loyaltyModal');
-  if (m) m.style.display = 'none';
+  if (m) { m.classList.remove('on'); m.style.display = ''; }
 }
 function switchLoyaltyTab(tab){
   ['loyalty','receipts','refs'].forEach(t => {
