@@ -6329,3 +6329,134 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   JARRES_EN_MAP['🏆 نقاطي وولائي'] = '🏆 My Loyalty & Rewards';
   JARRES_EN_MAP['رصيدك، مكافآتك، ومشاركة جرّس'] = 'Your points, rewards & sharing';
 }
+
+/* ===== v11.82 In-App Notifications Center (localStorage + ?ref= ready for future server) ===== */
+(function(){
+  const KEY = 'jarres_inapp_notifs_v1';
+  const UNREAD_KEY = 'jarres_inapp_unread_v1';
+
+  function isEnN(){ return typeof getAppLang === 'function' && getAppLang() === 'en'; }
+  function load(){
+    try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; }
+    catch(_){ return []; }
+  }
+  function save(arr){
+    try { localStorage.setItem(KEY, JSON.stringify(arr.slice(0, 30))); } catch(_){}
+  }
+  function getUnread(){
+    try { return Math.max(0, Number(localStorage.getItem(UNREAD_KEY)) || 0); } catch(_){ return 0; }
+  }
+  function setUnread(n){
+    try { localStorage.setItem(UNREAD_KEY, String(Math.max(0, n))); } catch(_){}
+    updateBadge();
+  }
+  function updateBadge(){
+    const b = document.getElementById('notifBadge');
+    if (!b) return;
+    const n = getUnread();
+    b.textContent = String(n);
+    b.style.display = n > 0 ? 'inline-flex' : 'none';
+  }
+  function escN(s){
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function render(){
+    const box = document.getElementById('notifsList');
+    const clr = document.getElementById('notifsClearBtn');
+    if (!box) return;
+    const list = load();
+    const en = isEnN();
+    if (clr) clr.style.display = list.length ? '' : 'none';
+    if (!list.length) {
+      box.innerHTML = `<div class="nf-empty">${en ? 'No notifications yet.<br>Share Jarres or open a referral link to receive your gift coupon here.' : 'لا توجد إشعارات حالياً.<br>شارك جرّس أو افتح رابط إحالة لتصلك الهدايا والكوبونات هنا.'}</div>`;
+      return;
+    }
+    box.innerHTML = list.map(item => {
+      const t = item.at ? new Date(item.at).toLocaleDateString(en ? 'en-US' : 'ar-SA') : '';
+      const chips = item.terms
+        ? `<div class="ly-terms-chips">${String(item.terms).split('•').map(s => s.trim()).filter(Boolean).map(s => `<span class="ly-tchip">${escN(s)}</span>`).join('')}</div>`
+        : '';
+      const couponHtml = item.coupon
+        ? `<div class="ly-code-row">
+            <div class="ly-code">${escN(item.coupon)}</div>
+            <button type="button" class="ly-btn amber" style="flex:0 0 auto" onclick="JarresGrowth.copyText('${escN(item.coupon)}','${en ? 'Coupon copied ✅' : 'تم نسخ الكوبون ✅'}')">${en ? '📋 Copy' : '📋 نسخ'}</button>
+          </div>`
+        : '';
+      const linkHtml = item.url
+        ? `<div class="ly-actions" style="margin-top:8px"><a class="ly-btn orange" style="width:100%" href="${escN(item.url)}" target="_blank" rel="noopener" onclick="try{if(window.JarresAnalytics)JarresAnalytics.track('promo_click');}catch(_){}">${en ? '🛍️ Visit Store & Shop' : '🛍️ تسوق الآن'}</a></div>`
+        : '';
+      return `<div class="nf-item ${item.type === 'gift' ? 'gift' : ''}">
+        <div class="nf-head"><p class="nf-title">${escN(item.title)}</p><span class="nf-time">${escN(t)}</span></div>
+        <p class="nf-body">${escN(item.body)}</p>
+        ${couponHtml}
+        ${linkHtml}
+        ${chips}
+      </div>`;
+    }).join('');
+  }
+  function push(item){
+    if (!item || !item.title) return;
+    const list = load().filter(x => !(item.id && x.id === item.id));
+    list.unshift({
+      id: item.id || ('n-' + Date.now()),
+      type: item.type || 'info',
+      title: item.title,
+      body: item.body || '',
+      coupon: item.coupon || '',
+      url: item.url || '',
+      terms: item.terms || '',
+      at: Date.now()
+    });
+    save(list);
+    setUnread(getUnread() + 1);
+    render();
+  }
+  function clearAll(){
+    save([]);
+    setUnread(0);
+    render();
+  }
+  function checkRefArrival(){
+    try {
+      const qs = new URLSearchParams(location.search || '');
+      if (qs.get('ref')) {
+        localStorage.setItem('jarres_promo_unlocked_v1', '1');
+        const list = load();
+        if (!list.some(x => x.id === 'gift-S3848482')) {
+          push({
+            id: 'gift-S3848482',
+            type: 'gift',
+            title: isEnN() ? '🎁 Welcome Gift from a Friend!' : '🎁 هدية لك من صديق شاركك جرّس!',
+            body: isEnN() ? 'Jarres x StarsWorld0.com — 5% off (up to 150 SAR)' : 'هدية من جرّس × StarsWorld0.com — خصم 5% (حتى 150 ر.س)',
+            coupon: 'S3848482',
+            url: 'https://starsworld0.com/?utm_source=jarres',
+            terms: isEnN()
+              ? '5% off (max 150 SAR) • Min order 500 SAR • Excludes discounted items • 1 use/customer'
+              : 'خصم 5% (حتى 150 ر.س) • للطلبات من 500 ر.س فأعلى • باستثناء المنتجات المخفضة • مرة واحدة لكل عميل'
+          });
+        }
+      }
+    } catch(_){}
+    updateBadge();
+  }
+
+  window.JarresNotifs = { push, render, clearAll, updateBadge, markRead: () => setUnread(0), getAll: load };
+  window.openNotifsModal = function(){
+    setUnread(0);
+    render();
+    const m = document.getElementById('notifModal');
+    if (m) { m.style.display = ''; m.classList.add('on'); }
+  };
+  window.closeNotifsModal = function(){
+    const m = document.getElementById('notifModal');
+    if (m) { m.classList.remove('on'); m.style.display = ''; }
+  };
+
+  if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
+    JARRES_EN_MAP['🔔 الإشعارات'] = '🔔 Notifications';
+    JARRES_EN_MAP['هدايا الإحالة، الكوبونات، والتنبيهات'] = 'Referral gifts, coupons & alerts';
+    JARRES_EN_MAP['🗑️ مسح الإشعارات'] = '🗑️ Clear notifications';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkRefArrival);
+  else setTimeout(checkRefArrival, 150);
+})();
