@@ -5822,15 +5822,17 @@ const JarresGrowth = (function(){
     }
     const silver = Math.max(1, Number(cfg.silverPts) || 50);
     const gold = Math.max(silver + 1, Number(cfg.goldPts) || 150);
+    const sRew = cfg.silverReward || (isEn() ? '10% off' : 'خصم 10%');
+    const gRew = cfg.goldReward || (isEn() ? 'Free gift or 20% off' : 'هدية مجانية أو خصم 20%');
     if (pts >= gold) {
-      return { name: isEn() ? 'Gold' : 'ذهبي', icon: '🥇', pct: 100, nextPts: gold, rem: 0, reward: cfg.goldReward || (isEn() ? 'Free gift or 20% off' : 'هدية مجانية أو خصم 20%') };
+      return { name: isEn() ? 'Gold' : 'ذهبي', icon: '🥇', pct: 100, nextPts: gold, rem: 0, reward: gRew, currentReward: gRew, nextReward: '' };
     }
     if (pts >= silver) {
       const pct = Math.min(100, Math.round(((pts - silver) / (gold - silver)) * 100));
-      return { name: isEn() ? 'Silver' : 'فضي', icon: '🥈', pct, nextPts: gold, rem: gold - pts, reward: cfg.silverReward || (isEn() ? '10% off' : 'خصم 10%') };
+      return { name: isEn() ? 'Silver' : 'فضي', icon: '🥈', pct, nextPts: gold, rem: gold - pts, reward: gRew, currentReward: sRew, nextReward: gRew };
     }
     const pct = Math.min(100, Math.round((pts / silver) * 100));
-    return { name: isEn() ? 'Bronze' : 'برونزي', icon: '🥉', pct, nextPts: silver, rem: silver - pts, reward: cfg.silverReward || (isEn() ? '10% off at Silver' : 'خصم 10% عند الفضي') };
+    return { name: isEn() ? 'Bronze' : 'برونزي', icon: '🥉', pct, nextPts: silver, rem: silver - pts, reward: sRew, currentReward: '', nextReward: sRew };
   }
 
   function renderPlatformPromoHtml(lockedNote){
@@ -5913,10 +5915,8 @@ const JarresGrowth = (function(){
           <span class="ly-badge blue">${ti.icon} ${ti.name}</span>
         </div>
         <div class="ly-title">${pts} ${en ? 'pts' : 'نقطة'}</div>
-        <div class="ly-goal-line">${ti.rem > 0
-          ? (en ? `Next reward at ${ti.nextPts} pts: ${ti.reward}` : `المكافأة القادمة عند ${ti.nextPts} نقطة: ${ti.reward}`)
-          : (en ? `Unlocked: ${ti.reward}` : `مكافأتك المتاحة: ${ti.reward}`)
-        }</div>
+        ${ti.currentReward ? `<div class="ly-goal-line" style="color:#6ee7b7">✅ ${en ? 'Unlocked now:' : 'متاحة لك الآن:'} ${ti.currentReward}</div>` : ''}
+        ${ti.rem > 0 ? `<div class="ly-goal-line">${en ? `Next goal at ${ti.nextPts} pts: ${ti.nextReward || ti.reward}` : `المكافأة القادمة عند ${ti.nextPts} نقطة: ${ti.nextReward || ti.reward}`}</div>` : ''}
         <div class="ly-bar-wrap"><div class="ly-bar-fill" style="width:${ti.pct}%"></div></div>
         <p class="ly-sub">${remMsg}</p>
         ${tiersRow}
