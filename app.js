@@ -5941,7 +5941,9 @@ const JarresGrowth = (function(){
     const box1 = document.getElementById('jarresCustGrowthBox');
     if (box1) box1.innerHTML = htmlCust;
     const box2 = document.getElementById('jarresDoneGrowthBox');
-    if (box2) box2.innerHTML = renderMerchantRefHtml(cfg) + renderPlatformPromoHtml(false);
+    if (box2) box2.innerHTML = htmlCust;
+    const box3 = document.getElementById('myLoyaltyModalBody');
+    if (box3) box3.innerHTML = htmlCust;
   }
 
   function renderReceiptsList(){
@@ -6250,3 +6252,17 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
     clear: () => { try { localStorage.removeItem(BTN_KEY); localStorage.removeItem(LINK_KEY); } catch(_){} }
   };
 })();
+
+function openMyLoyalty(){
+  try { JarresGrowth.renderCustomerBoxes(); } catch(_){}
+  const m = document.getElementById('myLoyaltyModal');
+  if (m) { m.style.display = ''; m.classList.add('on'); }
+}
+function closeMyLoyalty(){
+  const m = document.getElementById('myLoyaltyModal');
+  if (m) { m.classList.remove('on'); m.style.display = ''; }
+}
+if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
+  JARRES_EN_MAP['🏆 نقاطي وولائي'] = '🏆 My Loyalty & Rewards';
+  JARRES_EN_MAP['رصيدك، مكافآتك، ومشاركة جرّس'] = 'Your points, rewards & sharing';
+}
