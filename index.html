@@ -51,7 +51,7 @@
     </div>
     <div id="tvunlock" onclick="unlockTv()">🔊 اضغط مرة واحدة (أو OK بالريموت) لتفعيل صوت شاشة العرض<div style="font-size:13px;color:#cbd5e1;margin-top:10px;max-width:460px;line-height:1.7">💡 ملاحظة: اضغط زر <b>OK</b> بالريموت أو المس الشاشة مرة واحدة أول اليوم لتفعيل الصوت على تلفزيونات Samsung وLG.</div></div>
     <button type="button" id="ibar" onclick="installPWA()" title="تثبيت جرّس كتطبيق على جهازك">📲 تثبيت التطبيق</button>
-    <button type="button" id="langToggleBtn" onclick="toggleAppLang()" title="تبديل اللغة / Switch Language" style="position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));z-index:1200;min-width:48px;min-height:36px;background:rgba(15,23,42,.92);color:#f8fafc;border:1.5px solid rgba(249,115,22,.65);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:900;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:0 4px 14px rgba(0,0,0,.35)">EN</button>
+    <button type="button" id="langToggleBtn" onclick="toggleAppLang()" title="تبديل اللغة / Switch Language">EN</button>
     <div id="custSoundHint" style="display:none;position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#000;font-weight:800;padding:12px 24px;border-radius:99px;z-index:950;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);" onclick="this.style.display='none';unlockMedia(true);">👆 اضغط هنا لتفعيل صوت الجرس</div>
         <div class="modal" id="ratingModal" style="z-index:1190" onclick="if(event.target===this)closeRatingModal()">
       <div class="modal-box" style="max-width:360px;text-align:center">
