@@ -25,7 +25,10 @@
       --ok:#10b981;--ok-dark:#047857;--warn:#f59e0b;--radius:16px;
     }
     *{box-sizing:border-box;font-family:'Tajawal',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-    body{margin:0;background:var(--bg);color:var(--txt);padding:14px 14px 28px;min-height:100vh}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    button,[role="button"],a,input,select,textarea{touch-action:manipulation}
+    button{-webkit-user-select:none;user-select:none}
+    body{margin:0;background:var(--bg);color:var(--txt);padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     .wrap{max-width:760px;margin:0 auto}
 
     /* Header */
@@ -117,7 +120,7 @@
 
     /* Forms */
     label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
-    .inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:13px;direction:ltr;text-align:left}
+    .inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;direction:ltr;text-align:left}
     .fgrid{display:grid;grid-template-columns:1fr;gap:4px}
     @media (min-width:560px){.fgrid{grid-template-columns:1fr 1fr;gap:10px}}
     .hint{font-size:12px;color:var(--muted);line-height:1.65;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.26);border-radius:12px;padding:10px 12px;margin-top:10px}
@@ -150,14 +153,14 @@
     </div>
     <div class="hdr-right">
       <span class="dot-pill" id="modePill"><span class="d"></span><span id="modeTxt">محلي</span></span>
-      <button class="lang-btn" id="langBtn" onclick="toggleLang()" title="AR / EN">EN</button>
-      <button class="icon-btn" id="installStatsBtn" onclick="installStatsApp()">📲 تثبيت</button>
+      <button type="button" class="lang-btn" id="langBtn" onclick="toggleLang()" title="AR / EN">EN</button>
+      <button type="button" class="icon-btn" id="installStatsBtn" onclick="installStatsApp()">📲 تثبيت</button>
     </div>
   </header>
 
   <nav class="seg">
-    <button class="on" id="tabBtn-dash" onclick="switchTab('dash')">📊 الملخص</button>
-    <button id="tabBtn-conn" onclick="switchTab('conn')">🔗 الربط</button>
+    <button type="button" class="on" id="tabBtn-dash" onclick="switchTab('dash')">📊 الملخص</button>
+    <button type="button" id="tabBtn-conn" onclick="switchTab('conn')">🔗 الربط</button>
   </nav>
 
   <!-- Dashboard Tab -->
@@ -177,15 +180,15 @@
       <div class="card-hd">
         <h2 id="tDailyTitle">الزيارات اليومية</h2>
         <div class="ranges">
-          <button class="rbtn" id="r7" onclick="setRange(7)">7 أيام</button>
-          <button class="rbtn on" id="r14" onclick="setRange(14)">14 يوم</button>
-          <button class="rbtn" id="r30" onclick="setRange(30)">30 يوم</button>
+          <button type="button" class="rbtn" id="r7" onclick="setRange(7)">7 أيام</button>
+          <button type="button" class="rbtn on" id="r14" onclick="setRange(14)">14 يوم</button>
+          <button type="button" class="rbtn" id="r30" onclick="setRange(30)">30 يوم</button>
         </div>
       </div>
       <div id="barsBox" class="bars"></div>
       <div class="acts">
-        <button class="btn btn-p" id="tRefreshBtn" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
-        <button class="btn btn-g" id="tExportBtn" onclick="exportCsv()">⬇️ تصدير</button>
+        <button type="button" class="btn btn-p" id="tRefreshBtn" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
+        <button type="button" class="btn btn-g" id="tExportBtn" onclick="exportCsv()">⬇️ تصدير</button>
       </div>
       <div class="upd-txt" id="lastUpdated">آخر تحديث: —</div>
     </div>
@@ -201,7 +204,7 @@
     <div class="card">
       <div class="card-hd">
         <h2 id="tDetailsTitle">التفاصيل</h2>
-        <button class="btn btn-g" id="tClearLocalBtn" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px">تصفير الجهاز</button>
+        <button type="button" class="btn btn-g" id="tClearLocalBtn" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px">تصفير الجهاز</button>
       </div>
       <div class="grp" id="tGrpCore">الزيارات والشاشات</div>
       <div class="ev-grid" id="evCore"></div>
@@ -264,9 +267,9 @@
       <label for="clarityId" id="tLblClarity">Microsoft Clarity (اختياري)</label>
       <input class="inp" id="clarityId" placeholder="Project ID">
       <div class="acts" style="margin-top:12px">
-        <button class="btn btn-ok" id="tSaveBtn" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
-        <button class="btn btn-a" id="tHealthBtn" onclick="testWorkerHealth()">فحص الربط</button>
-        <button class="btn btn-g" id="tClearBtn" onclick="clearConn()">مسح</button>
+        <button type="button" class="btn btn-ok" id="tSaveBtn" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
+        <button type="button" class="btn btn-a" id="tHealthBtn" onclick="testWorkerHealth()">فحص الربط</button>
+        <button type="button" class="btn btn-g" id="tClearBtn" onclick="clearConn()">مسح</button>
       </div>
       <div class="status" id="connStatus"></div>
     </div>
@@ -274,7 +277,7 @@
     <div class="card">
       <div class="card-hd">
         <h2 id="tSnippetTitle">كود الربط لـ app.js</h2>
-        <button class="btn btn-p" id="tCopyBtn" onclick="copySnippet()" style="padding:6px 12px;font-size:11px">📋 نسخ</button>
+        <button type="button" class="btn btn-p" id="tCopyBtn" onclick="copySnippet()" style="padding:6px 12px;font-size:11px">📋 نسخ</button>
       </div>
       <pre id="snippetBox"></pre>
       <div class="hint" id="tSnippetHint">النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.</div>
@@ -290,7 +293,7 @@
     <div class="step"><span class="snum">2</span><div id="tInstStep2">اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.</div></div>
     <div class="step"><span class="snum">3</span><div id="tInstStep3">اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.</div></div>
     <div class="acts" style="margin-top:12px">
-      <button class="btn btn-p" id="tInstOk" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
+      <button type="button" class="btn btn-p" id="tInstOk" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
     </div>
   </div>
 </div>
@@ -301,8 +304,8 @@
     <h3 id="tClrModalTitle">تصفير بيانات هذا الجهاز؟</h3>
     <p id="tClrModalDesc" style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6">سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.</p>
     <div class="acts">
-      <button class="btn btn-a" id="tClrConfirm" style="flex:1" onclick="confirmClearLocal()">نعم، تصفير</button>
-      <button class="btn btn-g" id="tClrCancel" style="flex:1" onclick="closeModal('clearSheet')">إلغاء</button>
+      <button type="button" class="btn btn-a" id="tClrConfirm" style="flex:1" onclick="confirmClearLocal()">نعم، تصفير</button>
+      <button type="button" class="btn btn-g" id="tClrCancel" style="flex:1" onclick="closeModal('clearSheet')">إلغاء</button>
     </div>
   </div>
 </div>
@@ -368,7 +371,7 @@ const I18N = {
     snippetHint: 'النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.',
     instModalTitle: '📲 تثبيت «إحصائيات جرّس» منفصلاً',
     instStep1: 'تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.',
-    instStep2: 'اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.',
+    instStep2: 'في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.',
     instStep3: 'اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.',
     instOk: 'فهمت',
     clrModalTitle: 'تصفير بيانات هذا الجهاز؟',
@@ -448,7 +451,7 @@ const I18N = {
     snippetHint: 'Connect Cloudflare D1 to read live visits and button/link clicks across all users while keeping this app installed separately from Jarres.',
     instModalTitle: '📲 Install Jarres Stats Separately',
     instStep1: 'Make sure you are currently on <b><span dir="ltr">/stats/</span></b>.',
-    instStep2: 'Tap the browser menu <b>(⋮)</b> at the top in Chrome.',
+    instStep2: 'On <b>Android / Chrome</b>: tap menu <b>(⋮)</b> at the top. On <b>iPhone / Safari</b>: tap Share <b>(↑)</b> at the bottom.',
     instStep3: 'Choose <b>Install app</b> or <b>Add to Home screen</b> for its own icon.',
     instOk: 'Got it',
     clrModalTitle: 'Reset this device’s data?',
