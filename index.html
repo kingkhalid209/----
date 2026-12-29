@@ -565,6 +565,7 @@
         <div style="margin-top:auto;display:flex;flex-direction:column;gap:13px">
           <button type="button" class="btn btn-ok" onclick="openCustomerLookup()">🔔 متابعة طلبي</button>
           <button type="button" class="btn btn-g" onclick="openQrScanner()">📷 مسح باركود الطلب</button>
+          <button type="button" class="btn btn-g" onclick="openMyLoyalty()">🏆 نقاطي وولائي</button>
           <button type="button" class="btn btn-p" onclick="openMerchantRoute()">🏪 دخول لوحة التاجر</button>
           <button type="button" class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button type="button" class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
@@ -1089,5 +1090,18 @@
   </div>
 </div>
 
+
+<div class="modal" id="myLoyaltyModal" style="z-index:1189" onclick="if(event.target===this)closeMyLoyalty()">
+  <div class="modal-box ly-modal-box">
+    <div class="ly-modal-head">
+      <div>
+        <h3>🏆 نقاطي وولائي</h3>
+        <p class="ly-modal-sub">رصيدك، مكافآتك، ومشاركة جرّس</p>
+      </div>
+      <button type="button" class="btn btn-g sm ly-close-btn" onclick="closeMyLoyalty()">إغلاق</button>
+    </div>
+    <div id="myLoyaltyModalBody" class="ly-wrap" style="margin-top:0"></div>
+  </div>
+</div>
 </body>
   </html>
