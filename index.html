@@ -594,7 +594,7 @@
             <div class="mstore-sub" id="mStoreSub" style="display:none">
             </div>
           </div>
-          <div class="m-top-bar"><span class="badge" id="netbadge"><span class="dot"></span> جارِ الاتصال…</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge" id="netbadge"><span class="dot"></span> جارِ الاتصال…</span>
             <button type="button" class="help-btn" onclick="showGuide()" title="دليل الاستخدام">❓ دليل</button>
             <button type="button" class="help-btn" onclick="openDailyStats()" title="إحصائيات اليوم">📊 إحصائيات</button>
             <button type="button" class="help-btn" onclick="openLoyaltyModal()" title="نقاط الولاء والإحالات">🎁 الولاء</button>
@@ -961,8 +961,8 @@
 </div>
 
 
-<div class="modal-bg" id="loyaltyModal" style="display:none" onclick="if(event.target===this)closeLoyaltyModal()">
-  <div class="modal" style="max-width:500px;max-height:88vh;overflow-y:auto">
+<div class="modal" id="loyaltyModal" style="z-index:1188" onclick="if(event.target===this)closeLoyaltyModal()">
+  <div class="modal-box" style="max-width:500px;max-height:88vh;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <h3 style="margin:0;font-size:17px">🎁 نقاط الولاء والإحالات</h3>
       <button type="button" class="btn btn-g sm" style="flex:0 0 auto;padding:6px 12px" onclick="closeLoyaltyModal()">إغلاق</button>
