@@ -1,6 +1,6 @@
 
-// جرّس — Cloudflare Worker للإحصائيات الحية (D1) — نسخة محسّنة v11.71
-// يدعم جميع الأحداث الـ 16 المجهولة + /hit + /summary + /stats + /health + تقرير تليجرام يومي اختياري.
+// جرّس — Cloudflare Worker للإحصائيات الحية (D1) — نسخة محسّنة v11.72
+// يدعم جميع الأحداث الـ 17 المجهولة + نقرات الأزرار والروابط (/click) + /hit + /summary + /stats + /health + تقرير تليجرام يومي اختياري.
 // الإعدادات المطلوبة في Cloudflare Worker:
 //   1) ربط D1 Database باسم: DB  (الجدول ينشأ تلقائياً من أول طلب)
 //   2) Secrets اختيارية/مهمة:
@@ -57,6 +57,17 @@ async function ensureSchema(db) {
       )`
     )
     .run();
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS daily_clicks (
+        day TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        name TEXT NOT NULL,
+        count INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (day, kind, name)
+      )`
+    )
+    .run();
   schemaReady = true;
 }
 
@@ -93,6 +104,34 @@ async function readRangeStats(db, daysCount) {
     }
   }
   return { days: dayKeys.map((d) => map.get(d)), totals };
+}
+
+async function readTopClicks(db, startDay, endDay, kind, limit = 12) {
+  const { results } = await db
+    .prepare(
+      `SELECT name, SUM(count) AS total
+       FROM daily_clicks
+       WHERE kind = ? AND day >= ? AND day <= ?
+       GROUP BY name
+       ORDER BY total DESC
+       LIMIT ?`
+    )
+    .bind(kind, startDay, endDay, limit)
+    .all();
+  const obj = {};
+  for (const row of results || []) {
+    if (row.name) obj[row.name] = Number(row.total) || 0;
+  }
+  return obj;
+}
+
+function sanitizeClickName(s) {
+  return String(s || "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60)
+    .replace(/#\d+/g, "#N")
+    .replace(/\d{6,}/g, "****");
 }
 
 async function sendTelegramReport(env, day, stats) {
@@ -138,7 +177,7 @@ export default {
 
     // فحص صحة السيرفر: GET /health أو GET /
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
-      return jsonRes({ ok: true, service: "jarres-stats-d1", version: "11.69", hasDB: !!env.DB, events: VALID_EVENTS.size }, 200, headers);
+      return jsonRes({ ok: true, service: "jarres-stats-d1", version: "11.72", hasDB: !!env.DB, events: VALID_EVENTS.size }, 200, headers);
     }
 
     if (!env.DB) return jsonRes({ ok: false, error: "missing_d1_binding_DB" }, 500, headers);
@@ -162,13 +201,32 @@ export default {
       return jsonRes({ ok: true, day, event: ev }, 200, headers);
     }
 
+    // تسجيل نقرة زر أو رابط مجهول: POST /click  { kind: "btn"|"link", name: "..." }
+    if (request.method === "POST" && url.pathname === "/click") {
+      let body = {};
+      try { body = await request.json(); } catch (_) {}
+      const kind = body.kind === "link" ? "link" : body.kind === "btn" ? "btn" : "";
+      const name = sanitizeClickName(body.name);
+      if (!kind || !name) return jsonRes({ ok: false, error: "invalid_click" }, 400, headers);
+      const day = todayKeyKSA();
+      await env.DB.prepare(
+        `INSERT INTO daily_clicks (day, kind, name, count) VALUES (?, ?, ?, 1)
+         ON CONFLICT(day, kind, name) DO UPDATE SET count = count + 1`
+      ).bind(day, kind, name).run();
+      return jsonRes({ ok: true, day, kind, name }, 200, headers);
+    }
+
     // قراءة الملخص: GET /summary?days=14&key=... أو GET /stats?days=14&key=...
     if (request.method === "GET" && (url.pathname === "/summary" || url.pathname === "/stats")) {
       const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
       if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return jsonRes({ ok: false, error: "unauthorized" }, 401, headers);
       const daysCount = Math.min(365, Math.max(1, Number(url.searchParams.get("days") || 14)));
       const { days, totals } = await readRangeStats(env.DB, daysCount);
-      return jsonRes({ ok: true, today: days[days.length - 1], totals, days }, 200, headers);
+      const startDay = days[0]?.day || todayKeyKSA();
+      const endDay = days[days.length - 1]?.day || startDay;
+      const topButtons = await readTopClicks(env.DB, startDay, endDay, "btn", 12);
+      const topLinks = await readTopClicks(env.DB, startDay, endDay, "link", 12);
+      return jsonRes({ ok: true, today: days[days.length - 1], totals, days, topButtons, topLinks }, 200, headers);
     }
 
     return jsonRes({ ok: false, error: "not_found" }, 404, headers);
