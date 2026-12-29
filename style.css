@@ -2597,3 +2597,26 @@ input,select,textarea{font-size:16px}
 .ly-ref-msg{font-size:12px;color:#e2e8f0;line-height:1.5;margin:0;font-weight:600}
 .ly-ref-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .ly-goal-line{font-size:12px;color:#fde68a;font-weight:700;margin-top:2px}
+
+/* ===== v11.78 Pro Loyalty Modal & 3-Tier Cards ===== */
+.ly-modal-box{max-width:480px!important;max-height:88vh!important;padding:18px!important;border-radius:20px!important;overflow-y:auto!important}
+.ly-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.ly-modal-head h3{margin:0;font-size:17px;font-weight:900;color:#f8fafc;line-height:1.25}
+.ly-modal-sub{margin:3px 0 0;font-size:12px;color:#94a3b8;font-weight:600}
+.ly-close-btn{flex:0 0 auto!important;padding:6px 12px!important;min-height:34px!important}
+.ly-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.2);border-radius:14px;padding:12px 14px;cursor:pointer;margin:0}
+.ly-toggle-title{font-size:13px;font-weight:800;color:#f8fafc;line-height:1.3}
+.ly-toggle-sub{font-size:11px;color:#94a3b8;margin-top:2px;font-weight:600}
+.ly-toggle-row input[type="checkbox"]{width:22px;height:22px;accent-color:#10b981;flex:0 0 auto;cursor:pointer}
+.ly-tier-card{border-radius:14px;padding:12px;margin-top:8px;border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.52)}
+.ly-tier-card.bronze{border-color:rgba(217,119,6,.4);background:linear-gradient(145deg,rgba(120,53,15,.18),rgba(15,23,42,.6))}
+.ly-tier-card.silver{border-color:rgba(148,163,184,.42);background:linear-gradient(145deg,rgba(71,85,105,.22),rgba(15,23,42,.6))}
+.ly-tier-card.gold{border-color:rgba(245,158,11,.5);background:linear-gradient(145deg,rgba(180,83,9,.22),rgba(15,23,42,.6))}
+.ly-tier-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:13px;font-weight:900;color:#f8fafc}
+.ly-tier-card.bronze .ly-tier-hd{margin-bottom:4px;color:#fed7aa}
+.ly-tier-card.gold .ly-tier-hd{color:#fde68a}
+.ly-tier-tag{font-size:11px;font-weight:700;color:#cbd5e1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ly-tier-desc{margin:0;font-size:12px;color:#cbd5e1;line-height:1.5}
+.ly-actions-stack{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ly-actions-stack .ly-btn{width:100%;min-height:42px}
+.ly-terms-note{margin-top:10px;font-size:11px;color:#94a3b8;line-height:1.55;background:rgba(15,23,42,.4);border:1px solid rgba(148,163,184,.14);border-radius:10px;padding:8px 10px}
