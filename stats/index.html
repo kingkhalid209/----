@@ -63,6 +63,8 @@
     .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
     .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
     .card-hd h2{margin:0;font-size:14px;font-weight:900}
+    .sub-tag{font-size:11px;font-weight:800;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
+    .upd-txt{font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;text-align:center}
     .ranges{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line)}
     .rbtn{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer}
     .rbtn.on{background:var(--warn);color:#0f172a}
@@ -170,6 +172,12 @@
         <button class="btn btn-p" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
         <button class="btn btn-g" onclick="exportCsv()">⬇️ تصدير</button>
       </div>
+      <div class="upd-txt" id="lastUpdated">آخر تحديث: —</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>نسب التحويل</h2><span class="sub-tag">خلال المدة المختارة</span></div>
+      <div class="ev-grid" id="convGrid"></div>
     </div>
 
     <div class="card">
@@ -186,12 +194,12 @@
     </div>
 
     <div class="card">
-      <div class="card-hd"><h2>الأزرار الأكثر استخداماً</h2></div>
+      <div class="card-hd"><h2>الأزرار الأكثر استخداماً</h2><span class="sub-tag" id="topBtnsSrc">محلي</span></div>
       <div id="topBtnsBox" class="ev-grid"></div>
     </div>
 
     <div class="card">
-      <div class="card-hd"><h2>الروابط الأكثر نقراً</h2></div>
+      <div class="card-hd"><h2>الروابط الأكثر نقراً</h2><span class="sub-tag" id="topLinksSrc">محلي</span></div>
       <div id="topLinksBox" class="ev-grid"></div>
     </div>
 
@@ -436,11 +444,19 @@ function renderGroup(id, list, totals){
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-function renderTopMap(boxId, key, emptyMsg){
+function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
   const box = document.getElementById(boxId);
+  const srcEl = document.getElementById(srcId);
   if (!box) return;
+  const hasRemote = remoteObj && typeof remoteObj === 'object' && Object.keys(remoteObj).length > 0;
   let obj = {};
-  try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
+  if (hasRemote) {
+    obj = remoteObj;
+    if (srcEl) srcEl.textContent = 'مباشر';
+  } else {
+    try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
+    if (srcEl) srcEl.textContent = 'محلي';
+  }
   const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0)).slice(0, 12);
   if (!items.length) {
     box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${escHtml(emptyMsg)}</span></div>`;
@@ -451,12 +467,23 @@ function renderTopMap(boxId, key, emptyMsg){
   ).join('');
 }
 
-function renderAll(days, totals, isLive){
+function fmtPct(num, den){
+  if (!den || den <= 0) return '0%';
+  const p = (num / den) * 100;
+  return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
+}
+function renderAll(days, totals, isLive, remoteClicks){
   LAST_DAYS = days;
   const pill = document.getElementById('modePill');
   const mtxt = document.getElementById('modeTxt');
   pill.classList.toggle('live', isLive);
   mtxt.textContent = isLive ? 'مباشر' : 'محلي';
+
+  const upd = document.getElementById('lastUpdated');
+  if (upd) {
+    try { upd.textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+    catch(_){ upd.textContent = 'آخر تحديث: الآن'; }
+  }
 
   const today = days[days.length - 1] || {};
   document.getElementById('kVisit').textContent = Number(today.visit) || 0;
@@ -465,11 +492,26 @@ function renderAll(days, totals, isLive){
   document.getElementById('kTv').textContent = Number(totals.tv) || 0;
   document.getElementById('kInst').textContent = Number(totals.install) || 0;
 
+  const vSum = Number(totals.visit) || 0;
+  const oSum = Number(totals.order_create) || 0;
+  const iSum = Number(totals.install) || 0;
+  const pSum = (Number(totals.promo_copy) || 0) + (Number(totals.promo_click) || 0);
+  const wSum = Number(totals.cust_on_my_way) || 0;
+  const convGrid = document.getElementById('convGrid');
+  if (convGrid) {
+    convGrid.innerHTML = [
+      ['تحويل الطلب', fmtPct(oSum, vSum)],
+      ['نسبة التثبيت', fmtPct(iSum, vSum)],
+      ['تفاعل الكوبون', fmtPct(pSum, vSum)],
+      ['في الطريق', fmtPct(wSum, oSum)]
+    ].map(([lbl, val]) => `<div class="ev"><b>${val}</b><span>${lbl}</span></div>`).join('');
+  }
+
   renderGroup('evCore', EV_CORE, totals);
   renderGroup('evOrders', EV_ORDERS, totals);
   renderGroup('evGrowth', EV_GROWTH, totals);
-  renderTopMap('topBtnsBox', 'jarres_btn_stats_v1', 'لا توجد نقرات أزرار مسجّلة بعد');
-  renderTopMap('topLinksBox', 'jarres_link_stats_v1', 'لا توجد نقرات روابط مسجّلة بعد');
+  renderTopMap('topBtnsBox', 'topBtnsSrc', 'jarres_btn_stats_v1', 'لا توجد نقرات أزرار مسجّلة بعد', remoteClicks && remoteClicks.topButtons);
+  renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', 'لا توجد نقرات روابط مسجّلة بعد', remoteClicks && remoteClicks.topLinks);
 
   const barsBox = document.getElementById('barsBox');
   if (!days.length) {
@@ -498,7 +540,7 @@ async function loadStats(){
         const days = Array.isArray(data.days) ? data.days : [];
         const totals = data.totals || {};
         if (!data.totals) EV_ALL.forEach(([k]) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
-        renderAll(days, totals, true);
+        renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks });
         return;
       }
       showToast('تعذر جلب السيرفر (' + res.status + ') — تم عرض المحلي');
