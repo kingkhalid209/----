@@ -1,1157 +1,853 @@
+ 
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#060a14">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="مرصد جرّس">
-<link rel="manifest" href="/stats/manifest.json">
-<link rel="icon" href="/icon-192.png">
-<link rel="apple-touch-icon" href="/icon-192.png">
-<title>مرصد جرّس · الإحصائيات</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<style>
-:root{
-  --ink:#060a14; --deep:#0b1120; --surf:#111c31; --surf2:#16233c; --line:#22314f;
-  --txt:#f4f7ff; --dim:#9fb0cd; --mute:#6c81a6;
-  --brass:#f5a524; --brass-d:#b45309; --sky:#38bdf8; --lime:#a3e635; --mag:#ec4899;
-  --vio:#8b5cf6; --teal:#2dd4bf; --rose:#fb7185; --sand:#fcd34d;
-  --ok:#34d399; --warn:#fbbf24; --bad:#f43f5e; --info:#22d3ee;
-  --warm:#f6e7c9; --scrim:rgba(4,7,15,.72);
-  --r:16px; --hdr:60px; --deck:56px;
-  --shadow:0 18px 46px -18px rgba(0,0,0,.85);
-  --grad:linear-gradient(115deg,var(--brass),var(--mag) 48%,var(--sky));
-}
-[data-theme="light"]{
-  --ink:#f7f1e4; --deep:#fdf8ee; --surf:#ffffff; --surf2:#fbf4e6; --line:#e6d8bd;
-  --txt:#1b1408; --dim:#6b5a3c; --mute:#8a7856;
-  --brass:#c2740a; --brass-d:#8a4d05; --sky:#0284c7; --lime:#4d7c0f; --mag:#be185d;
-  --vio:#6d28d9; --teal:#0f766e; --rose:#e11d48; --sand:#b45309;
-  --ok:#047857; --warn:#b45309; --bad:#be123c; --info:#0e7490;
-  --warm:#3b2c12; --scrim:rgba(60,45,20,.42);
-  --shadow:0 16px 38px -20px rgba(90,65,20,.45);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
-body{background:var(--ink);color:var(--txt);font-family:Tajawal,system-ui,"Segoe UI",sans-serif;
-  font-size:15px;line-height:1.6;overflow-x:hidden;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
-button,input,select,textarea{font:inherit;color:inherit}
-button{background:none;border:0;cursor:pointer}
-a{color:var(--sky)}
-::selection{background:var(--brass);color:#1a1206}
-*{scrollbar-width:thin;scrollbar-color:var(--brass-d) transparent}
-::-webkit-scrollbar{width:11px;height:11px}
-::-webkit-scrollbar-track{background:color-mix(in srgb,var(--surf) 70%,transparent);border-radius:99px}
-::-webkit-scrollbar-thumb{background:linear-gradient(var(--brass),var(--brass-d));border-radius:99px;border:3px solid var(--ink)}
-:focus-visible{outline:2px solid var(--sky);outline-offset:2px;border-radius:8px}
-
-.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.42;mix-blend-mode:screen}
-[data-theme="light"] .blob{mix-blend-mode:multiply;opacity:.22}
-.b1{width:52vw;height:52vw;background:radial-gradient(circle,var(--brass),transparent 66%);top:-16vw;inset-inline-start:-10vw;animation:drift1 26s ease-in-out infinite}
-.b2{width:46vw;height:46vw;background:radial-gradient(circle,var(--mag),transparent 66%);bottom:-18vw;inset-inline-end:-8vw;animation:drift2 32s ease-in-out infinite}
-.b3{width:38vw;height:38vw;background:radial-gradient(circle,var(--sky),transparent 68%);top:34%;inset-inline-start:44%;animation:drift3 38s ease-in-out infinite}
-@keyframes drift1{50%{transform:translate3d(7vw,5vh,0) scale(1.14)}}
-@keyframes drift2{50%{transform:translate3d(-6vw,-6vh,0) scale(1.1)}}
-@keyframes drift3{50%{transform:translate3d(-8vw,4vh,0) scale(.88)}}
-[data-motion="off"] .blob{animation:none!important}
-
-.hdr{position:sticky;top:0;z-index:60;height:var(--hdr);display:flex;align-items:center;gap:10px;
-  padding:0 clamp(10px,2.4vw,22px);background:color-mix(in srgb,var(--deep) 88%,transparent);
-  backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
-.mark{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;
-  background:linear-gradient(150deg,var(--brass),var(--brass-d));box-shadow:0 6px 18px -6px var(--brass)}
-.mark svg{width:20px;height:20px}
-.mark.ring svg{animation:bell .7s ease}
-@keyframes bell{20%{transform:rotate(-17deg)}45%{transform:rotate(13deg)}70%{transform:rotate(-7deg)}}
-.brand h1{font-size:16px;font-weight:900;white-space:nowrap}
-.brand p{font-size:10.5px;color:var(--mute);margin-top:-3px;white-space:nowrap}
-.spacer{flex:1}
-.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:99px;
-  font-size:11.5px;font-weight:800;border:1px solid var(--line);background:var(--surf);white-space:nowrap}
-.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
-.pill.live{border-color:color-mix(in srgb,var(--ok) 55%,transparent);color:var(--ok)}
-.pill.live .dot{background:var(--ok);animation:beat 2s infinite}
-.pill.demo{border-color:color-mix(in srgb,var(--warn) 55%,transparent);color:var(--warn)}
-.pill.demo .dot{background:var(--warn)}
-@keyframes beat{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.ibtn{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--surf);
-  display:grid;place-items:center;font-size:14px;transition:.18s;flex:none}
-.ibtn:hover{border-color:var(--brass);color:var(--brass);transform:translateY(-1px)}
-.spin{animation:sp .8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-
-.deck{position:sticky;top:var(--hdr);z-index:55;display:flex;align-items:center;gap:9px;flex-wrap:nowrap;
-  overflow-x:auto;padding:9px clamp(10px,2.4vw,22px);background:color-mix(in srgb,var(--surf) 82%,transparent);
-  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);min-height:var(--deck)}
-.deck::-webkit-scrollbar{height:6px}
-.grp{display:flex;align-items:center;gap:5px;flex:none;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--deep)}
-.grp>span.lb{font-size:10px;color:var(--mute);padding:0 6px;font-weight:800;white-space:nowrap}
-.seg{height:28px;padding:0 10px;border-radius:9px;font-size:11.5px;font-weight:800;color:var(--dim);white-space:nowrap;transition:.16s}
-.seg:hover{color:var(--txt);background:var(--surf2)}
-.seg.on{background:var(--grad);color:#150e02;box-shadow:0 5px 14px -6px var(--brass)}
-[data-theme="light"] .seg.on{color:#fff}
-.sel{height:28px;border-radius:9px;border:1px solid var(--line);background:var(--deep);padding:0 8px;font-size:11.5px;font-weight:700}
-.rng{width:88px;accent-color:var(--brass);height:22px}
-.sw{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:var(--dim);white-space:nowrap;cursor:pointer}
-.sw i{width:32px;height:18px;border-radius:99px;background:var(--line);position:relative;transition:.2s;flex:none}
-.sw i::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:14px;height:14px;border-radius:50%;background:var(--mute);transition:.2s}
-.sw.on i{background:color-mix(in srgb,var(--brass) 45%,transparent)}
-.sw.on i::after{inset-inline-start:16px;background:var(--brass)}
-.sw.on{color:var(--txt)}
-
-.wrap{position:relative;z-index:2;max-width:1420px;margin:0 auto;padding:16px clamp(10px,2.4vw,22px) 90px}
-.tabs{display:flex;gap:6px;margin-bottom:14px}
-.tab{height:36px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surf);font-weight:800;font-size:13px;color:var(--dim);transition:.18s}
-.tab.on{background:var(--grad);color:#150e02;border-color:transparent}
-[data-theme="light"] .tab.on{color:#fff}
-.banner{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--r);margin-bottom:14px;
-  border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 12%,var(--surf));font-size:12.5px;font-weight:700;flex-wrap:wrap}
-.banner.err{border-color:color-mix(in srgb,var(--bad) 50%,transparent);background:color-mix(in srgb,var(--bad) 12%,var(--surf))}
-.banner b{color:var(--warn)}.banner.err b{color:var(--bad)}
-.card{background:color-mix(in srgb,var(--surf) 92%,transparent);border:1px solid var(--line);border-radius:var(--r);
-  box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
-.card-h{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.card-h h2{font-size:14.5px;font-weight:900;display:flex;align-items:center;gap:8px}
-.card-h .sub{font-size:11px;color:var(--mute);font-weight:700}
-.card-b{padding:15px}
-.grid{display:grid;gap:14px}
-.g2{grid-template-columns:1.35fr 1fr}
-.reveal{opacity:0;transform:translateY(16px)}
-.reveal.in{opacity:1;transform:none;transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1)}
-[data-motion="off"] .reveal{opacity:1;transform:none}
-
-.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:11px;margin-bottom:14px}
-.kpi{position:relative;background:linear-gradient(160deg,var(--surf2),var(--surf));border:1px solid var(--line);
-  border-radius:var(--r);padding:12px 13px 9px;overflow:hidden;transition:.2s;cursor:grab}
-.kpi::before{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;width:100%;height:3px;background:var(--c,var(--brass))}
-.kpi:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c,var(--brass)) 60%,transparent)}
-.kpi.drag{opacity:.45;border-style:dashed}
-.kpi.over{border-color:var(--brass);transform:scale(1.02)}
-.kpi .lb{font-size:11px;color:var(--dim);font-weight:800;display:flex;align-items:center;gap:5px}
-.kpi .vl{font-size:26px;font-weight:900;line-height:1.25;letter-spacing:-.6px}
-.kpi .dl{font-size:10.5px;font-weight:800;display:flex;align-items:center;gap:4px}
-.up{color:var(--ok)}.down{color:var(--bad)}.flat{color:var(--mute)}
-.kpi svg{display:block;width:100%;height:26px;margin-top:4px;overflow:visible}
-.kpi .mv{position:absolute;top:8px;inset-inline-end:8px;display:flex;gap:2px;opacity:0;transition:.2s}
-.kpi:hover .mv,.kpi:focus-within .mv{opacity:1}
-.mv button{width:20px;height:20px;border-radius:6px;border:1px solid var(--line);background:var(--deep);font-size:9px;color:var(--dim)}
-.mv button:hover{color:var(--brass);border-color:var(--brass)}
-
-.chart-wrap{direction:ltr;position:relative;width:100%}
-.chart-wrap svg{display:block;width:100%;height:auto;overflow:visible}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;direction:rtl}
-.lg{display:flex;align-items:center;gap:6px;height:26px;padding:0 9px;border-radius:8px;border:1px solid var(--line);
-  background:var(--deep);font-size:11px;font-weight:800;color:var(--dim);transition:.16s}
-.lg i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
-.lg.on{color:var(--txt);border-color:color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 12%,var(--deep))}
-.lg.off{opacity:.45}
-.tip{position:absolute;z-index:20;pointer-events:none;opacity:0;transform:translate(-50%,-114%);
-  background:var(--deep);border:1px solid var(--brass);border-radius:11px;padding:8px 10px;font-size:11px;
-  box-shadow:0 14px 30px -12px #000;min-width:132px;direction:rtl;transition:opacity .12s}
-.tip.on{opacity:1}
-.tip .d{font-weight:900;color:var(--brass);margin-bottom:4px;font-size:11.5px}
-.tip .r{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.tip .r i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-inline-end:5px}
-.empty{padding:34px 14px;text-align:center;color:var(--mute);font-size:12.5px;line-height:1.9}
-
-.donut-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.donut{position:relative;width:168px;height:168px;flex:none}
-.donut svg{transform:rotate(-90deg)}
-.donut circle.seg{transition:stroke-width .2s;cursor:pointer}
-.donut circle.seg:hover{stroke-width:22}
-.donut .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.donut .mid b{font-size:24px;font-weight:900;display:block}
-.donut .mid span{font-size:10px;color:var(--mute)}
-.slist{flex:1;min-width:190px;display:grid;gap:8px}
-.srow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:9px;font-size:12px}
-.srow i{width:11px;height:11px;border-radius:3px;background:var(--c)}
-.srow .bar{height:7px;border-radius:99px;background:var(--surf2);overflow:hidden}
-.srow .bar b{display:block;height:100%;background:var(--c);border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
-.srow .nm{font-weight:800;white-space:nowrap}
-.srow .vv{font-weight:900;font-size:12.5px}
-.srow .pc{font-size:10px;color:var(--mute)}
-.fn{display:grid;gap:9px}
-.fn .st{position:relative;border-radius:11px;padding:9px 12px;background:var(--surf2);border:1px solid var(--line);overflow:hidden}
-.fn .st b.fill{position:absolute;inset-block:0;inset-inline-start:0;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 34%,transparent),transparent);transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.fn .st .ct{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:800}
-.fn .st .ct em{font-style:normal;font-size:16px;font-weight:900}
-.fn .st .dr{position:relative;font-size:10px;color:var(--mute);margin-top:2px}
-.ext-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:14px}
-.ext-card{background:linear-gradient(165deg,var(--surf2),var(--surf));border:1px solid var(--line);border-radius:var(--r);padding:13px;transition:.2s}
-.ext-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--sky) 50%,transparent)}
-.ext-card h3{font-size:12px;font-weight:800;color:var(--dim);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.ext-badge{font-size:9.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
-.ext-badge.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 45%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)}
-.ext-val{font-size:30px;font-weight:900;margin:6px 0 2px;letter-spacing:-.8px}
-.ext-sub{font-size:10.5px;color:var(--mute);line-height:1.7}
-.rt-big{display:flex;align-items:baseline;gap:9px}
-.rt-big b{font-size:44px;font-weight:900;letter-spacing:-1.5px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.rt-big span{font-size:11.5px;color:var(--dim);font-weight:800}
-.rt-bars{display:flex;align-items:flex-end;gap:2px;height:58px;margin-top:10px;direction:ltr}
-.rt-bars i{flex:1;background:linear-gradient(var(--sky),color-mix(in srgb,var(--sky) 25%,transparent));border-radius:3px 3px 0 0;min-height:2px;transition:height .5s}
-.rt-note{font-size:10.5px;color:var(--mute);margin-top:7px;display:flex;justify-content:space-between}
-
-.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:11px 15px;border-bottom:1px solid var(--line);background:var(--deep)}
-.search{flex:1;min-width:170px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--surf);padding:0 11px;font-size:12.5px}
-.search:focus{border-color:var(--brass);outline:none}
-.chip{height:28px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--surf);font-size:11px;font-weight:800;color:var(--dim)}
-.chip.on{background:var(--grad);color:#150e02;border-color:transparent}
-[data-theme="light"] .chip.on{color:#fff}
-.tbl-scroll{max-height:430px;overflow:auto}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-thead th{position:sticky;top:0;z-index:2;background:var(--surf2);padding:9px 11px;text-align:start;font-size:11px;color:var(--dim);
-  font-weight:900;border-bottom:1px solid var(--line);white-space:nowrap}
-tbody td{padding:9px 11px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
-tbody tr{cursor:pointer;transition:background .14s}
-tbody tr:hover{background:color-mix(in srgb,var(--brass) 8%,transparent)}
-.ev-n{display:flex;align-items:center;gap:8px;font-weight:800}
-.ev-n i{width:9px;height:9px;border-radius:3px;background:var(--c);flex:none}
-.ev-n small{color:var(--mute);font-weight:600;font-size:10px}
-.tag{font-size:10px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
-.mini{width:64px;height:20px;display:block}
-.num{font-weight:900}
-
-.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.fld label{display:block;font-size:11.5px;font-weight:800;color:var(--dim);margin-bottom:5px}
-.inp{width:100%;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--deep);padding:0 12px;font-size:13px;transition:.16s}
-.inp:focus{border-color:var(--brass);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 18%,transparent)}
-.btn{height:38px;padding:0 16px;border-radius:11px;font-weight:900;font-size:12.5px;border:1px solid var(--line);
-  background:var(--surf2);transition:.18s;display:inline-flex;align-items:center;gap:7px;justify-content:center}
-.btn:hover{transform:translateY(-1px);border-color:var(--brass)}
-.btn.p{background:var(--grad);color:#150e02;border-color:transparent;box-shadow:0 10px 24px -12px var(--brass)}
-[data-theme="light"] .btn.p{color:#fff}
-.btn.g{border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok)}
-.btn.d{border-color:color-mix(in srgb,var(--bad) 50%,transparent);color:var(--bad)}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.status{margin-top:11px;padding:10px 12px;border-radius:11px;background:var(--deep);border:1px solid var(--line);font-size:12px;font-weight:700;min-height:40px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.status.ok{border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}
-.status.bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}
-.help{font-size:11.5px;color:var(--dim);line-height:2;background:var(--deep);border:1px dashed var(--line);border-radius:12px;padding:11px 13px;margin-top:12px}
-.help b{color:var(--brass)}
-.help code{background:var(--surf2);padding:1px 6px;border-radius:6px;font-size:11px;direction:ltr;display:inline-block}
-pre.snip{direction:ltr;text-align:left;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px;
-  font-size:11.5px;overflow:auto;max-height:210px;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--warm);line-height:1.75}
-.frame{width:100%;height:620px;border:0;border-radius:12px;background:var(--deep)}
-.hide{display:none!important}
-.toast{position:fixed;z-index:100;inset-inline:0;bottom:18px;margin:0 auto;width:max-content;max-width:92vw;
-  padding:11px 15px;border-radius:14px;background:var(--surf2);border:1px solid var(--brass);box-shadow:var(--shadow);
-  font-size:12.5px;font-weight:800;transform:translateY(140%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-.toast.on{transform:none}
-
-@media(max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr}.ext-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:720px){
-  body{font-size:14px}
-  .brand p{display:none}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .kpi .vl{font-size:22px}
-  .fgrid{grid-template-columns:1fr}
-  .ext-grid{grid-template-columns:1fr}
-  .donut{width:140px;height:140px;margin:0 auto}
-  .tbl-scroll{max-height:none}
-  .wrap{padding-bottom:70px}
-  .frame{height:460px}
-}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>إحصائيات جرّس</title>
+  <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="إحصائيات جرّس">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png">
+  <link rel="manifest" href="/stats/manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1120;--surface:#131c31;--surface2:#19253f;--line:rgba(148,163,184,.16);
+      --txt:#f8fafc;--muted:#cbd5e1;--brand:#f97316;--brand-dark:#c2410c;
+      --ok:#10b981;--ok-dark:#047857;--warn:#f59e0b;--radius:16px;
+    }
+    *{box-sizing:border-box;font-family:'Tajawal',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    button,[role="button"],a,input,select,textarea{touch-action:manipulation}
+    button{-webkit-user-select:none;user-select:none}
+    body{margin:0;background:var(--bg);color:var(--txt);padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+    .wrap{max-width:760px;margin:0 auto}
+ 
+    /* Header */
+    .hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .logo{width:42px;height:42px;border-radius:12px;overflow:hidden;flex:0 0 auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .brand h1{margin:0;font-size:18px;font-weight:900;line-height:1.2;white-space:nowrap}
+    .brand p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.3;white-space:nowrap}
+    .hdr-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+    .dot-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+    .dot-pill .d{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+    .dot-pill.live{color:#d1fae5;border-color:rgba(16,185,129,.4);background:rgba(4,120,87,.2)}
+    .dot-pill.live .d{background:#34d399}
+    .lang-btn{border:1px solid rgba(148,163,184,.35);background:var(--surface2);color:var(--txt);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:900;cursor:pointer;min-width:38px;white-space:nowrap}
+    .icon-btn{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.14);color:#fde68a;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+ 
+    /* Segmented Tabs */
+    .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:14px}
+    .seg button{border:0;background:transparent;color:var(--muted);padding:10px 8px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;transition:.18s}
+    .seg button.on{background:var(--brand-dark);color:#fff;box-shadow:0 4px 12px rgba(194,65,12,.35)}
+ 
+    .panel{display:none}.panel.on{display:block}
+ 
+    /* KPI Grid */
+    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+    @media (min-width:560px){.kpis{grid-template-columns:repeat(4,1fr)}}
+    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+    .kpi.wide{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#19253f,#131c31)}
+    @media (min-width:560px){.kpi.wide{grid-column:auto;display:block}}
+    .kpi .lbl{font-size:12px;color:var(--muted);font-weight:700}
+    .kpi .val{font-size:26px;font-weight:900;margin-top:3px;color:var(--txt);line-height:1.1}
+    .kpi.wide .val{font-size:30px;color:#fde68a}
+ 
+    /* Cards */
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+    .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+    .card-hd h2{margin:0;font-size:14px;font-weight:900}
+    .sub-tag{font-size:11px;font-weight:800;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
+    .upd-txt{font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;text-align:center}
+    .ranges{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line)}
+    .rbtn{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer}
+    .rbtn.on{background:var(--warn);color:#0f172a}
+ 
+    /* Chart */
+    .bars{display:flex;align-items:flex-end;gap:6px;height:128px;padding:10px 4px 2px;border-bottom:1px solid var(--line)}
+    .bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+    .bar{width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f59e0b,#c2410c);min-height:4px;transition:height .25s}
+    .bval{font-size:11px;font-weight:800;color:var(--txt);margin-bottom:3px}
+    .blbl{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap}
+    .empty{text-align:center;width:100%;color:var(--muted);font-size:12px;line-height:1.7;padding:24px 10px}
+ 
+    /* Action Row */
+    .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+    .btn-p{background:var(--brand-dark);color:#fff}
+    .btn-ok{background:var(--ok-dark);color:#fff}
+    .btn-a{background:var(--warn);color:#0f172a}
+    .btn-g{background:var(--surface2);color:var(--txt);border:1px solid var(--line)}
+ 
+    /* Conversion Cards (Percentage + Raw Ratio + Subtle Progress Bar) */
+    .conv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .conv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+    .conv-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .conv-lbl{font-size:12px;color:var(--muted);font-weight:700;line-height:1.25}
+    .conv-pct{font-size:19px;font-weight:900;color:#fde68a;line-height:1}
+    .conv.ok .conv-pct{color:#6ee7b7}
+    .conv-sub{font-size:11px;color:var(--muted);font-weight:700}
+    .conv-bar{height:4px;background:rgba(148,163,184,.16);border-radius:999px;overflow:hidden}
+    .conv-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px;transition:width .25s}
+    .conv.ok .conv-fill{background:linear-gradient(90deg,#10b981,#34d399)}
+ 
+    /* Compact 2-col Event Grid */
+    .grp{font-size:12px;font-weight:800;color:#fde68a;margin:12px 0 6px}
+    .grp:first-of-type{margin-top:4px}
+    .ev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .ev{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    html[dir="rtl"] .ev{flex-direction:row-reverse}
+    .ev b{font-size:18px;font-weight:900;color:var(--txt);line-height:1;flex:0 0 auto}
+    .ev span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .ev-grid .ev:last-child:nth-child(odd){grid-column:1 / -1}
+ 
+    /* Table */
+    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+    th{color:var(--muted);font-weight:800;font-size:11px}
+    td.dt{text-align:start;direction:ltr;color:var(--muted)}
+ 
+    /* Forms */
+    label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
+    .inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;direction:ltr;text-align:left}
+    .fgrid{display:grid;grid-template-columns:1fr;gap:4px}
+    @media (min-width:560px){.fgrid{grid-template-columns:1fr 1fr;gap:10px}}
+    .hint{font-size:12px;color:var(--muted);line-height:1.65;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.26);border-radius:12px;padding:10px 12px;margin-top:10px}
+    pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:#e2e8f0;overflow-x:auto;direction:ltr;text-align:left;line-height:1.55;margin:0}
+    .status{font-size:12px;font-weight:800;margin-top:8px;min-height:18px;color:#a7f3d0}
+ 
+    /* Clean In-Page Sheet Modal */
+    .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
+    @media (min-width:560px){.mb{align-items:center}}
+    .mb.on{display:flex}
+    .ms{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+    .ms h3{margin:0 0 8px;font-size:16px;font-weight:900}
+    .step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}
+    .step:last-of-type{border-bottom:0}
+    .snum{width:24px;height:24px;border-radius:50%;background:var(--brand-dark);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+    .step b{color:var(--txt)}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4);white-space:nowrap}
+    .toast.on{display:block}
+  </style>
 </head>
-<body data-motion="on">
-
-<div class="bg" aria-hidden="true">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-</div>
-
-<header class="hdr">
-  <div class="mark" id="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#1a1206" stroke-width="2.1" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div>
-  <div class="brand"><h1>مرصد جرّس</h1><p>إحصائيات كل الأجهزة</p></div>
-  <div class="spacer"></div>
-  <span class="pill" id="modePill"><span class="dot"></span><span id="modeTxt">—</span></span>
-  <button class="ibtn" id="refreshBtn" title="تحديث">⟳</button>
-  <button class="ibtn" id="themeBtn" title="الوضع">◐</button>
-  <button class="ibtn" id="langBtn">EN</button>
-</header>
-
-<div class="deck">
-  <div class="grp"><span class="lb">المصدر</span>
-    <button class="seg" data-src="auto">تلقائي</button>
-    <button class="seg" data-src="merged">🌐+📱 مدمج</button>
-    <button class="seg" data-src="google">🔵 جوجل</button>
-    <button class="seg" data-src="server">🌐 كل الأجهزة</button>
-    <button class="seg" data-src="local">📱 جهازي</button>
-  </div>
-  <div class="grp"><span class="lb">المدة</span>
-    <button class="seg" data-range="7">7</button>
-    <button class="seg" data-range="14">14</button>
-    <button class="seg" data-range="30">30</button>
-    <button class="seg" data-range="90">90</button>
-  </div>
-  <div class="grp"><span class="lb">الرسم</span>
-    <button class="seg" data-chart="bars">▮</button>
-    <button class="seg" data-chart="area">◣</button>
-    <button class="seg" data-chart="line">∿</button>
-  </div>
-  <div class="grp"><span class="lb">النعومة</span><input class="rng" type="range" min="0" max="100" value="50" id="smoothInp"></div>
-  <div class="grp"><span class="lb">الكثافة</span><input class="rng" type="range" min="20" max="100" value="62" id="densityInp"></div>
-  <div class="grp" style="gap:11px;padding-inline:11px">
-    <label class="sw" id="swCompare"><i></i><span>مقارنة</span></label>
-    <label class="sw" id="swPatterns"><i></i><span>أنماط</span></label>
-    <label class="sw on" id="swMotion"><i></i><span>حركة</span></label>
-  </div>
-  <div class="grp">
-    <button class="seg" data-export="csv">CSV</button>
-    <button class="seg" data-export="json">JSON</button>
-    <button class="seg" data-export="png">PNG</button>
-  </div>
-</div>
-
-<main class="wrap">
-  <div class="tabs">
-    <button class="tab on" data-tab="dash">📊 اللوحة</button>
-    <button class="tab" data-tab="conn">🔗 الربط</button>
-  </div>
-
-  <div id="banner"></div>
-
-  <section id="pane-dash">
-    <div class="ext-grid" id="extGrid"></div>
-    <div class="kpis" id="kpis"></div>
-
-    <div class="card reveal">
-      <div class="card-h">
-        <h2>📈 الحركة اليومية</h2>
-        <span class="sub" id="chartSub">—</span>
-        <div class="spacer"></div>
-        <span class="tag" id="chartBadge">—</span>
-      </div>
-      <div class="card-b">
-        <div class="chart-wrap" id="chartWrap"><div id="chartHost"></div><div class="tip" id="tip"></div></div>
-        <div class="legend" id="legend"></div>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div class="brand">
+      <div class="logo"><img src="/icon-192.png" alt="Jarres"></div>
+      <div>
+        <h1 id="tAppTitle">إحصائيات جرّس</h1>
+        <p id="tAppSub">متابعة الزيارات والنمو</p>
       </div>
     </div>
-
-    <div class="grid g2">
-      <div class="card reveal">
-        <div class="card-h"><h2>🖥️ الشاشات</h2><span class="sub">تاجر · عميل · تلفزيون · تثبيت</span></div>
-        <div class="card-b"><div class="donut-row"><div class="donut" id="donut"></div><div class="slist" id="slist"></div></div></div>
-      </div>
-      <div class="card reveal">
-        <div class="card-h"><h2>⚡ الآن</h2><span class="sub">آخر 30 دقيقة (جوجل)</span></div>
-        <div class="card-b" id="rtBox"></div>
-      </div>
+    <div class="hdr-right">
+      <span class="dot-pill" id="modePill"><span class="d"></span><span id="modeTxt">محلي</span></span>
+      <button type="button" class="lang-btn" id="langBtn" onclick="toggleLang()" title="AR / EN">EN</button>
+      <button type="button" class="icon-btn" id="installStatsBtn" onclick="installStatsApp()">📲 تثبيت</button>
     </div>
-
-    <div class="grid g2">
-      <div class="card reveal">
-        <div class="card-h"><h2>🧭 مسار الطلب</h2><span class="sub">من الزيارة إلى الاستلام</span></div>
-        <div class="card-b"><div class="fn" id="funnel"></div></div>
+  </header>
+ 
+  <nav class="seg">
+    <button type="button" class="on" id="tabBtn-dash" onclick="switchTab('dash')">📊 الملخص</button>
+    <button type="button" id="tabBtn-conn" onclick="switchTab('conn')">🔗 الربط</button>
+  </nav>
+ 
+  <!-- Dashboard Tab -->
+  <section class="panel on" id="panel-dash">
+    <div class="kpis">
+      <div class="kpi wide">
+        <div class="lbl" id="tKVisit">زيارات اليوم</div>
+        <div class="val" id="kVisit">0</div>
       </div>
-      <div class="card reveal">
-        <div class="card-h"><h2>🎯 نسب التحويل</h2></div>
-        <div class="card-b"><div class="slist" id="conv"></div></div>
-      </div>
+      <div class="kpi"><div class="lbl" id="tKMerch">التاجر</div><div class="val" id="kMerch">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKCust">العميل</div><div class="val" id="kCust">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKTv">شاشة العرض</div><div class="val" id="kTv">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKInst">التثبيت</div><div class="val" id="kInst">0</div></div>
     </div>
-
-    <div class="card reveal">
-      <div class="card-h"><h2>🧾 كل الأحداث</h2><span class="sub" id="evCount">—</span></div>
-      <div class="tools">
-        <input class="search" id="searchInp" placeholder="ابحث عن حدث… (/)">
-        <button class="chip on" data-group="all">الكل</button>
-        <button class="chip" data-group="core">الشاشات</button>
-        <button class="chip" data-group="orders">الطلبات</button>
-        <button class="chip" data-group="growth">النمو</button>
-        <select class="sel" id="sortSel">
-          <option value="count">الأكثر عدداً</option>
-          <option value="name">الاسم</option>
-          <option value="trend">الأسرع نمواً</option>
-        </select>
+ 
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tDailyTitle">الزيارات اليومية</h2>
+        <div class="ranges">
+          <button type="button" class="rbtn" id="r7" onclick="setRange(7)">7 أيام</button>
+          <button type="button" class="rbtn on" id="r14" onclick="setRange(14)">14 يوم</button>
+          <button type="button" class="rbtn" id="r30" onclick="setRange(30)">30 يوم</button>
+        </div>
       </div>
-      <div class="tbl-scroll">
+      <div id="barsBox" class="bars"></div>
+      <div class="acts">
+        <button type="button" class="btn btn-p" id="tRefreshBtn" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
+        <button type="button" class="btn btn-g" id="tExportBtn" onclick="exportCsv()">⬇️ تصدير</button>
+      </div>
+      <div class="upd-txt" id="lastUpdated">آخر تحديث: —</div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tConvTitle">نسب التحويل</h2>
+        <span class="sub-tag" id="tConvSub">خلال المدة المختارة</span>
+      </div>
+      <div class="conv-grid" id="convGrid"></div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tDetailsTitle">التفاصيل</h2>
+        <button type="button" class="btn btn-g" id="tClearLocalBtn" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px">تصفير الجهاز</button>
+      </div>
+      <div class="grp" id="tGrpCore">الزيارات والشاشات</div>
+      <div class="ev-grid" id="evCore"></div>
+      <div class="grp" id="tGrpOrders">الطلبات والتنبيهات</div>
+      <div class="ev-grid" id="evOrders"></div>
+      <div class="grp" id="tGrpGrowth">النمو والولاء والكوبون</div>
+      <div class="ev-grid" id="evGrowth"></div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tTopBtnsTitle">الأزرار الأكثر استخداماً</h2>
+        <span class="sub-tag" id="topBtnsSrc">محلي</span>
+      </div>
+      <div id="topBtnsBox" class="ev-grid"></div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tTopLinksTitle">الروابط الأكثر نقراً</h2>
+        <span class="sub-tag" id="topLinksSrc">محلي</span>
+      </div>
+      <div id="topLinksBox" class="ev-grid"></div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-hd"><h2 id="tLogTitle">السجل اليومي</h2></div>
+      <div class="tbl-wrap">
         <table>
-          <thead><tr><th>الحدث</th><th>المجموعة</th><th>العدد</th><th>الحصة</th><th>الاتجاه</th><th>آخر يوم</th></tr></thead>
-          <tbody id="evBody"></tbody>
+          <thead id="tblHead"><tr><th>التاريخ</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>عرض</th><th>تثبيت</th><th>طلبات</th><th>ولاء</th></tr></thead>
+          <tbody id="daysBody"></tbody>
         </table>
       </div>
     </div>
   </section>
-
-  <section id="pane-conn" class="hide">
+ 
+  <!-- Connections Tab -->
+  <section class="panel" id="panel-conn">
     <div class="card">
-      <div class="card-h"><h2>🔵 ربط Google Analytics</h2><span class="sub">من المتصفح مباشرة — بدون سيرفر</span></div>
-      <div class="card-b">
-        <div class="fgrid">
-          <div class="fld"><label>معرّف القياس GA4</label><input class="inp" id="ga4Inp" dir="ltr" placeholder="G-XXXXXXXXXX"></div>
-          <div class="fld"><label>رقم الخاصية Property ID</label><input class="inp" id="propInp" dir="ltr" inputmode="numeric" placeholder="123456789"></div>
+      <div class="card-hd"><h2 id="tConnTitle">ربط الحسابات (اختياري)</h2></div>
+      <p id="tConnDesc" style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.6">بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.</p>
+      <div class="fgrid">
+        <div>
+          <label for="workerUrl" id="tLblWorker">رابط Cloudflare Worker</label>
+          <input class="inp" id="workerUrl" placeholder="https://jarres-stats.workers.dev">
         </div>
-        <div class="fld" style="margin-top:12px"><label>OAuth Client ID</label><input class="inp" id="clientInp" dir="ltr" placeholder="1234567890-abc.apps.googleusercontent.com"></div>
-        <div class="acts">
-          <button class="btn p" id="connectBtn">🔵 ربط حساب جوجل</button>
-          <button class="btn g" id="checkGoogleBtn">فحص</button>
-          <button class="btn d" id="disconnectBtn">قطع الربط</button>
+        <div>
+          <label for="adminKey" id="tLblKey">كلمة سر الإدارة</label>
+          <input class="inp" id="adminKey" type="password" placeholder="••••••••">
         </div>
-        <div class="status" id="googleStatus">—</div>
-        <div class="help">
-          <b>من وين أجيب الأرقام؟</b><br>
-          • <b>معرّف القياس</b>: analytics.google.com → ⚙️ الإدارة → تدفقات البيانات → <code>G-XXXXXXXXXX</code><br>
-          • <b>رقم الخاصية</b>: ⚙️ الإدارة → إعدادات الخاصية → <code>Property ID</code> (أرقام فقط، مو <code>G-</code>)<br>
-          • <b>Client ID</b>: console.cloud.google.com → APIs &amp; Services → Credentials → OAuth client ID → <b>Web application</b>، و في <code>Authorized JavaScript origins</code> أضف رابط موقعك بالضبط.<br>
-          • فعّل <b>Google Analytics Data API</b>، و أضف إيميلك في <b>Test users</b>.
+        <div>
+          <label for="ga4Id" id="tLblGa4">Google Analytics (اختياري)</label>
+          <input class="inp" id="ga4Id" placeholder="G-XXXXXXXXXX">
+        </div>
+        <div>
+          <label for="cfBeaconToken" id="tLblCf">Cloudflare Analytics (اختياري)</label>
+          <input class="inp" id="cfBeaconToken" placeholder="token">
         </div>
       </div>
+      <label for="clarityId" id="tLblClarity">Microsoft Clarity (اختياري)</label>
+      <input class="inp" id="clarityId" placeholder="Project ID">
+      <div class="acts" style="margin-top:12px">
+        <button type="button" class="btn btn-ok" id="tSaveBtn" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
+        <button type="button" class="btn btn-a" id="tHealthBtn" onclick="testWorkerHealth()">فحص الربط</button>
+        <button type="button" class="btn btn-g" id="tClearBtn" onclick="clearConn()">مسح</button>
+      </div>
+      <div class="status" id="connStatus"></div>
     </div>
-
+ 
     <div class="card">
-      <div class="card-h"><h2>🌐 ربط سيرفر الإحصائيات</h2><span class="sub">يجمع أرقام كل الأجهزة في مكان واحد</span></div>
-      <div class="card-b">
-        <div class="fgrid">
-          <div class="fld"><label>رابط سيرفر كلاود فلير</label><input class="inp" id="workerUrlInp" dir="ltr" placeholder="https://jarres-stats.workers.dev"></div>
-          <div class="fld"><label>كلمة سر الإدارة</label><input class="inp" id="adminKeyInp" type="password" dir="ltr" placeholder="••••••••"></div>
-        </div>
-        <div class="acts">
-          <button class="btn p" id="saveWorkerBtn">💾 حفظ و اتصال</button>
-          <button class="btn g" id="testWorkerBtn">🩺 فحص السيرفر</button>
-          <button class="btn d" id="clearWorkerBtn">مسح</button>
-        </div>
-        <div class="status" id="workerStatus">—</div>
+      <div class="card-hd">
+        <h2 id="tSnippetTitle">كود الربط لـ app.js</h2>
+        <button type="button" class="btn btn-p" id="tCopyBtn" onclick="copySnippet()" style="padding:6px 12px;font-size:11px">📋 نسخ</button>
       </div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><h2>📋 كود التتبع لموقع جرّس</h2><div class="spacer"></div><button class="btn" id="copySnipBtn">📋 نسخ</button></div>
-      <div class="card-b">
-        <p style="font-size:12px;color:var(--dim);margin-bottom:10px">استبدل به بلوك «إعدادات الإحصائيات» في <b>index.html</b> — مكان واحد فقط، عشان ما تنحسب الزيارة مرتين.</p>
-        <pre class="snip" id="snip"></pre>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><h2>🖼️ بديل أسهل: تقرير Looker Studio</h2></div>
-      <div class="card-b">
-        <p style="font-size:12px;color:var(--dim);margin-bottom:10px">بدون OAuth: سوّ تقريراً في Looker Studio مربوطاً بـ Google Analytics، شاركه «أي شخص لديه الرابط»، و الصق رابط التضمين هنا.</p>
-        <input class="inp" id="lookerInp" dir="ltr" placeholder="https://lookerstudio.google.com/embed/reporting/...">
-        <div class="acts"><button class="btn p" id="lookerSaveBtn">💾 حفظ</button><button class="btn" id="lookerClearBtn">إخفاء</button></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-h"><h2>📱 بيانات هذا الجهاز</h2><span class="sub" id="localSub">—</span></div>
-      <div class="card-b">
-        <p style="font-size:12px;color:var(--dim)">عدادات محلية تُحفظ في متصفحك فقط، تشتغل بدون إنترنت و بدون أي ربط.</p>
-        <div class="acts"><button class="btn" id="useLocalBtn">عرض بيانات جهازي</button><button class="btn d" id="clearLocalBtn">🗑️ تصفير الجهاز</button></div>
-      </div>
+      <pre id="snippetBox"></pre>
+      <div class="hint" id="tSnippetHint">النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.</div>
     </div>
   </section>
-
-  <div class="card hide" id="lookerCard">
-    <div class="card-h"><h2>🖼️ تقرير جوجل الجاهز</h2></div>
-    <div class="card-b"><iframe class="frame" id="lookerFrame" title="Google report" loading="lazy"></iframe></div>
+</div>
+ 
+<!-- In-Page Install Sheet -->
+<div class="mb" id="installSheet" onclick="if(event.target===this)closeModal('installSheet')">
+  <div class="ms">
+    <h3 id="tInstModalTitle">📲 تثبيت «إحصائيات جرّس» منفصلاً</h3>
+    <div class="step"><span class="snum">1</span><div id="tInstStep1">تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.</div></div>
+    <div class="step"><span class="snum">2</span><div id="tInstStep2">اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.</div></div>
+    <div class="step"><span class="snum">3</span><div id="tInstStep3">اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.</div></div>
+    <div class="acts" style="margin-top:12px">
+      <button type="button" class="btn btn-p" id="tInstOk" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
+    </div>
   </div>
-</main>
-
-<div class="toast" id="toast">—</div>
-
+</div>
+ 
+<!-- Confirm Clear Modal -->
+<div class="mb" id="clearSheet" onclick="if(event.target===this)closeModal('clearSheet')">
+  <div class="ms">
+    <h3 id="tClrModalTitle">تصفير بيانات هذا الجهاز؟</h3>
+    <p id="tClrModalDesc" style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6">سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.</p>
+    <div class="acts">
+      <button type="button" class="btn btn-a" id="tClrConfirm" style="flex:1" onclick="confirmClearLocal()">نعم، تصفير</button>
+      <button type="button" class="btn btn-g" id="tClrCancel" style="flex:1" onclick="closeModal('clearSheet')">إلغاء</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="toast" id="toast"></div>
+ 
 <script>
-"use strict";
-/* مرصد جرّس v11.84 — لوحة إحصائيات تسحب من جوجل + كلاود فلير وركر + جهازك */
-const $ = (id) => document.getElementById(id);
-const NF = new Intl.NumberFormat('en-US');
-const fmt = (n) => NF.format(Math.round(Number(n) || 0));
-const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
-const KEY = { conn:'jr_obs_conn_v1', prefs:'jr_obs_prefs_v1', kpi:'jr_obs_kpi_v1', tok:'jr_obs_tok_v1', local:'jarres_local_analytics_v1' };
-const read = (k, d) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : d; } catch(_) { return d; } };
-const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(_) {} };
-
-const EV = [
-  ['visit','الزيارات','Visits','core','--brass'],
-  ['merchant','لوحة التاجر','Merchant','core','--sky'],
-  ['customer','شاشة العميل','Customer','core','--lime'],
-  ['tv','شاشة التلفزيون','TV display','core','--mag'],
-  ['install','التثبيت','Installs','core','--vio'],
-  ['order_create','إنشاء طلب','Order created','orders','--teal'],
-  ['order_ready','طلب جاهز','Order ready','orders','--ok'],
-  ['order_call','نداء العميل','Call / ring','orders','--rose'],
-  ['order_remind','تذكير','Reminder','orders','--sand'],
-  ['cust_on_my_way','في الطريق','On my way','orders','--info'],
-  ['wait_game_open','لعبة الانتظار','Wait game','orders','--brass'],
-  ['qr_open','كاميرا الباركود','QR camera','orders','--sky'],
-  ['qr_image_scan','باركود من صورة','QR from image','orders','--lime'],
-  ['tv_call','نداء الشاشة','TV call','orders','--mag'],
-  ['promo_copy','نسخ كوبون','Coupon copy','growth','--sand'],
-  ['promo_click','نقر المتجر','Store click','growth','--brass'],
-  ['ref_share_merchant','إحالة تاجر','Merchant referral','growth','--vio'],
-  ['ref_share_cust','إحالة عميل','Customer referral','growth','--teal'],
-  ['loyalty_point_add','نقاط ولاء','Loyalty points','growth','--ok'],
-  ['receipt_submit','إرسال فاتورة','Receipt sent','growth','--info'],
-  ['notif_open','فتح الإشعارات','Notifications','growth','--sky'],
-  ['loyalty_open','فتح الولاء','Loyalty opened','growth','--lime'],
-  ['ad_click','نقر إعلان','Ad click','growth','--rose'],
-  ['ad_close','إغلاق إعلان','Ad closed','growth','--mute'],
-  ['lang_toggle','تغيير اللغة','Language toggle','growth','--mag'],
-  ['install_open','دليل التثبيت','Install guide','growth','--warn']
-];
-const EVM = {}; EV.forEach(e => EVM[e[0]] = { ar:e[1], en:e[2], group:e[3], color:e[4] });
-const KEYS = EV.map(e => e[0]);
-const GRP = { core:['visit','merchant','customer','tv','install'], orders:['order_create','order_ready','order_call','order_remind','cust_on_my_way','wait_game_open','qr_open','qr_image_scan','tv_call'], growth:['promo_copy','promo_click','ref_share_merchant','ref_share_cust','loyalty_point_add','receipt_submit','notif_open','loyalty_open','ad_click','ad_close','lang_toggle','install_open'] };
-const KPI_DEFS = [
-  { id:'users', ar:'المستخدمون', en:'Users', c:'--brass', kind:'aud', f:'users' },
-  { id:'views', ar:'المشاهدات', en:'Page views', c:'--sky', kind:'aud', f:'views' },
-  { id:'visit', ar:'الزيارات', en:'Visits', c:'--lime', kind:'ev', f:'visit' },
-  { id:'order_create', ar:'الطلبات', en:'Orders', c:'--mag', kind:'ev', f:'order_create' },
-  { id:'order_ready', ar:'جاهز', en:'Ready', c:'--teal', kind:'ev', f:'order_ready' },
-  { id:'install', ar:'التثبيتات', en:'Installs', c:'--vio', kind:'ev', f:'install' }
-];
-let CUR_LANG = read(KEY.prefs, {}).lang === 'en' ? 'en' : 'ar';
-const L = (ar, en) => CUR_LANG === 'en' ? en : ar;
-
-const prefs = read(KEY.prefs, {});
-const S = {
-  theme: prefs.theme === 'light' ? 'light' : 'dark',
-  motion: prefs.motion !== false,
-  patterns: !!prefs.patterns,
-  compare: !!prefs.compare,
-  tab: 'dash',
-  source: ['auto','merged','google','server','local'].includes(prefs.source) ? prefs.source : 'auto',
-  range: [7,14,30,90].includes(+prefs.range) ? +prefs.range : 14,
-  chart: ['bars','area','line'].includes(prefs.chart) ? prefs.chart : 'bars',
-  metric: KEYS.includes(prefs.metric) ? prefs.metric : 'visit',
-  smooth: clamp(+prefs.smooth || 50, 0, 100),
-  density: clamp(+prefs.density || 62, 20, 100),
-  group: 'all', sort: 'count', search: '',
-  conn: read(KEY.conn, { ga4Id:'', prop:'', client:'', looker:'', workerUrl:'', adminKey:'' }),
-  kpi: (() => { const o = read(KEY.kpi, null); const ids = KPI_DEFS.map(k => k.id); return Array.isArray(o) && o.length === ids.length && o.every(x => ids.includes(x)) ? o : ids; })(),
-  token: '', tokenExp: 0,
-  loading: false, error: '', origin: 'local',
-  days: [], prev: [], aud: {users:0,views:0,sessions:0}, audPrev: {users:0,views:0,sessions:0},
-  audDays: [], rt: null, rtAt: 0, external: null, gisPromise: null
-};
-const savePrefs = () => write(KEY.prefs, { lang:CUR_LANG, theme:S.theme, motion:S.motion, patterns:S.patterns, compare:S.compare, source:S.source, range:S.range, chart:S.chart, metric:S.metric, smooth:S.smooth, density:S.density });
-const evName = (k) => L(EVM[k] ? EVM[k].ar : k, EVM[k] ? EVM[k].en : k);
-const grpName = (g) => L(g==='core'?'الشاشات':g==='orders'?'الطلبات':'النمو', g==='core'?'Screens':g==='orders'?'Orders':'Growth');
-const cssv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#f5a524';
-
-/* dates */
-const dayKey = (d) => new Date(d.getTime() + 3 * 3600e3).toISOString().slice(0, 10);
-const shiftDay = (n) => dayKey(new Date(Date.now() - n * 864e5));
-const lastNDays = (n) => { const a = []; for (let i = n - 1; i >= 0; i--) a.push(shiftDay(i)); return a; };
-const blankDay = (d) => { const o = { day:d }; KEYS.forEach(k => o[k] = 0); return o; };
-
-/* local */
-function localRaw(){ return read(KEY.local, {}) || {}; }
-function localDays(n){
-  const raw = localRaw(), keys = lastNDays(n * 2);
-  const all = keys.map(d => { const o = blankDay(d); const src = raw[d] || {}; KEYS.forEach(k => o[k] = Number(src[k]) || 0); return o; });
-  return { days: all.slice(-n), prev: all.slice(0, n), has: Object.keys(raw).length > 0 };
-}
-
-/* google oauth (client-side) */
-function loadGis(){
-  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
-  if (S.gisPromise) return S.gisPromise;
-  S.gisPromise = new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.defer = true;
-    s.onload = () => res(); s.onerror = () => { S.gisPromise = null; rej(new Error(L('تعذر تحميل جوجل','Could not load Google'))); };
-    document.head.appendChild(s);
-  });
-  return S.gisPromise;
-}
-function restoreTok(){
-  try { const o = JSON.parse(sessionStorage.getItem(KEY.tok) || 'null'); if (o && o.t && o.exp > Date.now() + 6e4) { S.token = o.t; S.tokenExp = o.exp; return true; } } catch(_) {}
-  return false;
-}
-function storeTok(tk, exp){ S.token = tk; S.tokenExp = Date.now() + (Number(exp || 3600) - 60) * 1000; try { sessionStorage.setItem(KEY.tok, JSON.stringify({ t:S.token, exp:S.tokenExp })); } catch(_) {} }
-function dropTok(){ S.token = ''; S.tokenExp = 0; try { sessionStorage.removeItem(KEY.tok); } catch(_) {} }
-async function askToken(silent){
-  if (!S.conn.client) throw new Error(L('اكتب OAuth Client ID أولاً','Add OAuth Client ID first'));
-  await loadGis();
-  return new Promise((res, rej) => {
-    let settled = false;
-    const c = google.accounts.oauth2.initTokenClient({
-      client_id: S.conn.client,
-      scope: 'https://www.googleapis.com/auth/analytics.readonly',
-      callback: (r) => { settled = true; if (r && r.access_token) { storeTok(r.access_token, r.expires_in); res(true); } else rej(new Error((r && r.error) || 'no_token')); },
-      error_callback: (e) => { if (!settled) rej(new Error((e && e.type) || 'popup_closed')); }
-    });
-    c.requestAccessToken({ prompt: silent ? '' : 'consent' });
-  });
-}
-async function ensureTok(){
-  if (S.token && Date.now() < S.tokenExp) return true;
-  if (restoreTok()) return true;
-  try { await askToken(true); return true; } catch(_) { return false; }
-}
-async function ga(path, body, retry){
-  if (!S.conn.prop) throw new Error(L('رقم الخاصية ناقص','Missing Property ID'));
-  if (!(await ensureTok())) throw new Error(L('جوجل غير مربوط — اضغط «ربط حساب جوجل»','Google not connected — press Connect'));
-  let res;
-  try {
-    res = await fetch('https://analyticsdata.googleapis.com/v1beta/properties/' + encodeURIComponent(S.conn.prop) + ':' + path, {
-      method:'POST', headers:{ Authorization:'Bearer ' + S.token, 'Content-Type':'application/json' }, body: JSON.stringify(body)
-    });
-  } catch(_) { throw new Error(L('لا يوجد اتصال بالإنترنت','No internet')); }
-  const j = await res.json().catch(() => ({}));
-  if (res.status === 401 && !retry) { dropTok(); if (await ensureTok()) return ga(path, body, true); }
-  if (!res.ok) {
-    const msg = (j && j.error && j.error.message) || ('HTTP ' + res.status);
-    if (res.status === 403) throw new Error(L('فعّل Google Analytics Data API و أضف نفسك كـ Test user','Enable Data API & add yourself as Test user') + ' — ' + msg);
-    if (res.status === 400) throw new Error(L('تأكد أن رقم الخاصية أرقام فقط','Property ID must be numbers') + ' — ' + msg);
-    if (res.status === 429) throw new Error(L('تجاوزت حد الطلبات — انتظر دقيقة','Quota exceeded — wait a minute'));
-    throw new Error(msg);
-  }
-  return j;
-}
-const JFILTER = { filter:{ fieldName:'eventName', stringFilter:{ matchType:'BEGINS_WITH', value:'jarres_' } } };
-const gaDay = (s) => { s = String(s || ''); return s.length === 8 ? s.slice(0,4) + '-' + s.slice(4,6) + '-' + s.slice(6,8) : s; };
-async function googleLoad(n){
-  const dr = [{ startDate:(n * 2 - 1) + 'daysAgo', endDate:'today' }];
-  const evRes = await ga('runReport', { dateRanges:dr, dimensions:[{ name:'date' }, { name:'eventName' }], metrics:[{ name:'eventCount' }], dimensionFilter:JFILTER, limit:50000 });
-  const map = {};
-  (evRes.rows || []).forEach(r => {
-    const d = gaDay(r.dimensionValues && r.dimensionValues[0] && r.dimensionValues[0].value);
-    const k = String((r.dimensionValues && r.dimensionValues[1] && r.dimensionValues[1].value) || '').replace(/^jarres_/, '');
-    if (!d || !KEYS.includes(k)) return;
-    if (!map[d]) map[d] = blankDay(d);
-    map[d][k] += Number(r.metricValues && r.metricValues[0] && r.metricValues[0].value) || 0;
-  });
-  const auRes = await ga('runReport', { dateRanges:dr, dimensions:[{ name:'date' }], metrics:[{ name:'activeUsers' }, { name:'screenPageViews' }, { name:'sessions' }], limit:500 });
-  const amap = {};
-  (auRes.rows || []).forEach(r => {
-    const d = gaDay(r.dimensionValues && r.dimensionValues[0] && r.dimensionValues[0].value);
-    const m = r.metricValues || [];
-    amap[d] = { day:d, users:Number(m[0] && m[0].value) || 0, views:Number(m[1] && m[1].value) || 0, sessions:Number(m[2] && m[2].value) || 0 };
-  });
-  const keys = lastNDays(n * 2);
-  const days = keys.map(d => map[d] || blankDay(d));
-  const audDays = keys.map(d => amap[d] || { day:d, users:0, views:0, sessions:0 });
-  return { days:days.slice(-n), prev:days.slice(0, n), audDays:audDays.slice(-n), audPrevDays:audDays.slice(0, n) };
-}
-async function googleRealtime(){
-  const m = await ga('runRealtimeReport', { dimensions:[{ name:'minutesAgo' }], metrics:[{ name:'eventCount' }], dimensionFilter:JFILTER, limit:60 });
-  const minutes = Array(30).fill(0);
-  (m.rows || []).forEach(r => { const i = Number(r.dimensionValues && r.dimensionValues[0] && r.dimensionValues[0].value); const v = Number(r.metricValues && r.metricValues[0] && r.metricValues[0].value) || 0; if (i >= 0 && i < 30) minutes[i] += v; });
-  let users = 0, events = 0;
-  minutes.forEach(v => events += v);
-  try { const u = await ga('runRealtimeReport', { metrics:[{ name:'activeUsers' }] }); users = Number(u.totals && u.totals[0] && u.totals[0].metricValues && u.totals[0].metricValues[0] && u.totals[0].metricValues[0].value) || 0; } catch(_) {}
-  return { users, events, minutes:minutes.slice().reverse() };
-}
-
-/* server (Cloudflare Worker) */
-async function serverLoad(n){
-  const res = await fetch(S.conn.workerUrl + '/summary?days=' + n, { cache:'no-store', headers:{ 'X-Admin-Key': S.conn.adminKey } });
-  if (!res.ok) throw new Error(L('خطأ من السيرفر ','Server error ') + res.status);
-  const data = await res.json();
-  if (!data.ok) throw new Error(data.error || 'error');
-  const days = Array.isArray(data.days) ? data.days : [];
-  const audDays = days.map(d => ({ day:d.day, users:Number(d.visit)||0, views:(Number(d.merchant)||0)+(Number(d.customer)||0)+(Number(d.tv)||0), sessions:0 }));
-  return { days, audDays, external:data.external || null };
-}
-
-/* helpers */
-const sumAud = (arr) => { const o = {users:0,views:0,sessions:0}; (arr||[]).forEach(d => { o.users += d.users||0; o.views += d.views||0; o.sessions += d.sessions||0; }); return o; };
-function mergeDays(a, b){
-  const m = new Map();
-  (a||[]).forEach(d => m.set(d.day, Object.assign({}, d)));
-  (b||[]).forEach(d => { const c = m.get(d.day) || blankDay(d.day); KEYS.forEach(k => c[k] = Math.max(Number(c[k])||0, Number(d[k])||0)); m.set(d.day, c); });
-  return Array.from(m.values()).sort((x,y) => x.day.localeCompare(y.day));
-}
-function autoSource(){
-  if (S.source !== 'auto') return S.source;
-  const hasWorker = !!(S.conn.workerUrl && S.conn.adminKey);
-  const hasGoogle = !!(S.conn.prop && S.conn.client && (S.token || restoreTok()));
-  if (hasWorker && hasGoogle) return 'merged';
-  if (hasWorker) return 'server';
-  if (hasGoogle) return 'google';
-  if (localDays(7).has) return 'local';
-  return 'local';
-}
-
-/* load */
-async function load(){
-  const src = autoSource();
-  S.loading = true; S.error = ''; $('refreshBtn').classList.add('spin');
-  const n = S.range;
-  const local = localDays(n);
-  try {
-    if (src === 'local') {
-      S.days = local.days; S.prev = local.prev;
-      S.audDays = local.days.map(x => ({ day:x.day, users:0, views:0, sessions:0 }));
-      S.aud = sumAud(S.audDays); S.audPrev = {users:0,views:0,sessions:0};
-      S.rt = null; S.external = null; S.origin = 'local';
-    } else if (src === 'google') {
-      const g = await googleLoad(n);
-      S.days = g.days; S.prev = g.prev; S.audDays = g.audDays;
-      S.aud = sumAud(g.audDays); S.audPrev = sumAud(g.audPrevDays);
-      S.origin = 'google'; S.external = null;
-      try { S.rt = await googleRealtime(); S.rtAt = Date.now(); } catch(_) { S.rt = null; }
-    } else if (src === 'server') {
-      const sv = await serverLoad(n);
-      S.days = sv.days; S.prev = []; S.audDays = sv.audDays;
-      S.aud = sumAud(sv.audDays); S.audPrev = {users:0,views:0,sessions:0};
-      S.origin = 'server'; S.external = sv.external; S.rt = null;
-    } else if (src === 'merged') {
-      let gDays = null, gAud = null, gPrev = null, gAudPrev = null, ext = null;
-      try { const g = await googleLoad(n); gDays = g.days; gAud = g.audDays; gPrev = g.prev; gAudPrev = g.audPrevDays; try { S.rt = await googleRealtime(); S.rtAt = Date.now(); } catch(_) { S.rt = null; } } catch(e) { S.error = String(e && e.message || e); }
-      let sDays = null, sAud = null;
-      try { const sv = await serverLoad(n); sDays = sv.days; sAud = sv.audDays; ext = sv.external; } catch(_) {}
-      if (!gDays && !sDays) throw new Error(S.error || L('تعذر جلب البيانات','Could not load data'));
-      S.days = mergeDays(gDays || [], sDays || local.days);
-      S.prev = gPrev || [];
-      S.audDays = mergeDays(gAud || [], sAud || local.days.map(x => ({ day:x.day, users:0, views:0, sessions:0 })));
-      S.aud = sumAud(S.audDays); S.audPrev = sumAud(gAudPrev || []);
-      S.origin = 'merged'; S.external = ext;
+const CONN_KEY = 'jarres_stats_conn_v1';
+const LOCAL_KEY = 'jarres_local_analytics_v1';
+const LANG_KEY = 'jr3:lang';
+ 
+const I18N = {
+  ar: {
+    appTitle: 'إحصائيات جرّس',
+    appSub: 'متابعة الزيارات والنمو',
+    live: 'مباشر',
+    local: 'محلي',
+    install: '📲 تثبيت',
+    tabDash: '📊 الملخص',
+    tabConn: '🔗 الربط',
+    kVisit: 'زيارات اليوم',
+    kMerch: 'التاجر',
+    kCust: 'العميل',
+    kTv: 'شاشة العرض',
+    kInst: 'التثبيت',
+    dailyTitle: 'الزيارات اليومية',
+    r7: '7 أيام', r14: '14 يوم', r30: '30 يوم',
+    refresh: '🔄 تحديث',
+    exportBtn: '⬇️ تصدير',
+    lastUpd: 'آخر تحديث:',
+    convTitle: 'نسب التحويل',
+    convSub: 'خلال المدة المختارة',
+    convOrder: 'تحويل الطلب',
+    convInst: 'نسبة التثبيت',
+    convPromo: 'تفاعل الكوبون',
+    convWay: 'في الطريق',
+    ofWord: 'من',
+    detailsTitle: 'التفاصيل',
+    clearLocalBtn: 'تصفير الجهاز',
+    grpCore: 'الزيارات والشاشات',
+    grpOrders: 'الطلبات والتنبيهات',
+    grpGrowth: 'النمو والولاء والكوبون',
+    topBtnsTitle: 'الأزرار الأكثر استخداماً',
+    topLinksTitle: 'الروابط الأكثر نقراً',
+    noBtns: 'لا توجد نقرات أزرار مسجّلة بعد',
+    noLinks: 'لا توجد نقرات روابط مسجّلة بعد',
+    logTitle: 'السجل اليومي',
+    th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'],
+    noDays: 'لا توجد بيانات بعد',
+    emptyBars: 'لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».',
+    connTitle: 'ربط الحسابات (اختياري)',
+    connDesc: 'بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.',
+    lblWorker: 'رابط Cloudflare Worker',
+    lblKey: 'كلمة سر الإدارة',
+    lblGa4: 'Google Analytics (اختياري)',
+    lblCf: 'Cloudflare Analytics (اختياري)',
+    lblClarity: 'Microsoft Clarity (اختياري)',
+    saveBtn: '💾 حفظ وتحديث',
+    healthBtn: 'فحص الربط',
+    clearBtn: 'مسح',
+    snippetTitle: 'كود الربط لـ app.js',
+    copyBtn: '📋 نسخ',
+    snippetHint: 'النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.',
+    instModalTitle: '📲 تثبيت «إحصائيات جرّس» منفصلاً',
+    instStep1: 'تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.',
+    instStep2: 'في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.',
+    instStep3: 'اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.',
+    instOk: 'فهمت',
+    clrModalTitle: 'تصفير بيانات هذا الجهاز؟',
+    clrModalDesc: 'سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.',
+    clrConfirm: 'نعم، تصفير',
+    clrCancel: 'إلغاء',
+    tCleared: 'تم تصفير البيانات المحلية',
+    tInstalled: 'تم تثبيت «إحصائيات جرّس» بنجاح ✅',
+    tSaved: 'تم الحفظ ✅',
+    tConnCleared: 'تم مسح الربط',
+    tNeedUrl: 'اكتب رابط Cloudflare Worker أولاً',
+    tBadUrl: 'الرابط يجب أن يبدأ بـ https://',
+    tChecking: 'جاري الفحص...',
+    tHealthOk: (ev, db) => `يعمل بنجاح ✅ (${ev} حدث • قاعدة البيانات: ${db ? 'متصلة' : 'غير متصلة'})`,
+    tHealthErr: (st) => `الرابط يرد لكن هناك خطأ في الإعداد (HTTP ${st})`,
+    tHealthFail: 'تعذر الوصول للرابط — تأكد من الرابط أو CORS',
+    tCopied: 'تم نسخ الكود ✅',
+    tCopyManual: 'انسخ الكود يدوياً',
+    tServerErr: (st) => `تعذر جلب السيرفر (${st}) — تم عرض المحلي`,
+    tServerOff: 'لا يوجد اتصال بالسيرفر — تم عرض المحلي',
+    ev: {
+      visit: 'الزيارات', merchant: 'دخول التاجر', customer: 'دخول العميل', tv: 'شاشة العرض', install: 'التثبيتات',
+      order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير', cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار', qr_open: 'فتح الباركود', qr_image_scan: 'صورة باركود', tv_call: 'نداء شاشة',
+      promo_copy: 'نسخ الكوبون', promo_click: 'فتح المتجر', ref_share_merchant: 'إحالة تاجر', ref_share_cust: 'إحالة عميل', loyalty_point_add: 'نقاط ولاء', receipt_submit: 'فواتير مرسلة', notif_open: 'فتح الإشعارات', loyalty_open: 'فتح الولاء', ad_click: 'نقر إعلان', ad_close: 'إغلاق إعلان', lang_toggle: 'تغيير اللغة', install_open: 'دليل التثبيت'
     }
-  } catch(e) {
-    S.error = String(e && e.message || e);
-    S.days = local.days; S.prev = local.prev;
-    S.audDays = local.days.map(x => ({ day:x.day, users:0, views:0, sessions:0 }));
-    S.aud = sumAud(S.audDays); S.audPrev = {users:0,views:0,sessions:0};
-    S.origin = 'local';
+  },
+  en: {
+    appTitle: 'Jarres Stats',
+    appSub: 'Visits & Growth Overview',
+    live: 'Live',
+    local: 'Local',
+    install: '📲 Install',
+    tabDash: '📊 Summary',
+    tabConn: '🔗 Connect',
+    kVisit: 'Visits Today',
+    kMerch: 'Merchant',
+    kCust: 'Customer',
+    kTv: 'TV Display',
+    kInst: 'Installs',
+    dailyTitle: 'Daily Visits',
+    r7: '7d', r14: '14d', r30: '30d',
+    refresh: '🔄 Refresh',
+    exportBtn: '⬇️ Export',
+    lastUpd: 'Updated:',
+    convTitle: 'Conversion Rates',
+    convSub: 'Selected period',
+    convOrder: 'Order Conv.',
+    convInst: 'Install Rate',
+    convPromo: 'Coupon Rate',
+    convWay: 'On My Way',
+    ofWord: 'of',
+    detailsTitle: 'Event Details',
+    clearLocalBtn: 'Reset Device',
+    grpCore: 'Visits & Screens',
+    grpOrders: 'Orders & Alerts',
+    grpGrowth: 'Growth, Loyalty & Coupon',
+    topBtnsTitle: 'Most Used Buttons',
+    topLinksTitle: 'Most Clicked Links',
+    noBtns: 'No button clicks recorded yet',
+    noLinks: 'No link clicks recorded yet',
+    logTitle: 'Daily Log',
+    th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'],
+    noDays: 'No data yet',
+    emptyBars: 'No visits recorded on this device yet.<br>Open Jarres, then come back and tap Refresh.',
+    connTitle: 'Connections (Optional)',
+    connDesc: 'Without any connection, only this browser’s stats appear. Fill only the fields you want.',
+    lblWorker: 'Cloudflare Worker URL',
+    lblKey: 'Admin Secret Key',
+    lblGa4: 'Google Analytics (Optional)',
+    lblCf: 'Cloudflare Analytics (Optional)',
+    lblClarity: 'Microsoft Clarity (Optional)',
+    saveBtn: '💾 Save & Refresh',
+    healthBtn: 'Check',
+    clearBtn: 'Clear',
+    snippetTitle: 'Snippet for app.js',
+    copyBtn: '📋 Copy',
+    snippetHint: 'Connect Cloudflare D1 to read live visits and button/link clicks across all users while keeping this app installed separately from Jarres.',
+    instModalTitle: '📲 Install Jarres Stats Separately',
+    instStep1: 'Make sure you are currently on <b><span dir="ltr">/stats/</span></b>.',
+    instStep2: 'On <b>Android / Chrome</b>: tap menu <b>(⋮)</b> at the top. On <b>iPhone / Safari</b>: tap Share <b>(↑)</b> at the bottom.',
+    instStep3: 'Choose <b>Install app</b> or <b>Add to Home screen</b> for its own icon.',
+    instOk: 'Got it',
+    clrModalTitle: 'Reset this device’s data?',
+    clrModalDesc: 'This clears only the local counters stored in this browser and will not affect server data.',
+    clrConfirm: 'Yes, Reset',
+    clrCancel: 'Cancel',
+    tCleared: 'Local data reset',
+    tInstalled: 'Jarres Stats installed ✅',
+    tSaved: 'Saved ✅',
+    tConnCleared: 'Connection cleared',
+    tNeedUrl: 'Enter the Cloudflare Worker URL first',
+    tBadUrl: 'URL must start with https://',
+    tChecking: 'Checking...',
+    tHealthOk: (ev, db) => `Healthy ✅ (${ev} events • DB: ${db ? 'connected' : 'missing'})`,
+    tHealthErr: (st) => `Server responded with error (HTTP ${st})`,
+    tHealthFail: 'Could not reach URL — check address or CORS',
+    tCopied: 'Snippet copied ✅',
+    tCopyManual: 'Copy the snippet manually',
+    tServerErr: (st) => `Server error (${st}) — showing local`,
+    tServerOff: 'Server unreachable — showing local',
+    ev: {
+      visit: 'Visits', merchant: 'Merchant', customer: 'Customer', tv: 'TV Display', install: 'Installs',
+      order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder', cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game', qr_open: 'QR Camera', qr_image_scan: 'QR Image', tv_call: 'TV Call',
+      promo_copy: 'Coupon Copy', promo_click: 'Store Click', ref_share_merchant: 'Merchant Ref', ref_share_cust: 'Customer Ref', loyalty_point_add: 'Loyalty Pts', receipt_submit: 'Receipts Sent', notif_open: 'Notifications', loyalty_open: 'My Loyalty', ad_click: 'Ad Click', ad_close: 'Ad Close', lang_toggle: 'Language', install_open: 'Install Help'
+    }
   }
-  S.loading = false; $('refreshBtn').classList.remove('spin');
-  renderAll();
-}
-
-const totalsOf = (days) => { const o = {}; KEYS.forEach(k => o[k] = (days||[]).reduce((s,d) => s + (Number(d[k])||0), 0)); return o; };
-const seriesOf = (days, k) => (days||[]).map(d => Number(d[k]) || 0);
-const audSeries = (k) => (S.audDays||[]).map(d => Number(d[k]) || 0);
-function trendOf(k){ const a = seriesOf(S.days, k), b = seriesOf(S.prev, k); const x = a.reduce((s,v)=>s+v,0), y = b.reduce((s,v)=>s+v,0); if (!y) return x ? 100 : 0; return ((x-y)/y)*100; }
-
-/* sparkline */
-function spark(vals, color, w, h, fill){
-  const n = vals.length; if (!n) return '';
-  const max = Math.max(1, ...vals), pad = 2;
-  const pts = vals.map((v, i) => [pad + i * (w - pad*2) / Math.max(1, n-1), h - pad - (v/max) * (h - pad*2)]);
-  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-  const area = d + ' L' + pts[n-1][0].toFixed(1) + ' ' + h + ' L' + pts[0][0].toFixed(1) + ' ' + h + ' Z';
-  return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none">' + (fill ? '<path d="' + area + '" fill="' + color + '" opacity=".16"/>' : '') + '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="1.8" stroke-linecap="round"/></svg>';
-}
-function smoothPath(pts, tension){
-  if (pts.length < 2) return '';
-  const k = tension * .22;
-  let d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
-  for (let i = 0; i < pts.length - 1; i++){
-    const p0 = pts[i-1]||pts[i], p1 = pts[i], p2 = pts[i+1], p3 = pts[i+2]||p2;
-    const c1 = [p1[0]+(p2[0]-p0[0])*k, p1[1]+(p2[1]-p0[1])*k];
-    const c2 = [p2[0]-(p3[0]-p1[0])*k, p2[1]-(p3[1]-p1[1])*k];
-    d += ' C' + c1[0].toFixed(1) + ' ' + c1[1].toFixed(1) + ',' + c2[0].toFixed(1) + ' ' + c2[1].toFixed(1) + ',' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
-  }
-  return d;
-}
-
-/* daily chart */
-function dailyChart(){
-  const host = $('chartHost');
-  const days = S.days, keys = [S.metric].filter(k => KEYS.includes(k));
-  if (!days.length) { host.innerHTML = '<div class="empty">' + esc(L('لا توجد بيانات بعد','No data yet')) + '</div>'; return; }
-  const W = 980, H = 300, Lft = 46, R = 14, T = 14, B = 30;
-  const iw = W - Lft - R, ih = H - T - B, n = days.length;
-  const series = keys.map(k => ({ k, c:cssv(EVM[k].color), v:seriesOf(days, k) }));
-  const prevSeries = S.compare ? keys.map(k => ({ k, c:cssv(EVM[k].color), v:seriesOf(S.prev, k) })) : [];
-  let max = 1;
-  series.forEach(s => s.v.forEach(v => { if (v > max) max = v; }));
-  prevSeries.forEach(s => s.v.forEach(v => { if (v > max) max = v; }));
-  max = Math.ceil(max / 5) * 5 || 5;
-  const step = iw / n, bw = Math.max(2, step * (S.density / 100));
-  const X = (i) => Lft + step * i + step / 2, Y = (v) => T + ih - (v / max) * ih;
-  let g = '';
-  for (let i = 0; i <= 4; i++){ const y = T + ih * i / 4, val = Math.round(max * (1 - i/4));
-    g += '<line x1="' + Lft + '" y1="' + y + '" x2="' + (W-R) + '" y2="' + y + '" stroke="' + cssv('--line') + '" stroke-width="1" stroke-dasharray="3 5"/>' +
-         '<text x="' + (Lft-8) + '" y="' + (y+4) + '" text-anchor="end" font-size="10" fill="' + cssv('--mute') + '">' + fmt(val) + '</text>'; }
-  let body = '', defs = '<defs>';
-  series.forEach((s, si) => { defs += '<linearGradient id="gr' + si + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + s.c + '" stop-opacity=".55"/><stop offset="100%" stop-color="' + s.c + '" stop-opacity=".04"/></linearGradient>';
-    if (S.patterns) defs += '<pattern id="pt' + si + '" width="7" height="7" patternTransform="rotate(' + (si*26) + ')" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="' + s.c + '" opacity=".22"/><line x1="0" y1="0" x2="0" y2="7" stroke="' + s.c + '" stroke-width="1.4"/></pattern>'; });
-  defs += '</defs>';
-  if (S.chart === 'bars'){
-    series.forEach((s) => s.v.forEach((v, i) => {
-      const x = X(i) - bw/2, y = Y(v), h = Math.max(0, T + ih - y);
-      body += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(1, bw-1).toFixed(1) + '" height="' + h.toFixed(1) + '" rx="' + Math.min(3, bw/2).toFixed(1) + '" fill="' + (S.patterns ? 'url(#pt0)' : s.c) + '" opacity="' + (v ? .92 : .18) + '"></rect>';
-    }));
-  } else {
-    series.forEach((s, si) => {
-      const pts = s.v.map((v, i) => [X(i), Y(v)]);
-      const d = S.smooth > 4 ? smoothPath(pts, S.smooth/100) : pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
-      if (S.chart === 'area') body += '<path d="' + d + ' L' + pts[pts.length-1][0].toFixed(1) + ' ' + (T+ih) + ' L' + pts[0][0].toFixed(1) + ' ' + (T+ih) + ' Z" fill="url(#gr' + si + ')"/>';
-      body += '<path d="' + d + '" fill="none" stroke="' + s.c + '" stroke-width="2.4" stroke-linecap="round"/>';
-    });
-  }
-  if (S.compare) prevSeries.forEach(s => {
-    const pts = s.v.map((v, i) => [X(i), Y(v)]);
-    if (pts.length) body += '<path d="' + smoothPath(pts, .5) + '" fill="none" stroke="' + s.c + '" stroke-width="1.5" stroke-dasharray="5 5" opacity=".45"/>';
-  });
-  let xl = '';
-  const every = Math.ceil(n / 9);
-  days.forEach((d, i) => { if (i % every === 0 || i === n-1) xl += '<text x="' + X(i).toFixed(1) + '" y="' + (H-9) + '" text-anchor="middle" font-size="9.5" fill="' + cssv('--mute') + '">' + d.day.slice(5) + '</text>'; });
-  host.innerHTML = '<svg id="chartSvg" viewBox="0 0 ' + W + ' ' + H + '">' + defs + g + body + xl +
-    '<line id="cross" x1="0" y1="' + T + '" x2="0" y2="' + (T+ih) + '" stroke="' + cssv('--brass') + '" stroke-width="1" opacity="0"/>' +
-    '<rect x="' + Lft + '" y="' + T + '" width="' + iw + '" height="' + ih + '" fill="transparent" id="hit"/></svg>';
-  const svg = $('chartSvg'), hit = $('hit'), tip = $('tip'), cross = $('cross');
-  const move = (ev) => {
-    const r = svg.getBoundingClientRect();
-    const px = ((ev.clientX - r.left) / r.width) * W;
-    let i = Math.floor((px - Lft) / step); i = clamp(i, 0, n-1);
-    const cx = X(i);
-    cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.setAttribute('opacity', '.7');
-    let html = '<div class="d">' + esc(days[i].day) + '</div>';
-    keys.forEach(k => { html += '<div class="r"><span><i style="background:' + cssv(EVM[k].color) + '"></i>' + esc(evName(k)) + '</span><b>' + fmt(days[i][k]) + '</b></div>'; });
-    tip.innerHTML = html;
-    const wr = $('chartWrap').getBoundingClientRect();
-    tip.style.left = clamp((cx / W) * wr.width, 80, Math.max(80, wr.width - 80)) + 'px';
-    tip.style.top = (ev.clientY - wr.top) + 'px';
-    tip.classList.add('on');
-  };
-  hit.addEventListener('pointermove', move);
-  hit.addEventListener('pointerdown', move);
-  hit.addEventListener('pointerleave', () => { tip.classList.remove('on'); cross.setAttribute('opacity', '0'); });
-  $('chartSub').textContent = days.length ? (days[0].day + ' → ' + days[days.length-1].day) : '—';
-  const tot = totalsOf(S.days);
-  $('chartBadge').textContent = fmt(tot[S.metric] || 0) + ' ' + evName(S.metric);
-}
-
-/* renders */
-function paintHeader(){
-  const map = { google:['live', L('جوجل','Google')], merged:['live', L('مدمج','Merged')], server:['live', L('كل الأجهزة','All devices')], local:['', L('هذا الجهاز','This device')] };
-  const m = map[S.origin] || ['', '—'];
-  $('modePill').className = 'pill ' + m[0]; $('modeTxt').textContent = S.loading ? '…' : m[1];
-  document.documentElement.dataset.theme = S.theme;
-  document.documentElement.lang = CUR_LANG; document.documentElement.dir = CUR_LANG === 'en' ? 'ltr' : 'rtl';
-  document.body.dataset.motion = S.motion ? 'on' : 'off';
-  $('langBtn').textContent = CUR_LANG === 'en' ? 'ع' : 'EN';
-  $('themeBtn').textContent = S.theme === 'dark' ? '◐' : '◑';
-  document.querySelectorAll('[data-src]').forEach(b => b.classList.toggle('on', autoSource() === b.dataset.src || (S.source === b.dataset.src)));
-  document.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('on', +b.dataset.range === S.range));
-  document.querySelectorAll('[data-chart]').forEach(b => b.classList.toggle('on', b.dataset.chart === S.chart));
-  document.querySelectorAll('[data-group]').forEach(b => b.classList.toggle('on', b.dataset.group === S.group));
-  $('swCompare').classList.toggle('on', S.compare);
-  $('swPatterns').classList.toggle('on', S.patterns);
-  $('swMotion').classList.toggle('on', S.motion);
-  $('smoothInp').value = S.smooth; $('densityInp').value = S.density; $('sortSel').value = S.sort;
-}
-function renderBanner(){
-  const b = $('banner'); let h = '';
-  if (S.error) h += '<div class="banner err"><span>⚠️</span><span><b>' + esc(L('تعذر جلب البيانات','Could not load data')) + '</b> — ' + esc(S.error) + '</span></div>';
-  b.innerHTML = h;
-}
-function renderExternal(){
-  const ext = S.external || {};
-  const ga = ext.google, cf = ext.cloudflare, cl = ext.clarity;
-  const card = (name, val, sub, ok, note) =>
-    '<div class="ext-card"><h3>' + esc(name) + ' <span class="ext-badge' + (ok ? ' ok' : '') + '">' + (ok ? L('متصل','connected') : L('غير مربوط','not connected')) + '</span></h3>' +
-    '<div class="ext-val">' + (ok ? esc(val) : '—') + '</div><div class="ext-sub">' + (ok ? esc(sub) : esc(note || L('أضف المفاتيح في تبويب الربط','Add keys in Connect tab'))) + '</div></div>';
-  let cards = [];
-  if (S.origin === 'server' || S.origin === 'merged') {
-    cards.push(card('Google Analytics', ga && ga.connected ? fmt(ga.active_users) : '', ga && ga.connected ? L('مشاهدات','views') + ': ' + fmt(ga.page_views) + ' · ' + L('جلسات','sessions') + ': ' + fmt(ga.sessions) : '', ga && ga.connected, ga && ga.note));
-    cards.push(card('Cloudflare', cf && cf.connected ? fmt(cf.requests_24h) : '', cf && cf.connected ? L('مشاهدات اليوم','pageviews today') + ': ' + fmt(cf.pageviews_24h) : '', cf && cf.connected, cf && cf.note));
-    cards.push(card('Clarity', cl && cl.connected ? fmt(cl.sessions) : '', cl && cl.connected ? L('مستخدمون','users') + ': ' + fmt(cl.users) : '', cl && cl.connected, cl && cl.note));
-  } else {
-    const googleConnected = !!(S.conn.prop && S.conn.client && S.token);
-    cards.push(card('Google Analytics', googleConnected ? fmt(S.aud.users) : '', googleConnected ? L('مشاهدات','views') + ': ' + fmt(S.aud.views) + ' · ' + L('جلسات','sessions') + ': ' + fmt(S.aud.sessions) : '', googleConnected, L('اربط حساب جوجل من تبويب الربط','Connect Google in Connect tab')));
-    cards.push(card('Cloudflare', '', '', false, L('اربط سيرفر كلاود فلير من تبويب الربط','Connect Cloudflare server in Connect tab')));
-    cards.push(card('Clarity', '', '', false, L('يُضبط من سيرفر كلاود فلير','Configured via Cloudflare server')));
-  }
-  $('extGrid').innerHTML = cards.join('');
-}
-function renderKpis(){
-  const tot = totalsOf(S.days), ptot = totalsOf(S.prev);
-  const host = $('kpis'); host.innerHTML = '';
-  S.kpi.forEach(id => {
-    const d = KPI_DEFS.find(x => x.id === id); if (!d) return;
-    const cur = d.kind === 'aud' ? (S.aud[d.f] || 0) : (tot[d.f] || 0);
-    const pre = d.kind === 'aud' ? (S.audPrev[d.f] || 0) : (ptot[d.f] || 0);
-    const vals = d.kind === 'aud' ? audSeries(d.f) : seriesOf(S.days, d.f);
-    const dl = pre ? ((cur - pre) / pre) * 100 : (cur ? 100 : 0);
-    const cls = dl > 1 ? 'up' : dl < -1 ? 'down' : 'flat';
-    const arrow = dl > 1 ? '▲' : dl < -1 ? '▼' : '▬';
-    const el = document.createElement('div');
-    el.className = 'kpi'; el.draggable = true; el.dataset.kpi = id; el.style.setProperty('--c', cssv(d.c));
-    el.innerHTML = '<div class="mv"><button data-move="' + id + '" data-d="-1">◀</button><button data-move="' + id + '" data-d="1">▶</button></div>' +
-      '<div class="lb"><span style="width:8px;height:8px;border-radius:3px;background:' + cssv(d.c) + ';display:inline-block"></span>' + esc(L(d.ar, d.en)) + '</div>' +
-      '<div class="vl">' + fmt(cur) + '</div>' +
-      '<div class="dl ' + cls + '">' + arrow + ' ' + (pre ? Math.abs(dl).toFixed(0) + '%' : '—') + '</div>' +
-      spark(vals, cssv(d.c), 120, 26, true);
-    host.appendChild(el);
-  });
-}
-function renderScreens(){
-  const tot = totalsOf(S.days);
-  const items = [['merchant','--sky'],['customer','--lime'],['tv','--mag'],['install','--vio']].map(([k, c]) => ({ k, c:cssv(c), v:tot[k] || 0 }));
-  const raw = items.reduce((s, i) => s + i.v, 0);
-  const sum = raw || 1;
-  const R = 54, C = 2 * Math.PI * R; let off = 0;
-  let arcs = '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + cssv('--surf2') + '" stroke-width="17"/>';
-  items.forEach(i => { const len = (i.v / sum) * C; arcs += '<circle class="seg" cx="70" cy="70" r="' + R + '" fill="none" stroke="' + i.c + '" stroke-width="17" stroke-dasharray="' + len.toFixed(2) + ' ' + (C-len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"></circle>'; off += len; });
-  $('donut').innerHTML = '<svg viewBox="0 0 140 140" width="100%" height="100%">' + arcs + '</svg><div class="mid"><b>' + fmt(raw) + '</b><span>' + esc(L('الإجمالي','Total')) + '</span></div>';
-  $('slist').innerHTML = items.map(i => '<div class="srow" style="--c:' + i.c + '"><i></i><div><div class="nm">' + esc(evName(i.k)) + '</div><div class="bar"><b style="width:' + ((i.v/sum)*100).toFixed(1) + '%"></b></div></div><div style="text-align:end"><div class="vv">' + fmt(i.v) + '</div><div class="pc">' + ((i.v/sum)*100).toFixed(1) + '%</div></div></div>').join('');
-}
-function renderRealtime(){
-  const box = $('rtBox');
-  if (!S.rt) { box.innerHTML = '<div class="empty">' + esc(S.origin === 'local' || S.origin === 'server' ? L('البيانات اللحظية تحتاج ربط جوجل','Live data needs Google connection') : L('اربط حساب جوجل من تبويب الربط','Connect Google in Connect tab')) + '</div>'; return; }
-  const m = S.rt.minutes || [], max = Math.max(1, ...m);
-  box.innerHTML = '<div class="rt-big"><b>' + fmt(S.rt.users) + '</b><span>' + esc(L('زائر الآن','visitors now')) + '</span></div>' +
-    '<div class="rt-bars">' + m.map(v => '<i style="height:' + clamp((v/max)*100, 3, 100).toFixed(0) + '%"></i>').join('') + '</div>' +
-    '<div class="rt-note"><span>' + esc(L('أحداث جرّس','Jarres events')) + ': <b style="color:var(--txt)">' + fmt(S.rt.events) + '</b></span><span>' + (S.rtAt ? new Date(S.rtAt).toLocaleTimeString(CUR_LANG === 'en' ? 'en-US' : 'ar-SA', { hour:'2-digit', minute:'2-digit' }) : '') + '</span></div>';
-}
-function renderFunnel(){
-  const tot = totalsOf(S.days);
-  const steps = [['visit','--brass'],['order_create','--sky'],['order_ready','--lime'],['order_call','--mag'],['cust_on_my_way','--teal']];
-  const first = tot.visit || 1;
-  $('funnel').innerHTML = steps.map(([k, c], i) => {
-    const v = tot[k] || 0, w = clamp((v/first)*100, 2, 100);
-    const prevV = i ? (tot[steps[i-1][0]] || 0) : 0;
-    const drop = i && prevV ? (100 - (v/prevV)*100) : 0;
-    return '<div class="st" style="--c:' + cssv(c) + '"><b class="fill" style="width:' + w.toFixed(1) + '%"></b><div class="ct"><span>' + esc(evName(k)) + '</span><em>' + fmt(v) + '</em></div>' + (i ? '<div class="dr">' + (drop > 0 ? '−' + drop.toFixed(0) + '%' : '+' + Math.abs(drop).toFixed(0) + '%') + '</div>' : '') + '</div>';
-  }).join('');
-}
-function renderConv(){
-  const tot = totalsOf(S.days), v = tot.visit || 0, o = tot.order_create || 0;
-  const rows = [
-    [L('زيارة ← طلب','Visit → order'), o, v, '--sky'],
-    [L('نسبة التثبيت','Install rate'), tot.install || 0, v, '--lime'],
-    [L('تفاعل الكوبون','Coupon engagement'), (tot.promo_copy||0)+(tot.promo_click||0), v, '--mag'],
-    [L('في الطريق','On my way'), tot.cust_on_my_way || 0, o, '--teal'],
-    [L('نسبة الجهوزية','Ready rate'), tot.order_ready || 0, o, '--ok']
-  ];
-  $('conv').innerHTML = rows.map(([name, num, den, c]) => {
-    const p = den ? (num/den)*100 : 0;
-    return '<div class="srow" style="--c:' + cssv(c) + '"><i></i><div><div class="nm">' + esc(name) + '</div><div class="bar"><b style="width:' + clamp(p,0,100).toFixed(1) + '%"></b></div><div class="pc">' + fmt(num) + ' / ' + fmt(den) + '</div></div><div class="vv">' + p.toFixed(p >= 10 || p === 0 ? 0 : 1) + '%</div></div>';
-  }).join('');
-}
-function renderTable(){
-  const tot = totalsOf(S.days), visits = tot.visit || 0;
-  let rows = KEYS.map(k => ({ k, v:tot[k]||0, tr:trendOf(k), share:visits ? (tot[k]/visits)*100 : 0, last:(S.days[S.days.length-1]||{})[k]||0 }));
-  if (S.group !== 'all') rows = rows.filter(r => GRP[S.group].includes(r.k));
-  const q = S.search.trim().toLowerCase();
-  if (q) rows = rows.filter(r => r.k.includes(q) || EVM[r.k].ar.includes(q) || EVM[r.k].en.toLowerCase().includes(q));
-  const cmp = { count:(a,b)=>b.v-a.v, name:(a,b)=>evName(a.k).localeCompare(evName(b.k)), trend:(a,b)=>b.tr-a.tr };
-  rows.sort(cmp[S.sort] || cmp.count);
-  $('evCount').textContent = rows.length + ' ' + L('حدث','events');
-  $('evBody').innerHTML = rows.length ? rows.map(r => {
-    const c = cssv(EVM[r.k].color);
-    const arrow = r.tr > 1 ? '<span class="up">▲ ' + r.tr.toFixed(0) + '%</span>' : r.tr < -1 ? '<span class="down">▼ ' + Math.abs(r.tr).toFixed(0) + '%</span>' : '<span class="flat">▬</span>';
-    return '<tr><td><div class="ev-n" style="--c:' + c + '"><i></i><span>' + esc(evName(r.k)) + '<br><small dir="ltr">jarres_' + r.k + '</small></span></div></td>' +
-      '<td><span class="tag">' + esc(grpName(EVM[r.k].group)) + '</span></td>' +
-      '<td class="num">' + fmt(r.v) + '</td><td>' + r.share.toFixed(1) + '%</td>' +
-      '<td>' + arrow + '</td><td>' + fmt(r.last) + '</td></tr>';
-  }).join('') : '<tr><td colspan="6"><div class="empty">' + esc(L('لا توجد بيانات','No data')) + '</div></td></tr>';
-}
-function renderLegend(){
-  $('legend').innerHTML = KEYS.slice(0, 14).map(k => {
-    const on = k === S.metric;
-    return '<button class="lg ' + (on ? 'on' : 'off') + '" style="--c:' + cssv(EVM[k].color) + '" data-metric="' + k + '"><i></i>' + esc(evName(k)) + '</button>';
-  }).join('');
-}
-function renderConn(){
-  $('ga4Inp').value = S.conn.ga4Id || ''; $('propInp').value = S.conn.prop || ''; $('clientInp').value = S.conn.client || '';
-  $('workerUrlInp').value = S.conn.workerUrl || ''; $('adminKeyInp').value = S.conn.adminKey || ''; $('lookerInp').value = S.conn.looker || '';
-  const raw = localRaw(), days = Object.keys(raw).length;
-  let sum = 0; Object.keys(raw).forEach(d => sum += Number(raw[d] && raw[d].visit) || 0);
-  $('localSub').textContent = days + ' ' + L('يوم','days') + ' · ' + fmt(sum) + ' ' + evName('visit');
-  $('snip').textContent = '<script>\n  /* Jarres analytics — v11.84 */\n  window.JARRES_ANALYTICS = {\n    ga4Id: ' + JSON.stringify(S.conn.ga4Id || '') + ',\n    cfBeaconToken: "",\n    clarityId: "",\n    workerUrl: ""\n  };\n<\/script>';
-  const lc = $('lookerCard'), fr = $('lookerFrame');
-  if (S.conn.looker) { lc.classList.remove('hide'); if (fr.getAttribute('src') !== S.conn.looker) fr.setAttribute('src', S.conn.looker); }
-  else { lc.classList.add('hide'); fr.removeAttribute('src'); }
-}
-function renderAll(){
-  paintHeader(); renderBanner();
-  $('pane-dash').classList.toggle('hide', S.tab !== 'dash');
-  $('pane-conn').classList.toggle('hide', S.tab !== 'conn');
-  if (S.tab === 'dash') { renderExternal(); renderKpis(); dailyChart(); renderLegend(); renderScreens(); renderRealtime(); renderFunnel(); renderConv(); renderTable(); }
-  else renderConn();
-  reveal();
-}
-let io = null;
-function reveal(){
-  const els = document.querySelectorAll('.reveal:not(.in)');
-  if (!S.motion || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-  if (!io) io = new IntersectionObserver((en) => en.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold:.08 });
-  els.forEach((e, i) => { e.style.transitionDelay = Math.min(i * 55, 330) + 'ms'; io.observe(e); });
-}
-
-/* toast */
+};
+ 
+const EV_CORE = ['visit', 'merchant', 'customer', 'tv', 'install'];
+const EV_ORDERS = ['order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'qr_open', 'qr_image_scan', 'tv_call'];
+const EV_GROWTH = ['promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit', 'notif_open', 'loyalty_open', 'ad_click', 'ad_close', 'lang_toggle', 'install_open'];
+const EV_ALL = EV_CORE.concat(EV_ORDERS, EV_GROWTH);
+ 
+let CUR_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ar';
+let LAST_STATE = { days: [], totals: {}, isLive: false, remoteClicks: null };
+let CUR_RANGE = 14;
+let deferredPrompt = null;
 let toastTimer = null;
-function toast(msg){ $('toast').textContent = msg; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2400); }
-function setStatus(el, msg, cls){ el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
-
-/* export */
-function download(name, blob){ const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); }
-function exportCsv(){
-  const cols = ['day'].concat(KEYS);
-  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const lines = [cols.join(',')].concat(S.days.map(d => cols.map(c => c === 'day' ? q(d.day) : (Number(d[c])||0)).join(',')));
-  download('jarres-' + S.range + 'd.csv', new Blob(['\uFEFF' + lines.join('\n')], { type:'text/csv;charset=utf-8' }));
-  toast(L('تم التصدير ✅','Exported ✅'));
+ 
+function T(){ return I18N[CUR_LANG] || I18N.ar; }
+ 
+function applyLang(){
+  const t = T();
+  const isEn = CUR_LANG === 'en';
+  document.documentElement.lang = isEn ? 'en' : 'ar';
+  document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+  document.title = t.appTitle;
+  const set = (id, v, html) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (html) el.innerHTML = v; else el.textContent = v;
+  };
+  set('tAppTitle', t.appTitle);
+  set('tAppSub', t.appSub);
+  set('langBtn', isEn ? 'ع' : 'EN');
+  set('installStatsBtn', t.install);
+  set('tabBtn-dash', t.tabDash);
+  set('tabBtn-conn', t.tabConn);
+  set('tKVisit', t.kVisit);
+  set('tKMerch', t.kMerch);
+  set('tKCust', t.kCust);
+  set('tKTv', t.kTv);
+  set('tKInst', t.kInst);
+  set('tDailyTitle', t.dailyTitle);
+  set('r7', t.r7); set('r14', t.r14); set('r30', t.r30);
+  set('tRefreshBtn', t.refresh);
+  set('tExportBtn', t.exportBtn);
+  set('tConvTitle', t.convTitle);
+  set('tConvSub', t.convSub);
+  set('tDetailsTitle', t.detailsTitle);
+  set('tClearLocalBtn', t.clearLocalBtn);
+  set('tGrpCore', t.grpCore);
+  set('tGrpOrders', t.grpOrders);
+  set('tGrpGrowth', t.grpGrowth);
+  set('tTopBtnsTitle', t.topBtnsTitle);
+  set('tTopLinksTitle', t.topLinksTitle);
+  set('tLogTitle', t.logTitle);
+  set('tblHead', '<tr>' + t.th.map(h => `<th>${h}</th>`).join('') + '</tr>', true);
+  set('tConnTitle', t.connTitle);
+  set('tConnDesc', t.connDesc);
+  set('tLblWorker', t.lblWorker);
+  set('tLblKey', t.lblKey);
+  set('tLblGa4', t.lblGa4);
+  set('tLblCf', t.lblCf);
+  set('tLblClarity', t.lblClarity);
+  set('tSaveBtn', t.saveBtn);
+  set('tHealthBtn', t.healthBtn);
+  set('tClearBtn', t.clearBtn);
+  set('tSnippetTitle', t.snippetTitle);
+  set('tCopyBtn', t.copyBtn);
+  set('tSnippetHint', t.snippetHint);
+  set('tInstModalTitle', t.instModalTitle);
+  set('tInstStep1', t.instStep1, true);
+  set('tInstStep2', t.instStep2, true);
+  set('tInstStep3', t.instStep3, true);
+  set('tInstOk', t.instOk);
+  set('tClrModalTitle', t.clrModalTitle);
+  set('tClrModalDesc', t.clrModalDesc);
+  set('tClrConfirm', t.clrConfirm);
+  set('tClrCancel', t.clrCancel);
+  renderAll(LAST_STATE.days, LAST_STATE.totals, LAST_STATE.isLive, LAST_STATE.remoteClicks);
 }
-function exportJson(){
-  download('jarres-' + S.range + 'd.json', new Blob([JSON.stringify({ source:S.origin, range:S.range, days:S.days, totals:totalsOf(S.days) }, null, 2)], { type:'application/json' }));
-  toast(L('تم التصدير ✅','Exported ✅'));
+ 
+function toggleLang(){
+  CUR_LANG = CUR_LANG === 'en' ? 'ar' : 'en';
+  try { localStorage.setItem(LANG_KEY, CUR_LANG); } catch(_){}
+  applyLang();
 }
-function exportPng(){
-  const svg = $('chartSvg');
-  if (!svg) { exportCsv(); return; }
-  try {
-    const clone = svg.cloneNode(true);
-    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-    clone.setAttribute('width', '1960'); clone.setAttribute('height', '600');
-    const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    bg.setAttribute('width', '100%'); bg.setAttribute('height', '100%'); bg.setAttribute('fill', cssv('--deep'));
-    clone.insertBefore(bg, clone.firstChild);
-    const serialized = new XMLSerializer().serializeToString(clone);
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement('canvas'); cv.width = 1960; cv.height = 600;
-      cv.getContext('2d').drawImage(img, 0, 0, 1960, 600);
-      cv.toBlob((b) => { if (b) download('jarres-chart.png', b); }, 'image/png');
-    };
-    img.onerror = () => download('jarres-chart.svg', new Blob([serialized], { type:'image/svg+xml' }));
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(serialized);
-    toast(L('تم التصدير ✅','Exported ✅'));
-  } catch(_) { exportCsv(); }
+ 
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2400);
 }
-
-/* events */
-document.addEventListener('click', (e) => {
-  const src = e.target.closest('[data-src]');
-  if (src) { S.source = src.dataset.src; savePrefs(); load(); return; }
-  const rng = e.target.closest('[data-range]');
-  if (rng) { S.range = +rng.dataset.range; savePrefs(); load(); return; }
-  const ch = e.target.closest('[data-chart]');
-  if (ch) { S.chart = ch.dataset.chart; savePrefs(); dailyChart(); paintHeader(); return; }
-  const gp = e.target.closest('[data-group]');
-  if (gp) { S.group = gp.dataset.group; paintHeader(); renderTable(); return; }
-  const tb = e.target.closest('[data-tab]');
-  if (tb) { S.tab = tb.dataset.tab; renderAll(); return; }
-  const ex = e.target.closest('[data-export]');
-  if (ex) { if (ex.dataset.export === 'csv') exportCsv(); else if (ex.dataset.export === 'json') exportJson(); else exportPng(); return; }
-  const mt = e.target.closest('[data-metric]');
-  if (mt) { S.metric = mt.dataset.metric; savePrefs(); dailyChart(); renderLegend(); return; }
-  const mv = e.target.closest('[data-move]');
-  if (mv) { const id = mv.dataset.move, d = +mv.dataset.d; const i = S.kpi.indexOf(id); const j = clamp(i + d, 0, S.kpi.length - 1); if (i === j) return; S.kpi.splice(i, 1); S.kpi.splice(j, 0, id); write(KEY.kpi, S.kpi); renderKpis(); return; }
-  if (e.target.id === 'refreshBtn') { $('mark').classList.add('ring'); setTimeout(() => $('mark').classList.remove('ring'), 750); load(); return; }
-  if (e.target.id === 'themeBtn') { S.theme = S.theme === 'dark' ? 'light' : 'dark'; savePrefs(); renderAll(); return; }
-  if (e.target.id === 'langBtn') { CUR_LANG = CUR_LANG === 'ar' ? 'en' : 'ar'; savePrefs(); renderAll(); return; }
-  if (e.target.id === 'swCompare') { S.compare = !S.compare; savePrefs(); dailyChart(); paintHeader(); return; }
-  if (e.target.id === 'swPatterns') { S.patterns = !S.patterns; savePrefs(); dailyChart(); paintHeader(); return; }
-  if (e.target.id === 'swMotion') { S.motion = !S.motion; savePrefs(); renderAll(); return; }
-  if (e.target.id === 'connectBtn') { connectGoogle(); return; }
-  if (e.target.id === 'checkGoogleBtn') { checkGoogle(); return; }
-  if (e.target.id === 'disconnectBtn') { disconnectGoogle(); return; }
-  if (e.target.id === 'saveWorkerBtn') { saveWorker(); return; }
-  if (e.target.id === 'testWorkerBtn') { testWorker(); return; }
-  if (e.target.id === 'clearWorkerBtn') { clearWorker(); return; }
-  if (e.target.id === 'copySnipBtn') { copySnippet(); return; }
-  if (e.target.id === 'lookerSaveBtn') { saveLooker(); return; }
-  if (e.target.id === 'lookerClearBtn') { clearLooker(); return; }
-  if (e.target.id === 'useLocalBtn') { S.source = 'local'; S.tab = 'dash'; savePrefs(); load(); return; }
-  if (e.target.id === 'clearLocalBtn') { clearLocal(); return; }
+function closeModal(id){ document.getElementById(id).classList.remove('on'); }
+function openConfirmClear(){ document.getElementById('clearSheet').classList.add('on'); }
+function confirmClearLocal(){
+  try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem('jarres_btn_stats_v1'); localStorage.removeItem('jarres_link_stats_v1'); } catch(_){}
+  closeModal('clearSheet');
+  showToast(T().tCleared);
+  loadStats();
+}
+ 
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
 });
-document.addEventListener('input', (e) => {
-  if (e.target.id === 'searchInp') { S.search = e.target.value; renderTable(); }
-  else if (e.target.id === 'smoothInp') { S.smooth = +e.target.value; savePrefs(); dailyChart(); }
-  else if (e.target.id === 'densityInp') { S.density = +e.target.value; savePrefs(); dailyChart(); }
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const btn = document.getElementById('installStatsBtn');
+  if (btn) btn.style.display = 'none';
+  showToast(T().tInstalled);
 });
-document.addEventListener('change', (e) => {
-  if (e.target.id === 'sortSel') { S.sort = e.target.value; renderTable(); }
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === '/') { e.preventDefault(); S.tab = 'dash'; renderAll(); $('searchInp').focus(); }
-});
-
-/* google actions */
-async function connectGoogle(){
-  S.conn.ga4Id = $('ga4Inp').value.trim();
-  S.conn.prop = $('propInp').value.replace(/[^0-9]/g, '');
-  S.conn.client = $('clientInp').value.trim();
-  write(KEY.conn, S.conn);
-  if (!S.conn.prop || !S.conn.client) { setStatus($('googleStatus'), L('عبّي رقم الخاصية و Client ID أولاً','Fill Property ID and Client ID first'), 'bad'); return; }
-  setStatus($('googleStatus'), L('جاري فتح نافذة جوجل…','Opening Google sign-in…'));
-  try {
-    await askToken(false);
-    setStatus($('googleStatus'), L('تم الربط ✅ جاري جلب أرقامك…','Connected ✅ loading…'), 'ok');
-    S.source = S.source === 'local' ? 'auto' : S.source;
-    await load();
-    setStatus($('googleStatus'), L('شغال ✅ مستخدمون','Working ✅ users') + ': ' + fmt(S.aud.users), 'ok');
-  } catch(e) {
-    setStatus($('googleStatus'), L('فشل','Failed') + ': ' + String(e && e.message || e), 'bad');
+function installStatsApp(){
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+  } else {
+    document.getElementById('installSheet').classList.add('on');
   }
 }
-async function checkGoogle(){
-  setStatus($('googleStatus'), L('جاري الفحص…','Checking…'));
+ 
+function getConn(){
+  try { return JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){ return {}; }
+}
+function saveConn(){
+  const obj = {
+    url: (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,''),
+    key: (document.getElementById('adminKey').value || '').trim(),
+    ga4Id: (document.getElementById('ga4Id').value || '').trim(),
+    cfBeaconToken: (document.getElementById('cfBeaconToken').value || '').trim(),
+    clarityId: (document.getElementById('clarityId').value || '').trim()
+  };
+  try { localStorage.setItem(CONN_KEY, JSON.stringify(obj)); } catch(_){}
+  updateSnippet();
+  document.getElementById('connStatus').textContent = T().tSaved;
+  showToast(T().tSaved);
+  loadStats();
+}
+function clearConn(){
+  localStorage.removeItem(CONN_KEY);
+  ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  updateSnippet();
+  document.getElementById('connStatus').textContent = T().tConnCleared;
+  loadStats();
+}
+async function testWorkerHealth(){
+  const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
+  const st = document.getElementById('connStatus');
+  if (!url) { st.textContent = T().tNeedUrl; return; }
+  if (!/^https?:\/\//i.test(url)) { st.textContent = T().tBadUrl; return; }
+  st.textContent = T().tChecking;
   try {
-    const r = await ga('runReport', { dateRanges:[{ startDate:'6daysAgo', endDate:'today' }], metrics:[{ name:'activeUsers' }, { name:'screenPageViews' }] });
-    const m = (r.totals && r.totals[0] && r.totals[0].metricValues) || (r.rows && r.rows[0] && r.rows[0].metricValues) || [];
-    setStatus($('googleStatus'), L('شغال ✅','Working ✅') + ' ' + fmt(m[0] && m[0].value) + ' ' + L('مستخدم','users') + ' · ' + fmt(m[1] && m[1].value) + ' ' + L('مشاهدة','views'), 'ok');
-  } catch(e) { setStatus($('googleStatus'), L('فشل','Failed') + ': ' + String(e && e.message || e), 'bad'); }
+    const r = await fetch(url + '/health', { cache: 'no-store' });
+    const j = await r.json().catch(() => ({}));
+    st.textContent = (r.ok && j.ok)
+      ? T().tHealthOk(j.events || 17, !!j.hasDB)
+      : T().tHealthErr(r.status);
+  } catch(_){
+    st.textContent = T().tHealthFail;
+  }
 }
-function disconnectGoogle(){
-  dropTok(); S.conn.ga4Id = ''; S.conn.prop = ''; S.conn.client = '';
-  write(KEY.conn, S.conn); S.source = 'auto'; savePrefs(); renderConn(); load();
-  setStatus($('googleStatus'), L('تم قطع الربط','Disconnected'));
+function updateSnippet(){
+  const c = getConn();
+  document.getElementById('snippetBox').textContent =
+`window.JARRES_ANALYTICS = {
+  ga4Id: "${c.ga4Id || ''}",
+  cfBeaconToken: "${c.cfBeaconToken || ''}",
+  clarityId: "${c.clarityId || ''}",
+  workerUrl: "${c.url || ''}"
+};`;
 }
-
-/* worker actions */
-function saveWorker(){
-  S.conn.workerUrl = $('workerUrlInp').value.trim().replace(/\/+$/, '');
-  S.conn.adminKey = $('adminKeyInp').value.trim();
-  write(KEY.conn, S.conn);
-  if (!S.conn.workerUrl || !S.conn.adminKey) { setStatus($('workerStatus'), L('عبّي الرابط و كلمة السر','Fill URL and key'), 'bad'); return; }
-  setStatus($('workerStatus'), L('جاري الاتصال…','Connecting…'));
-  load().then(() => setStatus($('workerStatus'), S.origin === 'server' || S.origin === 'merged' ? L('متصل ✅','Connected ✅') : L('تحقق من كلمة السر','Check the key'), S.origin === 'server' || S.origin === 'merged' ? 'ok' : 'bad'));
-}
-async function testWorker(){
-  const url = $('workerUrlInp').value.trim().replace(/\/+$/, '');
-  if (!/^https:\/\//i.test(url)) { setStatus($('workerStatus'), L('اكتب رابط يبدأ بـ https://','Enter https:// URL'), 'bad'); return; }
-  setStatus($('workerStatus'), L('جاري الفحص…','Checking…'));
-  try {
-    const res = await fetch(url + '/health', { cache:'no-store' });
-    const j = await res.json().catch(() => ({}));
-    if (res.ok && j.ok) {
-      const it = j.integrations || {};
-      setStatus($('workerStatus'), L('السيرفر شغال ✅','Server up ✅') + ' · ' + L('جوجل','Google') + ' ' + (it.google ? '✓' : '—') + ' · ' + L('كلاود فلير','CF') + ' ' + (it.cloudflare ? '✓' : '—') + ' · ' + L('كلارتي','Clarity') + ' ' + (it.clarity ? '✓' : '—'), 'ok');
-    } else setStatus($('workerStatus'), L('رد بخطأ ','Error ') + res.status, 'bad');
-  } catch(_) { setStatus($('workerStatus'), L('تعذر الوصول','Unreachable'), 'bad'); }
-}
-function clearWorker(){
-  S.conn.workerUrl = ''; S.conn.adminKey = '';
-  write(KEY.conn, S.conn); $('workerUrlInp').value = ''; $('adminKeyInp').value = '';
-  setStatus($('workerStatus'), L('تم المسح','Cleared')); load();
-}
-
-/* snippet + looker + local */
 function copySnippet(){
-  const tx = $('snip').textContent;
-  const done = () => toast(L('تم النسخ ✅','Copied ✅'));
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(done).catch(() => fb());
-  else fb();
-  function fb(){ const ta = document.createElement('textarea'); ta.value = tx; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch(_) {} ta.remove(); }
+  const t = document.getElementById('snippetBox').textContent;
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(T().tCopied); }
+    catch(_){ showToast(T().tCopyManual); }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => showToast(T().tCopied)).catch(fallback);
+  } else fallback();
 }
-function saveLooker(){
-  const u = $('lookerInp').value.trim();
-  if (u && !/^https:\/\/lookerstudio\.google\.com\//i.test(u)) { toast(L('الرابط لازم يكون من lookerstudio.google.com','Must be a lookerstudio.google.com link')); return; }
-  S.conn.looker = u; write(KEY.conn, S.conn); renderConn(); toast(L('تم الحفظ ✅','Saved ✅'));
+function switchTab(id){
+  ['dash','conn'].forEach(t => {
+    document.getElementById('tabBtn-' + t).classList.toggle('on', t === id);
+    document.getElementById('panel-' + t).classList.toggle('on', t === id);
+  });
 }
-function clearLooker(){ S.conn.looker = ''; write(KEY.conn, S.conn); $('lookerInp').value = ''; renderConn(); }
-function clearLocal(){
-  if (!confirm(L('تصفير بيانات الجهاز؟ سيُمسح العدّاد المحلي فقط.','Clear device data? Only local counters will be removed.'))) return;
-  const snap = localStorage.getItem(KEY.local);
-  try { localStorage.removeItem(KEY.local); } catch(_) {}
-  load(); toast(L('تم التصفير — تقدر تتراجع بإعادة تحميل الصفحة','Cleared'));
-  S._undo = () => { try { if (snap) localStorage.setItem(KEY.local, snap); } catch(_) {} load(); };
+function setRange(n){
+  CUR_RANGE = n;
+  [7, 14, 30].forEach(d => document.getElementById('r' + d).classList.toggle('on', d === n));
+  loadStats();
 }
-
-/* boot */
+function readLocal(){
+  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; }
+}
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function renderGroup(id, keys, totals){
+  const evNames = T().ev;
+  document.getElementById(id).innerHTML = keys.map((k) =>
+    `<div class="ev"><b>${Number(totals[k]) || 0}</b><span>${escHtml(evNames[k] || k)}</span></div>`
+  ).join('');
+}
+function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
+  const box = document.getElementById(boxId);
+  const srcEl = document.getElementById(srcId);
+  if (!box) return;
+  const hasRemote = remoteObj && typeof remoteObj === 'object' && Object.keys(remoteObj).length > 0;
+  let obj = {};
+  if (hasRemote) {
+    obj = remoteObj;
+    if (srcEl) srcEl.textContent = T().live;
+  } else {
+    try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
+    if (srcEl) srcEl.textContent = T().local;
+  }
+  const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0)).slice(0, 12);
+  if (!items.length) {
+    box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${escHtml(emptyMsg)}</span></div>`;
+    return;
+  }
+  box.innerHTML = items.map(([k, v]) =>
+    `<div class="ev"><b>${Number(v)||0}</b><span dir="auto">${escHtml(k)}</span></div>`
+  ).join('');
+}
+function fmtPct(num, den){
+  if (!den || den <= 0) return '0%';
+  const p = (num / den) * 100;
+  return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
+}
+function barWidth(num, den){
+  if (!den || den <= 0 || num <= 0) return 0;
+  return Math.min(100, Math.round((num / den) * 100));
+}
+function renderAll(days, totals, isLive, remoteClicks){
+  LAST_STATE = { days: days || [], totals: totals || {}, isLive: !!isLive, remoteClicks: remoteClicks || null };
+  const t = T();
+  const pill = document.getElementById('modePill');
+  const mtxt = document.getElementById('modeTxt');
+  pill.classList.toggle('live', !!isLive);
+  mtxt.textContent = isLive ? t.live : t.local;
+ 
+  const upd = document.getElementById('lastUpdated');
+  if (upd) {
+    try {
+      const loc = CUR_LANG === 'en' ? 'en-US' : 'ar-SA';
+      upd.textContent = t.lastUpd + ' ' + new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch(_){ upd.textContent = t.lastUpd + ' —'; }
+  }
+ 
+  const today = (days && days.length) ? days[days.length - 1] : {};
+  document.getElementById('kVisit').textContent = Number(today.visit) || 0;
+  document.getElementById('kMerch').textContent = Number(totals.merchant) || 0;
+  document.getElementById('kCust').textContent = Number(totals.customer) || 0;
+  document.getElementById('kTv').textContent = Number(totals.tv) || 0;
+  document.getElementById('kInst').textContent = Number(totals.install) || 0;
+ 
+  const vSum = Number(totals.visit) || 0;
+  const oSum = Number(totals.order_create) || 0;
+  const iSum = Number(totals.install) || 0;
+  const pSum = (Number(totals.promo_copy) || 0) + (Number(totals.promo_click) || 0);
+  const wSum = Number(totals.cust_on_my_way) || 0;
+  const convGrid = document.getElementById('convGrid');
+  if (convGrid) {
+    const cards = [
+      { lbl: t.convOrder, num: oSum, den: vSum, cls: '' },
+      { lbl: t.convInst, num: iSum, den: vSum, cls: 'ok' },
+      { lbl: t.convPromo, num: pSum, den: vSum, cls: '' },
+      { lbl: t.convWay, num: wSum, den: oSum, cls: 'ok' }
+    ];
+    convGrid.innerHTML = cards.map(c =>
+      `<div class="conv ${c.cls}">
+        <div class="conv-top"><span class="conv-lbl">${escHtml(c.lbl)}</span><span class="conv-pct">${fmtPct(c.num, c.den)}</span></div>
+        <div class="conv-sub">${c.num} ${escHtml(t.ofWord)} ${c.den}</div>
+        <div class="conv-bar"><div class="conv-fill" style="width:${barWidth(c.num, c.den)}%"></div></div>
+      </div>`
+    ).join('');
+  }
+ 
+  renderGroup('evCore', EV_CORE, totals);
+  renderGroup('evOrders', EV_ORDERS, totals);
+  renderGroup('evGrowth', EV_GROWTH, totals);
+  renderTopMap('topBtnsBox', 'topBtnsSrc', 'jarres_btn_stats_v1', t.noBtns, remoteClicks && remoteClicks.topButtons);
+  renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', t.noLinks, remoteClicks && remoteClicks.topLinks);
+ 
+  const barsBox = document.getElementById('barsBox');
+  if (!days || !days.length) {
+    barsBox.innerHTML = `<div class="empty">${t.emptyBars}</div>`;
+  } else {
+    const show = days.slice(-CUR_RANGE);
+    const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
+    barsBox.innerHTML = show.map(d => {
+      const v = Number(d.visit) || 0;
+      const pct = v > 0 ? Math.max(10, Math.round((v / maxV) * 100)) : 4;
+      return `<div class="bcol"><span class="bval">${v}</span><div class="bar" style="height:${pct}%;opacity:${v>0?1:.28}"></div><span class="blbl">${String(d.day).slice(5)}</span></div>`;
+    }).join('');
+  }
+ 
+  document.getElementById('daysBody').innerHTML = (days || []).slice().reverse().map(d =>
+    `<tr><td class="dt">${escHtml(d.day)}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
+  ).join('') || `<tr><td colspan="8" style="color:#cbd5e1;padding:16px">${escHtml(t.noDays)}</td></tr>`;
+}
+ 
+async function loadStats(){
+  const c = getConn();
+  if (c.url && c.key) {
+    try {
+      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE, { cache: 'no-store', headers: { 'X-Admin-Key': c.key } });
+      if (res.ok) {
+        const data = await res.json();
+        const days = Array.isArray(data.days) ? data.days : [];
+        const totals = data.totals || {};
+        if (!data.totals) EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+        renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks });
+        return;
+      }
+      showToast(T().tServerErr(res.status));
+    } catch(_){
+      showToast(T().tServerOff);
+    }
+  }
+  const local = readLocal();
+  const keys = Object.keys(local).sort().slice(-CUR_RANGE);
+  const days = keys.map(day => Object.assign({ day }, local[day] || {}));
+  const totals = {};
+  EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+  renderAll(days, totals, false, null);
+}
+ 
+function exportCsv(){
+  const cols = ['day'].concat(EV_ALL);
+  const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = LAST_STATE.days.map(d => cols.map(c => c === 'day' ? escCsv(d.day) : (Number(d[c]) || 0)).join(','));
+  const csv = '\uFEFF' + [cols.join(',')].concat(lines).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'jarres-stats-' + CUR_RANGE + 'd.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+ 
 (function init(){
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/stats/sw.js', { scope:'/stats/', updateViaCache:'none' }).catch(() => {});
-  restoreTok();
-  if (location.hash === '#connect') S.tab = 'conn';
-  window.addEventListener('hashchange', () => { S.tab = location.hash === '#connect' ? 'conn' : 'dash'; renderAll(); });
-  renderAll(); load();
-  setInterval(() => { if (!document.hidden && (autoSource() === 'google' || autoSource() === 'merged')) load(); }, 120000);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/stats/sw.js', { scope: '/stats/', updateViaCache: 'none' }).catch(() => {});
+  }
+  window.addEventListener('hashchange', () => {
+    switchTab(location.hash === '#connect' ? 'conn' : 'dash');
+  });
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+    const btn = document.getElementById('installStatsBtn');
+    if (btn) btn.style.display = 'none';
+  }
+  const c = getConn();
+  document.getElementById('workerUrl').value = c.url || '';
+  document.getElementById('adminKey').value = c.key || '';
+  document.getElementById('ga4Id').value = c.ga4Id || '';
+  document.getElementById('cfBeaconToken').value = c.cfBeaconToken || '';
+  document.getElementById('clarityId').value = c.clarityId || '';
+  updateSnippet();
+  if (location.hash === '#connect') switchTab('conn');
+  applyLang();
+  loadStats();
 })();
 </script>
 </body>
