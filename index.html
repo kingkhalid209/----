@@ -2,12 +2,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
   <head>
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5FSCVWJK"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+    <!-- Google Analytics 4 (متصل ومفعل) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){window.dataLayer.push(arguments);}
+      if (!window.__jarresGa4Init) {
+        window.__jarresGa4Init = true;
+        gtag('js', new Date());
+        gtag('config', 'G-5J84L4S7SJ', { anonymize_ip: true });
+      }
+    </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5J84L4S7SJ"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0b1120">
@@ -44,7 +49,7 @@
         ga4Id: "G-5J84L4S7SJ",          // Google Analytics 4 (مثال: "G-XXXXXXXXXX") — مجاني بدون سقف زيارات
         cfBeaconToken: "",  // Cloudflare Web Analytics (من لوحة Cloudflare) — مجاني 100% بدون كوكيز
         clarityId: "",      // Microsoft Clarity — مجاني 100% (خريطة النقرات وسلوك الاستخدام)
-        workerUrl: "https://royal-silence-beab.a1h2uda.workers.dev"       // Cloudflare Worker D1 (مثال: "https://jarres-stats.workers.dev")
+        workerUrl: ""       // Cloudflare Worker D1 (مثال: "https://jarres-stats.workers.dev")
       };
     </script>
   </head>
@@ -941,18 +946,7 @@
         </div>
       </div>
     </div>
-      <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.js"></script>
-      <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-      <script src="./app.js"></script>
-    <script>
-      setTimeout(function(){
-        if(!document.querySelector('.view.on')){
-          var h=document.getElementById('v-home');
-          if(h){h.classList.add('on');h.style.display='';}
-        }
-      },1200);
-    </script>
+
     
 <div class="modal" id="waitGameModal" style="z-index:1300" onclick="if(event.target===this)closeWaitGame()">
   <div class="modal-box" style="max-width:360px;text-align:center">
@@ -1139,5 +1133,17 @@
     </div>
   </div>
 </div>
-</body>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.js"></script>
+    <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <script src="./app.js?v=11.85"></script>
+    <script>
+      setTimeout(function(){
+        if(!document.querySelector('.view.on')){
+          var h=document.getElementById('v-home');
+          if(h){h.classList.add('on');h.style.display='';}
+        }
+      },1200);
+    </script>
+  </body>
   </html>
