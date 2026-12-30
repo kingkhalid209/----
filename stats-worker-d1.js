@@ -1,5 +1,5 @@
 
-// جرّس — Cloudflare Worker للإحصائيات الحية (D1) — نسخة محسّنة v11.83
+// جرّس — Cloudflare Worker للإحصائيات الحية (D1) — نسخة محسّنة v11.84
 // يدعم جميع الأحداث الـ 17 المجهولة + نقرات الأزرار والروابط (/click) + /hit + /summary + /stats + /health + تقرير تليجرام يومي اختياري.
 // الإعدادات المطلوبة في Cloudflare Worker:
 //   1) ربط D1 Database باسم: DB  (الجدول ينشأ تلقائياً من أول طلب)
@@ -159,6 +159,15 @@ async function sendTelegramReport(env, day, stats) {
     `🏆 نقاط ولاء مضافة: ${stats.loyalty_point_add}\n` +
     `🧾 فواتير مرسلة: ${stats.receipt_submit}\n` +
     `━━━━━━━━━━━━━━\n` +
+    `🔔 فتح الإشعارات: ${stats.notif_open || 0}\n` +
+    `🏆 فتح نقاطي وولائي: ${stats.loyalty_open || 0}\n` +
+    `📷 كاميرا الباركود: ${stats.qr_open || 0}\n` +
+    `🖼️ صورة الباركود: ${stats.qr_image_scan || 0}\n` +
+    `📣 نقر إعلان: ${stats.ad_click || 0} | إغلاق: ${stats.ad_close || 0}\n` +
+    `🌐 تغيير اللغة: ${stats.lang_toggle || 0}\n` +
+    `📲 دليل التثبيت: ${stats.install_open || 0}\n` +
+    `📺 نداء شاشة العرض: ${stats.tv_call || 0}\n` +
+    `━━━━━━━━━━━━━━\n` +
     `jarres.starsworld0.com`;
   const res = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
     method: "POST",
@@ -177,7 +186,7 @@ export default {
 
     // فحص صحة السيرفر: GET /health أو GET /
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
-      return jsonRes({ ok: true, service: "jarres-stats-d1", version: "11.83", hasDB: !!env.DB, events: VALID_EVENTS.size }, 200, headers);
+      return jsonRes({ ok: true, service: "jarres-stats-d1", version: "11.84", hasDB: !!env.DB, events: VALID_EVENTS.size }, 200, headers);
     }
 
     if (!env.DB) return jsonRes({ ok: false, error: "missing_d1_binding_DB" }, 500, headers);
