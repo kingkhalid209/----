@@ -2295,7 +2295,7 @@ details.cust-more .cust-more-body {
   .btn { min-height: 44px; }
 }
 
-/* v11.7: OLED idle power-saving dim mode */
+/* v11.84: OLED idle power-saving dim mode */
 body.oled-dim #v-cust .card,
 body.oled-dim #v-cust .tl,
 body.oled-dim #v-cust .cust-times,
@@ -2311,7 +2311,7 @@ body.oled-dim #v-cust {
   background: #020617 !important;
 }
 
-/* === v11.20: Kitchen-only Restricted Mode === */
+/* === v11.84: Kitchen-only Restricted Mode === */
 body.kitchen-locked #kitchenLockedBanner { display: block !important; }
 body.kitchen-locked #m-dash > .topbar,
 body.kitchen-locked #m-dash > .card,
@@ -2339,7 +2339,7 @@ body.kitchen-locked #m-dash .oactions button[onclick*="markReady"] {
   font-size: 18px !important;
 }
 
-/* v11.33 — Crisp remote DPAD / keyboard focus states for TV, Desktop, Tablet */
+/* v11.84 — Crisp remote DPAD / keyboard focus states for TV, Desktop, Tablet */
 .btn:focus-visible,
 .tv-ctrl-btn:focus-visible,
 .filt:focus-visible,
@@ -2364,7 +2364,7 @@ body.kitchen-locked #m-dash .oactions button[onclick*="markReady"] {
   touch-action: manipulation;
 }
 
-/* v11.35 — Counter QR Tablet display */
+/* v11.84 — Counter QR Tablet display */
 .counter-card {
   flex: 1;
   display: flex;
@@ -2384,7 +2384,7 @@ body.kitchen-locked #m-dash .oactions button[onclick*="markReady"] {
   margin-bottom: 10px;
 }
 
-/* === v11.44 Sponsored Coupons (calm, non-intrusive, never on merchant/TV) === */
+/* === v11.84 Sponsored Coupons (calm, non-intrusive, never on merchant/TV) === */
 .jarres-ad-slot {
   width: 100%;
   margin-top: 10px;
@@ -2512,7 +2512,7 @@ body.kitchen-locked #m-dash .oactions button[onclick*="markReady"] {
   margin-inline-start: auto;
 }
 
-/* ===== v11.64 Live Audit Fixes ===== */
+/* ===== v11.84 Live Audit Fixes ===== */
 button, input, select, textarea { font-family: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
 #view-tv.light .tvsection.ready-sec h3,
 #view-tv.light .tvsection.ready-sec .sec-title { color: #047857 !important; }
@@ -2525,7 +2525,7 @@ button, input, select, textarea { font-family: 'Tajawal', system-ui, -apple-syst
 .actions .btn, .row .btn { white-space: nowrap; }
 .qrbox .u { word-break: break-all; direction: ltr; text-align: center; font-size: 11px; }
 
-/* ===== v11.66 High-Contrast Text & Light-Mode TV Fix ===== */
+/* ===== v11.84 High-Contrast Text & Light-Mode TV Fix ===== */
 #view-tv.light { color: #0f172a !important; }
 #view-tv.light .tvhead .clk,
 #view-tv.light .tvempty { color: #334155 !important; }
@@ -2537,7 +2537,7 @@ button, input, select, textarea { font-family: 'Tajawal', system-ui, -apple-syst
 #view-tv.light .tvnote-huge { background: #fef3c7 !important; color: #78350f !important; }
 #view-tv.light .tvready-note { background: #d1fae5 !important; color: #064e3b !important; }
 
-/* ===== v11.68 Loyalty, Tiers & Dual Referral System ===== */
+/* ===== v11.84 Loyalty, Tiers & Dual Referral System ===== */
 .ly-tabs { display:flex; gap:6px; margin-bottom:12px; background:rgba(15,23,42,.55); padding:4px; border-radius:12px; border:1px solid rgba(148,163,184,.18); }
 .ly-tab { flex:1; border:0; background:transparent; color:#cbd5e1; padding:9px 8px; border-radius:9px; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; transition:.2s; }
 .ly-tab.on { background:#c2410c; color:#ffffff; box-shadow:0 4px 12px rgba(194,65,12,.35); }
@@ -2584,13 +2584,13 @@ button, input, select, textarea { font-family: 'Tajawal', system-ui, -apple-syst
 .ly-details summary { cursor:pointer; font-size:12px; font-weight:800; color:#fde68a; list-style:none; }
 .ly-details summary::-webkit-details-marker { display:none; }
 
-/* ===== v11.74 Cross-Device / iOS Safari / Android Touch Polish ===== */
+/* ===== v11.84 Cross-Device / iOS Safari / Android Touch Polish ===== */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 button,[role="button"],a,input,select,textarea{touch-action:manipulation}
 button,[role="button"]{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 input,select,textarea{font-size:16px}
 
-/* ===== v11.76 Merchant Toolbar Grid & Loyalty/Referral Polish ===== */
+/* ===== v11.84 Merchant Toolbar Grid & Loyalty/Referral Polish ===== */
 .ly-terms-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .ly-tchip{font-size:11px;font-weight:700;color:#e7e5e4;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:3px 8px;border-radius:999px;line-height:1.3}
 .ly-ref-box{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.5);border:1px solid rgba(148,163,184,.2);display:flex;flex-direction:column;gap:8px}
@@ -2598,7 +2598,7 @@ input,select,textarea{font-size:16px}
 .ly-ref-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .ly-goal-line{font-size:12px;color:#fde68a;font-weight:700;margin-top:2px}
 
-/* ===== v11.78 Pro Loyalty Modal & 3-Tier Cards ===== */
+/* ===== v11.84 Pro Loyalty Modal & 3-Tier Cards ===== */
 .ly-modal-box{max-width:480px!important;max-height:88vh!important;padding:18px!important;border-radius:20px!important;overflow-y:auto!important}
 .ly-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
 .ly-modal-head h3{margin:0;font-size:17px;font-weight:900;color:#f8fafc;line-height:1.25}
@@ -2621,7 +2621,7 @@ input,select,textarea{font-size:16px}
 .ly-actions-stack .ly-btn{width:100%;min-height:42px}
 .ly-terms-note{margin-top:10px;font-size:11px;color:#94a3b8;line-height:1.55;background:rgba(15,23,42,.4);border:1px solid rgba(148,163,184,.14);border-radius:10px;padding:8px 10px}
 
-/* ===== v11.79 Non-Overlapping Language & Install Top Pills (AR/EN) ===== */
+/* ===== v11.84 Non-Overlapping Language & Install Top Pills (AR/EN) ===== */
 body{padding-top:calc(52px + env(safe-area-inset-top))!important}
 #langToggleBtn,#ibar{
   position:fixed!important;
@@ -2657,12 +2657,12 @@ html[dir="ltr"] #ibar{right:calc(10px + env(safe-area-inset-right))!important;le
 body:has(#view-tv.on){padding-top:0!important}
 body:has(#view-tv.on) #langToggleBtn,body:has(#view-tv.on) #ibar{display:none!important}
 
-/* ===== v11.80 Share-to-Unlock Coupon Box ===== */
+/* ===== v11.84 Share-to-Unlock Coupon Box ===== */
 .ly-locked-box{margin-top:10px;padding:12px;border-radius:12px;border:1.5px dashed rgba(245,158,11,.48);background:rgba(15,23,42,.58);text-align:center}
 .ly-locked-title{font-size:13px;font-weight:800;color:#fde68a;margin:0 0 4px}
 .ly-locked-sub{font-size:12px;color:#cbd5e1;line-height:1.5;margin:0}
 
-/* ===== v11.81 In-App Notifications Center & Strict Share-Lock ===== */
+/* ===== v11.84 In-App Notifications Center & Strict Share-Lock ===== */
 .notif-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;line-height:1;margin-inline-start:4px}
 .nf-item{border-radius:14px;padding:12px;border:1px solid rgba(148,163,184,.22);background:rgba(15,23,42,.62);text-align:right}
 .nf-item.gift{border-color:rgba(245,158,11,.45);background:linear-gradient(145deg,rgba(120,53,15,.2),rgba(15,23,42,.7))}
