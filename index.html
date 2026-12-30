@@ -154,7 +154,7 @@
         <div id="qrScanStatus" style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6">وجّه الكاميرا نحو باركود طلبك…</div>
         <label class="btn btn-g sm" id="qrScanFileLbl" style="display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;cursor:pointer">
           🖼️ اختيار صورة باركود
-          <input type="file" id="qrScanFileInp" accept="image/*" capture="environment" style="display:none" onchange="handleQrScanFile(event)">
+          <input type="file" id="qrScanFileInp" accept="image/*" style="display:none" onchange="handleQrScanFile(event)">
         </label>
         <div class="row" style="gap:8px;justify-content:center">
           <button type="button" class="btn btn-g sm" onclick="stopQrScanner()">إغلاق</button>
@@ -1055,11 +1055,22 @@
         </div>
       </div>
 
+      <div class="ly-grid-2" style="margin-top:10px">
+        <div class="ly-field">
+          <label for="lyExpiryDays">صلاحية النقاط (أيام)</label>
+          <input class="ly-inp" id="lyExpiryDays" type="number" min="0" max="1095" value="0" placeholder="0 = لا تنتهي" oninput="saveLoyaltyConfig()">
+        </div>
+        <div class="ly-field">
+          <label for="lyPtsToSar">قيمة كل 100 نقطة (ر.س)</label>
+          <input class="ly-inp" id="lyPtsToSar" type="number" min="0" step="0.5" max="500" value="0" placeholder="اختياري (مثال: 5)" oninput="saveLoyaltyConfig()">
+        </div>
+      </div>
+
       <div class="ly-actions ly-actions-stack">
         <button type="button" class="ly-btn orange" onclick="saveLoyaltyConfig(true)">💾 حفظ الإعدادات</button>
         <button type="button" class="ly-btn green" onclick="awardDirectLoyaltyPoint()">➕ منح نقاط طلب مباشرة (بدون فاتورة)</button>
       </div>
-      <div class="ly-terms-note">ℹ️ تُحفظ النقاط محلياً في المتصفح بدون سيرفر. ويجب أن تكون نقاط الذهبي أكبر من الفضي.</div>
+      <div class="ly-terms-note">ℹ️ تُحفظ النقاط محلياً في المتصفح بدون سيرفر. ضع 0 في الصلاحية إذا كانت النقاط لا تنتهي، وضع 0 في القيمة إذا ما تبي تعرض معادلها بالريال. ويجب أن تكون نقاط الذهبي أكبر من الفضي.</div>
     </div>
 
     <div class="ly-pane" id="lyPane-receipts">
