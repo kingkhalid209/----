@@ -571,9 +571,7 @@ function showToast(msg){
 function closeModal(id){ document.getElementById(id).classList.remove('on'); }
 function openConfirmClear(){ document.getElementById('clearSheet').classList.add('on'); }
 function confirmClearLocal(){
-  localStorage.removeItem(LOCAL_KEY);
-  localStorage.removeItem('jarres_btn_stats_v1');
-  localStorage.removeItem('jarres_link_stats_v1');
+  try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem('jarres_btn_stats_v1'); localStorage.removeItem('jarres_link_stats_v1'); } catch(_){}
   closeModal('clearSheet');
   showToast(T().tCleared);
   loadStats();
@@ -609,7 +607,7 @@ function saveConn(){
     cfBeaconToken: (document.getElementById('cfBeaconToken').value || '').trim(),
     clarityId: (document.getElementById('clarityId').value || '').trim()
   };
-  localStorage.setItem(CONN_KEY, JSON.stringify(obj));
+  try { localStorage.setItem(CONN_KEY, JSON.stringify(obj)); } catch(_){}
   updateSnippet();
   document.getElementById('connStatus').textContent = T().tSaved;
   showToast(T().tSaved);
@@ -791,7 +789,7 @@ async function loadStats(){
   const c = getConn();
   if (c.url && c.key) {
     try {
-      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE + '&key=' + encodeURIComponent(c.key), { cache: 'no-store' });
+      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE, { cache: 'no-store', headers: { 'X-Admin-Key': c.key } });
       if (res.ok) {
         const data = await res.json();
         const days = Array.isArray(data.days) ? data.days : [];
