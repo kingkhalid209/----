@@ -1,14 +1,13 @@
+ 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
   <head>
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-5FSCVWJK"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5J84L4S7SJ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-5J84L4S7SJ');
-    </script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0b1120">
@@ -34,19 +33,18 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-
+ 
     <style id="critical-guard">.view:not(.on),.modal:not(.on),#tvunlock,#ov:not(.on),#view-tv:not(.on),#custSoundHint{display:none}</style>
     <link rel="stylesheet" href="./style.css">
-    <link rel="stylesheet" href="./jarres-ui.css">
     <script>
       /* جرّس — إعدادات الإحصائيات المتعددة (v11.66)
          اترك أي خانة فارغة "" لتعطيلها، أو الصق المعرّف الخاص بك فقط.
          لا تُرسَل أي بيانات شخصية أو أرقام طلبات أو روابط عملاء. */
       window.JARRES_ANALYTICS = {
-        ga4Id: "G-5J84L4S7SJ", // Google Analytics 4 (مثال: "G-XXXXXXXXXX") — مجاني بدون سقف زيارات
-        cfBeaconToken: "",     // مثال Cloudflare Web Analytics: ضع الـ Token هنا مستقبلاً إذا فعلته
-        clarityId: "",         // مثال Microsoft Clarity: ضع Project ID هنا
-        workerUrl: ""          // مثال Cloudflare Worker D1: "https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev" (اتركه فارغاً للتعطيل)
+        ga4Id: "G-5J84L4S7SJ",          // Google Analytics 4 (مثال: "G-XXXXXXXXXX") — مجاني بدون سقف زيارات
+        cfBeaconToken: "",  // Cloudflare Web Analytics (من لوحة Cloudflare) — مجاني 100% بدون كوكيز
+        clarityId: "",      // Microsoft Clarity — مجاني 100% (خريطة النقرات وسلوك الاستخدام)
+        workerUrl: ""       // Cloudflare Worker D1 (مثال: "https://jarres-stats.workers.dev")
       };
     </script>
   </head>
@@ -330,7 +328,7 @@
             <p style="margin:0">• <b>تليجرام / ديسكورد / Webhook:</b> اختيارية لإرسال تنبيه فوري لفريقك أو لربط أنظمة أخرى عند جاهزية الطلب.</p>
           </div>
         </details>
-
+ 
         <div class="section">
           <div class="section-title">📲 تثبيت التطبيق</div>
           <button type="button" class="btn btn-g" onclick="closeSettings();openInstallHelp()">📲 فتح دليل التثبيت</button>
@@ -534,7 +532,7 @@
           </div>
           <div id="intStatusMsg" class="tiny muted" style="margin-top:6px"></div>
         </div>
-
+ 
       <div class="section">
         <div class="section-title">🚪 خروج كامل</div>
           <button type="button" class="btn btn-d" onclick="logoutStore()">مسح كل البيانات و الخروج</button>
@@ -762,7 +760,7 @@
             <button type="button" class="btn btn-p sm" style="width:100%;margin-top:8px" onclick="sendV1160CarDetails()">🚗 أرسل تفاصيل السيارة / وصلت عند السيارة</button>
           </details>
         </div>
-
+ 
           <div class="cust-header">
             <button type="button" class="back-btn" onclick="goHome()">→ رجوع</button>
             <div class="cstore" style="display:flex;align-items:center;justify-content:center;gap:8px"><img id="custBrandLogo" alt="" style="display:none;width:28px;height:28px;border-radius:8px;object-fit:contain;flex:0 0 auto" onerror="this.style.display='none'"><span id="cstore">—</span></div>
@@ -971,8 +969,8 @@
     </div>
   </div>
 </div>
-
-
+ 
+ 
 <div class="modal" id="loyaltyModal" style="z-index:1188" onclick="if(event.target===this)closeLoyaltyModal()">
   <div class="modal-box ly-modal-box">
     <div class="ly-modal-head">
@@ -982,13 +980,13 @@
       </div>
       <button type="button" class="btn btn-g sm ly-close-btn" onclick="closeLoyaltyModal()">إغلاق</button>
     </div>
-
+ 
     <div class="ly-tabs">
       <button type="button" class="ly-tab on" id="lyTabBtn-loyalty" onclick="switchLoyaltyTab('loyalty')">🏆 النقاط والرتب</button>
       <button type="button" class="ly-tab" id="lyTabBtn-receipts" onclick="switchLoyaltyTab('receipts')">🧾 الفواتير (<span id="lyPendingCnt">0</span>)</button>
       <button type="button" class="ly-tab" id="lyTabBtn-refs" onclick="switchLoyaltyTab('refs')">🔗 الإحالات</button>
     </div>
-
+ 
     <div class="ly-pane on" id="lyPane-loyalty">
       <label class="ly-toggle-row" for="lyEnabled">
         <div>
@@ -997,7 +995,7 @@
         </div>
         <input type="checkbox" id="lyEnabled" onchange="saveLoyaltyConfig()">
       </label>
-
+ 
       <div class="ly-grid-2" style="margin-top:10px">
         <div class="ly-field">
           <label for="lyMode">نوع النظام</label>
@@ -1011,7 +1009,7 @@
           <input class="ly-inp" id="lyPtsPerOrder" type="number" min="1" max="500" value="10" oninput="saveLoyaltyConfig()">
         </div>
       </div>
-
+ 
       <div id="lySimpleFields">
         <div class="ly-tier-card silver">
           <div class="ly-tier-hd"><span>⭐ مكافأة العضو</span><span class="ly-tier-tag">رتبة واحدة</span></div>
@@ -1027,13 +1025,13 @@
           </div>
         </div>
       </div>
-
+ 
       <div id="lyTierFields" style="display:none">
         <div class="ly-tier-card bronze">
           <div class="ly-tier-hd"><span>🥉 البرونزي</span><span class="ly-tier-tag">البداية · 0 نقطة</span></div>
           <p class="ly-tier-desc">الرتبة الترحيبية لكل عميل جديد حتى يصل لنقاط الفضي.</p>
         </div>
-
+ 
         <div class="ly-tier-card silver">
           <div class="ly-tier-hd"><span>🥈 الفضي</span><span class="ly-tier-tag">المستوى الثاني</span></div>
           <div class="ly-grid-2">
@@ -1047,7 +1045,7 @@
             </div>
           </div>
         </div>
-
+ 
         <div class="ly-tier-card gold">
           <div class="ly-tier-hd"><span>🥇 الذهبي</span><span class="ly-tier-tag">أعلى رتبة</span></div>
           <div class="ly-grid-2">
@@ -1062,7 +1060,7 @@
           </div>
         </div>
       </div>
-
+ 
       <div class="ly-grid-2" style="margin-top:10px">
         <div class="ly-field">
           <label for="lyExpiryDays">صلاحية النقاط (أيام)</label>
@@ -1073,19 +1071,19 @@
           <input class="ly-inp" id="lyPtsToSar" type="number" min="0" step="0.5" max="500" value="0" placeholder="اختياري (مثال: 5)" oninput="saveLoyaltyConfig()">
         </div>
       </div>
-
+ 
       <div class="ly-actions ly-actions-stack">
         <button type="button" class="ly-btn orange" onclick="saveLoyaltyConfig(true)">💾 حفظ الإعدادات</button>
         <button type="button" class="ly-btn green" onclick="awardDirectLoyaltyPoint()">➕ منح نقاط طلب مباشرة (بدون فاتورة)</button>
       </div>
       <div class="ly-terms-note">ℹ️ تُحفظ النقاط محلياً في المتصفح بدون سيرفر. ضع 0 في الصلاحية إذا كانت النقاط لا تنتهي، وضع 0 في القيمة إذا ما تبي تعرض معادلها بالريال. ويجب أن تكون نقاط الذهبي أكبر من الفضي.</div>
     </div>
-
+ 
     <div class="ly-pane" id="lyPane-receipts">
       <div class="ly-terms-note" style="margin-top:0;margin-bottom:10px">صندوق مراجعة الفواتير المرفقة من العملاء لكسب النقاط (تظهر هنا للموافقة أو الرفض).</div>
       <div id="lyReceiptsList"></div>
     </div>
-
+ 
     <div class="ly-pane" id="lyPane-refs">
       <div class="ly-tier-card silver" style="margin-bottom:10px">
         <div class="ly-tier-hd"><span>🎁 إحالة / كوبون متجرك</span><span class="ly-tier-tag">اختياري</span></div>
@@ -1096,7 +1094,7 @@
         <div class="ly-field"><label for="lyStoreReward">وصف العرض</label><input class="ly-inp" id="lyStoreReward" placeholder="مثال: خصم بعد 3 إحالات" oninput="saveLoyaltyConfig()"></div>
         <button type="button" class="ly-btn green" style="width:100%;margin-top:6px" onclick="saveLoyaltyConfig(true)">💾 حفظ عرض متجري</button>
       </div>
-
+ 
       <div class="ly-tier-card bronze" style="margin-bottom:10px">
         <div class="ly-tier-hd"><span>🤝 شارك جرّس مع تاجر ثاني</span><span class="ly-tier-tag">رابط خاص</span></div>
         <p class="ly-tier-desc" style="margin-bottom:8px">شارك رابط إحالتك الخاص مع أصحاب المحلات والمطاعم ليستفيدون من جرّس مجاناً.</p>
@@ -1106,13 +1104,13 @@
           <button type="button" class="ly-btn ghost" onclick="copyJarresMerchantRef()">📋 نسخ الرابط</button>
         </div>
       </div>
-
+ 
       <div id="lyPlatformLockedPreview"></div>
     </div>
   </div>
 </div>
-
-
+ 
+ 
 <div class="modal" id="myLoyaltyModal" style="z-index:1189" onclick="if(event.target===this)closeMyLoyalty()">
   <div class="modal-box ly-modal-box">
     <div class="ly-modal-head">
@@ -1125,7 +1123,7 @@
     <div id="myLoyaltyModalBody" class="ly-wrap" style="margin-top:0"></div>
   </div>
 </div>
-
+ 
 <div class="modal" id="notifModal" style="z-index:1192" onclick="if(event.target===this)closeNotifsModal()">
   <div class="modal-box ly-modal-box">
     <div class="ly-modal-head">
@@ -1142,5 +1140,4 @@
   </div>
 </div>
 </body>
-  <script src="./jarres-ui.js" defer></script>
   </html>
