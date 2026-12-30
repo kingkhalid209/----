@@ -1,5 +1,5 @@
 
-// جرّس — Cloudflare Worker للإحصائيات الحية (D1) — نسخة محسّنة v11.72
+// جرّس — Cloudflare Worker للإحصائيات الحية (D1) — نسخة محسّنة v11.83
 // يدعم جميع الأحداث الـ 17 المجهولة + نقرات الأزرار والروابط (/click) + /hit + /summary + /stats + /health + تقرير تليجرام يومي اختياري.
 // الإعدادات المطلوبة في Cloudflare Worker:
 //   1) ربط D1 Database باسم: DB  (الجدول ينشأ تلقائياً من أول طلب)
@@ -10,7 +10,7 @@
 //      - TG_CHAT_ID     (اختياري لتقرير تليجرام اليومي)
 //   3) Cron Trigger اختياري: 55 20 * * * (11:55 مساءً بتوقيت السعودية)
 
-const VALID_EVENTS = new Set(["visit", "merchant", "customer", "tv", "install", "order_create", "order_ready", "order_call", "order_remind", "cust_on_my_way", "wait_game_open", "promo_copy", "promo_click", "ref_share_merchant", "ref_share_cust", "loyalty_point_add", "receipt_submit"]);
+const VALID_EVENTS = new Set(["visit", "merchant", "customer", "tv", "install", "order_create", "order_ready", "order_call", "order_remind", "cust_on_my_way", "wait_game_open", "promo_copy", "promo_click", "ref_share_merchant", "ref_share_cust", "loyalty_point_add", "receipt_submit", "notif_open", "loyalty_open", "qr_open", "qr_image_scan", "ad_click", "ad_close", "lang_toggle", "install_open", "tv_call"]);
 
 let schemaReady = false;
 
@@ -177,7 +177,7 @@ export default {
 
     // فحص صحة السيرفر: GET /health أو GET /
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
-      return jsonRes({ ok: true, service: "jarres-stats-d1", version: "11.72", hasDB: !!env.DB, events: VALID_EVENTS.size }, 200, headers);
+      return jsonRes({ ok: true, service: "jarres-stats-d1", version: "11.83", hasDB: !!env.DB, events: VALID_EVENTS.size }, 200, headers);
     }
 
     if (!env.DB) return jsonRes({ ok: false, error: "missing_d1_binding_DB" }, 500, headers);
