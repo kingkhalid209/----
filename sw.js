@@ -1,8 +1,8 @@
- 
+
 /* جرّس — Service Worker v11.84 */
 const CACHE_NAME = 'jarres-shell-v11-84';
 const SHELL_ASSETS = ['./', './index.html', './style.css', './app.js', './manifest.json', './icon-192.png', './icon-512.png', './badge-96.png?v=8'];
- 
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -10,7 +10,7 @@ self.addEventListener('install', (event) => {
       .then(() => self.skipWaiting())
   );
 });
- 
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -18,7 +18,7 @@ self.addEventListener('activate', (event) => {
       .then(() => self.clients.claim())
   );
 });
- 
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
- 
+
 function buildNotificationOptions(d, level) {
   const tag = d.tag || 'jarres-notification';
   const data = {
@@ -66,7 +66,7 @@ function buildNotificationOptions(d, level) {
   const defaultBadge = new URL('./badge-96.png?v=8', self.registration.scope).href;
   const iconUrl = (typeof d.icon === 'string' && /^https?:\/\//i.test(d.icon)) ? d.icon : defaultIcon;
   const badgeUrl = (typeof d.badge === 'string' && /^https?:\/\//i.test(d.badge)) ? d.badge : defaultBadge;
- 
+
   if (level === 0) {
     const opts = {
       body: d.body || '',
@@ -100,7 +100,7 @@ function buildNotificationOptions(d, level) {
     data: data
   };
 }
- 
+
 function jarresNotify(title, d) {
   const safeTitle = title || 'جرّس';
   const payload = d || {};
@@ -110,14 +110,14 @@ function jarresNotify(title, d) {
     .catch(() => self.registration.showNotification(safeTitle, buildNotificationOptions(payload, 2)))
     .catch(() => {});
 }
- 
+
 self.addEventListener('message', (event) => {
   if (!event.data) return;
   if (event.data.type === 'notify') {
     event.waitUntil(jarresNotify(event.data.title, event.data));
   }
 });
- 
+
 self.addEventListener('push', (event) => {
   let d = {};
   try {
@@ -129,7 +129,7 @@ self.addEventListener('push', (event) => {
   }
   event.waitUntil(jarresNotify(d.title || '🔔 طلبك جاهز!', d));
 });
- 
+
 function appendAckParam(rawUrl) {
   try {
     const u = new URL(rawUrl || './', self.registration.scope);
@@ -141,7 +141,7 @@ function appendAckParam(rawUrl) {
     return parts.length > 1 ? base + '#' + parts.slice(1).join('#') : base;
   }
 }
- 
+
 function isSameOrderClient(clientUrl, targetUrl, orderNum) {
   try {
     const cu = new URL(clientUrl);
@@ -158,7 +158,7 @@ function isSameOrderClient(clientUrl, targetUrl, orderNum) {
     return false;
   }
 }
- 
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const notifData = event.notification.data || {};
@@ -168,7 +168,7 @@ self.addEventListener('notificationclick', (event) => {
   const orderNum = notifData.orderNum || null;
   const storeId = notifData.storeId || null;
   const isAck = event.action === 'ack_done';
- 
+
   event.waitUntil(
     (self.registration && self.registration.getNotifications
       ? self.registration.getNotifications({ tag: event.notification.tag }).then((list) => {
@@ -191,7 +191,7 @@ self.addEventListener('notificationclick', (event) => {
       if (!matched && clientList.length > 0) {
         matched = clientList[0];
       }
- 
+
       if (isAck) {
         if (matched) {
           try {
@@ -214,7 +214,7 @@ self.addEventListener('notificationclick', (event) => {
         }
         return;
       }
- 
+
       // Clicking notification BODY: always open/focus exact order & silence repeat alerts (without marking done!)
       if (matched) {
         try {

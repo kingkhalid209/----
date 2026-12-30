@@ -8,18 +8,18 @@ const VALID_EVENTS = new Set([
   "qr_image_scan", "ad_click", "ad_close", "lang_toggle",
   "install_open", "tv_call"
 ]);
- 
+
 let schemaReady = false;
- 
+
 function todayKeyKSA(date = new Date()) {
   const ksa = new Date(date.getTime() + 3 * 3600 * 1000);
   return ksa.toISOString().slice(0, 10);
 }
- 
+
 function dayKeyOffsetKSA(daysAgo) {
   return todayKeyKSA(new Date(Date.now() - daysAgo * 86400 * 1000));
 }
- 
+
 function corsHeaders(env, request) {
   const origin = request?.headers?.get("Origin") || "";
   const allowed = (env.ALLOWED_ORIGIN || "*").trim();
@@ -30,20 +30,20 @@ function corsHeaders(env, request) {
     "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
   };
 }
- 
+
 function jsonRes(obj, status, headers) {
   return new Response(JSON.stringify(obj), {
     status,
     headers: { ...headers, "Content-Type": "application/json; charset=utf-8" },
   });
 }
- 
+
 function emptyStats() {
   const o = {};
   for (const k of VALID_EVENTS) o[k] = 0;
   return o;
 }
- 
+
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db
@@ -69,7 +69,7 @@ async function ensureSchema(db) {
     .run();
   schemaReady = true;
 }
- 
+
 async function readDayStats(db, day) {
   const stats = emptyStats();
   const { results } = await db
@@ -81,18 +81,18 @@ async function readDayStats(db, day) {
   }
   return stats;
 }
- 
+
 async function readRangeStats(db, daysCount) {
   const dayKeys = [];
   for (let i = daysCount - 1; i >= 0; i--) dayKeys.push(dayKeyOffsetKSA(i));
   const map = new Map();
   for (const d of dayKeys) map.set(d, { day: d, ...emptyStats() });
- 
+
   const { results } = await db
     .prepare("SELECT day, event, count FROM daily_stats WHERE day >= ? AND day <= ?")
     .bind(dayKeys[0], dayKeys[dayKeys.length - 1])
     .all();
- 
+
   const totals = emptyStats();
   for (const row of results || []) {
     const entry = map.get(row.day);
@@ -104,7 +104,7 @@ async function readRangeStats(db, daysCount) {
   }
   return { days: dayKeys.map((d) => map.get(d)), totals };
 }
- 
+
 async function readTopClicks(db, startDay, endDay, kind, limit = 12) {
   const { results } = await db
     .prepare(
@@ -123,7 +123,7 @@ async function readTopClicks(db, startDay, endDay, kind, limit = 12) {
   }
   return obj;
 }
- 
+
 function sanitizeClickName(s) {
   return String(s || "")
     .replace(/\s+/g, " ")
@@ -132,7 +132,7 @@ function sanitizeClickName(s) {
     .replace(/#\d+/g, "#N")
     .replace(/\d{6,}/g, "****");
 }
- 
+
 async function sendTelegramReport(env, day, stats) {
   if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return { ok: false, skipped: true };
   const text =
@@ -175,14 +175,14 @@ async function sendTelegramReport(env, day, stats) {
   });
   return { ok: res.ok, status: res.status };
 }
- 
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const headers = corsHeaders(env, request);
- 
+
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
- 
+
     // فحص صحة السيرفر: GET /health أو GET /
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       return jsonRes(
@@ -198,10 +198,10 @@ export default {
         headers
       );
     }
- 
+
     if (!env.DB) return jsonRes({ ok: false, error: "missing_d1_binding_DB" }, 500, headers);
     await ensureSchema(env.DB);
- 
+
     // تسجيل حدث مجهول: POST /hit?e=visit
     if (request.method === "POST" && url.pathname === "/hit") {
       let ev = (url.searchParams.get("e") || "").trim().toLowerCase();
@@ -219,7 +219,7 @@ export default {
       ).bind(day, ev).run();
       return jsonRes({ ok: true, day, event: ev }, 200, headers);
     }
- 
+
     // تسجيل نقرة زر أو رابط مجهول: POST /click  { kind: "btn"|"link", name: "..." }
     if (request.method === "POST" && url.pathname === "/click") {
       let body = {};
@@ -234,7 +234,7 @@ export default {
       ).bind(day, kind, name).run();
       return jsonRes({ ok: true, day, kind, name }, 200, headers);
     }
- 
+
     // قراءة الملخص: GET /summary?days=14&key=... أو GET /stats?days=14&key=...
     if (request.method === "GET" && (url.pathname === "/summary" || url.pathname === "/stats")) {
       const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
@@ -247,10 +247,10 @@ export default {
       const topLinks = await readTopClicks(env.DB, startDay, endDay, "link", 12);
       return jsonRes({ ok: true, today: days[days.length - 1], totals, days, topButtons, topLinks }, 200, headers);
     }
- 
+
     return jsonRes({ ok: false, error: "not_found" }, 404, headers);
   },
- 
+
   async scheduled(event, env, ctx) {
     if (!env.DB) return;
     await ensureSchema(env.DB);
