@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -14,8 +13,6 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
   <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
-  <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png">
   <link rel="manifest" href="/stats/manifest.json">
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <style>
@@ -63,6 +60,16 @@
     .kpi .val{font-size:26px;font-weight:900;margin-top:3px;color:var(--txt);line-height:1.1}
     .kpi.wide .val{font-size:30px;color:#fde68a}
 
+    /* External Analytics Cards */
+    .ext-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+    @media (min-width:560px){.ext-grid{grid-template-columns:repeat(3,1fr)}}
+    .ext-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px}
+    .ext-card h3{margin:0 0 6px;font-size:13px;font-weight:900;color:#fde68a;display:flex;align-items:center;justify-content:space-between;gap:6px}
+    .ext-val{font-size:24px;font-weight:900;color:var(--txt);line-height:1.2}
+    .ext-sub{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
+    .ext-badge{font-size:10px;padding:2px 7px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+    .ext-badge.ok{background:rgba(16,185,129,.15);color:#6ee7b7;border-color:rgba(16,185,129,.4)}
+
     /* Cards */
     .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
     .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
@@ -89,7 +96,7 @@
     .btn-a{background:var(--warn);color:#0f172a}
     .btn-g{background:var(--surface2);color:var(--txt);border:1px solid var(--line)}
 
-    /* Conversion Cards (Percentage + Raw Ratio + Subtle Progress Bar) */
+    /* Conversion Cards */
     .conv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
     .conv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
     .conv-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -127,7 +134,7 @@
     pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:#e2e8f0;overflow-x:auto;direction:ltr;text-align:left;line-height:1.55;margin:0}
     .status{font-size:12px;font-weight:800;margin-top:8px;min-height:18px;color:#a7f3d0}
 
-    /* Clean In-Page Sheet Modal */
+    /* Modals & Toast */
     .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
     @media (min-width:560px){.mb{align-items:center}}
     .mb.on{display:flex}
@@ -148,7 +155,7 @@
       <div class="logo"><img src="/icon-192.png" alt="Jarres"></div>
       <div>
         <h1 id="tAppTitle">إحصائيات جرّس</h1>
-        <p id="tAppSub">متابعة الزيارات والنمو</p>
+        <p id="tAppSub">متابعة الزيارات والنمو (جميع الأجهزة)</p>
       </div>
     </div>
     <div class="hdr-right">
@@ -165,6 +172,25 @@
 
   <!-- Dashboard Tab -->
   <section class="panel on" id="panel-dash">
+    <!-- External Integrations Live Cards -->
+    <div class="ext-grid">
+      <div class="ext-card">
+        <h3>Google Analytics <span class="ext-badge" id="gaBadge">غير مربوط</span></h3>
+        <div class="ext-val" id="gaVal">—</div>
+        <div class="ext-sub" id="gaSub">أضف GA4 في إعدادات Worker</div>
+      </div>
+      <div class="ext-card">
+        <h3>Cloudflare Analytics <span class="ext-badge" id="cfBadge">غير مربوط</span></h3>
+        <div class="ext-val" id="cfVal">—</div>
+        <div class="ext-sub" id="cfSub">أضف CF_API_TOKEN في Worker</div>
+      </div>
+      <div class="ext-card">
+        <h3>Microsoft Clarity <span class="ext-badge" id="clBadge">غير مربوط</span></h3>
+        <div class="ext-val" id="clVal">—</div>
+        <div class="ext-sub" id="clSub">أضف CLARITY_API_TOKEN في Worker</div>
+      </div>
+    </div>
+
     <div class="kpis">
       <div class="kpi wide">
         <div class="lbl" id="tKVisit">زيارات اليوم</div>
@@ -244,8 +270,8 @@
   <!-- Connections Tab -->
   <section class="panel" id="panel-conn">
     <div class="card">
-      <div class="card-hd"><h2 id="tConnTitle">ربط الحسابات (اختياري)</h2></div>
-      <p id="tConnDesc" style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.6">بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.</p>
+      <div class="card-hd"><h2 id="tConnTitle">ربط الحسابات</h2></div>
+      <p id="tConnDesc" style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.6">أدخل رابط Cloudflare Worker وكلمة سر الإدارة ليتم سحب إحصائيات جميع الأجهزة، بالإضافة لأرقام Google Analytics و Cloudflare Analytics و Clarity.</p>
       <div class="fgrid">
         <div>
           <label for="workerUrl" id="tLblWorker">رابط Cloudflare Worker</label>
@@ -256,15 +282,15 @@
           <input class="inp" id="adminKey" type="password" placeholder="••••••••">
         </div>
         <div>
-          <label for="ga4Id" id="tLblGa4">Google Analytics (اختياري)</label>
+          <label for="ga4Id" id="tLblGa4">Google Analytics ID (للكود)</label>
           <input class="inp" id="ga4Id" placeholder="G-XXXXXXXXXX">
         </div>
         <div>
-          <label for="cfBeaconToken" id="tLblCf">Cloudflare Analytics (اختياري)</label>
+          <label for="cfBeaconToken" id="tLblCf">Cloudflare Beacon Token (للكود)</label>
           <input class="inp" id="cfBeaconToken" placeholder="token">
         </div>
       </div>
-      <label for="clarityId" id="tLblClarity">Microsoft Clarity (اختياري)</label>
+      <label for="clarityId" id="tLblClarity">Microsoft Clarity Project ID (للكود)</label>
       <input class="inp" id="clarityId" placeholder="Project ID">
       <div class="acts" style="margin-top:12px">
         <button type="button" class="btn btn-ok" id="tSaveBtn" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
@@ -276,22 +302,22 @@
 
     <div class="card">
       <div class="card-hd">
-        <h2 id="tSnippetTitle">كود الربط لـ app.js</h2>
+        <h2 id="tSnippetTitle">كود الربط لـ app.js في موقع جرّس الرئيسي</h2>
         <button type="button" class="btn btn-p" id="tCopyBtn" onclick="copySnippet()" style="padding:6px 12px;font-size:11px">📋 نسخ</button>
       </div>
       <pre id="snippetBox"></pre>
-      <div class="hint" id="tSnippetHint">النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.</div>
+      <div class="hint" id="tSnippetHint">انسخ هذا الكود وضعه في أول ملف <b>app.js</b> بموقع جرّس الرسمي، عشان أي جهاز يدخل الموقع يرسل الإحصائيات مباشرة إلى Cloudflare D1 وتظهر هنا.</div>
     </div>
   </section>
 </div>
 
-<!-- In-Page Install Sheet -->
+<!-- Install Sheet -->
 <div class="mb" id="installSheet" onclick="if(event.target===this)closeModal('installSheet')">
   <div class="ms">
     <h3 id="tInstModalTitle">📲 تثبيت «إحصائيات جرّس» منفصلاً</h3>
     <div class="step"><span class="snum">1</span><div id="tInstStep1">تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.</div></div>
-    <div class="step"><span class="snum">2</span><div id="tInstStep2">اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.</div></div>
-    <div class="step"><span class="snum">3</span><div id="tInstStep3">اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.</div></div>
+    <div class="step"><span class="snum">2</span><div id="tInstStep2">في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.</div></div>
+    <div class="step"><span class="snum">3</span><div id="tInstStep3">اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</div></div>
     <div class="acts" style="margin-top:12px">
       <button type="button" class="btn btn-p" id="tInstOk" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
     </div>
@@ -319,79 +345,28 @@ const LANG_KEY = 'jr3:lang';
 
 const I18N = {
   ar: {
-    appTitle: 'إحصائيات جرّس',
-    appSub: 'متابعة الزيارات والنمو',
-    live: 'مباشر',
-    local: 'محلي',
-    install: '📲 تثبيت',
-    tabDash: '📊 الملخص',
-    tabConn: '🔗 الربط',
-    kVisit: 'زيارات اليوم',
-    kMerch: 'التاجر',
-    kCust: 'العميل',
-    kTv: 'شاشة العرض',
-    kInst: 'التثبيت',
-    dailyTitle: 'الزيارات اليومية',
-    r7: '7 أيام', r14: '14 يوم', r30: '30 يوم',
-    refresh: '🔄 تحديث',
-    exportBtn: '⬇️ تصدير',
-    lastUpd: 'آخر تحديث:',
-    convTitle: 'نسب التحويل',
-    convSub: 'خلال المدة المختارة',
-    convOrder: 'تحويل الطلب',
-    convInst: 'نسبة التثبيت',
-    convPromo: 'تفاعل الكوبون',
-    convWay: 'في الطريق',
-    ofWord: 'من',
-    detailsTitle: 'التفاصيل',
-    clearLocalBtn: 'تصفير الجهاز',
-    grpCore: 'الزيارات والشاشات',
-    grpOrders: 'الطلبات والتنبيهات',
-    grpGrowth: 'النمو والولاء والكوبون',
-    topBtnsTitle: 'الأزرار الأكثر استخداماً',
-    topLinksTitle: 'الروابط الأكثر نقراً',
-    noBtns: 'لا توجد نقرات أزرار مسجّلة بعد',
-    noLinks: 'لا توجد نقرات روابط مسجّلة بعد',
-    logTitle: 'السجل اليومي',
-    th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'],
-    noDays: 'لا توجد بيانات بعد',
-    emptyBars: 'لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».',
-    connTitle: 'ربط الحسابات (اختياري)',
-    connDesc: 'بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.',
-    lblWorker: 'رابط Cloudflare Worker',
-    lblKey: 'كلمة سر الإدارة',
-    lblGa4: 'Google Analytics (اختياري)',
-    lblCf: 'Cloudflare Analytics (اختياري)',
-    lblClarity: 'Microsoft Clarity (اختياري)',
-    saveBtn: '💾 حفظ وتحديث',
-    healthBtn: 'فحص الربط',
-    clearBtn: 'مسح',
-    snippetTitle: 'كود الربط لـ app.js',
-    copyBtn: '📋 نسخ',
-    snippetHint: 'النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.',
-    instModalTitle: '📲 تثبيت «إحصائيات جرّس» منفصلاً',
-    instStep1: 'تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.',
+    appTitle: 'إحصائيات جرّس', appSub: 'متابعة الزيارات والنمو (جميع الأجهزة)', live: 'مباشر', local: 'محلي', install: '📲 تثبيت',
+    tabDash: '📊 الملخص', tabConn: '🔗 الربط', kVisit: 'زيارات اليوم', kMerch: 'التاجر', kCust: 'العميل', kTv: 'شاشة العرض', kInst: 'التثبيت',
+    dailyTitle: 'الزيارات اليومية', r7: '7 أيام', r14: '14 يوم', r30: '30 يوم', refresh: '🔄 تحديث', exportBtn: '⬇️ تصدير', lastUpd: 'آخر تحديث:',
+    convTitle: 'نسب التحويل', convSub: 'خلال المدة المختارة', convOrder: 'تحويل الطلب', convInst: 'نسبة التثبيت', convPromo: 'تفاعل الكوبون', convWay: 'في الطريق', ofWord: 'من',
+    detailsTitle: 'التفاصيل', clearLocalBtn: 'تصفير الجهاز', grpCore: 'الزيارات والشاشات', grpOrders: 'الطلبات والتنبيهات', grpGrowth: 'النمو والولاء والكوبون',
+    topBtnsTitle: 'الأزرار الأكثر استخداماً', topLinksTitle: 'الروابط الأكثر نقراً', noBtns: 'لا توجد نقرات أزرار مسجّلة بعد', noLinks: 'لا توجد نقرات روابط مسجّلة بعد',
+    logTitle: 'السجل اليومي', th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'], noDays: 'لا توجد بيانات بعد',
+    emptyBars: 'لا توجد زيارات مسجّلة بعد.<br>تأكد من ربط Cloudflare Worker في تبويب «الربط».',
+    connTitle: 'ربط الحسابات', connDesc: 'أدخل رابط Cloudflare Worker وكلمة سر الإدارة ليتم سحب إحصائيات جميع الأجهزة، بالإضافة لأرقام Google Analytics و Cloudflare Analytics و Clarity.',
+    lblWorker: 'رابط Cloudflare Worker', lblKey: 'كلمة سر الإدارة', lblGa4: 'Google Analytics ID (للكود)', lblCf: 'Cloudflare Beacon Token (للكود)', lblClarity: 'Microsoft Clarity Project ID (للكود)',
+    saveBtn: '💾 حفظ وتحديث', healthBtn: 'فحص الربط', clearBtn: 'مسح', snippetTitle: 'كود الربط لـ app.js في موقع جرّس الرئيسي', copyBtn: '📋 نسخ',
+    snippetHint: 'انسخ هذا الكود وضعه في أول ملف <b>app.js</b> بموقع جرّس الرسمي، عشان أي جهاز يدخل الموقع يرسل الإحصائيات مباشرة إلى Cloudflare D1 وتظهر هنا.',
+    instModalTitle: '📲 تثبيت «إحصائيات جرّس» منفصلاً', instStep1: 'تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.',
     instStep2: 'في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.',
-    instStep3: 'اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.',
-    instOk: 'فهمت',
-    clrModalTitle: 'تصفير بيانات هذا الجهاز؟',
-    clrModalDesc: 'سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.',
-    clrConfirm: 'نعم، تصفير',
-    clrCancel: 'إلغاء',
-    tCleared: 'تم تصفير البيانات المحلية',
-    tInstalled: 'تم تثبيت «إحصائيات جرّس» بنجاح ✅',
-    tSaved: 'تم الحفظ ✅',
-    tConnCleared: 'تم مسح الربط',
-    tNeedUrl: 'اكتب رابط Cloudflare Worker أولاً',
-    tBadUrl: 'الرابط يجب أن يبدأ بـ https://',
-    tChecking: 'جاري الفحص...',
+    instStep3: 'اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.', instOk: 'فهمت',
+    clrModalTitle: 'تصفير بيانات هذا الجهاز؟', clrModalDesc: 'سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.', clrConfirm: 'نعم، تصفير', clrCancel: 'إلغاء',
+    tCleared: 'تم تصفير البيانات المحلية', tInstalled: 'تم التثبيت بنجاح ✅', tSaved: 'تم الحفظ ✅', tConnCleared: 'تم مسح الربط',
+    tNeedUrl: 'اكتب رابط Cloudflare Worker أولاً', tBadUrl: 'الرابط يجب أن يبدأ بـ https://', tChecking: 'جاري الفحص...',
     tHealthOk: (ev, db) => `يعمل بنجاح ✅ (${ev} حدث • قاعدة البيانات: ${db ? 'متصلة' : 'غير متصلة'})`,
-    tHealthErr: (st) => `الرابط يرد لكن هناك خطأ في الإعداد (HTTP ${st})`,
-    tHealthFail: 'تعذر الوصول للرابط — تأكد من الرابط أو CORS',
-    tCopied: 'تم نسخ الكود ✅',
-    tCopyManual: 'انسخ الكود يدوياً',
-    tServerErr: (st) => `تعذر جلب السيرفر (${st}) — تم عرض المحلي`,
-    tServerOff: 'لا يوجد اتصال بالسيرفر — تم عرض المحلي',
+    tHealthErr: (st) => `خطأ في السيرفر (HTTP ${st})`, tHealthFail: 'تعذر الوصول للرابط — تأكد من الرابط أو CORS',
+    tCopied: 'تم نسخ الكود ✅', tCopyManual: 'انسخ الكود يدوياً', tServerErr: (st) => `تعذر جلب السيرفر (${st}) — عرض المحلي`, tServerOff: 'لا يوجد اتصال بالسيرفر — عرض المحلي',
+    connected: 'متصل', notConnected: 'غير مربوط',
     ev: {
       visit: 'الزيارات', merchant: 'دخول التاجر', customer: 'دخول العميل', tv: 'شاشة العرض', install: 'التثبيتات',
       order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير', cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار', qr_open: 'فتح الباركود', qr_image_scan: 'صورة باركود', tv_call: 'نداء شاشة',
@@ -399,79 +374,28 @@ const I18N = {
     }
   },
   en: {
-    appTitle: 'Jarres Stats',
-    appSub: 'Visits & Growth Overview',
-    live: 'Live',
-    local: 'Local',
-    install: '📲 Install',
-    tabDash: '📊 Summary',
-    tabConn: '🔗 Connect',
-    kVisit: 'Visits Today',
-    kMerch: 'Merchant',
-    kCust: 'Customer',
-    kTv: 'TV Display',
-    kInst: 'Installs',
-    dailyTitle: 'Daily Visits',
-    r7: '7d', r14: '14d', r30: '30d',
-    refresh: '🔄 Refresh',
-    exportBtn: '⬇️ Export',
-    lastUpd: 'Updated:',
-    convTitle: 'Conversion Rates',
-    convSub: 'Selected period',
-    convOrder: 'Order Conv.',
-    convInst: 'Install Rate',
-    convPromo: 'Coupon Rate',
-    convWay: 'On My Way',
-    ofWord: 'of',
-    detailsTitle: 'Event Details',
-    clearLocalBtn: 'Reset Device',
-    grpCore: 'Visits & Screens',
-    grpOrders: 'Orders & Alerts',
-    grpGrowth: 'Growth, Loyalty & Coupon',
-    topBtnsTitle: 'Most Used Buttons',
-    topLinksTitle: 'Most Clicked Links',
-    noBtns: 'No button clicks recorded yet',
-    noLinks: 'No link clicks recorded yet',
-    logTitle: 'Daily Log',
-    th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'],
-    noDays: 'No data yet',
-    emptyBars: 'No visits recorded on this device yet.<br>Open Jarres, then come back and tap Refresh.',
-    connTitle: 'Connections (Optional)',
-    connDesc: 'Without any connection, only this browser’s stats appear. Fill only the fields you want.',
-    lblWorker: 'Cloudflare Worker URL',
-    lblKey: 'Admin Secret Key',
-    lblGa4: 'Google Analytics (Optional)',
-    lblCf: 'Cloudflare Analytics (Optional)',
-    lblClarity: 'Microsoft Clarity (Optional)',
-    saveBtn: '💾 Save & Refresh',
-    healthBtn: 'Check',
-    clearBtn: 'Clear',
-    snippetTitle: 'Snippet for app.js',
-    copyBtn: '📋 Copy',
-    snippetHint: 'Connect Cloudflare D1 to read live visits and button/link clicks across all users while keeping this app installed separately from Jarres.',
-    instModalTitle: '📲 Install Jarres Stats Separately',
-    instStep1: 'Make sure you are currently on <b><span dir="ltr">/stats/</span></b>.',
-    instStep2: 'On <b>Android / Chrome</b>: tap menu <b>(⋮)</b> at the top. On <b>iPhone / Safari</b>: tap Share <b>(↑)</b> at the bottom.',
-    instStep3: 'Choose <b>Install app</b> or <b>Add to Home screen</b> for its own icon.',
-    instOk: 'Got it',
-    clrModalTitle: 'Reset this device’s data?',
-    clrModalDesc: 'This clears only the local counters stored in this browser and will not affect server data.',
-    clrConfirm: 'Yes, Reset',
-    clrCancel: 'Cancel',
-    tCleared: 'Local data reset',
-    tInstalled: 'Jarres Stats installed ✅',
-    tSaved: 'Saved ✅',
-    tConnCleared: 'Connection cleared',
-    tNeedUrl: 'Enter the Cloudflare Worker URL first',
-    tBadUrl: 'URL must start with https://',
-    tChecking: 'Checking...',
+    appTitle: 'Jarres Stats', appSub: 'Visits & Growth (All Devices)', live: 'Live', local: 'Local', install: '📲 Install',
+    tabDash: '📊 Summary', tabConn: '🔗 Connect', kVisit: 'Visits Today', kMerch: 'Merchant', kCust: 'Customer', kTv: 'TV Display', kInst: 'Installs',
+    dailyTitle: 'Daily Visits', r7: '7d', r14: '14d', r30: '30d', refresh: '🔄 Refresh', exportBtn: '⬇️ Export', lastUpd: 'Updated:',
+    convTitle: 'Conversion Rates', convSub: 'Selected period', convOrder: 'Order Conv.', convInst: 'Install Rate', convPromo: 'Coupon Rate', convWay: 'On My Way', ofWord: 'of',
+    detailsTitle: 'Event Details', clearLocalBtn: 'Reset Device', grpCore: 'Visits & Screens', grpOrders: 'Orders & Alerts', grpGrowth: 'Growth, Loyalty & Coupon',
+    topBtnsTitle: 'Most Used Buttons', topLinksTitle: 'Most Clicked Links', noBtns: 'No button clicks recorded yet', noLinks: 'No link clicks recorded yet',
+    logTitle: 'Daily Log', th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'], noDays: 'No data yet',
+    emptyBars: 'No visits recorded yet.<br>Connect Cloudflare Worker in the Connect tab.',
+    connTitle: 'Connections', connDesc: 'Enter your Cloudflare Worker URL and Admin Key to pull live data from all devices, plus Google Analytics, Cloudflare, and Clarity.',
+    lblWorker: 'Cloudflare Worker URL', lblKey: 'Admin Secret Key', lblGa4: 'Google Analytics ID', lblCf: 'Cloudflare Beacon Token', lblClarity: 'Microsoft Clarity Project ID',
+    saveBtn: '💾 Save & Refresh', healthBtn: 'Check', clearBtn: 'Clear', snippetTitle: 'Snippet for app.js', copyBtn: '📋 Copy',
+    snippetHint: 'Paste this snippet at the top of <b>app.js</b> in the main Jarres app so every device sends stats directly to Cloudflare D1.',
+    instModalTitle: '📲 Install Jarres Stats Separately', instStep1: 'Make sure you are on <b><span dir="ltr">/stats/</span></b>.',
+    instStep2: 'On <b>Android / Chrome</b>: tap menu <b>(⋮)</b>. On <b>iPhone / Safari</b>: tap Share <b>(↑)</b>.',
+    instStep3: 'Choose <b>Install app</b> or <b>Add to Home screen</b>.', instOk: 'Got it',
+    clrModalTitle: 'Reset this device?', clrModalDesc: 'Clears only local counters in this browser.', clrConfirm: 'Yes, Reset', clrCancel: 'Cancel',
+    tCleared: 'Local data reset', tInstalled: 'Installed ✅', tSaved: 'Saved ✅', tConnCleared: 'Connection cleared',
+    tNeedUrl: 'Enter Cloudflare Worker URL first', tBadUrl: 'URL must start with https://', tChecking: 'Checking...',
     tHealthOk: (ev, db) => `Healthy ✅ (${ev} events • DB: ${db ? 'connected' : 'missing'})`,
-    tHealthErr: (st) => `Server responded with error (HTTP ${st})`,
-    tHealthFail: 'Could not reach URL — check address or CORS',
-    tCopied: 'Snippet copied ✅',
-    tCopyManual: 'Copy the snippet manually',
-    tServerErr: (st) => `Server error (${st}) — showing local`,
-    tServerOff: 'Server unreachable — showing local',
+    tHealthErr: (st) => `Server error (HTTP ${st})`, tHealthFail: 'Could not reach URL — check address or CORS',
+    tCopied: 'Copied ✅', tCopyManual: 'Copy manually', tServerErr: (st) => `Server error (${st}) — showing local`, tServerOff: 'Server unreachable — showing local',
+    connected: 'Live', notConnected: 'Offline',
     ev: {
       visit: 'Visits', merchant: 'Merchant', customer: 'Customer', tv: 'TV Display', install: 'Installs',
       order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder', cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game', qr_open: 'QR Camera', qr_image_scan: 'QR Image', tv_call: 'TV Call',
@@ -486,7 +410,7 @@ const EV_GROWTH = ['promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share
 const EV_ALL = EV_CORE.concat(EV_ORDERS, EV_GROWTH);
 
 let CUR_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ar';
-let LAST_STATE = { days: [], totals: {}, isLive: false, remoteClicks: null };
+let LAST_STATE = { days: [], totals: {}, isLive: false, remoteClicks: null, external: null };
 let CUR_RANGE = 14;
 let deferredPrompt = null;
 let toastTimer = null;
@@ -504,55 +428,23 @@ function applyLang(){
     if (!el) return;
     if (html) el.innerHTML = v; else el.textContent = v;
   };
-  set('tAppTitle', t.appTitle);
-  set('tAppSub', t.appSub);
-  set('langBtn', isEn ? 'ع' : 'EN');
-  set('installStatsBtn', t.install);
-  set('tabBtn-dash', t.tabDash);
-  set('tabBtn-conn', t.tabConn);
-  set('tKVisit', t.kVisit);
-  set('tKMerch', t.kMerch);
-  set('tKCust', t.kCust);
-  set('tKTv', t.kTv);
-  set('tKInst', t.kInst);
-  set('tDailyTitle', t.dailyTitle);
-  set('r7', t.r7); set('r14', t.r14); set('r30', t.r30);
-  set('tRefreshBtn', t.refresh);
-  set('tExportBtn', t.exportBtn);
-  set('tConvTitle', t.convTitle);
-  set('tConvSub', t.convSub);
-  set('tDetailsTitle', t.detailsTitle);
-  set('tClearLocalBtn', t.clearLocalBtn);
-  set('tGrpCore', t.grpCore);
-  set('tGrpOrders', t.grpOrders);
-  set('tGrpGrowth', t.grpGrowth);
-  set('tTopBtnsTitle', t.topBtnsTitle);
-  set('tTopLinksTitle', t.topLinksTitle);
-  set('tLogTitle', t.logTitle);
+  set('tAppTitle', t.appTitle); set('tAppSub', t.appSub); set('langBtn', isEn ? 'ع' : 'EN');
+  set('installStatsBtn', t.install); set('tabBtn-dash', t.tabDash); set('tabBtn-conn', t.tabConn);
+  set('tKVisit', t.kVisit); set('tKMerch', t.kMerch); set('tKCust', t.kCust); set('tKTv', t.kTv); set('tKInst', t.kInst);
+  set('tDailyTitle', t.dailyTitle); set('r7', t.r7); set('r14', t.r14); set('r30', t.r30);
+  set('tRefreshBtn', t.refresh); set('tExportBtn', t.exportBtn);
+  set('tConvTitle', t.convTitle); set('tConvSub', t.convSub);
+  set('tDetailsTitle', t.detailsTitle); set('tClearLocalBtn', t.clearLocalBtn);
+  set('tGrpCore', t.grpCore); set('tGrpOrders', t.grpOrders); set('tGrpGrowth', t.grpGrowth);
+  set('tTopBtnsTitle', t.topBtnsTitle); set('tTopLinksTitle', t.topLinksTitle); set('tLogTitle', t.logTitle);
   set('tblHead', '<tr>' + t.th.map(h => `<th>${h}</th>`).join('') + '</tr>', true);
-  set('tConnTitle', t.connTitle);
-  set('tConnDesc', t.connDesc);
-  set('tLblWorker', t.lblWorker);
-  set('tLblKey', t.lblKey);
-  set('tLblGa4', t.lblGa4);
-  set('tLblCf', t.lblCf);
-  set('tLblClarity', t.lblClarity);
-  set('tSaveBtn', t.saveBtn);
-  set('tHealthBtn', t.healthBtn);
-  set('tClearBtn', t.clearBtn);
-  set('tSnippetTitle', t.snippetTitle);
-  set('tCopyBtn', t.copyBtn);
-  set('tSnippetHint', t.snippetHint);
-  set('tInstModalTitle', t.instModalTitle);
-  set('tInstStep1', t.instStep1, true);
-  set('tInstStep2', t.instStep2, true);
-  set('tInstStep3', t.instStep3, true);
-  set('tInstOk', t.instOk);
-  set('tClrModalTitle', t.clrModalTitle);
-  set('tClrModalDesc', t.clrModalDesc);
-  set('tClrConfirm', t.clrConfirm);
-  set('tClrCancel', t.clrCancel);
-  renderAll(LAST_STATE.days, LAST_STATE.totals, LAST_STATE.isLive, LAST_STATE.remoteClicks);
+  set('tConnTitle', t.connTitle); set('tConnDesc', t.connDesc);
+  set('tLblWorker', t.lblWorker); set('tLblKey', t.lblKey); set('tLblGa4', t.lblGa4); set('tLblCf', t.lblCf); set('tLblClarity', t.lblClarity);
+  set('tSaveBtn', t.saveBtn); set('tHealthBtn', t.healthBtn); set('tClearBtn', t.clearBtn);
+  set('tSnippetTitle', t.snippetTitle); set('tCopyBtn', t.copyBtn); set('tSnippetHint', t.snippetHint, true);
+  set('tInstModalTitle', t.instModalTitle); set('tInstStep1', t.instStep1, true); set('tInstStep2', t.instStep2, true); set('tInstStep3', t.instStep3, true); set('tInstOk', t.instOk);
+  set('tClrModalTitle', t.clrModalTitle); set('tClrModalDesc', t.clrModalDesc); set('tClrConfirm', t.clrConfirm); set('tClrCancel', t.clrCancel);
+  renderAll(LAST_STATE.days, LAST_STATE.totals, LAST_STATE.isLive, LAST_STATE.remoteClicks, LAST_STATE.external);
 }
 
 function toggleLang(){
@@ -560,11 +452,9 @@ function toggleLang(){
   try { localStorage.setItem(LANG_KEY, CUR_LANG); } catch(_){}
   applyLang();
 }
-
 function showToast(msg){
   const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('on');
+  el.textContent = msg; el.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('on'), 2400);
 }
@@ -572,15 +462,10 @@ function closeModal(id){ document.getElementById(id).classList.remove('on'); }
 function openConfirmClear(){ document.getElementById('clearSheet').classList.add('on'); }
 function confirmClearLocal(){
   try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem('jarres_btn_stats_v1'); localStorage.removeItem('jarres_link_stats_v1'); } catch(_){}
-  closeModal('clearSheet');
-  showToast(T().tCleared);
-  loadStats();
+  closeModal('clearSheet'); showToast(T().tCleared); loadStats();
 }
 
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-});
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
 window.addEventListener('appinstalled', () => {
   deferredPrompt = null;
   const btn = document.getElementById('installStatsBtn');
@@ -588,17 +473,11 @@ window.addEventListener('appinstalled', () => {
   showToast(T().tInstalled);
 });
 function installStatsApp(){
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
-  } else {
-    document.getElementById('installSheet').classList.add('on');
-  }
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(() => { deferredPrompt = null; }); }
+  else document.getElementById('installSheet').classList.add('on');
 }
 
-function getConn(){
-  try { return JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){ return {}; }
-}
+function getConn(){ try { return JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){ return {}; } }
 function saveConn(){
   const obj = {
     url: (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,''),
@@ -615,9 +494,7 @@ function saveConn(){
 }
 function clearConn(){
   localStorage.removeItem(CONN_KEY);
-  ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => {
-    document.getElementById(id).value = '';
-  });
+  ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => { document.getElementById(id).value = ''; });
   updateSnippet();
   document.getElementById('connStatus').textContent = T().tConnCleared;
   loadStats();
@@ -631,12 +508,8 @@ async function testWorkerHealth(){
   try {
     const r = await fetch(url + '/health', { cache: 'no-store' });
     const j = await r.json().catch(() => ({}));
-    st.textContent = (r.ok && j.ok)
-      ? T().tHealthOk(j.events || 17, !!j.hasDB)
-      : T().tHealthErr(r.status);
-  } catch(_){
-    st.textContent = T().tHealthFail;
-  }
+    st.textContent = (r.ok && j.ok) ? T().tHealthOk(j.events || 0, !!j.hasDB) : T().tHealthErr(r.status);
+  } catch(_){ st.textContent = T().tHealthFail; }
 }
 function updateSnippet(){
   const c = getConn();
@@ -646,21 +519,33 @@ function updateSnippet(){
   cfBeaconToken: "${c.cfBeaconToken || ''}",
   clarityId: "${c.clarityId || ''}",
   workerUrl: "${c.url || ''}"
-};`;
+};
+
+function trackJarresEvent(eventName, meta = {}) {
+  const w = (window.JARRES_ANALYTICS && window.JARRES_ANALYTICS.workerUrl || '').replace(/\\/+$/, '');
+  if (!w) return;
+  try {
+    fetch(w + '/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ event: eventName, meta, ts: Date.now() })
+    }).catch(() => {});
+  } catch (_) {}
+}
+// تسجيل زيارة تلقائية عند فتح الموقع:
+trackJarresEvent('visit', { path: location.pathname });`;
 }
 function copySnippet(){
   const t = document.getElementById('snippetBox').textContent;
   const fallback = () => {
-    const ta = document.createElement('textarea');
-    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast(T().tCopied); }
-    catch(_){ showToast(T().tCopyManual); }
+    try { document.execCommand('copy'); showToast(T().tCopied); } catch(_){ showToast(T().tCopyManual); }
     document.body.removeChild(ta);
   };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(t).then(() => showToast(T().tCopied)).catch(fallback);
-  } else fallback();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showToast(T().tCopied)).catch(fallback);
+  else fallback();
 }
 function switchTab(id){
   ['dash','conn'].forEach(t => {
@@ -673,12 +558,8 @@ function setRange(n){
   [7, 14, 30].forEach(d => document.getElementById('r' + d).classList.toggle('on', d === n));
   loadStats();
 }
-function readLocal(){
-  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; }
-}
-function escHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
+function readLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; } }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function renderGroup(id, keys, totals){
   const evNames = T().ev;
   document.getElementById(id).innerHTML = keys.map((k) =>
@@ -686,50 +567,54 @@ function renderGroup(id, keys, totals){
   ).join('');
 }
 function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
-  const box = document.getElementById(boxId);
-  const srcEl = document.getElementById(srcId);
+  const box = document.getElementById(boxId), srcEl = document.getElementById(srcId);
   if (!box) return;
   const hasRemote = remoteObj && typeof remoteObj === 'object' && Object.keys(remoteObj).length > 0;
   let obj = {};
-  if (hasRemote) {
-    obj = remoteObj;
-    if (srcEl) srcEl.textContent = T().live;
-  } else {
-    try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
-    if (srcEl) srcEl.textContent = T().local;
-  }
+  if (hasRemote) { obj = remoteObj; if (srcEl) srcEl.textContent = T().live; }
+  else { try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){} if (srcEl) srcEl.textContent = T().local; }
   const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0)).slice(0, 12);
   if (!items.length) {
     box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${escHtml(emptyMsg)}</span></div>`;
     return;
   }
-  box.innerHTML = items.map(([k, v]) =>
-    `<div class="ev"><b>${Number(v)||0}</b><span dir="auto">${escHtml(k)}</span></div>`
-  ).join('');
+  box.innerHTML = items.map(([k, v]) => `<div class="ev"><b>${Number(v)||0}</b><span dir="auto">${escHtml(k)}</span></div>`).join('');
 }
-function fmtPct(num, den){
-  if (!den || den <= 0) return '0%';
-  const p = (num / den) * 100;
-  return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
-}
-function barWidth(num, den){
-  if (!den || den <= 0 || num <= 0) return 0;
-  return Math.min(100, Math.round((num / den) * 100));
-}
-function renderAll(days, totals, isLive, remoteClicks){
-  LAST_STATE = { days: days || [], totals: totals || {}, isLive: !!isLive, remoteClicks: remoteClicks || null };
+function fmtPct(num, den){ if (!den || den <= 0) return '0%'; const p = (num / den) * 100; return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%'; }
+function barWidth(num, den){ if (!den || den <= 0 || num <= 0) return 0; return Math.min(100, Math.round((num / den) * 100)); }
+
+function renderExternal(ext){
   const t = T();
-  const pill = document.getElementById('modePill');
-  const mtxt = document.getElementById('modeTxt');
-  pill.classList.toggle('live', !!isLive);
-  mtxt.textContent = isLive ? t.live : t.local;
+  const ga = ext && ext.google, cf = ext && ext.cloudflare, cl = ext && ext.clarity;
+
+  document.getElementById('gaBadge').textContent = (ga && ga.connected) ? t.connected : t.notConnected;
+  document.getElementById('gaBadge').classList.toggle('ok', !!(ga && ga.connected));
+  document.getElementById('gaVal').textContent = (ga && ga.connected) ? (ga.active_users ?? 0) : '—';
+  document.getElementById('gaSub').textContent = (ga && ga.connected) ? `مشاهدات: ${ga.page_views ?? 0}` : (ga && ga.note || 'أضف GA_PROPERTY_ID و GA_ACCESS_TOKEN في Worker');
+
+  document.getElementById('cfBadge').textContent = (cf && cf.connected) ? t.connected : t.notConnected;
+  document.getElementById('cfBadge').classList.toggle('ok', !!(cf && cf.connected));
+  document.getElementById('cfVal').textContent = (cf && cf.connected) ? (cf.requests_24h ?? 0) : '—';
+  document.getElementById('cfSub').textContent = (cf && cf.connected) ? `مشاهدات الصفحة: ${cf.pageviews_24h ?? 0}` : (cf && cf.note || 'أضف CF_API_TOKEN و CF_ZONE_ID في Worker');
+
+  document.getElementById('clBadge').textContent = (cl && cl.connected) ? t.connected : t.notConnected;
+  document.getElementById('clBadge').classList.toggle('ok', !!(cl && cl.connected));
+  document.getElementById('clVal').textContent = (cl && cl.connected) ? (cl.sessions ?? 'متصل') : '—';
+  document.getElementById('clSub').textContent = (cl && cl.connected) ? 'تم جلب البيانات من Clarity' : (cl && cl.note || 'أضف CLARITY_API_TOKEN في Worker');
+}
+
+function renderAll(days, totals, isLive, remoteClicks, external){
+  LAST_STATE = { days: days || [], totals: totals || {}, isLive: !!isLive, remoteClicks: remoteClicks || null, external: external || null };
+  const t = T();
+  const pill = document.getElementById('modePill'), mtxt = document.getElementById('modeTxt');
+  pill.classList.toggle('live', !!isLive); mtxt.textContent = isLive ? t.live : t.local;
+
+  renderExternal(external);
 
   const upd = document.getElementById('lastUpdated');
   if (upd) {
-    try {
-      const loc = CUR_LANG === 'en' ? 'en-US' : 'ar-SA';
-      upd.textContent = t.lastUpd + ' ' + new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    } catch(_){ upd.textContent = t.lastUpd + ' —'; }
+    try { upd.textContent = t.lastUpd + ' ' + new Date().toLocaleTimeString(CUR_LANG === 'en' ? 'en-US' : 'ar-SA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
+    catch(_){ upd.textContent = t.lastUpd + ' —'; }
   }
 
   const today = (days && days.length) ? days[days.length - 1] : {};
@@ -739,11 +624,8 @@ function renderAll(days, totals, isLive, remoteClicks){
   document.getElementById('kTv').textContent = Number(totals.tv) || 0;
   document.getElementById('kInst').textContent = Number(totals.install) || 0;
 
-  const vSum = Number(totals.visit) || 0;
-  const oSum = Number(totals.order_create) || 0;
-  const iSum = Number(totals.install) || 0;
-  const pSum = (Number(totals.promo_copy) || 0) + (Number(totals.promo_click) || 0);
-  const wSum = Number(totals.cust_on_my_way) || 0;
+  const vSum = Number(totals.visit) || 0, oSum = Number(totals.order_create) || 0, iSum = Number(totals.install) || 0;
+  const pSum = (Number(totals.promo_copy) || 0) + (Number(totals.promo_click) || 0), wSum = Number(totals.cust_on_my_way) || 0;
   const convGrid = document.getElementById('convGrid');
   if (convGrid) {
     const cards = [
@@ -753,11 +635,7 @@ function renderAll(days, totals, isLive, remoteClicks){
       { lbl: t.convWay, num: wSum, den: oSum, cls: 'ok' }
     ];
     convGrid.innerHTML = cards.map(c =>
-      `<div class="conv ${c.cls}">
-        <div class="conv-top"><span class="conv-lbl">${escHtml(c.lbl)}</span><span class="conv-pct">${fmtPct(c.num, c.den)}</span></div>
-        <div class="conv-sub">${c.num} ${escHtml(t.ofWord)} ${c.den}</div>
-        <div class="conv-bar"><div class="conv-fill" style="width:${barWidth(c.num, c.den)}%"></div></div>
-      </div>`
+      `<div class="conv ${c.cls}"><div class="conv-top"><span class="conv-lbl">${escHtml(c.lbl)}</span><span class="conv-pct">${fmtPct(c.num, c.den)}</span></div><div class="conv-sub">${c.num} ${escHtml(t.ofWord)} ${c.den}</div><div class="conv-bar"><div class="conv-fill" style="width:${barWidth(c.num, c.den)}%"></div></div></div>`
     ).join('');
   }
 
@@ -768,14 +646,11 @@ function renderAll(days, totals, isLive, remoteClicks){
   renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', t.noLinks, remoteClicks && remoteClicks.topLinks);
 
   const barsBox = document.getElementById('barsBox');
-  if (!days || !days.length) {
-    barsBox.innerHTML = `<div class="empty">${t.emptyBars}</div>`;
-  } else {
-    const show = days.slice(-CUR_RANGE);
-    const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
+  if (!days || !days.length) { barsBox.innerHTML = `<div class="empty">${t.emptyBars}</div>`; }
+  else {
+    const show = days.slice(-CUR_RANGE), maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
     barsBox.innerHTML = show.map(d => {
-      const v = Number(d.visit) || 0;
-      const pct = v > 0 ? Math.max(10, Math.round((v / maxV) * 100)) : 4;
+      const v = Number(d.visit) || 0, pct = v > 0 ? Math.max(10, Math.round((v / maxV) * 100)) : 4;
       return `<div class="bcol"><span class="bval">${v}</span><div class="bar" style="height:${pct}%;opacity:${v>0?1:.28}"></div><span class="blbl">${String(d.day).slice(5)}</span></div>`;
     }).join('');
   }
@@ -795,20 +670,16 @@ async function loadStats(){
         const days = Array.isArray(data.days) ? data.days : [];
         const totals = data.totals || {};
         if (!data.totals) EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
-        renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks });
+        renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks }, data.external || null);
         return;
       }
       showToast(T().tServerErr(res.status));
-    } catch(_){
-      showToast(T().tServerOff);
-    }
+    } catch(_){ showToast(T().tServerOff); }
   }
-  const local = readLocal();
-  const keys = Object.keys(local).sort().slice(-CUR_RANGE);
+  const local = readLocal(), keys = Object.keys(local).sort().slice(-CUR_RANGE);
   const days = keys.map(day => Object.assign({ day }, local[day] || {}));
-  const totals = {};
-  EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
-  renderAll(days, totals, false, null);
+  const totals = {}; EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+  renderAll(days, totals, false, null, null);
 }
 
 function exportCsv(){
@@ -818,12 +689,8 @@ function exportCsv(){
   const csv = '\uFEFF' + [cols.join(',')].concat(lines).join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'jarres-stats-' + CUR_RANGE + 'd.csv';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  const a = document.createElement('a'); a.href = url; a.download = 'jarres-stats-' + CUR_RANGE + 'd.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -831,9 +698,7 @@ function exportCsv(){
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/stats/sw.js', { scope: '/stats/', updateViaCache: 'none' }).catch(() => {});
   }
-  window.addEventListener('hashchange', () => {
-    switchTab(location.hash === '#connect' ? 'conn' : 'dash');
-  });
+  window.addEventListener('hashchange', () => { switchTab(location.hash === '#connect' ? 'conn' : 'dash'); });
   if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
     const btn = document.getElementById('installStatsBtn');
     if (btn) btn.style.display = 'none';
