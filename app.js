@@ -563,7 +563,7 @@ try{
   tvAudio=makeSound(TV_RINGS,1.7)
 }catch(e){
 }
-keepAliveAudio=null; /* v11.47: removed looping 38Hz keepAliveAudio to completely prevent audio ducking in other apps */
+keepAliveAudio=null; /* v11.84: removed looping 38Hz keepAliveAudio to completely prevent audio ducking in other apps */
 
 let AC=null,mediaUnlocked=false;
 
@@ -643,7 +643,7 @@ function unlockMedia(fromExplicitTap){
 }));
 
 function startBgKeepAlive(){
-  /* v11.47: zero background audio playback — never lowers or pulses other apps' volume */
+  /* v11.84: zero background audio playback — never lowers or pulses other apps' volume */
   if(State.role==='customer'&&!State.customer.ready&&!State.customer.done){
     updateBgStatus('✅ صمت تام — صوت التطبيقات الأخرى طبيعي 100%',true);
   }
@@ -2557,7 +2557,7 @@ function goToLookupOrder(){
 }
 
 
-/* === v11.5: In-App QR Camera Scanner + Simulated Call Ping === */
+/* === v11.84: In-App QR Camera Scanner + Simulated Call Ping === */
 let qrScanStream = null;
 let qrScanRaf = null;
 let qrScanActive = false;
@@ -2895,7 +2895,7 @@ function readyFromMerchantCall(){
 }
 
 
-/* === v11.6: Push Config UI + Auto ETA + Customer Promo Banner + Daily Stats === */
+/* === v11.84: Push Config UI + Auto ETA + Customer Promo Banner + Daily Stats === */
 function loadPushConfig(){
   try {
     const raw = lsGet('jr3:pushCfg', '');
@@ -3455,7 +3455,7 @@ function closeDailyStats(){
 }
 
 
-/* === v11.7: Escalating Ready Alert + Call Mute/Counter + WhatsApp Share + OLED Idle Dim === */
+/* === v11.84: Escalating Ready Alert + Call Mute/Counter + WhatsApp Share + OLED Idle Dim === */
 let incomingCallCount = 0;
 let readyEscalateTimer = null;
 let oledIdleTimer = null;
@@ -3550,7 +3550,7 @@ try {
 } catch(_) {}
 
 
-/* === v11.8: AR/EN Language Toggle + 58mm/80mm Thermal Receipt + Daily CSV Export === */
+/* === v11.84: AR/EN Language Toggle + 58mm/80mm Thermal Receipt + Daily CSV Export === */
 function getAppLang(){
   return lsGet('jr3:lang', 'ar') === 'en' ? 'en' : 'ar';
 }
@@ -3564,7 +3564,7 @@ const JARRES_EN_MAP = {
   "✅ تم مسح رقمك عند التاجر": "✅ Your number was cleared at the store",
   "⚠️ لم يجد التاجر هذا الطلب بعد — أعد المحاولة": "⚠️ Store hasn't found this order yet — please retry",
   "⏳ جارٍ إرسال رقمك للتاجر…": "⏳ Sending your number to the store…",
-  "v11.55 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.55 · Phone · Tablet · PC · TV",
+  "v11.84 · جوال · آيباد · كمبيوتر · تلفزيون": "v11.55 · Phone · Tablet · PC · TV",
   "📲 تثبيت التطبيق كامل (مستقل)": "📲 Install Full App (Standalone)",
   "🏠 إضافة عادية للشاشة الرئيسية (اختصار)": "🏠 Add Shortcut to Home Screen",
   "فتح": "Open",
@@ -4162,7 +4162,7 @@ applyAppLang(getAppLang());
 updateThermalWidthBtns();
 
 
-/* === v11.16: Dynamic Regex EN Translator + EN Guide/Install Support === */
+/* === v11.84: Dynamic Regex EN Translator + EN Guide/Install Support === */
 function _jarresTranslateDynamic(s){
   if(!s) return null;
   let m;
@@ -4239,7 +4239,7 @@ if(_origRenderGuide){
 }
 
 
-/* === v11.19: Web Push Ready Trigger + Curbside Pickup + TV Privacy Display Modes === */
+/* === v11.84: Web Push Ready Trigger + Curbside Pickup + TV Privacy Display Modes === */
 let lastCurbsideAt = 0;
 
 function toggleCurbsideBox(){
@@ -4322,7 +4322,7 @@ function sendWebPushReady(num, note){
 
 updateTvModeBtns();
 
-/* === v11.20: Kitchen-Only Link + Z-Report + Business Hours + Custom Note Presets + Curbside Toggle === */
+/* === v11.84: Kitchen-Only Link + Z-Report + Business Hours + Custom Note Presets + Curbside Toggle === */
 const DEFAULT_NOTE_PRESETS = ['سفري', 'محلي', 'سيارة', 'تطبيق', 'VIP'];
 
 function copyKitchenLink(){
@@ -4573,7 +4573,7 @@ ${noteRows}
 
 renderNotePresetChips();
 
-/* === v11.29: Optional Store Contact, Map & Website Links + Auto QR Codes === */
+/* === v11.84: Optional Store Contact, Map & Website Links + Auto QR Codes === */
 function _sanitizeSafeUrl(raw){
   const s = String(raw || '').trim();
   if(!s) return '';
@@ -4728,7 +4728,7 @@ function closeStoreLinksQrModal(){
   if(m) m.classList.remove('on');
 }
 
-/* === v11.44 JarresAds: External ads.json Coupon & Affiliate Banner Engine === */
+/* === v11.84 JarresAds: External ads.json Coupon & Affiliate Banner Engine === */
 var JarresAds = {
   data: null,
   loaded: false,
@@ -4873,7 +4873,7 @@ if(typeof window !== 'undefined'){
 }
 
 
-/* === v11.45 Smart Background Keep-Alive (Zero Audio Ducking While Inside Page) === */
+/* === v11.84 Smart Background Keep-Alive (Zero Audio Ducking While Inside Page) === */
 var _kaPrimed = false;
 function getBgKeepAliveMode(){
   try{
@@ -4901,7 +4901,7 @@ function pauseKeepAliveSoft(){
     try{ navigator.mediaSession.playbackState = 'none'; }catch(_){}
   }
 }
-function primeKeepAlive(){ _kaPrimed = true; /* v11.47: no silent-audio focus grab */ }
+function primeKeepAlive(){ _kaPrimed = true; /* v11.84: no silent-audio focus grab */ }
 function cycleBgKeepAliveMode(){
   var cur = getBgKeepAliveMode();
   var next = cur === 'smart' ? 'always' : (cur === 'always' ? 'off' : 'smart');
@@ -4930,7 +4930,7 @@ if(typeof window !== 'undefined'){
 }
 
 
-/* === v11.48 Optional Customer Backup Phone (WhatsApp wa.me + Direct Call — Privacy Safe) === */
+/* === v11.84 Optional Customer Backup Phone (WhatsApp wa.me + Direct Call — Privacy Safe) === */
 var _custPhoneModalNum = 0;
 
 function _cleanCustPhone(raw){
@@ -5065,7 +5065,7 @@ function clearCustPhoneFromModal(){
 
 
 /* =========================================================
-   Jarres v11.57 — Optional Client-Side Integrations
+   Jarres v11.84 — Optional Client-Side Integrations
    (Telegram Bot, Discord Webhook, Generic Webhook, WhatsApp Cloud API)
    All keys stay strictly in merchant localStorage; never sent in customer URLs.
    ========================================================= */
@@ -5268,7 +5268,7 @@ async function testJarresWebhook() {
 })();
 
 
-/* === v11.58 helpers: openCustomerTab + EN footer sync === */
+/* === v11.84 helpers: openCustomerTab + EN footer sync === */
 function openCustomerTab(num){
   try {
     const url = (typeof _orderTrackingUrl === 'function') ? _orderTrackingUrl(num) : ((document.getElementById('qu'+num)||{}).textContent||'').trim();
@@ -5292,7 +5292,7 @@ function openCustomerTab(num){
 
 
 /* =========================================================
-   Jarres v11.60 — 7 Lightweight Zero-Server Features
+   Jarres v11.84 — 7 Lightweight Zero-Server Features
    1) Queue ahead count + estimated wait
    2) "I'm on my way" button
    3) Offline Coffee Catch mini-game (auto-closes on ready)
@@ -5551,7 +5551,7 @@ function broadcastEstWait(){
 })();
 
 
-/* ===== JarresAnalytics (v11.61) — مركز الإحصائيات المتعددة المجهولة =====
+/* ===== JarresAnalytics (v11.84) — مركز الإحصائيات المتعددة المجهولة =====
    يربط اختيارياً بين: GA4 + Cloudflare Web Analytics + Microsoft Clarity + Cloudflare Worker D1.
    لا يرسل أي بيانات شخصية أو أرقام طلبات أو أسماء متاجر أو روابط عملاء. */
 const JarresAnalytics = (function(){
@@ -5686,7 +5686,7 @@ try {
 } catch(_) {}
 
 
-/* ===== v11.64 Developer Reports Helper (داخل dailyStatsModal) ===== */
+/* ===== v11.84 Developer Reports Helper (داخل dailyStatsModal) ===== */
 function renderDevAnalyticsSummary(){
   const statusEl = document.getElementById('devReportsStatus');
   const gridEl = document.getElementById('devReportsGrid');
@@ -5739,7 +5739,7 @@ function copyDevAnalyticsJson(){
 window.renderDevAnalyticsSummary = renderDevAnalyticsSummary;
 window.copyDevAnalyticsJson = copyDevAnalyticsJson;
 
-// v11.67 missing EN button translations
+// v11.84 missing EN button translations
 if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   JARRES_EN_MAP['🧪 تجربة تليجرام'] = '🧪 Test Telegram';
   JARRES_EN_MAP['🧪 تجربة ديسكورد'] = '🧪 Test Discord';
@@ -5747,7 +5747,7 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   JARRES_EN_MAP['🔄 إعادة البدء'] = '🔄 Restart';
 }
 
-/* ===== v11.68 JarresGrowth: Loyalty, Tiers, Dual Referral & Platform Promo ===== */
+/* ===== v11.84 JarresGrowth: Loyalty, Tiers, Dual Referral & Platform Promo ===== */
 const JarresGrowth = (function(){
   const CFG_KEY = 'jarres_loyalty_cfg_v1';
   const PTS_KEY = 'jarres_cust_loyalty_pts_v1';
@@ -6307,7 +6307,7 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   JARRES_EN_MAP['➕ منح نقاط طلب مباشرة (بدون فاتورة)'] = '➕ Award order points (no receipt)';
 }
 
-/* ===== v11.70 Auto Button & Link Analytics ===== */
+/* ===== v11.84 Auto Button & Link Analytics ===== */
 (function(){
   const BTN_KEY = 'jarres_btn_stats_v1';
   const LINK_KEY = 'jarres_link_stats_v1';
@@ -6399,7 +6399,7 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   JARRES_EN_MAP['رصيدك، مكافآتك، ومشاركة جرّس'] = 'Your points, rewards & sharing';
 }
 
-/* ===== v11.82 In-App Notifications Center (localStorage + ?ref= ready for future server) ===== */
+/* ===== v11.84 In-App Notifications Center (localStorage + ?ref= ready for future server) ===== */
 (function(){
   const KEY = 'jarres_inapp_notifs_v1';
   const UNREAD_KEY = 'jarres_inapp_unread_v1';
