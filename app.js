@@ -957,7 +957,7 @@ const OfflineQueue = {
 window.addEventListener('online', () => { OfflineQueue.flush(); });
 
 const Transport={
-  clients:[],bc:null,seen:new Set(),handlers:[],brokers:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'],topic(sid){
+  clients:[],bc:null,seen:new Set(),handlers:[],brokers:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],topic(sid){
     return`jarres/v3/${sid||State.storeId}`
   },get connected(){
     return this.clients.some(e=>e.ok)
@@ -2108,7 +2108,7 @@ function customerDone(notify=true){
 }
 let tvTtsOn=false,lastSpeakNum=null,lastSpeakAt=0;
 let cachedArVoice=null;function loadArVoice(){try{if(!window.speechSynthesis||!window.speechSynthesis.getVoices)return;const vs=window.speechSynthesis.getVoices();if(vs&&vs.length){cachedArVoice=vs.find(v=>/^ar[-_]?SA/i.test(v.lang))||vs.find(v=>/^ar/i.test(v.lang))||null}}catch(_){}}if(window.speechSynthesis&&window.speechSynthesis.getVoices){loadArVoice();try{window.speechSynthesis.onvoiceschanged=loadArVoice}catch(_){}}function speakText(text){if(!tvTtsOn||tvMuted)return;if(!window.speechSynthesis||!window.speechSynthesis.speak||typeof SpeechSynthesisUtterance==='undefined')return;try{const ss=window.speechSynthesis;if(ss.paused&&ss.resume)ss.resume();const fire=()=>{try{const u=new SpeechSynthesisUtterance(text);u.lang='ar-SA';u.rate=.95;u.volume=1;if(!cachedArVoice)loadArVoice();if(cachedArVoice)u.voice=cachedArVoice;if(ss.paused&&ss.resume)ss.resume();ss.speak(u)}catch(_){}};if(ss.speaking){try{ss.cancel()}catch(_){}setTimeout(fire,60)}else{fire()}}catch(e){}}
-function speakReady(num,forceSpeak){const now=Date.now();if(!forceSpeak&&num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
+function speakReady(num,forceSpeak){const now=Date.now();if(!forceSpeak&&num===lastSpeakNum&&now-lastSpeakAt<4000)return;lastSpeakNum=num;lastSpeakAt=now;setTimeout(()=>{if(State.role!=='tv'||!tvTtsOn||tvMuted)return;try{if(window.JarresAnalytics)JarresAnalytics.track('tv_call');}catch(_){}try{ensureAC();chimeTv()}catch(_){}setTimeout(()=>{if(State.role==='tv')speakText('طلب رقم '+num+' جاهز للاستلام'+(State.storeName?' في '+State.storeName:''))},250)},250)}
 function toggleTvTts(){tvTtsOn=!tvTtsOn;if(tvTtsOn&&tvMuted){tvMuted=false;const mb=$('tvMuteBtn');if(mb)mb.textContent='🔊 الصوت: يعمل';try{lsSet('jr3:tvMuted','0')}catch(_){}}const b=$('tvTtsBtn');if(b)b.textContent=tvTtsOn?'🔇 إيقاف النطق':'🔊 تشغيل النطق';if(tvTtsOn){unlockMedia(false);speakText('تم تشغيل النطق الصوتي')}else{try{if(window.speechSynthesis&&window.speechSynthesis.cancel)window.speechSynthesis.cancel()}catch(e){}}}
 function updateTvFullscreenBtn(){const b=$('tvFullscreenBtn');if(!b)return;const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);const isEn=(typeof getAppLang==='function'&&getAppLang()==='en');b.textContent=fs?(isEn?'✕ Exit Fullscreen':'✕ خروج من ملء الشاشة'):(isEn?'🖥️ Fullscreen':'🖥️ ملء الشاشة')}
 function toggleTvFullscreen(){try{const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);if(fs){if(document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitExitFullscreen)document.webkitExitFullscreen()}else{const el=document.documentElement;if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح'));else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح')}}catch(_){toast('اضغط F11 أو فعّل ملء الشاشة من المتصفح')}setTimeout(updateTvFullscreenBtn,150)}
@@ -2308,7 +2308,7 @@ window.addEventListener('offline',()=>Transport._upd());
 window.addEventListener('beforeunload',e=>{if(State.role==='merchant'&&State.orders.length>0){e.preventDefault();e.returnValue=''}});window.addEventListener('pagehide',()=>{if(State.role==='merchant')Persist.save()});
 document.addEventListener('keydown',e=>{if(State.role==='tv'){const u=$('tvunlock');if(u&&u.style.display!=='none'&&(e.key==='Enter'||e.key===' '||e.key==='Accept'||e.key==='Select'||e.keyCode===13||e.keyCode===23)){e.preventDefault();unlockTv()}}});
 ['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal'].forEach(id=>{const m=$(id);if(m)m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('on')})});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal','ratingModal','storeLinksQrModal','payModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['settingsModal','noteModal','receiptModal','guideModal','installModal','confirmModal','kioskModal','custLookupModal','dailyStatsModal','ratingModal','storeLinksQrModal','payModal','custPhoneModal','incomingCallModal','loyaltyModal','myLoyaltyModal','notifModal','qrScanModal','waitGameModal'].forEach(id=>{const m=$(id);if(m)m.classList.remove('on')});if(typeof stopQrScanner==='function'&&qrScanActive)stopQrScanner()}});
 
 let counterTimer=null,counterCurrentNum=null;
 function copyCounterLink(){
@@ -4445,19 +4445,23 @@ function getNotePresets(){
 
 function renderNotePresetChips(){
   const list = getNotePresets();
-  const makeBtn = (label, onclickFn) => `<button type="button" class="note-chip" onclick="${onclickFn}">${esc(label)}</button>`;
   const modal = $('noteModalChips');
   if(modal){
-    modal.innerHTML = list.map(t => makeBtn(t, `$('noteModalInp').value='${esc(t).replace(/'/g, "\\'")}'`)).join('') +
-      `<button type="button" class="note-chip" onclick="$('noteModalInp').value=''">🗑️ مسح</button>`;
+    modal.innerHTML = list.map(t =>
+      `<button type="button" class="note-chip" data-note="${esc(t)}" onclick="$('noteModalInp').value=this.dataset.note">${esc(t)}</button>`
+    ).join('') + `<button type="button" class="note-chip" onclick="$('noteModalInp').value=''">🗑️ مسح</button>`;
   }
   const quick = $('quickNoteChips');
   if(quick){
-    quick.innerHTML = list.map(t => makeBtn(t, `setQuickNote('${esc(t).replace(/'/g, "\\'")}')`)).join('');
+    quick.innerHTML = list.map(t =>
+      `<button type="button" class="note-chip" data-note="${esc(t)}" onclick="setQuickNote(this.dataset.note)">${esc(t)}</button>`
+    ).join('');
   }
   const nw = $('newNoteChips');
   if(nw){
-    nw.innerHTML = list.map(t => makeBtn(t, `setNewNote('${esc(t).replace(/'/g, "\\'")}')`)).join('');
+    nw.innerHTML = list.map(t =>
+      `<button type="button" class="note-chip" data-note="${esc(t)}" onclick="setNewNote(this.dataset.note)">${esc(t)}</button>`
+    ).join('');
   }
 }
 
@@ -4558,7 +4562,7 @@ body{font-family:Arial,sans-serif;width:${bodyW};margin:0 auto;padding:6px;color
 <div class="kv"><span>تقييم العملاء</span><b>${esc(s.ratingText)}</b></div>
 <div class="sec">توزيع حسب النوع / الملاحظة</div>
 ${noteRows}
-<div class="ftr">جرّس | نظام البيجر الذكي v11.20</div>
+<div class="ftr">جرّس | نظام البيجر الذكي v11.84</div>
 <div class="no-print" style="text-align:center;margin-top:10px"><button onclick="window.print()" style="padding:8px 18px;font-weight:800">🖨️ طباعة</button></div>
 </body></html>`;
   const w = window.open('', '_blank', 'width=360,height=640');
@@ -5945,7 +5949,7 @@ const JarresGrowth = (function(){
           <button type="button" class="ly-btn amber" style="flex:0 0 auto" onclick="JarresGrowth.copyPromo()">${copyLbl}</button>
         </div>
         <div class="ly-actions">
-          <a class="ly-btn orange" style="width:100%" href="${platformPromo.url}" target="_blank" rel="noopener" onclick="JarresGrowth.onPromoClick()">${shopLbl}</a>
+          <a class="ly-btn orange" style="width:100%" href="${typeof esc==='function'?esc(platformPromo.url):platformPromo.url}" target="_blank" rel="noopener noreferrer" onclick="JarresGrowth.onPromoClick()">${shopLbl}</a>
         </div>
         <div class="ly-terms-chips">${
           String(terms || '').split('•').map(s => s.trim()).filter(Boolean)
@@ -6293,6 +6297,7 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   JARRES_EN_MAP['📋 نسخ الرابط'] = '📋 Copy Link';
   JARRES_EN_MAP['صلاحية النقاط (أيام)'] = 'Points Expiry (days)';
   JARRES_EN_MAP['قيمة كل 100 نقطة (ر.س)'] = 'Value per 100 pts (SAR)';
+  JARRES_EN_MAP['v11.84 · جوال · آيباد · كمبيوتر · تلفزيون'] = 'v11.84 · Phone · iPad · PC · TV';
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => JarresGrowth.init());
