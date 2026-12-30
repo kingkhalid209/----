@@ -1,5 +1,5 @@
-/* إحصائيات جرّس — Service Worker مستقل تماماً (v11.84) */
-const CACHE_NAME = 'jarres-stats-v11-84';
+/* إحصائيات جرّس — Service Worker مستقل تماماً (v12.00) */
+const CACHE_NAME = 'jarres-stats-v12-00';
 const ASSETS = [
   '/stats/',
   '/stats/index.html',
@@ -7,7 +7,7 @@ const ASSETS = [
   '/icon-192.png',
   '/icon-512.png'
 ];
-
+ 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -15,7 +15,7 @@ self.addEventListener('install', (event) => {
       .then(() => self.skipWaiting())
   );
 });
-
+ 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -29,14 +29,15 @@ self.addEventListener('activate', (event) => {
       .then(() => self.clients.claim())
   );
 });
-
+ 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+ 
   if (!url.pathname.startsWith('/stats/') && url.pathname !== '/icon-192.png' && url.pathname !== '/icon-512.png') return;
-
+ 
   event.respondWith(
     fetch(req)
       .then((res) => {
