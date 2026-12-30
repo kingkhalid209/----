@@ -394,8 +394,8 @@ const I18N = {
     tServerOff: 'لا يوجد اتصال بالسيرفر — تم عرض المحلي',
     ev: {
       visit: 'الزيارات', merchant: 'دخول التاجر', customer: 'دخول العميل', tv: 'شاشة العرض', install: 'التثبيتات',
-      order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير', cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار',
-      promo_copy: 'نسخ الكوبون', promo_click: 'فتح المتجر', ref_share_merchant: 'إحالة تاجر', ref_share_cust: 'إحالة عميل', loyalty_point_add: 'نقاط ولاء', receipt_submit: 'فواتير مرسلة'
+      order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير', cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار', qr_open: 'فتح الباركود', qr_image_scan: 'صورة باركود', tv_call: 'نداء شاشة',
+      promo_copy: 'نسخ الكوبون', promo_click: 'فتح المتجر', ref_share_merchant: 'إحالة تاجر', ref_share_cust: 'إحالة عميل', loyalty_point_add: 'نقاط ولاء', receipt_submit: 'فواتير مرسلة', notif_open: 'فتح الإشعارات', loyalty_open: 'فتح الولاء', ad_click: 'نقر إعلان', ad_close: 'إغلاق إعلان', lang_toggle: 'تغيير اللغة', install_open: 'دليل التثبيت'
     }
   },
   en: {
@@ -474,15 +474,15 @@ const I18N = {
     tServerOff: 'Server unreachable — showing local',
     ev: {
       visit: 'Visits', merchant: 'Merchant', customer: 'Customer', tv: 'TV Display', install: 'Installs',
-      order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder', cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game',
-      promo_copy: 'Coupon Copy', promo_click: 'Store Click', ref_share_merchant: 'Merchant Ref', ref_share_cust: 'Customer Ref', loyalty_point_add: 'Loyalty Pts', receipt_submit: 'Receipts Sent'
+      order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder', cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game', qr_open: 'QR Camera', qr_image_scan: 'QR Image', tv_call: 'TV Call',
+      promo_copy: 'Coupon Copy', promo_click: 'Store Click', ref_share_merchant: 'Merchant Ref', ref_share_cust: 'Customer Ref', loyalty_point_add: 'Loyalty Pts', receipt_submit: 'Receipts Sent', notif_open: 'Notifications', loyalty_open: 'My Loyalty', ad_click: 'Ad Click', ad_close: 'Ad Close', lang_toggle: 'Language', install_open: 'Install Help'
     }
   }
 };
 
 const EV_CORE = ['visit', 'merchant', 'customer', 'tv', 'install'];
-const EV_ORDERS = ['order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open'];
-const EV_GROWTH = ['promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit'];
+const EV_ORDERS = ['order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'qr_open', 'qr_image_scan', 'tv_call'];
+const EV_GROWTH = ['promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit', 'notif_open', 'loyalty_open', 'ad_click', 'ad_close', 'lang_toggle', 'install_open'];
 const EV_ALL = EV_CORE.concat(EV_ORDERS, EV_GROWTH);
 
 let CUR_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ar';
