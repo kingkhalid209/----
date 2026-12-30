@@ -105,15 +105,19 @@ function copyText(txt,msg){
 function fallbackCopy(txt,msg){
   try{
     const ta=document.createElement('textarea');
-    ta.value=txt;
-    ta.style.cssText='position:fixed;opacity:0;left:-9999px';
+    ta.value=String(txt||'');
+    ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:-9999px;opacity:0;font-size:16px';
     document.body.appendChild(ta);
+    ta.focus();
     ta.select();
+    if(typeof ta.setSelectionRange==='function')ta.setSelectionRange(0,ta.value.length);
     const ok=document.execCommand('copy');
     ta.remove();
-    if(ok)return toast(msg)
-  }catch(_){
-  }(typeof prompt==='function'?prompt('انسخ النص:',txt):null)
+    if(ok){if(typeof toast==='function')toast(msg);return true;}
+  }catch(_){}
+  if(typeof prompt==='function')prompt('انسخ النص:',txt);
+  return false;
 }
 const fmtTime=ts=>{
   const d=new Date(ts);
@@ -2235,7 +2239,7 @@ $('confirmYesBtn').onclick=()=>{const cb=confirmCb;closeConfirm();if(cb)cb()};
 function restartApp(){askConfirm('سيتم إعادة تحميل الصفحة',()=>{Persist.save();closeSettings();setTimeout(()=>location.reload(),300)})}
 function dailyReset(){askConfirm('⚠️ سيتم:\n• مسح كل الطلبات النشطة\n• مسح السجل\n• إعادة العداد للرقم 1\n\nهل أنت متأكد؟',()=>{State.orders=[];State.history=[];State.seq=0;$('nextnum').value=1;if($('quickNum'))$('quickNum').value=1;Persist.clear(State.storeId);Persist.save();Transport.send({t:'reset'});renderOrders();renderHist();closeSettings();toast('✅ يوم جديد من #1')})}
 function logoutStore(){askConfirm('⚠️ مسح نهائي لكل البيانات.\nهل أنت متأكد؟',()=>{Transport.send({t:'reset'});Persist.clear(State.storeId);lsDel('jr3:store');lsDel('jr3:guide_seen');State.orders=[];State.history=[];State.seq=0;State.storeId=null;State.storeName='';State.tvTicker='';updateMerchantHeader();closeSettings();$('m-setup').style.display='block';$('m-dash').style.display='none';goHome();toast('تم الخروج')})}
-const guideSteps=[{icon:'🎉',title:'أهلاً في جرّس',text:'دليل سريع من 10 خطوات. تقدر تتخطاه و تفتحه لاحقا من زر ❓ دليل'},{icon:'➕',title:'طلب سريع + ملاحظات',text:'أنشئ طلباً بضغطة واحدة من شريط «طلب سريع»، وأضف ملاحظة اختيارية (مثل: طاولة 3 أو سيارة).'},{icon:'🔍',title:'البحث السريع',text:'اكتب رقم الطلب أو الملاحظة أو الرسالة، و تظهر النتائج فورا مع زر «✅ جاهز» مباشر.'},{icon:'📱',title:'دور العميل',text:'العميل يمسح الباركود → يفعّل التنبيه → يختار نغمته → يتابع وقت الانتظار حتى يجهز طلبه.'},{icon:'⏱️',title:'إدارة الطلبات للتاجر',text:'يظهر مؤقت الدقائق ومتوسط التحضير، وزر «↩️» للتراجع إذا ضغطت جاهز بالخطأ، وطباعة حرارية للكاشير.'},{icon:'🔊',title:'الأصوات و التنبيهات',text:'لكل جهة صوت خاص، والعميل يختار بين 3 نغمات مع حماية الخلفية للأندرويد والآيفون.'},{icon:'📲',title:'التثبيت على جهازك',text:'ثبّت التطبيق على شاشة جهازك للوصول السريع وإشعارات النظام.'},{icon:'📺',title:'شاشة التلفزيون',text:'تعرض عدة طلبات جاهزة بشكل بارز، مع شريط أخبار متحرك، ووضع داكن أو فاتح، ونطق عربي.'},{icon:'📜',title:'السجل والتقييمات',text:'السجل يجمع الطلبات بالتاريخ مع تقييمات العملاء بعد الاستلام.'},{icon:'💡',title:'مزامنة الأجهزة',text:'يمكن فتح لوحة التاجر على أكثر من جهاز (كاشير + مطبخ) بنفس الكود وستتزامن الطلبات تلقائياً.'}];
+const guideSteps=[{icon:'🎉',title:'أهلاً في جرّس',text:'دليل عملي من 12 خطوة يغطي كل شاشات وأزرار النظام. تقدر تتخطاه وتفتحه بأي وقت من زر «❓ دليل».'},{icon:'➕',title:'طلب سريع + ملاحظات',text:'أنشئ طلباً بضغطة واحدة من شريط «طلب سريع»، وأضف ملاحظة اختيارية (طاولة، سيارة، اسم العميل)، ثم اطبع أو اعرض QR للعميل.'},{icon:'🔍',title:'البحث السريع والتراجع',text:'اكتب رقم الطلب أو الملاحظة أو الرسالة، وتظهر النتائج فوراً مع زر «✅ جاهز» وزر «↩️» للتراجع إذا ضغطت بالخطأ.'},{icon:'📱',title:'متابعة العميل والباركود',text:'العميل يفتح رابط طلبه أو يمسح QR بالكاميرا أو يختار صورة الباركود من المعرض مباشرة، ثم يفعّل التنبيه ويختار نغمته.'},{icon:'⏱️',title:'إدارة الطلبات والنداء',text:'يعرض لك مؤقت الدقائق ومتوسط التحضير. تقدر تذكّر العميل، تستقبل نداءاته الواردة، وتصدر طباعة حرارية للكاشير.'},{icon:'🏆',title:'برنامج نقاط الولاء',text:'من زر «🎁 الولاء» اختر نظاماً بسيطاً (هدف واحد) أو 3 رتب (برونزي ← فضي ← ذهبي). تقدر تحدد صلاحية النقاط بالأيام (0 = لا تنتهي) وقيمة كل 100 نقطة بالريال، وتراجع الفواتير المرسلة.'},{icon:'🤝',title:'نظام الإحالات (مقفل حتى المشاركة)',text:'أكواد الإحالة والهدايا تبقى مقفلة حتى يضغط المستخدم «شارك» أو «نسخ الرابط». بعدها يفتح له الكوبون فوراً مع زر النسخ والتسوق، ويصل للطرف الثاني عند فتح الرابط.'},{icon:'🔔',title:'مركز الإشعارات الداخلي',text:'زر «🔔 الإشعارات» في الصفحة الرئيسية يجمع هدايا الإحالة والكوبونات والتنبيهات مع عداد للرسائل غير المقروءة.'},{icon:'🔊',title:'الأصوات والتنبيهات',text:'لكل جهة صوت خاص، والعميل يختار بين 3 نغمات مع حماية الخلفية للأندرويد والآيفون.'},{icon:'📺',title:'شاشة العرض (التلفزيون)',text:'تعرض الطلبات الجاهزة بشكل بارز مع شريط أخبار متحرك، وضع داكن أو فاتح، ونطق صوتي للطلبات. انسخ رابطها من إعدادات التاجر.'},{icon:'📊',title:'الإحصائيات والتقارير',text:'زر «📊 إحصائيات» يفتح لوحة تقارير كل الأزرار والنسب. بدون سيرفر تُعرض البيانات «محلي» فقط على نفس الجهاز؛ وعند ربط Cloudflare Worker D1 تتجمع زيارات كل الأجهزة «مباشر» في مكان واحد.'},{icon:'📲',title:'التثبيت ومزامنة الأجهزة',text:'ثبّت التطبيق على جوالك أو الكمبيوتر أو التلفزيون، ويمكن فتح لوحة التاجر على أكثر من جهاز (كاشير + مطبخ) بنفس الكود للمزامنة التلقائية.'}];
 let guideStep=0;
 function renderGuide(){if(typeof getAppLang==='function'&&getAppLang()==='en')setTimeout(()=>_translateDomTree(true),15);const s=guideSteps[guideStep];$('guideContent').innerHTML=`<div class="icon">${s.icon}</div><h4>${s.title}</h4><p>${s.text.replace(/\n/g,'<br>')}</p>`;let d='';for(let i=0;i<guideSteps.length;i++)d+=`<div class="d${
     i===guideStep?' on':''
@@ -2258,7 +2262,7 @@ function showInstall(d){
   $('installModal').classList.add('on');
   if(typeof getAppLang==='function'&&getAppLang()==='en')setTimeout(()=>_translateDomTree(true),15);
 }
-function openInstallHelp(){if($('settingsModal'))$('settingsModal').classList.remove('on');const ua=navigator.userAgent;let d='pc';if(/smart-?tv|tizen|webos|bravia|aquos|googletv|android tv/i.test(ua))d='tv';else if(/ipad/i.test(ua)||(/android/i.test(ua)&&!/mobile/i.test(ua)))d='tablet';else if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';showInstall(d)}
+function openInstallHelp(){try{if(window.JarresAnalytics)JarresAnalytics.track('install_open');}catch(_){}if($('settingsModal'))$('settingsModal').classList.remove('on');const ua=navigator.userAgent;let d='pc';if(/smart-?tv|tizen|webos|bravia|aquos|googletv|android tv/i.test(ua))d='tv';else if(/ipad/i.test(ua)||(/android/i.test(ua)&&!/mobile/i.test(ua)))d='tablet';else if(isIosDevice())d='apple';else if(/android/i.test(ua))d='android';showInstall(d)}
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=$('ibar');if(b){b.textContent='📲 تثبيت التطبيق الآن';b.classList.remove('hide')};updateInstallBtn()});
 window.addEventListener('appinstalled',()=>{deferredPrompt=null;updateInstallBtn();toast('✅ تم تثبيت التطبيق')});
@@ -2584,6 +2588,7 @@ function handleDetectedQr(raw){
 }
 
 async function openQrScanner(){
+  try{if(window.JarresAnalytics)JarresAnalytics.track('qr_open');}catch(_){}
   closeCustomerLookup();
   const m = $('qrScanModal');
   const st = $('qrScanStatus');
@@ -2733,6 +2738,7 @@ async function decodeQrFromImageSource(src){
 async function handleQrScanFile(ev){
   const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
   if(!file) return;
+  try{if(window.JarresAnalytics)JarresAnalytics.track('qr_image_scan');}catch(_){}
   const st = $('qrScanStatus');
   const isEn = typeof getAppLang === 'function' && getAppLang() === 'en';
   try {
@@ -4065,6 +4071,7 @@ function applyAppLang(lang){
 }
 
 function toggleAppLang(){
+  try{if(window.JarresAnalytics)JarresAnalytics.track('lang_toggle');}catch(_){}
   const next = getAppLang() === 'ar' ? 'en' : 'ar';
   lsSet('jr3:lang', next);
   applyAppLang(next);
@@ -5544,7 +5551,7 @@ function broadcastEstWait(){
    يربط اختيارياً بين: GA4 + Cloudflare Web Analytics + Microsoft Clarity + Cloudflare Worker D1.
    لا يرسل أي بيانات شخصية أو أرقام طلبات أو أسماء متاجر أو روابط عملاء. */
 const JarresAnalytics = (function(){
-  const WORKER_EVENTS = new Set(['visit', 'merchant', 'customer', 'tv', 'install', 'order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit']);
+  const WORKER_EVENTS = new Set(['visit', 'merchant', 'customer', 'tv', 'install', 'order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit', 'notif_open', 'loyalty_open', 'qr_open', 'qr_image_scan', 'ad_click', 'ad_close', 'lang_toggle', 'install_open', 'tv_call']);
   const LOCAL_KEY = 'jarres_local_analytics_v1';
   let initialized = false;
 
@@ -5759,6 +5766,7 @@ const JarresGrowth = (function(){
     url: 'https://starsworld0.com/?utm_source=jarres'
   };
 
+  const PTS_AT_KEY = 'jarres_loyalty_pts_at_v1';
   const DEFAULT_CFG = {
     enabled: true,
     mode: 'tiers',
@@ -5769,6 +5777,8 @@ const JarresGrowth = (function(){
     silverReward: 'خصم 10% على طلبك القادم',
     goldPts: 150,
     goldReward: 'هدية مجانية أو خصم 20%',
+    expiryDays: 0,
+    ptsToSar: 0,
     storeCoupon: '',
     storeRefGoal: 3,
     storeReward: ''
@@ -5795,8 +5805,32 @@ const JarresGrowth = (function(){
   }
 
   function getCfg(){ return Object.assign({}, DEFAULT_CFG, loadJson(CFG_KEY, {})); }
-  function getPts(){ return Number(loadJson(PTS_KEY, 0)) || 0; }
-  function setPts(n){ saveJson(PTS_KEY, Math.max(0, Math.round(Number(n) || 0))); }
+  function getPtsAt(){ return Number(loadJson(PTS_AT_KEY, 0)) || 0; }
+  function getPts(){
+    const cfg = getCfg();
+    const pts = Number(loadJson(PTS_KEY, 0)) || 0;
+    const days = Math.max(0, Number(cfg.expiryDays) || 0);
+    const at = getPtsAt();
+    if (days > 0 && pts > 0 && at > 0 && (Date.now() - at) > days * 86400000) {
+      saveJson(PTS_KEY, 0);
+      saveJson(PTS_AT_KEY, 0);
+      try {
+        if (window.JarresNotifs) window.JarresNotifs.push({
+          id: 'pts-exp-' + new Date().toISOString().slice(0,10),
+          type: 'info',
+          title: isEn() ? 'Loyalty points expired' : 'انتهت صلاحية نقاط الولاء',
+          body: isEn() ? `Points reset after ${days} days of inactivity.` : `تم تصفير الرصيد بعد مرور ${days} يوماً حسب سياسة المتجر.`
+        });
+      } catch(_){}
+      return 0;
+    }
+    return pts;
+  }
+  function setPts(n){
+    const v = Math.max(0, Math.round(Number(n) || 0));
+    saveJson(PTS_KEY, v);
+    if (v > 0) saveJson(PTS_AT_KEY, Date.now());
+  }
   function getReceipts(){ return loadJson(RECEIPTS_KEY, []); }
   function setReceipts(arr){ saveJson(RECEIPTS_KEY, Array.isArray(arr) ? arr.slice(0, 50) : []); }
 
@@ -5976,7 +6010,14 @@ const JarresGrowth = (function(){
           <span class="ly-badge blue">🏆 ${en ? 'Loyalty Program' : 'برنامج نقاط الولاء'}</span>
           <span class="ly-badge blue">${ti.icon} ${ti.name}</span>
         </div>
-        <div class="ly-title">${pts} ${en ? 'pts' : 'نقطة'}</div>
+        <div class="ly-title">${pts} ${en ? 'pts' : 'نقطة'}${
+          (Number(cfg.ptsToSar) > 0 && pts > 0)
+            ? ` <span style="font-size:13px;font-weight:700;color:#6ee7b7">≈ ${((pts / 100) * Number(cfg.ptsToSar)).toFixed(2)} ${en ? 'SAR' : 'ر.س'}</span>`
+            : ''
+        }</div>
+        ${(Number(cfg.expiryDays) > 0 && pts > 0 && getPtsAt() > 0)
+          ? `<div style="font-size:11px;color:#94a3b8;margin-top:2px">⏳ ${en ? 'Expires on:' : 'تنتهي النقاط في:'} ${new Date(getPtsAt() + Number(cfg.expiryDays)*86400000).toLocaleDateString(en ? 'en-US' : 'ar-SA')}</div>`
+          : ''}
         ${ti.currentReward ? `<div class="ly-goal-line" style="color:#6ee7b7">✅ ${en ? 'Unlocked now:' : 'متاحة لك الآن:'} ${ti.currentReward}</div>` : ''}
         ${ti.rem > 0 ? `<div class="ly-goal-line">${en ? `Next goal at ${ti.nextPts} pts: ${ti.nextReward || ti.reward}` : `المكافأة القادمة عند ${ti.nextPts} نقطة: ${ti.nextReward || ti.reward}`}</div>` : ''}
         <div class="ly-bar-wrap"><div class="ly-bar-fill" style="width:${ti.pct}%"></div></div>
@@ -5989,7 +6030,7 @@ const JarresGrowth = (function(){
               <div class="ly-field"><label>${en ? 'Invoice #' : 'رقم الفاتورة'}</label><input class="ly-inp" id="custRecNum" placeholder="1042"></div>
               <div class="ly-field"><label>${en ? 'Amount (SAR)' : 'المبلغ (ر.س)'}</label><input class="ly-inp" id="custRecAmt" type="number" min="1" placeholder="75"></div>
             </div>
-            <div class="ly-field"><label>${en ? 'Receipt photo (optional)' : 'صورة الفاتورة (اختياري)'}</label><input class="ly-inp" id="custRecFile" type="file" accept="image/*" capture="environment"></div>
+            <div class="ly-field"><label>${en ? 'Receipt photo (optional)' : 'صورة الفاتورة (اختياري)'}</label><input class="ly-inp" id="custRecFile" type="file" accept="image/*"></div>
             <button class="ly-btn orange" style="width:100%" onclick="JarresGrowth.submitReceipt()">📤 ${en ? 'Send for merchant review' : 'إرسال للمراجعة وكسب النقاط'}</button>
           </div>
         </details>
@@ -6046,6 +6087,8 @@ const JarresGrowth = (function(){
     set('lySilverReward', cfg.silverReward || '');
     set('lyGoldPts', cfg.goldPts || 150);
     set('lyGoldReward', cfg.goldReward || '');
+    set('lyExpiryDays', Number(cfg.expiryDays) || 0);
+    set('lyPtsToSar', Number(cfg.ptsToSar) || 0);
     set('lyStoreCoupon', cfg.storeCoupon || '');
     set('lyStoreRefGoal', cfg.storeRefGoal || 3);
     set('lyStoreReward', cfg.storeReward || '');
@@ -6077,6 +6120,8 @@ const JarresGrowth = (function(){
       silverReward: String(val('lySilverReward', '')).trim(),
       goldPts: Math.max(2, Number(val('lyGoldPts', 150)) || 150),
       goldReward: String(val('lyGoldReward', '')).trim(),
+      expiryDays: Math.max(0, Number(val('lyExpiryDays', 0)) || 0),
+      ptsToSar: Math.max(0, Number(val('lyPtsToSar', 0)) || 0),
       storeCoupon: String(val('lyStoreCoupon', '')).trim(),
       storeRefGoal: Math.max(1, Number(val('lyStoreRefGoal', 3)) || 3),
       storeReward: String(val('lyStoreReward', '')).trim()
@@ -6149,7 +6194,13 @@ const JarresGrowth = (function(){
     const url = (location.origin + location.pathname).replace(/index\.html$/, '') + '?ref=C-SHARE';
     const txt = 'جرّب نظام البيجر الذكي جرّس — بدون جهاز بيجر! ' + url;
     if (navigator.share) navigator.share({ title: 'جرّس', text: txt, url }).catch(() => {});
-    else copyTxt(url, 'تم نسخ رابط مشاركة جرّس ✅');
+    else copyTxt(url, isEn() ? 'Share link copied & coupon unlocked ✅' : 'تم نسخ رابط مشاركة جرّس وفتح الكوبون ✅');
+  }
+  function copyCustRef(){
+    unlockPromoNow("share");
+    track('ref_share_cust');
+    const url = (location.origin + location.pathname).replace(/index\.html$/, '') + '?ref=C-SHARE';
+    copyTxt(url, isEn() ? 'Link copied & coupon unlocked ✅' : 'تم نسخ الرابط وفتح الكوبون لك ✅');
   }
 
   function shareMerchantRef(){
@@ -6163,7 +6214,11 @@ const JarresGrowth = (function(){
   }
   function copyMerchantRef(){
     track('ref_share_merchant');
-    copyTxt(getMerchantRefUrl(), 'تم نسخ رابط الإحالة ✅');
+    try { localStorage.setItem(MREF_DONE_KEY, '1'); } catch(_){}
+    copyTxt(getMerchantRefUrl(), isEn() ? 'Referral link copied ✅' : 'تم نسخ رابط الإحالة ✅');
+    setTimeout(() => notify(isEn()
+      ? ('🎁 Thanks for sharing Jarres! StarsWorld0.com coupon: ' + platformPromo.code)
+      : ('🎁 شكراً لمشاركتك جرّس! كوبونك في StarsWorld0.com: ' + platformPromo.code)), 600);
   }
 
   function maybeWelcomeNewMerchant(){
@@ -6198,7 +6253,7 @@ const JarresGrowth = (function(){
   return {
     init, populateModal, toggleTierInputs, saveConfig, copyPromo, onPromoClick,
     copyText: copyTxt, awardDirectPoint, submitReceipt, reviewReceipt,
-    shareCustRef, shareMerchantRef, copyMerchantRef, renderCustomerBoxes, renderReceiptsList
+    shareCustRef, copyCustRef, shareMerchantRef, copyMerchantRef, renderCustomerBoxes, renderReceiptsList
   };
 })();
 
@@ -6236,6 +6291,8 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   JARRES_EN_MAP['💾 حفظ عرض متجري'] = '💾 Save Store Offer';
   JARRES_EN_MAP['📤 مشاركة رابط الإحالة'] = '📤 Share Referral Link';
   JARRES_EN_MAP['📋 نسخ الرابط'] = '📋 Copy Link';
+  JARRES_EN_MAP['صلاحية النقاط (أيام)'] = 'Points Expiry (days)';
+  JARRES_EN_MAP['قيمة كل 100 نقطة (ر.س)'] = 'Value per 100 pts (SAR)';
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => JarresGrowth.init());
@@ -6300,6 +6357,12 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   document.addEventListener('click', function(ev){
     const target = ev.target && ev.target.closest ? ev.target.closest('button, a[href], [role="button"]') : null;
     if (!target) return;
+    try {
+      if (target.closest && target.closest('.jarres-ad-box, .jarres-ad-card, #jarresAdBox')) {
+        const isClose = /close|إغلاق|إخفاء|×/i.test((target.textContent || '') + ' ' + (target.className || ''));
+        if (window.JarresAnalytics) JarresAnalytics.track(isClose ? 'ad_close' : 'ad_click');
+      }
+    } catch(_){}
     if (target.tagName === 'A' && target.getAttribute('href')) {
       const lk = cleanLink(target.getAttribute('href'));
       if (lk) bump(LINK_KEY, lk);
@@ -6317,6 +6380,7 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
 })();
 
 function openMyLoyalty(){
+  try{if(window.JarresAnalytics)JarresAnalytics.track('loyalty_open');}catch(_){}
   try { JarresGrowth.renderCustomerBoxes(); } catch(_){}
   const m = document.getElementById('myLoyaltyModal');
   if (m) { m.style.display = ''; m.classList.add('on'); }
@@ -6442,6 +6506,7 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
 
   window.JarresNotifs = { push, render, clearAll, updateBadge, markRead: () => setUnread(0), getAll: load };
   window.openNotifsModal = function(){
+    try{if(window.JarresAnalytics)JarresAnalytics.track('notif_open');}catch(_){}
     setUnread(0);
     render();
     const m = document.getElementById('notifModal');
