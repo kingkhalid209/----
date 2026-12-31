@@ -25,13 +25,13 @@
       --ok:#10b981;--ok-dark:#047857;--warn:#f59e0b;--info:#38bdf8;--radius:16px;
     }
     *{box-sizing:border-box;font-family:'Tajawal',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-    html{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    html{max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-y:auto}
     button,[role="button"],a,input,select,textarea{touch-action:manipulation}
     button{-webkit-user-select:none;user-select:none}
     body{
-      margin:0;background:var(--bg);color:var(--txt);overflow-x:hidden;max-width:100%;
+      margin:0;background:var(--bg);color:var(--txt);max-width:100%;touch-action:pan-y;
       padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
-      min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain;
+      min-height:100vh;min-height:100dvh;
     }
     .wrap{max-width:780px;margin:0 auto;width:100%;min-width:0}
 
@@ -69,7 +69,7 @@
     .kpi.wide .val{font-size:30px;color:#fde68a}
 
     /* Cards */
-    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;min-width:0;overflow:hidden}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;min-width:0;overflow:visible}
     .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;min-width:0}
     .card-hd h2{margin:0;font-size:14px;font-weight:900;min-width:0}
     .sub-tag{font-size:11px;font-weight:800;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:999px;white-space:nowrap}
@@ -102,6 +102,17 @@
     .ext-name{font-size:12px;font-weight:900;color:var(--txt);white-space:nowrap}
     .ext-val{font-size:28px;font-weight:900;color:#fde68a;margin:8px 0 3px;line-height:1.1}
     .ext-sub{font-size:11px;color:var(--muted);line-height:1.55;word-break:break-word}
+
+    
+    /* Cross-device touch, mouse, keyboard & Smart TV remote support */
+    .bars-scroll,.tbl-wrap{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}
+    .bars-scroll:active,.tbl-wrap:active{cursor:grabbing}
+    button:focus-visible,a:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{
+      outline:3px solid var(--brand);outline-offset:2px;
+    }
+    .bars-scroll::-webkit-scrollbar,.tbl-wrap::-webkit-scrollbar{height:6px}
+    .bars-scroll::-webkit-scrollbar-thumb,.tbl-wrap::-webkit-scrollbar-thumb{background:rgba(148,163,184,.38);border-radius:999px}
+    .bars-scroll::-webkit-scrollbar-track,.tbl-wrap::-webkit-scrollbar-track{background:rgba(15,23,42,.35);border-radius:999px}
 
     /* Scrollable Chart — fixes 30-day overflow bug! */
     .bars-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
@@ -165,7 +176,7 @@
     .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.74);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
     @media (min-width:560px){.mb{align-items:center}}
     .mb.on{display:flex}
-    .ms{width:100%;max-width:440px;max-height:88dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+    .ms{width:100%;max-width:440px;max-height:85vh;max-height:88dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
     .ms h3{margin:0 0 8px;font-size:16px;font-weight:900}
     .step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}
     .step:last-of-type{border-bottom:0}
@@ -262,7 +273,7 @@
           <button type="button" class="rbtn" id="r30" onclick="setRange(30)">30 يوم</button>
         </div>
       </div>
-      <div class="bars-scroll">
+      <div class="bars-scroll" tabindex="0" aria-label="Daily visits chart">
         <div id="barsBox" class="bars"></div>
       </div>
       <div class="acts">
@@ -311,7 +322,7 @@
 
     <div class="card">
       <div class="card-hd"><h2 id="tLogTitle">السجل اليومي</h2></div>
-      <div class="tbl-wrap">
+      <div class="tbl-wrap" tabindex="0" aria-label="Daily log table">
         <table>
           <thead id="tblHead"><tr><th>التاريخ</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>عرض</th><th>تثبيت</th><th>طلبات</th><th>ولاء</th></tr></thead>
           <tbody id="daysBody"></tbody>
@@ -1229,6 +1240,32 @@ function exportCsv(){
   applyLang();
   loadStats();
 })();
+
+// Cross-device controls: mouse drag-scroll on wide tables/charts + Escape to close modals (TV/PC/Keyboard)
+(function initCrossDeviceControls(){
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
+      closeModal('installSheet');
+      closeModal('clearSheet');
+    }
+  });
+  document.querySelectorAll('.bars-scroll, .tbl-wrap').forEach((el) => {
+    let down = false, startX = 0, startLeft = 0;
+    el.addEventListener('mousedown', (e) => {
+      down = true;
+      startX = e.pageX - el.offsetLeft;
+      startLeft = el.scrollLeft;
+    });
+    window.addEventListener('mouseup', () => { down = false; });
+    el.addEventListener('mousemove', (e) => {
+      if (!down) return;
+      e.preventDefault();
+      const x = e.pageX - el.offsetLeft;
+      el.scrollLeft = startLeft - (x - startX);
+    });
+  });
+})();
+
 </script>
 </body>
 </html>
