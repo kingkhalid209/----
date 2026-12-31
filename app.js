@@ -7758,20 +7758,24 @@ const JarresAnalytics = (function(){
       loadScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4));
     }
 
-    // 2) Cloudflare Web Analytics (بدون كوكيز)
-    const cf = String(c.cfBeaconToken || '').trim();
-    if(cf && /^[a-zA-Z0-9_-]+$/.test(cf)){
-      loadScript('https://static.cloudflareinsights.com/beacon.min.js', {
-        'data-cf-beacon': JSON.stringify({ token: cf })
-      });
-    }
+    // 2) Cloudflare Web Analytics (بدون كوكيز — معزول)
+    try {
+      const cf = String(c.cfBeaconToken || '').trim();
+      if(cf && /^[a-zA-Z0-9_-]+$/.test(cf)){
+        loadScript('https://static.cloudflareinsights.com/beacon.min.js', {
+          'data-cf-beacon': JSON.stringify({ token: cf })
+        });
+      }
+    } catch(_) {}
 
-    // 3) Microsoft Clarity (خريطة النقرات)
-    const cl = String(c.clarityId || '').trim();
-    if(cl && /^[a-zA-Z0-9]+$/.test(cl)){
-      window.clarity = window.clarity || function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
-      loadScript('https://www.clarity.ms/tag/' + encodeURIComponent(cl));
-    }
+    // 3) Microsoft Clarity (خريطة النقرات — معزول)
+    try {
+      const cl = String(c.clarityId || '').trim();
+      if(cl && /^[a-zA-Z0-9]+$/.test(cl)){
+        window.clarity = window.clarity || function(){ (window.clarity.q = window.clarity.q || []).push(arguments); };
+        loadScript('https://www.clarity.ms/tag/' + encodeURIComponent(cl));
+      }
+    } catch(_) {}
   }
 
   function sendWorker(ev){
@@ -7779,10 +7783,21 @@ const JarresAnalytics = (function(){
     if(!base || !/^https:\/\//i.test(base) || !WORKER_EVENTS.has(ev)) return;
     const url = base + '/hit?e=' + encodeURIComponent(ev);
     try {
-      if(navigator.sendBeacon){
+      if(typeof fetch === 'function'){
+        fetch(url, {
+          method: 'POST',
+          keepalive: true,
+          mode: 'cors',
+          cache: 'no-store'
+        }).then(res => {
+          if(!res || !res.ok){
+            if(navigator.sendBeacon){ try { navigator.sendBeacon(url, ''); } catch(_) {} }
+          }
+        }).catch(() => {
+          if(navigator.sendBeacon){ try { navigator.sendBeacon(url, ''); } catch(_) {} }
+        });
+      } else if(navigator.sendBeacon){
         navigator.sendBeacon(url, '');
-      } else {
-        fetch(url, { method: 'POST', keepalive: true, mode: 'cors' }).catch(() => {});
       }
     } catch(_) {}
   }

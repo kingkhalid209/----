@@ -1,1149 +1,1270 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-  <head>
-    <!-- Google Analytics 4 (متصل ومفعل) -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){window.dataLayer.push(arguments);}
-      if (!window.__jarresGa4Init) {
-        window.__jarresGa4Init = true;
-        gtag('js', new Date());
-        gtag('config', 'G-5J84L4S7SJ', { anonymize_ip: true });
-      }
-    </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5J84L4S7SJ"></script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0b1120">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="جرّس">
-    <title>جرّس | نظام البيجر الذكي</title>
-    <link rel="icon" type="image/png" id="dyn-fav" href="./icon-192.png">
-<link rel="apple-touch-icon" id="dyn-apple" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="180x180" id="dyn-apple-180" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="192x192" id="dyn-apple-192" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="512x512" id="dyn-apple-512" href="./icon-512.png">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="جرّس | نظام البيجر الذكي">
-    <meta property="og:description" content="جوال عميلك يرن أول ما يجهز طلبه — متابعة فورية وإشعارات على جميع الأجهزة">
-    <meta property="og:image" content="https://jarres.starsworld0.com/icon-512.png">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="جرّس | نظام البيجر الذكي">
-    <meta name="twitter:description" content="جوال عميلك يرن أول ما يجهز طلبه">
-    <meta name="twitter:image" content="https://jarres.starsworld0.com/icon-512.png">
-    <script>(function(){var isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var h=location.hash||'',s=location.search||'';var isDeep=/^#(c|tv|k)\//.test(h)||/[?&]c=/.test(s);if(!(isIos&&isDeep)){var l=document.createElement('link');l.id='dyn-manifest';l.rel='manifest';l.href='./manifest.json';document.head.appendChild(l);}})();</script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <title>إحصائيات جرّس</title>
+  <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="إحصائيات جرّس">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png">
+  <link rel="manifest" href="/stats/manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1120;--surface:#131c31;--surface2:#19253f;--line:rgba(148,163,184,.18);
+      --txt:#f8fafc;--muted:#cbd5e1;--brand:#f97316;--brand-dark:#c2410c;
+      --ok:#10b981;--ok-dark:#047857;--warn:#f59e0b;--info:#38bdf8;--radius:16px;
+    }
+    *{box-sizing:border-box;font-family:'Tajawal',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+    html{max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-y:auto}
+    button,[role="button"],a,input,select,textarea{touch-action:manipulation}
+    button{-webkit-user-select:none;user-select:none}
+    body{
+      margin:0;background:var(--bg);color:var(--txt);max-width:100%;touch-action:pan-y;
+      padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      min-height:100vh;min-height:100dvh;
+    }
+    .wrap{max-width:780px;margin:0 auto;width:100%;min-width:0}
 
-    <style id="critical-guard">.view:not(.on),.modal:not(.on),#tvunlock,#ov:not(.on),#view-tv:not(.on),#custSoundHint{display:none}</style>
-    <link rel="stylesheet" href="./style.css">
-    <script>
-      /* جرّس — إعدادات الإحصائيات المتعددة (v11.66)
-         اترك أي خانة فارغة "" لتعطيلها، أو الصق المعرّف الخاص بك فقط.
-         لا تُرسَل أي بيانات شخصية أو أرقام طلبات أو روابط عملاء. */
-      window.JARRES_ANALYTICS = {
-        ga4Id: "G-5J84L4S7SJ",          // Google Analytics 4 (مثال: "G-XXXXXXXXXX") — مجاني بدون سقف زيارات
-        cfBeaconToken: "",  // Cloudflare Web Analytics (من لوحة Cloudflare) — مجاني 100% بدون كوكيز
-        clarityId: "",      // Microsoft Clarity — مجاني 100% (خريطة النقرات وسلوك الاستخدام)
-        workerUrl: ""       // Cloudflare Worker D1 (مثال: "https://jarres-stats.workers.dev")
-      };
-    </script>
-  </head>
-  <body>
-    <div id="connBar">
-    </div>
-    <div id="toast">
-    </div>
-    <div id="tvflash">
-    </div>
-    <div id="tvunlock" onclick="unlockTv()">🔊 اضغط مرة واحدة (أو OK بالريموت) لتفعيل صوت شاشة العرض<div style="font-size:13px;color:#cbd5e1;margin-top:10px;max-width:460px;line-height:1.7">💡 ملاحظة: اضغط زر <b>OK</b> بالريموت أو المس الشاشة مرة واحدة أول اليوم لتفعيل الصوت على تلفزيونات Samsung وLG.</div></div>
-    <button type="button" id="ibar" onclick="installPWA()" title="تثبيت جرّس كتطبيق على جهازك">📲 تثبيت التطبيق</button>
-    <button type="button" id="langToggleBtn" onclick="toggleAppLang()" title="تبديل اللغة / Switch Language">EN</button>
-    <div id="custSoundHint" style="display:none;position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#f59e0b;color:#000;font-weight:800;padding:12px 24px;border-radius:99px;z-index:950;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);" onclick="this.style.display='none';unlockMedia(true);">👆 اضغط هنا لتفعيل صوت الجرس</div>
-        <div class="modal" id="ratingModal" style="z-index:1190" onclick="if(event.target===this)closeRatingModal()">
-      <div class="modal-box" style="max-width:360px;text-align:center">
-        <div style="font-size:44px;margin-bottom:6px">✅</div>
-        <h3 style="margin-bottom:4px">تم استلام طلبك بنجاح!</h3>
-        <div style="font-size:26px;font-weight:900;color:var(--accent);font-family:'Courier New',monospace;margin-bottom:12px">#<span id="rmOrderNum">0</span></div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:12px">كيف كانت تجربتك معنا؟ (اختياري)</p>
-        <div id="rmBtns" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px">
-          <button type="button" class="btn btn-ok sm" style="flex:1;min-width:90px" onclick="submitModalRating('ممتاز 😍')">😍 ممتاز</button>
-          <button type="button" class="btn btn-g sm" style="flex:1;min-width:90px" onclick="submitModalRating('جيد 🙂')">🙂 جيد</button>
-          <button type="button" class="btn btn-w sm" style="flex:1;min-width:90px" onclick="submitModalRating('يحتاج تحسين 😕')">😕 ملاحظة</button>
-        </div>
-        <div id="rmGoogleReviewBox" style="display:none;margin-bottom:12px;padding:12px;border-radius:12px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35)">
-          <div style="font-size:13px;font-weight:800;margin-bottom:8px">💛 يسعدنا تقييمك للمحل على خرائط Google!</div>
-          <a id="rmGoogleReviewLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ok sm" style="display:inline-flex;align-items:center;justify-content:center;width:100%;text-decoration:none" onclick="closeRatingModal()">⭐ قيّمنا على Google</a>
-        </div>
-        <div id="rmContactBox" style="display:none;margin-bottom:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16)">
-          <div style="font-size:12px;font-weight:800;margin-bottom:8px">📞 تواصل ومعلومات المحل</div>
-          <div id="rmContactBtns" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
-        </div>
-        <button type="button" class="btn btn-g sm" style="width:100%" onclick="closeRatingModal()">إغلاق</button>
-      </div>
-    </div>
-        <div class="modal" id="storeLinksQrModal" style="z-index:1185" onclick="if(event.target===this)closeStoreLinksQrModal()">
-      <div class="modal-box" style="max-width:420px;text-align:center">
-        <h3 style="margin-bottom:8px">🔳 باركودات التواصل والروابط</h3>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:12px">تُنشأ تلقائياً للبيانات اللي أضفتها فقط — جاهزة للعرض أو الطباعة على الكاونتر.</p>
-        <div id="storeLinksQrGrid" style="display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px"></div>
-        <button type="button" class="btn btn-g sm" style="width:100%" onclick="closeStoreLinksQrModal()">إغلاق</button>
-      </div>
-    </div>
-    <div class="modal" id="dailyStatsModal" style="z-index:1175" onclick="if(event.target===this)closeDailyStats()">
-      <div class="modal-box" style="max-width:400px">
-        <h3 style="margin-bottom:12px;text-align:center">📊 إحصائيات اليوم</h3>
-        <div id="v1160ExtraStats" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
-          <div style="background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:10px;text-align:center">
-            <div style="font-size:11px;color:#a7f3d0">متوسط التحضير (شامل)</div>
-            <div id="dsAvgPrepV1160" style="font-size:20px;font-weight:900;color:#6ee7b7">—</div>
-          </div>
-          <div style="background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:10px;text-align:center">
-            <div style="font-size:11px;color:#bae6fd">نسبة الاستلام</div>
-            <div id="dsPickupRate" style="font-size:20px;font-weight:900;color:#7dd3fc">—</div>
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
-          <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;text-align:center">
-            <div style="font-size:12px;color:var(--muted)">إجمالي الطلبات</div>
-            <div id="dsTotalOrders" style="font-size:28px;font-weight:900;color:#fff">0</div>
-          </div>
-          <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;text-align:center">
-            <div style="font-size:12px;color:var(--muted)">متوسط التحضير</div>
-            <div id="dsAvgPrep" style="font-size:28px;font-weight:900;color:#10b981">—</div>
-          </div>
-          <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;text-align:center">
-            <div style="font-size:12px;color:var(--muted)">ساعة الذروة</div>
-            <div id="dsPeakHour" style="font-size:22px;font-weight:900;color:#fbbf24">—</div>
-          </div>
-          <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;text-align:center">
-            <div style="font-size:12px;color:var(--muted)">تقييم العملاء</div>
-            <div id="dsRating" style="font-size:22px;font-weight:900;color:#f97316">—</div>
-          </div>
-        </div>
-        <details id="devReportsPanel" ontoggle="if(this.open && window.renderDevAnalyticsSummary)renderDevAnalyticsSummary()" style="margin-bottom:12px;background:rgba(15,23,42,.55);border:1px solid rgba(251,146,60,.3);border-radius:12px;padding:10px 12px;text-align:right">
-          <summary style="cursor:pointer;font-weight:800;font-size:12px;color:#fb923c">📈 تقارير المطوّر السريعة (هذا الجهاز + حالة الربط)</summary>
-          <div id="devReportsStatus" style="font-size:11px;color:#cbd5e1;margin-top:8px;line-height:1.8"></div>
-          <div id="devReportsGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px"></div>
-          <div style="display:flex;gap:6px;margin-top:8px">
-            <button type="button" class="btn btn-l sm" style="flex:1;font-size:11px" onclick="if(window.renderDevAnalyticsSummary)renderDevAnalyticsSummary()">🔄 تحديث</button>
-            <button type="button" class="btn btn-l sm" style="flex:1;font-size:11px" onclick="if(window.copyDevAnalyticsJson)copyDevAnalyticsJson()">📋 نسخ JSON</button>
-          </div>
-        </details>
-        <div id="dsSubInfo" style="font-size:12px;color:var(--muted);text-align:center;margin-bottom:12px"></div>
-        <button type="button" class="btn btn-p" style="width:100%;margin-bottom:8px" onclick="printDailyZReport()">🧾 طباعة تقرير إغلاق يومي (Z-Report)</button>
-        <button type="button" class="btn btn-ok" style="width:100%;margin-bottom:8px" onclick="exportDailyCsv()">⬇️ تصدير تقرير CSV اليوم</button>
-        <button type="button" class="btn btn-g" style="width:100%" onclick="closeDailyStats()">إغلاق</button>
-      </div>
-    </div>
-    <div class="modal" id="custLookupModal" style="z-index:1170" onclick="if(event.target===this)closeCustomerLookup()">
-      <div class="modal-box" style="max-width:360px;text-align:center">
-        <h3 style="margin-bottom:8px">🔔 متابعة طلبي</h3>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.7">لخصوصية الطلبات ومنع إدخال أرقام خاطئة، امسح باركود طلبك بالكاميرا لفتحه مباشرة.</p>
-        <button type="button" class="btn btn-p" style="width:100%;margin-bottom:10px" onclick="openQrScanner()">📷 مسح باركود الطلب بالكاميرا</button>
-        <details style="margin:6px 0 12px;text-align:start">
-          <summary style="font-size:12px;color:var(--muted);cursor:pointer;text-align:center;padding:4px 0">أو الصق رابط طلبك الكامل (إذا الكاميرا لا تعمل)</summary>
-          <div style="margin-top:8px;display:flex;gap:6px">
-            <input class="inp sm" id="custPasteLinkInp" type="url" placeholder="https://jarres.starsworld0.com/?c=..." style="direction:ltr;flex:1">
-            <button type="button" class="btn btn-ok sm" style="width:auto;flex:0 0 auto;white-space:nowrap" onclick="openCustomerByPastedLink()">فتح</button>
-          </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5">لا يقبل رقماً مجرداً لحماية خصوصية العملاء — يقبل فقط رابط الطلب الكامل الخاص بك.</div>
-        </details>
-        <button type="button" class="btn btn-g sm" style="width:100%" onclick="closeCustomerLookup()">إغلاق</button>
-      </div>
-    </div>
-    <div class="modal" id="qrScanModal" style="z-index:1180" onclick="if(event.target===this)stopQrScanner()">
-      <div class="modal-box" style="max-width:380px;text-align:center">
-        <h3 style="margin-bottom:8px">📷 مسح باركود الطلب</h3>
-        <div style="position:relative;width:100%;max-width:300px;margin:0 auto 10px;border-radius:14px;overflow:hidden;background:#0f172a;aspect-ratio:1/1;border:2px solid rgba(249,115,22,.6)">
-          <video id="qrScanVideo" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover;display:block"></video>
-        </div>
-        <div id="qrScanStatus" style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.6">وجّه الكاميرا نحو باركود طلبك…</div>
-        <label class="btn btn-g sm" id="qrScanFileLbl" style="display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;cursor:pointer">
-          🖼️ اختيار صورة باركود
-          <input type="file" id="qrScanFileInp" accept="image/*" style="display:none" onchange="handleQrScanFile(event)">
-        </label>
-        <div class="row" style="gap:8px;justify-content:center">
-          <button type="button" class="btn btn-g sm" onclick="stopQrScanner()">إغلاق</button>
-        </div>
-      </div>
-    </div>
-    <div class="modal" id="incomingCallModal" style="z-index:1190">
-      <div class="modal-box" style="max-width:360px;text-align:center;border:2px solid #f59e0b;box-shadow:0 0 32px rgba(245,158,11,.35)">
-        <div style="font-size:48px;margin-bottom:6px">📞</div>
-        <h3 style="margin-bottom:6px;color:#fbbf24">نداء وارد من عميل!</h3>
-        <div id="incomingCallNum" style="font-size:48px;font-weight:900;color:#fff;line-height:1.1;margin:6px 0">#0</div>
-        <div id="incomingCallNote" style="font-size:13px;color:#cbd5e1;margin-bottom:14px">العميل يطلب انتباهك من داخل التطبيق</div>
-        <div class="row" style="gap:8px">
-          <button type="button" class="btn btn-p sm" onclick="ackMerchantCall()">✅ اطّلعت / رد</button>
-          <button type="button" class="btn btn-ok sm" onclick="readyFromMerchantCall()">🎉 جاهز الآن</button>
-        </div>
-      </div>
-    </div>
-    <div class="modal" id="noteModal" style="z-index:1160" onclick="if(event.target===this)closeNoteModal()">
-      <div class="modal-box" style="max-width:380px">
-        <h3 style="margin-bottom:10px">✏️ تعديل ملاحظة الطلب <span id="noteModalNum" style="color:var(--accent)">#0</span>
-        </h3>
-        <input class="inp" id="noteModalInp" placeholder="مثلاً: طاولة 5، سيارة بيضاء..." style="margin-bottom:10px">
-        <div class="note-chips" id="noteModalChips" style="margin-bottom:16px">
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value='سفري'">🛍️ سفري</button>
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value='محلي'">🍽️ محلي</button>
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value='سيارة'">🚗 سيارة</button>
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value='تطبيق'">📱 تطبيق</button>
-          <button type="button" class="note-chip" onclick="$('noteModalInp').value=''">🗑️ مسح</button>
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-p sm" onclick="saveOrderNote()">💾 حفظ</button>
-          <button type="button" class="btn btn-g sm" onclick="closeNoteModal()">إلغاء</button>
-        </div>
-      </div>
-    </div>
-    <div class="modal" id="custPhoneModal" style="z-index:1166" onclick="if(event.target===this)closeCustPhoneModal()">
-      <div class="modal-box" style="max-width:380px">
-        <h3 id="custPhoneModalTitle" style="margin-bottom:10px">📱 رقم العميل — طلب #0</h3>
-        <input class="inp sm" id="custPhoneModalInp" type="tel" dir="ltr" placeholder="05XXXXXXXX أو +9665..." style="width:100%;margin-bottom:10px">
-        <div id="custPhoneModalActions" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
-        <div class="row" style="gap:6px">
-          <button class="btn btn-ok sm" type="button" onclick="saveCustPhoneFromModal()">💾 حفظ</button>
-          <button class="btn btn-g sm" type="button" onclick="clearCustPhoneFromModal()">🗑️ مسح</button>
-          <button class="btn btn-g sm" type="button" onclick="closeCustPhoneModal()">إغلاق</button>
-        </div>
-        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;text-align:center">يُحفظ لهذا الطلب في متصفحك فقط ولا يظهر على شاشة التلفزيون.</div>
-      </div>
-    </div>
-    <div class="modal" id="payModal" style="z-index:1165" onclick="if(event.target===this)closePayModal()">
-      <div class="modal-box" style="max-width:400px">
-        <h3 id="payModalTitle" style="margin-bottom:10px">💳 حالة الدفع — طلب #0</h3>
-        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
-          <button type="button" class="btn btn-g sm pay-st-btn" data-ps="" style="flex:1" onclick="setPayModalStatus('')">— غير محدد</button>
-          <button type="button" class="btn btn-w sm pay-st-btn" data-ps="unpaid" style="flex:1" onclick="setPayModalStatus('unpaid')">⏳ غير مدفوع</button>
-          <button type="button" class="btn btn-ok sm pay-st-btn" data-ps="paid" style="flex:1" onclick="setPayModalStatus('paid')">✅ مدفوع</button>
-        </div>
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">المبلغ (اختياري — بالريال)</label>
-        <input class="inp sm" id="payAmountInp" type="number" step="0.01" min="0" inputmode="decimal" placeholder="مثال: 45" style="margin-bottom:10px;direction:ltr">
-        <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">طريقة الدفع (اختياري)</label>
-        <select class="inp sm" id="payMethodSel" onchange="updatePayModalMethodUI(true)" style="margin-bottom:10px;padding:10px 12px;font-size:14px;min-height:44px;width:100%">
-          <option value="">— اختر طريقة الدفع —</option>
-          <option value="كاش عند الاستلام">💵 كاش عند الاستلام</option>
-          <option value="شبكة (POS) في المحل">💳 شبكة (POS) في المحل</option>
-          <option value="تحويل بنكي">🏦 تحويل بنكي</option>
-          <option value="رابط دفع إلكتروني">🔗 رابط دفع إلكتروني</option>
-        </select>
-        <div id="payInStoreHint" style="display:none;font-size:12px;color:#fcd34d;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.35);border-radius:10px;padding:8px 10px;margin-bottom:10px;line-height:1.5">سيظهر للعميل تنبيه أن الدفع داخل المحل عند الاستلام (بدون أزرار تحويل بنكي أو إيصال واتساب).</div>
-        <div id="payBankWrap" style="display:none">
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">اسم الحساب / المتجر (إجباري للتحويل البنكي)</label>
-          <input class="inp sm" id="payBankNameInp" type="text" placeholder="مثال: مؤسسة / محل ..." style="margin-bottom:8px">
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">رقم الآيبان / البنك (إجباري للتحويل البنكي)</label>
-          <input class="inp sm" id="payBankIbanInp" type="text" placeholder="SA00 0000 0000 0000 0000 0000" style="direction:ltr;margin-bottom:10px">
-        </div>
-        <div id="payUrlWrap" style="display:none">
-          <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">رابط الدفع لهذا الطلب (إجباري — يُسحب تلقائياً من الإعدادات أو تكتبه يدوياً)</label>
-          <input class="inp sm" id="payUrlInp" type="url" placeholder="https://..." style="direction:ltr;margin-bottom:10px">
-        </div>
-        <button type="button" class="btn btn-w sm" id="payRejectBtn" style="display:none;width:100%;justify-content:center;margin-bottom:8px" onclick="rejectOrderPayment()">↩️ لم يصل — أعد الإرسال</button>
-        <div class="row" style="gap:8px;flex-wrap:nowrap">
-          <button type="button" class="btn btn-p sm" style="flex:1.4;justify-content:center;white-space:nowrap" onclick="saveOrderPayment()">💾 حفظ وإرسال للعميل</button>
-          <button type="button" class="btn btn-g sm" style="flex:0.8;justify-content:center;white-space:nowrap" onclick="closePayModal()">إغلاق</button>
-        </div>
-        <div style="font-size:11px;color:var(--muted);text-align:center;line-height:1.5;margin-top:8px">عملية الدفع تتم مباشرة للمتجر، جرّس وسيط تقني فقط ولا يستلم أو يحتفظ بأي مبالغ.</div>
-      </div>
-    </div>
-    <div class="modal" id="receiptModal" style="z-index:1150" onclick="if(event.target===this)closeDoneReceipt()">
-      <div class="modal-box" style="max-width:360px;text-align:center">
-        <div style="font-size:40px;margin-bottom:6px">🧾</div>
-        <h3 style="margin-bottom:6px">إيصال آخر طلب</h3>
-        <div id="rcModalStore" style="font-size:14px;color:var(--muted);font-weight:700;margin-bottom:12px">—</div>
-        <div id="rcModalNum" style="font-size:64px;font-weight:800;color:#10b981;line-height:1.1;margin:8px 0">#0</div>
-        <div id="rcModalNote" style="display:none;font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:8px">
-        </div>
-        <div id="rcModalTime" style="font-size:13px;color:var(--muted);margin-bottom:18px">—</div>
-        <button type="button" class="btn btn-p" onclick="closeDoneReceipt()">إغلاق</button>
-      </div>
-    </div>
-    <div class="modal" id="kioskModal" style="z-index:1080">
-      <div class="modal-box" style="max-width:400px;text-align:center">
-        <h3 style="margin-bottom:6px">🏷️ باركود الكاشير الثابت</h3>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6">اطبع هذا الباركود وضعه على الكاونتر — يمسحه أي عميل ويكتب رقم طلبه أو فاتورته مباشرة</p>
-        <div style="background:#fff;padding:14px;border-radius:16px;display:inline-block;margin-bottom:12px">
-          <img id="kioskQrImg" alt="باركود الكاشير الثابت" style="width:210px;height:210px;display:block;border-radius:8px">
-        </div>
-        <div id="kioskQrUrl" style="font-size:11px;color:var(--muted);word-break:break-all;background:var(--bg);padding:8px 10px;border-radius:10px;margin-bottom:14px;direction:ltr">
-        </div>
-        <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">
-          <button type="button" class="btn btn-p sm" onclick="printKioskQR()">🖨️ طباعة للكاونتر</button>
-          <button type="button" class="btn btn-g sm" onclick="dlKioskQR()">💾 حفظ صورة</button>
-          <button type="button" class="btn btn-g sm" onclick="copyKioskLink()">📋 نسخ الرابط</button>
-        </div>
-        <button type="button" class="btn btn-g sm" style="width:100%" onclick="closeKioskModal()">إغلاق</button>
-      </div>
-    </div>
-    <div class="modal" id="confirmModal" style="z-index:1100">
-      <div class="modal-box" style="max-width:360px">
-        <h3 style="margin-bottom:12px">⚠️ تأكيد الإجراء</h3>
-        <p id="confirmText" style="font-size:14px;color:#cbd5e1;line-height:1.7;white-space:pre-line;margin-bottom:20px">
-        </p>
-        <div class="row">
-          <button type="button" class="btn btn-d sm" id="confirmYesBtn">تأكيد</button>
-          <button type="button" class="btn btn-g sm" onclick="closeConfirm()">إلغاء</button>
-        </div>
-      </div>
-    </div>
-    <div class="modal" id="guideModal" style="z-index:1200">
-      <div class="modal-box">
-        <div class="guide-step" id="guideContent">
-        </div>
-        <div class="guide-dots" id="guideDots">
-        </div>
-        <div class="row">
-          <button type="button" class="btn btn-g sm" id="guidePrevBtn" onclick="guidePrev()">السابق</button>
-          <button type="button" class="btn btn-p sm" id="guideNextBtn" onclick="guideNext()">التالي</button>
-        </div>
-        <button type="button" class="btn btn-g" style="margin-top:10px" onclick="closeGuide()">تخطي</button>
-      </div>
-    </div>
-    <div class="modal" id="installModal" style="z-index:1150">
-      <div class="modal-box">
-        <h3>📲 دليل التثبيت على كل الأجهزة</h3>
-        <div class="inst-tabs">
-          <button type="button" class="inst-tab on" data-d="android" onclick="showInstall('android')">🤖 أندرويد</button>
-          <button type="button" class="inst-tab" data-d="apple" onclick="showInstall('apple')">🍎 آيفون و آيباد</button>
-          <button type="button" class="inst-tab" data-d="tablet" onclick="showInstall('tablet')">📟 تابلت</button>
-          <button type="button" class="inst-tab" data-d="pc" onclick="showInstall('pc')">💻 كمبيوتر</button>
-          <button type="button" class="inst-tab" data-d="tv" onclick="showInstall('tv')">📺 تلفزيون</button>
-        </div>
-        <div class="inst-body" id="installBody">
-        </div>
-        <button type="button" class="btn btn-g" style="margin-top:14px" onclick="document.getElementById('installModal').classList.remove('on')">إغلاق</button>
-      </div>
-    </div>
-    <div class="modal" id="settingsModal">
-      <div class="modal-box">
-        <h3>⚙️ إعدادات المحل</h3>
-        <details style="margin:8px 0 12px;border:1px solid rgba(249,115,22,.4);background:rgba(249,115,22,.08);border-radius:12px;padding:9px 11px">
-          <summary style="cursor:pointer;font-weight:800;font-size:13px;color:#fdba74">❓ شرح سريع للإعدادات وإخلاء المسؤولية</summary>
-          <div style="font-size:12px;line-height:1.7;margin-top:8px;color:var(--txt)">
-            <p style="margin:0 0 6px"><b>⚠️ إخلاء مسؤولية واضح:</b> تطبيق <b>جرّس</b> وسيط تقني للواجهة والتنبيه فقط. لا يحتفظ بأموال أو إيصالات أو مفاتيح، و<b>التاجر وحده المسؤول</b> عن الطلبات والمدفوعات والحسابات الخارجية وأي مفاتيح أو روابط سيرفر يضيفها هنا.</p>
-            <p style="margin:0 0 4px">• <b>واتساب العادي (wa.me):</b> يعمل جاهزاً بدون إعداد ويفتح تبويباً جديداً برسالة جاهزة (تحتاج ضغطة إرسال).</p>
-            <p style="margin:0 0 4px">• <b>واتساب ميتا (Cloud API):</b> للإرسال التلقائي بمفاتيحك الخاصة؛ وقد يحتاج رابط وسيط (مثل Cloudflare Worker أو Make/n8n) لتفادي <span dir="ltr">CORS</span>.</p>
-            <p style="margin:0 0 4px">• <b>سيرفر Web Push / Cloudflare Worker / Google Cloud:</b> اختياري تماماً ويعمل بشكل مستقل فقط لإرسال إشعارات الخلفية عند إغلاق الصفحة.</p>
-            <p style="margin:0">• <b>تليجرام / ديسكورد / Webhook:</b> اختيارية لإرسال تنبيه فوري لفريقك أو لربط أنظمة أخرى عند جاهزية الطلب.</p>
-          </div>
-        </details>
+    /* Header */
+    .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 190px}
+    .logo{width:42px;height:42px;border-radius:12px;overflow:hidden;flex:0 0 auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+    .logo img{width:100%;height:100%;object-fit:cover;display:block}
+    .brand-txt{min-width:0}
+    .brand h1{margin:0;font-size:18px;font-weight:900;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .brand p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .dot-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+    .dot-pill .d{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:0 0 auto}
+    .dot-pill.live{color:#d1fae5;border-color:rgba(16,185,129,.45);background:rgba(4,120,87,.22)}
+    .dot-pill.live .d{background:#34d399}
+    .lang-btn{border:1px solid rgba(148,163,184,.35);background:var(--surface2);color:var(--txt);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:900;cursor:pointer;min-width:38px;white-space:nowrap}
+    .icon-btn{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.14);color:#fde68a;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 
-        <div class="section">
-          <div class="section-title">📲 تثبيت التطبيق</div>
-          <button type="button" class="btn btn-g" onclick="closeSettings();openInstallHelp()">📲 فتح دليل التثبيت</button>
-        </div>
-        <div class="section">
-          <div class="section-title">✏️ تغيير اسم المحل</div>
-          <input class="inp" id="editName" placeholder="الاسم الجديد">
-          <button type="button" class="btn btn-p" style="margin-top:10px" onclick="updateStoreName()">حفظ الاسم</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🎨 هوية المحل (اللون والشعار — اختياري)</div>
-          <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap">
-            <input type="color" id="editBrandColor" value="#f97316" style="width:44px;height:36px;border:none;background:transparent;cursor:pointer;padding:0">
-            <button type="button" class="note-chip" style="border-color:#f97316" onclick="setBrandColorPreset('#f97316')">برتقالي</button>
-            <button type="button" class="note-chip" style="border-color:#10b981" onclick="setBrandColorPreset('#10b981')">أخضر</button>
-            <button type="button" class="note-chip" style="border-color:#2563eb" onclick="setBrandColorPreset('#2563eb')">أزرق</button>
-            <button type="button" class="note-chip" style="border-color:#9f1239" onclick="setBrandColorPreset('#9f1239')">عنابي</button>
-            <button type="button" class="note-chip" style="border-color:#b45309" onclick="setBrandColorPreset('#b45309')">ذهبي</button>
-          </div>
-          <div style="margin-bottom:8px">
-            <label for="editBrandLogo" style="display:block;font-size:12px;font-weight:800;margin-bottom:5px;color:var(--text)">🔗 رابط صورة الشعار المباشر (اختياري)</label>
-            <input class="inp sm" id="editBrandLogo" type="text" placeholder="رابط صورة الشعار (https://...)" style="width:100%;direction:ltr;margin-bottom:8px" oninput="updateBrandLogoPreview(this.value)">
-            <div style="display:flex;gap:8px;align-items:center">
-              <img id="brandLogoPreview" alt="" style="display:none;width:44px;height:44px;border-radius:10px;object-fit:contain;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);flex:0 0 auto">
-              <button type="button" class="btn btn-g sm" style="flex:1" onclick="document.getElementById('editBrandLogoFile').click()">🖼️ أو اختر صورة من الاستوديو</button>
-            </div>
-            <input type="file" id="editBrandLogoFile" accept="image/*" style="display:none" onchange="handleBrandLogoFile(event)">
-          </div>
-          <div class="row" style="gap:8px">
-            <button type="button" class="btn btn-p sm" onclick="saveBrandConfig()">💾 حفظ الهوية</button>
-            <button type="button" class="btn btn-g sm" onclick="resetBrandConfig()">🔄 افتراضي</button>
-          </div>
-          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">تظهر الهوية تلقائياً على شاشة العميل والتلفزيون وشاشة الكاونتر (QR) بدون قصّ الشعار. اختيار صورة من الاستوديو يضغطها تلقائياً لتبقى خفيفة وسريعة.</div>
-        </div>
-        <div class="section">
-          <div class="section-title">📢 شريط أخبار التلفزيون (اختياري)</div>
-          <input class="inp" id="editTvTicker" placeholder="مثال: أهلاً بكم · خصم 15% اليوم">
-          <button type="button" class="btn btn-p" style="margin-top:10px" onclick="updateTvTicker()">حفظ الشريط</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🎁 عرض أو كوبون للعملاء أثناء الانتظار (اختياري)</div>
-          <input class="inp" id="editPromoBanner" placeholder="مثال: خصم 10% بكود JAR10 على طلبك القادم">
-          <button type="button" class="btn btn-p" style="margin-top:10px" onclick="updatePromoBanner()">حفظ العرض</button>
-        </div>
-        <div class="section">
-          <div class="section-title">📲 سيرفر إشعارات الخلفية الخاص بك (Web Push — اختياري)</div>
-          <input class="inp" id="editPushUrl" placeholder="رابط سيرفر Push (مثال: https://your-worker.workers.dev/subscribe)" style="direction:ltr;margin-bottom:8px">
-          <input class="inp" id="editVapidKey" placeholder="مفتاح VAPID العام (VAPID Public Key)" style="direction:ltr">
-          <div class="row" style="gap:8px;margin-top:10px">
-            <button type="button" class="btn btn-p sm" onclick="savePushConfig()">💾 حفظ السيرفر</button>
-            <button type="button" class="btn btn-g sm" onclick="clearPushConfig()">🗑️ مسح السيرفر</button>
-          </div>
-          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">ملاحظة: يتيح جرّس للتاجر ربط سيرفر الإشعارات الخاص به ويتحمل إدارته بالكامل؛ جرّس وسيط واجهة تقنية فقط ولا يستضيف سيرفرات Push.</div>
-        </div>
-        <div class="section">
-          <div class="section-title">🔑 كود المحل (سري)</div>
-          <div class="row"><b style="font-size:14px;letter-spacing:1px;color:var(--accent);direction:ltr;font-family:monospace;word-break:break-all" id="modalCode"></b>
-          </div>
-          <div class="row" style="margin-top:10px">
-            <button type="button" class="btn btn-g sm" onclick="copyCode()">📋 نسخ الكود</button>
-            <button type="button" class="btn btn-g sm" onclick="copyTvLink()">📺 نسخ رابط الشاشة</button>
-            <button type="button" class="btn btn-g sm" onclick="copyKitchenLink()">👨‍🍳 نسخ رابط المطبخ المقيد</button>
-            <button type="button" class="btn btn-g sm" onclick="copyCounterLink()">📱 رابط شاشة الكاونتر (QR)</button>
-          </div>
-          <button type="button" class="btn btn-g" style="margin-top:8px" onclick="closeSettings();openKioskModal()">🏪 باركود الكاشير الثابت</button>
-          <button type="button" class="btn btn-g" style="margin-top:8px" onclick="regenerateCode()">🔄 توليد كود جديد</button>
-        </div>
-        <div class="section">
-          <div class="section-title">📺 طريقة عرض الطلب على التلفزيون</div>
-          <div class="row" style="gap:6px">
-            <button type="button" class="btn btn-g sm" id="tvModeFullBtn" onclick="setTvDisplayMode('full')">الرقم كامل</button>
-            <button type="button" class="btn btn-g sm" id="tvModeShortBtn" onclick="setTvDisplayMode('short')">آخر رقمين</button>
-            <button type="button" class="btn btn-g sm" id="tvModeNameBtn" onclick="setTvDisplayMode('name')">الاسم الأول</button>
-          </div>
-        </div>
-        <div class="section">
-          <div class="section-title">📞 التواصل والموقع والروابط (اختياري)</div>
-          <input class="inp sm" id="editStorePhone" type="tel" placeholder="رقم الجوال / واتساب (مثال: 9665XXXXXXXX)" style="direction:ltr;margin-bottom:8px">
-          <input class="inp sm" id="editStoreMapUrl" type="url" placeholder="رابط الموقع على الخريطة (Google Maps)" style="direction:ltr;margin-bottom:8px">
-          <input class="inp sm" id="editStoreWebUrl" type="url" placeholder="رابط الموقع الإلكتروني أو المنيو (https://...)" style="direction:ltr;margin-bottom:8px">
-          <div class="row" style="gap:8px">
-            <button type="button" class="btn btn-p sm" onclick="saveStoreContact()">💾 حفظ البيانات</button>
-            <button type="button" class="btn btn-g sm" onclick="openStoreLinksQrModal()">🔳 الباركودات</button>
-          </div>
-          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">أي حقل تتركه فاضياً لن يظهر للعميل. بيانات التواصل والروابط تخص المتجر مباشرة، جرّس وسيط تقني فقط.</div>
-        </div>
-        <div class="section">
-          <div class="section-title">💳 الدفع ورابط الدفع الخاص بالمتجر (اختياري)</div>
-          <input class="inp sm" id="editPayLink" type="url" placeholder="رابط الدفع الافتراضي (سلة، زد، فاتورة مدى...)" style="direction:ltr;margin-bottom:8px">
-          <input class="inp sm" id="editPayBankName" type="text" placeholder="اسم الحساب / المتجر للتحويل البنكي (اختياري)" style="margin-bottom:8px">
-          <input class="inp sm" id="editPayBank" type="text" placeholder="رقم الآيبان / البنك الافتراضي (SA...)" style="direction:ltr;margin-bottom:8px">
-          <div class="row" style="gap:8px">
-            <button type="button" class="btn btn-p sm" onclick="savePayConfig()">💾 حفظ إعدادات الدفع</button>
-            <button type="button" class="btn btn-g sm" onclick="clearPayConfig()">🗑️ مسح</button>
-          </div>
-          <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-top:6px">تظهر حالة الدفع والرابط فقط إذا حددتها للطلب من زر «💳 دفع». الدفع يتم مباشرة للمتجر، جرّس وسيط تقني فقط.</div>
-        </div>
-        <div class="section">
-          <div class="section-title">🕒 مواعيد العمل التلقائية (اختياري)</div>
-          <button type="button" class="btn btn-g sm" id="hoursToggleBtn" style="width:100%;margin-bottom:8px" onclick="toggleBusinessHours()">🕒 تنبيه خارج الدوام: متوقف</button>
-          <div class="row" style="gap:8px;margin-bottom:8px">
-            <div style="flex:1"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">الفتح</div><input class="inp sm" id="editHoursOpen" type="time" value="09:00" style="direction:ltr"></div>
-            <div style="flex:1"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">الإغلاق</div><input class="inp sm" id="editHoursClose" type="time" value="23:00" style="direction:ltr"></div>
-          </div>
-          <button type="button" class="btn btn-p sm" onclick="saveBusinessHours()">حفظ مواعيد العمل</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🏷️ الملاحظات السريعة المخصصة</div>
-          <input class="inp sm" id="editNotePresets" placeholder="سفري, محلي, سيارة, تطبيق, VIP" style="margin-bottom:8px">
-          <button type="button" class="btn btn-p sm" onclick="saveCustomNotePresets()">حفظ الملاحظات السريعة</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🚗 استلام من السيارة (اختياري)</div>
-          <button type="button" class="btn btn-g sm" id="curbsideCfgBtn" style="width:100%" onclick="toggleCurbsideEnabled()">🚗 زر الاستلام من السيارة: متوقف</button>
-        </div>
-        <div class="section" id="v1160SettingsSec">
-          <div class="section-title">✨ نوع النشاط وتقييم Google (اختياري)</div>
-          <label class="tiny muted" for="editBizType" style="display:block;margin-bottom:4px">نوع النشاط (يغيّر صياغة التنبيه تلقائياً للعميل والتلفزيون)</label>
-          <select class="inp" id="editBizType" style="margin-bottom:8px">
-            <option value="cafe">☕ مقهى / مطعم (طلبك جاهز)</option>
-            <option value="queue">🩺 عيادة / بنك / صالون / خدمة (حان دورك)</option>
-            <option value="car">🚗 مغسلة / صيانة سيارات (سيارتك جاهزة)</option>
-          </select>
-          <label class="tiny muted" for="editGoogleReviewUrl" style="display:block;margin-bottom:4px">رابط تقييم المحل على خرائط Google (يظهر للعميل بعد الاستلام)</label>
-          <input class="inp" id="editGoogleReviewUrl" placeholder="https://g.page/r/.../review" dir="ltr" style="margin-bottom:8px">
-          <button type="button" class="btn btn-p" onclick="saveJarresV1160Cfg()">💾 حفظ نوع النشاط وتقييم Google</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🧾 عرض ورق الطابعة الحرارية</div>
-          <div class="row" style="gap:8px">
-            <button type="button" class="btn btn-g sm" id="tw58Btn" onclick="setThermalWidth(58)">58mm</button>
-            <button type="button" class="btn btn-g sm" id="tw80Btn" onclick="setThermalWidth(80)">80mm</button>
-          </div>
-        </div>
-        <div class="section">
-          <div class="section-title">🔊 رنين التاجر</div>
-          <button type="button" class="btn btn-g" id="mSoundBtn" onclick="toggleMerchantSound()">🔊 رنين التاجر: شغال</button>
-          <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testSound('merchant')">🔊 جرّب رنين التاجر</button>
-        </div>
-        <div class="section">
-          <div class="section-title">💾 النسخ الاحتياطي</div>
-          <div class="row">
-            <button type="button" class="btn btn-g sm" onclick="exportData()">⬇️ JSON</button>
-            <button type="button" class="btn btn-ok sm" onclick="exportDailyCsv()">⬇️ CSV اليوم</button>
-            <button type="button" class="btn btn-g sm" onclick="document.getElementById('importFile').click()">⬆️ استيراد</button>
-            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-          </div>
-        </div>
-        <div class="section">
-          <div class="section-title">🔄 إعادة تشغيل</div>
-          <button type="button" class="btn btn-g" onclick="restartApp()">🔄 إعادة تحميل</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🗑️ جرد يومي / بدء يوم جديد</div>
-          <button type="button" class="btn btn-w" onclick="dailyReset()">🗑️ جرد و بدء يوم جديد</button>
-          <button type="button" class="btn btn-g" id="autoDailyResetBtn" style="margin-top:8px" onclick="toggleAutoDailyReset()">🗓️ التصفير التلقائي يومياً: متوقف</button>
-        </div>
-        <div class="section">
-          <div class="section-title">🏢 الفرع وصلاحيات الموظفين (محلي)</div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-        <input class="inp sm" id="branchNameInp" placeholder="اسم الفرع (مثال: فرع العليا)">
-        <input class="inp sm" id="ownerPinInp" type="password" inputmode="numeric" maxlength="6" placeholder="رمز المالك (اختياري لحماية الجرد والخروج)">
-        <button type="button" class="btn btn-g sm" onclick="saveBranchAndPin()">💾 حفظ الفرع ورمز المالك</button>
-        <div style="font-size:11px;color:var(--muted);line-height:1.5">ملاحظة: رمز المالك يعمل محلياً على هذا الجهاز لحماية أزرار الجرد والتصدير والخروج. حسابات الفروع السحابية تتطلب خادماً مستقلاً.</div>
-      </div>
-      </div>
-        <div class="section" id="integrationsSection">
-          <div class="section-title">🤖 الربط والتنبيهات التلقائية (اختياري — في جهازك فقط)</div>
-          <p class="tiny muted" style="margin:0 0 8px;line-height:1.6">واتساب العادي (wa.me) يعمل مسبقاً بدون أي إعداد. هذه الخيارات اختيارية لإرسال تنبيهات تلقائية عند جاهزية الطلب؛ وتُحفظ المفاتيح محلياً في متصفح التاجر فقط ولا تُرسل لخوادم جرّس أو روابط العملاء.</p>
-          <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;cursor:pointer">
-            <input type="checkbox" id="intAutoReady" style="width:18px;height:18px">
-            <span>إرسال تنبيه تلقائي للقنوات المفعّلة عند جاهزية الطلب</span>
-          </label>
-          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
-            <summary style="cursor:pointer;font-weight:700;font-size:13px">💬 واتساب ميتا (WhatsApp Cloud API)</summary>
-            <input class="inp" id="intWaPhoneId" placeholder="Phone Number ID (مثال: 123456789012345)" style="margin-top:8px" dir="ltr">
-            <input class="inp" id="intWaToken" type="password" placeholder="Meta Access Token (يُحفظ محلياً فقط)" style="margin-top:6px" dir="ltr">
-            <input class="inp" id="intWaTemplate" placeholder="اسم القالب المعتمد (مثال: order_ready)" style="margin-top:6px" dir="ltr">
-            <input class="inp" id="intWaProxy" placeholder="رابط وسيط Cloudflare Worker / Webhook (اختياري لتفادي CORS)" style="margin-top:6px" dir="ltr">
-            <p class="tiny muted" style="margin:6px 0 0;line-height:1.5">تنبيه أمان: لا تشارك لقطات شاشة فيها Access Token، وقد يمنع المتصفح الاتصال المباشر بـ graph.facebook.com إذا لم تستخدم وسيطاً خاصاً بك.</p>
-          </details>
-          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
-            <summary style="cursor:pointer;font-weight:700;font-size:13px">✈️ بوت تليجرام (Telegram Bot)</summary>
-            <input class="inp" id="intTgToken" type="password" placeholder="Bot Token من @BotFather" style="margin-top:8px" dir="ltr">
-            <input class="inp" id="intTgChatId" placeholder="Chat ID (حسابك أو قروب الفريق)" style="margin-top:6px" dir="ltr">
-            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresTelegram()">🧪 تجربة تليجرام</button>
-          </details>
-          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
-            <summary style="cursor:pointer;font-weight:700;font-size:13px">🎮 ديسكورد (Discord Webhook)</summary>
-            <input class="inp" id="intDiscordUrl" placeholder="https://discord.com/api/webhooks/..." style="margin-top:8px" dir="ltr">
-            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresDiscord()">🧪 تجربة ديسكورد</button>
-          </details>
-          <details style="margin-bottom:10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
-            <summary style="cursor:pointer;font-weight:700;font-size:13px">🔗 Webhook عام (Make / Zapier / n8n / SMS)</summary>
-            <input class="inp" id="intWebhookUrl" placeholder="https://..." style="margin-top:8px" dir="ltr">
-            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresWebhook()">🧪 تجربة Webhook</button>
-          </details>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-p" style="flex:1" onclick="saveJarresIntegrations()">💾 حفظ إعدادات الربط</button>
-            <button type="button" class="btn btn-d" style="flex:0 0 auto" onclick="clearJarresIntegrations()">مسح المفاتيح</button>
-          </div>
-          <div id="intStatusMsg" class="tiny muted" style="margin-top:6px"></div>
-        </div>
+    /* Segmented Tabs */
+    .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:14px}
+    .seg button{border:0;background:transparent;color:var(--muted);padding:10px 8px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;transition:.18s;min-width:0;white-space:nowrap}
+    .seg button.on{background:var(--brand-dark);color:#fff;box-shadow:0 4px 12px rgba(194,65,12,.35)}
 
-      <div class="section">
-        <div class="section-title">🚪 خروج كامل</div>
-          <button type="button" class="btn btn-d" onclick="logoutStore()">مسح كل البيانات و الخروج</button>
-        </div>
-        <button type="button" class="btn btn-g" style="margin-top:10px" onclick="closeSettings()">إغلاق</button>
-      </div>
-    </div>
-    <div class="wrap">
-      <div class="view" id="v-home">
-        <div class="hero">
-          <div class="ic">🔔</div>
-          <h1>جرّس</h1>
-          <p>جوال عميلك يرن أول ما يجهز طلبه<br>بدون تنزيل أي تطبيق</p>
-        </div>
-        <div class="return-banner" id="returnBanner">
-          <div class="rb-icon">🔔</div>
-          <div class="rb-title">عندك طلب محفوظ!</div>
-          <div class="rb-num" id="rbNum">#0</div>
-          <div class="rb-store" id="rbStore">—</div>
-          <div class="rb-actions">
-            <button type="button" class="btn btn-ok sm" onclick="returnToLastOrder()">🔓 ارجع لطلبك</button>
-            <button type="button" class="btn btn-g sm" onclick="clearLastOrder()">🗑️ مسح</button>
-          </div>
-        </div>
-        <div class="return-banner" id="receiptBanner" style="display:none;background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)">
-          <div class="rb-icon">🧾</div>
-          <div class="rb-title" id="rcTitle">طلباتك المستلمة اليوم</div>
-          <div class="rb-sub" id="rcSub">—</div>
-          <div id="rcList" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 4px">
-          </div>
-          <div class="rb-actions">
-            <button type="button" class="btn btn-ok sm" onclick="openDoneReceipt(0)">👁️ عرض للمطعم</button>
-            <button type="button" class="btn btn-g sm" onclick="clearDoneReceipt()">🗑️ مسح</button>
-          </div>
-        </div>
-        <div style="margin-top:auto;display:flex;flex-direction:column;gap:13px">
-          <button type="button" class="btn btn-ok" onclick="openCustomerLookup()">🔔 متابعة طلبي</button>
-          <button type="button" class="btn btn-g" onclick="openQrScanner()">📷 مسح باركود الطلب</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button type="button" class="btn btn-g" onclick="openMyLoyalty()" style="min-height:46px;padding:10px 8px;font-size:13px">🏆 نقاطي وولائي</button>
-            <button type="button" class="btn btn-g" onclick="openNotifsModal()" style="min-height:46px;padding:10px 8px;font-size:13px;position:relative">🔔 الإشعارات <span id="notifBadge" class="notif-badge" style="display:none">0</span></button>
-          </div>
-          <button type="button" class="btn btn-p" onclick="openMerchantRoute()">🏪 دخول لوحة التاجر</button>
-          <button type="button" class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
-          <button type="button" class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
-          <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v11.84 · جوال · آيباد · كمبيوتر · تلفزيون</div>
-        </div>
-      </div>
-      <div class="view" id="v-tvcode">
-        <div class="row" style="margin-bottom:10px;justify-content:flex-start">
-          <button type="button" class="btn btn-g sm" style="flex:0 0 auto;padding:9px 16px" onclick="goHome()">→ رجوع</button>
-        </div>
-        <div class="hero" style="padding:2vh 0 2vh">
-          <div class="ic">📺</div>
-          <h1 style="font-size:26px">ربط شاشة العرض</h1>
-        </div>
-        <div class="card">
-          <label class="lbl">كود المحل (من لوحة التاجر ⚙️)</label>
-          <input class="inp" id="tvcode" placeholder="الصق الكود هنا" style="direction:ltr;text-align:center;font-family:monospace;letter-spacing:1px">
-          <button type="button" class="btn btn-p" style="margin-top:12px" onclick="openTv()">تشغيل الشاشة</button>
-          <div class="chint" style="margin-top:14px">📌 انسخ كود المحل من التاجر → الصقه هنا → اضغط تشغيل</div>
-        </div>
-      </div>
-      <div class="view" id="v-merchant">
-        <div class="mheader">
-          <div class="mtitle">
-            <h2>🏪 لوحة التاجر</h2>
-            <div class="mstore-sub" id="mStoreSub" style="display:none">
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="badge" id="netbadge"><span class="dot"></span> جارِ الاتصال…</span>
-            <button type="button" class="help-btn" onclick="showGuide()" title="دليل الاستخدام">❓ دليل</button>
-            <button type="button" class="help-btn" onclick="openDailyStats()" title="إحصائيات اليوم">📊 إحصائيات</button>
-            <button type="button" class="help-btn" onclick="openLoyaltyModal()" title="نقاط الولاء والإحالات">🎁 الولاء</button>
-            <button type="button" class="help-btn" id="callMuteBtn" onclick="toggleIncomingCallMute()" title="كتم رنين نداء العملاء">🔔 نداءات (0)</button>
-            <button type="button" class="settings-btn" onclick="openSettings()" title="إعدادات المحل">⚙️ إعدادات</button>
-            <button type="button" class="help-btn" onclick="goHome()" title="رجوع للرئيسية">🏠 رئيسية</button>
-          </div>
-        </div>
-        <div class="card" id="m-setup">
-          <label class="lbl">اسم المحل</label>
-          <input class="inp" id="sname" placeholder="مثال: محمصة القهوة">
-          <button type="button" class="btn btn-p" style="margin-top:12px" onclick="createSession()">بدء التشغيل</button>
-        </div>
-        <div id="m-dash" style="display:none">
-            <div id="kitchenLockedBanner" style="display:none;background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.45);color:#fde68a;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;font-weight:800;text-align:center">👨‍🍳 وضع شاشة المطبخ (مقيد — عرض وتجهيز الطلبات فقط)</div>
-          <div class="stats" id="stats">
-          </div>
-          <div class="tabs">
-            <button type="button" class="tab on" data-tab="orders" onclick="switchTab('orders')">📋 الطلبات</button>
-            <button type="button" class="tab" data-tab="new" onclick="switchTab('new')">➕ جديد</button>
-            <button type="button" class="tab" data-tab="history" onclick="switchTab('history')">📜 السجل</button>
-          </div>
-          <div id="tab-orders">
-            <div class="quick-bar">
-              <div class="qnum-wrap" title="رقم الطلب (تقدر تعدله مباشرة)"><span class="qnum-lbl">#</span>
-                <input class="inp qnum" id="quickNum" type="number" inputmode="numeric" value="1" oninput="syncQuickNumInput(this.value)">
-              </div>
-              <input class="inp" id="quickNote" placeholder="ملاحظة (اختياري: طاولة، سيارة...)">
-              <button type="button" class="btn btn-p" id="quickAddBtn" onclick="createQuickOrder()">＋ طلب سريع #1</button>
-              <div class="note-chips" id="quickNoteChips">
-                <button type="button" class="note-chip" onclick="setQuickNote('سفري')">🛍️ سفري</button>
-                <button type="button" class="note-chip" onclick="setQuickNote('محلي')">🍽️ محلي</button>
-                <button type="button" class="note-chip" onclick="setQuickNote('سيارة')">🚗 سيارة</button>
-                <button type="button" class="note-chip" onclick="setQuickNote('تطبيق')">📱 تطبيق</button>
-                <button type="button" class="note-chip" onclick="setQuickNote('VIP')">⭐ VIP</button>
-              </div>
-            </div>
-            <div class="searchbar">
-              <input class="inp search" id="search" placeholder="🔍 ابحث برقم الطلب أو الملاحظة أو الرسالة..." oninput="handleSearch()" autocomplete="off">
-              <button type="button" class="clear" id="searchClear" onclick="clearSearch()">✕</button>
-            </div>
-            <div class="search-results" id="searchResults">
-            </div>
-            <div class="filters">
-              <button type="button" class="filt on" data-f="all" onclick="setFilter('all')">الكل <b id="f-all">0</b>
-              </button>
-              <button type="button" class="filt" data-f="wait" onclick="setFilter('wait')">⏳ بانتظار <b id="f-wait">0</b>
-              </button>
-              <button type="button" class="filt" data-f="conn" onclick="setFilter('conn')">🟢 متصل <b id="f-conn">0</b>
-              </button>
-              <button type="button" class="filt" data-f="ready" onclick="setFilter('ready')">✅ جاهز <b id="f-ready">0</b>
-              </button>
-              <button type="button" class="filt" id="kitchenBtn" onclick="toggleKitchenMode()">👨‍🍳 شاشة مطبخ</button>
-            </div>
-            <div class="est-bar" id="estBar"><span>⏱️ الانتظار التقديري:</span>
-              <button type="button" class="est-pill on" data-est="0" onclick="setEstWait(0)">تلقائي</button>
-              <button type="button" class="est-pill" data-est="5" onclick="setEstWait(5)">5 د</button>
-              <button type="button" class="est-pill" data-est="10" onclick="setEstWait(10)">10 د</button>
-              <button type="button" class="est-pill" data-est="15" onclick="setEstWait(15)">15 د</button>
-              <button type="button" class="est-pill" data-est="20" onclick="setEstWait(20)">20 د</button>
-              <button type="button" class="est-pill" id="autoRemindBtn" onclick="toggleAutoRemind()">🔁 نداء تلقائي: إيقاف</button>
-            </div>
-            <div class="orderlist" id="olist">
-            </div>
-          </div>
-          <div id="tab-new" style="display:none">
-            <div class="card">
-              <label class="lbl">رقم الطلب التالي</label>
-              <input class="inp" id="nextnum" type="number" value="1" inputmode="numeric">
-              <label class="lbl" style="margin-top:12px">ملاحظة / اسم (اختياري)</label>
-              <input class="inp" id="newNote" placeholder="مثال: طاولة 3 أو سيارة بيضاء">
-              <div class="note-chips" id="newNoteChips" style="margin-top:8px">
-                <button type="button" class="note-chip" onclick="setNewNote('سفري')">🛍️ سفري</button>
-                <button type="button" class="note-chip" onclick="setNewNote('محلي')">🍽️ محلي</button>
-                <button type="button" class="note-chip" onclick="setNewNote('سيارة')">🚗 سيارة</button>
-                <button type="button" class="note-chip" onclick="setNewNote('تطبيق')">📱 تطبيق</button>
-                <button type="button" class="note-chip" onclick="setNewNote('VIP')">⭐ VIP</button>
-              </div>
-              <button type="button" class="btn btn-p" style="margin-top:12px" onclick="if(createOrder(true))switchTab('orders')">＋ إنشاء طلب جديد</button>
-              <div style="margin-top:14px;padding-top:14px;border-top:1px dashed rgba(255,255,255,.1)">
-                <div class="lbl" style="margin:0 0 8px">🔑 كود المحل (سري)</div>
-                <div class="row"><b style="font-size:14px;letter-spacing:1px;color:var(--accent);direction:ltr;font-family:monospace;word-break:break-all;flex:1" id="codeTxt"></b>
-                </div>
-                <div class="row" style="margin-top:8px">
-                  <button type="button" class="btn btn-g sm" onclick="copyCode()">📋 نسخ</button>
-                  <button type="button" class="btn btn-g sm" onclick="copyTvLink()">📺 رابط الشاشة</button>
-                  <button type="button" class="btn btn-g sm" onclick="openKioskModal()">🏪 باركود الكاشير</button>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div id="tab-history" style="display:none">
-            <div id="dailySummary">
-            </div>
-            <div class="card">
-              <div id="hist">
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="view" id="v-counter">
-        <div class="cust-header">
-          <button type="button" class="back-btn" onclick="goHome()">→ رجوع</button>
-          <div class="cstore" id="counterStoreName">—</div>
-          <button type="button" class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 10px" onclick="toggleTvFullscreen()" title="ملء الشاشة">🖥️</button>
-        </div>
-        <div class="counter-card" id="counterIdle">
-          <div class="counter-icon" id="counterIdleIcon">🔔</div><img id="counterBrandLogo" alt="" style="display:none;width:clamp(64px,12vw,110px);height:clamp(64px,12vw,110px);border-radius:20px;object-fit:contain;margin-bottom:10px;box-shadow:0 8px 24px rgba(0,0,0,.22)" onerror="this.style.display='none'">
-          <h2 id="counterWelcomeStore" style="font-size:clamp(24px,4vw,38px);font-weight:900;margin-bottom:10px">—</h2>
-          <div id="counterPromoBox" style="display:none;margin:10px auto 14px;padding:12px 18px;max-width:460px;border-radius:14px;background:rgba(249,115,22,.14);border:1px dashed rgba(249,115,22,.55);font-size:clamp(14px,2.2vw,18px);font-weight:800;line-height:1.6"></div>
-          <div style="font-size:15px;color:var(--muted);margin-top:8px">⏳ بانتظار طلب جديد…</div>
-        </div>
-        <div class="counter-card" id="counterQrState" style="display:none">
-          <div style="font-size:15px;font-weight:800;color:var(--muted)">امسح الرمز بكاميرا جوالك لمتابعة طلبك</div>
-          <div id="counterOrderNum" style="font-size:clamp(42px,8vw,68px);font-weight:900;color:var(--accent);font-family:'Courier New',monospace;line-height:1.1;margin:6px 0">#0</div>
-          <div id="counterOrderNote" style="display:none;font-size:15px;font-weight:800;color:var(--text);background:rgba(249,115,22,.14);padding:4px 12px;border-radius:99px;margin-bottom:10px"></div>
-          <div style="background:#fff;padding:14px;border-radius:20px;display:inline-block;border:4px solid var(--accent);box-shadow:0 10px 30px rgba(0,0,0,.2);margin:6px auto">
-            <img id="counterQrImg" alt="باركود الطلب" style="width:min(62vw,280px);height:min(62vw,280px);display:block">
-          </div>
-          <div id="counterScanMsg" style="font-size:14px;font-weight:800;color:var(--ok);margin-top:10px;min-height:22px"></div>
-          <button type="button" class="btn btn-g sm" style="margin-top:8px;max-width:200px;margin-inline:auto" onclick="resetCounterIdle()">عرض الترحيب الآن</button>
-        </div>
-      </div>
-      <div class="view" id="v-kiosk">
-        <div class="cust-header">
-          <button type="button" class="back-btn" onclick="goHome()">→ رجوع</button>
-          <div class="cstore" id="kioskStore">—</div>
-          <div style="width:60px">
-          </div>
-        </div>
-        <div class="card" style="text-align:center;padding:28px 20px;margin-top:16px">
-          <div style="font-size:46px;margin-bottom:8px">🔔</div>
-          <h2 style="font-size:22px;font-weight:800;margin-bottom:8px">أدخل رقم طلبك أو فاتورتك</h2>
-          <p style="font-size:13px;color:var(--muted);margin-bottom:18px">ستفتح صفحة طلبك فوراً ويصلك التنبيه أول ما يجهز</p>
-          <input class="inp" id="kioskOrderInp" type="number" inputmode="numeric" min="1" placeholder="مثال: 15" style="text-align:center;font-size:28px;font-weight:900;padding:16px;margin-bottom:14px">
-          <button type="button" class="btn btn-p" onclick="enterKioskOrder()">🔔 متابعة طلبي</button>
-        </div>
-      </div>
-      <div class="view" id="v-cust">
-        <div id="custMain" style="display:flex;flex-direction:column;flex:1">
-        <div id="v1160CustTools" style="margin:10px 0;display:flex;flex-direction:column;gap:8px">
-          <div id="v1160AheadBox" style="display:none;background:rgba(249,115,22,.14);border:1px solid rgba(249,115,22,.4);border-radius:12px;padding:9px 12px;text-align:center;font-size:13px;font-weight:800;color:#fdba74"></div>
-          <button type="button" class="btn btn-ok" id="v1160OnMyWayBtn" style="display:none;width:100%" onclick="custOnMyWay()">🚶 أنا في الطريق للاستلام</button>
-          <button type="button" class="btn btn-g sm" id="v1160GameBtn" style="width:100%" onclick="openWaitGame()">🎮 العب لعبة خفيفة أثناء الانتظار</button>
-          <details id="v1160CarBox" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 10px">
-            <summary style="cursor:pointer;font-size:12.5px;font-weight:800">🚗 تفاصيل سيارتك للاستلام من السيارة (اختياري)</summary>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">
-              <input class="inp" id="v1160CarModel" placeholder="النوع (مثال: كامري)">
-              <input class="inp" id="v1160CarColor" placeholder="اللون (مثال: أبيض)">
-            </div>
-            <input class="inp" id="v1160CarPlate" placeholder="اللوحة (اختياري — مثال: أ ب ج 1234)" style="margin-top:6px">
-            <button type="button" class="btn btn-p sm" style="width:100%;margin-top:8px" onclick="sendV1160CarDetails()">🚗 أرسل تفاصيل السيارة / وصلت عند السيارة</button>
-          </details>
-        </div>
+    .panel{display:none;min-width:0}.panel.on{display:block}
 
-          <div class="cust-header">
-            <button type="button" class="back-btn" onclick="goHome()">→ رجوع</button>
-            <div class="cstore" style="display:flex;align-items:center;justify-content:center;gap:8px"><img id="custBrandLogo" alt="" style="display:none;width:28px;height:28px;border-radius:8px;object-fit:contain;flex:0 0 auto" onerror="this.style.display='none'"><span id="cstore">—</span></div>
-            <div style="width:60px">
-            </div>
-          </div>
-          <div style="text-align:center;color:#cbd5e1;font-size:12px;margin-top:3px">رقم طلبك</div>
-          <div style="text-align:center"><span class="cust-note-pill" id="custNote"></span>
-          </div>
-          <div class="led">
-            <div class="lednum" id="cnum">0</div>
-          </div>
-          <div class="cust-times" id="custTimes">
-            <div class="cust-time-row active" id="custTimeCreated"><span class="lbl">📅 أُنشئ الطلب:</span><span class="val" id="custTimeCreatedVal">—</span>
-            </div>
-            <div class="cust-time-row pending" id="custTimeReady"><span class="lbl">✅ جَهَز الطلب:</span><span class="val" id="custTimeReadyVal">بانتظار…</span>
-            </div>
-            <div class="cust-time-row pending" id="custTimeDone"><span class="lbl">🎁 تم الاستلام:</span><span class="val" id="custTimeDoneVal">بانتظار…</span>
-            </div>
-          </div>
-          <div class="tl" id="tl">
-            <div class="st done"><i></i>إنشاء</div>
-            <div class="st now"><i></i>تحضير</div>
-            <div class="st"><i></i>جاهز</div>
-            <div class="st"><i></i>تسليم</div>
-          </div>
-          <div class="card">
-            <div class="stat" id="cstat">⏳ جاري تحضير طلبك…</div>
-            <div class="wait-counter" id="custWaitCounter">
-            </div>
-            <div class="cust-queue-pill" id="custQueuePill" style="display:none">
-            </div>
-            <div id="custPromoBox" style="display:none;margin:10px 0 4px;padding:10px 14px;border-radius:12px;background:#fff7ed;border:1px dashed #fb923c;color:#9a3412;font-size:13px;font-weight:700;text-align:center;line-height:1.6"></div>
-            <div id="connBadge" class="conn-badge offline"><span class="dot"></span> جاري الاتصال بالمحل</div>
-            <div id="custClosedBanner" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:13px;font-weight:800;text-align:center"></div>
-            <div class="bg-status" id="bgStatus"><span class="dot"></span><span id="bgStatusText">صمت تام — التنبيه عند الجهوزية فقط</span>
-            </div>
-            <div id="custPayBox" style="display:none;margin-top:10px;padding:12px;border-radius:12px;text-align:center;line-height:1.6"></div>
-            <div class="mbox" id="mbox"><b>💬 رسالة من المحل:</b><span id="mboxtxt"></span>
-            </div>
-            <div class="row" style="margin-top:12px;gap:8px">
-              <button type="button" class="btn btn-p sm" id="enablePushBtn" onclick="enablePush()">🔔 تفعيل التنبيهات والصوت</button>
-              <button type="button" class="btn btn-ok sm" id="custInstallBtn" onclick="installPWA()">📲 تثبيت كتطبيق</button>
-            </div>
-            <div class="push-status off" id="pushStatus" style="margin-top:8px"><span id="pushStatusIcon">🔕</span><span id="pushStatusText">اضغط «تفعيل التنبيهات والصوت» لضمان وصول الجرس</span>
-            </div>
-            <div class="row" id="prow" style="margin-top:10px;display:none">
-              <button type="button" class="btn btn-ok sm" id="pdone" onclick="customerDone()">✅ تم الاستلام</button>
-              <button type="button" class="btn btn-g sm" id="pmute" onclick="muteAlert()">🔕 إيقاف الرنين</button>
-            </div>
-            <div class="ring-picker" id="ringPicker" style="margin-top:12px">
-              <button type="button" class="ring-opt on" data-ring="bell" onclick="setRingStyle('bell')">🔔 جرس قوي</button>
-              <button type="button" class="ring-opt" data-ring="soft" onclick="setRingStyle('soft')">🎵 نغمة هادئة</button>
-              <button type="button" class="ring-opt" data-ring="urgent" onclick="setRingStyle('urgent')">🚨 رنين متواصل</button>
-              <button type="button" class="ring-opt" id="custVoiceBtn" data-ring="voice" onclick="toggleCustVoice()">🗣️ نطق اسم المحل: متوقف</button>
-            </div>
-            <button type="button" class="btn btn-g sm" style="width:100%;margin-top:8px;background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="testSound('customer')">🔊 جرّب الصوت والاهتزاز الآن</button>
-            <div style="margin-top:10px">
-              <button type="button" class="btn btn-g sm" id="callMerchantBtn" style="width:100%;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;font-weight:800;margin-bottom:8px" onclick="callMerchant()">📞 نداء التاجر</button>
-              <div id="callMerchantStatus" style="display:none;font-size:12px;font-weight:700;text-align:center;margin-bottom:8px;color:#059669"></div>
-              <button type="button" class="btn btn-g sm" id="curbsideToggle" style="display:none;width:100%;background:#eff6ff;color:#1e40af;border:1px solid #93c5fd;font-weight:800;margin-bottom:8px" onclick="toggleCurbsideBox()">🚗 وصلت عند الباب (استلام من السيارة)</button>
-              <div id="curbsideBox" style="display:none;margin-bottom:8px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #93c5fd;color:#0f172a">
-                <input class="inp sm" id="curbsideInp" placeholder="لون السيارة أو اللوحة أو الموقف…" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1;margin-bottom:8px">
-                <button type="button" class="btn btn-ok sm" style="width:100%" onclick="sendCurbsideArrival()">🚗 أبلغ الكاشير بوصولي</button>
-              </div>
-              <button type="button" class="btn btn-g sm" id="custIssueToggle" style="width:100%;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa" onclick="toggleCustIssue()">💬 إبلاغ الكاشير بملاحظة أو تأخير</button>
-              <div id="custIssueBox" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">
-                <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
-                  <button type="button" class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('تأخر الطلب ⏳')">تأخر الطلب ⏳</button>
-                  <button type="button" class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('تعديل ملاحظة ✏️')">تعديل ملاحظة ✏️</button>
-                  <button type="button" class="btn btn-g sm" style="font-size:12px;padding:6px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1" onclick="sendCustIssue('استفسار عند الكاشير 💬')">استفسار 💬</button>
-                </div>
-                <div class="row" style="gap:6px">
-                  <input class="inp sm" id="custIssueInp" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1" placeholder="اكتب رسالتك للكاشير…">
-                  <button type="button" class="btn btn-p sm" style="flex:0 0 auto;padding:8px 14px" onclick="sendCustIssue()">إرسال</button>
-                </div>
-              </div>
-            </div>
-                        <div style="margin-top:8px">
-              <button class="btn btn-g sm" id="custBackupPhoneToggle" type="button" style="width:100%;background:#ecfdf5;color:#065f46;border:1px solid #6ee7b7;font-weight:800" onclick="toggleCustBackupPhone()">💬 تنبيه احتياطي عبر واتساب أو اتصال (اختياري)</button>
-              <div id="custBackupPhoneBox" style="display:none;margin-top:8px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #6ee7b7;color:#0f172a">
-                <div class="row" style="gap:6px">
-                  <input class="inp sm" id="custBackupPhoneInp" type="tel" dir="ltr" placeholder="05XXXXXXXX" style="background:#fff;color:#0f172a;border:1px solid #cbd5e1">
-                  <button class="btn btn-ok sm" type="button" style="flex:0 0 auto;padding:8px 12px" onclick="sendCustBackupPhone()">إرسال للتاجر</button>
-                </div>
-                <div id="custBackupPhoneStatus" style="font-size:11px;font-weight:700;margin-top:6px;color:#047857;text-align:center"></div>
-                <div style="font-size:11px;color:#cbd5e1;text-align:center;margin-top:4px;line-height:1.45">اختياري — يظهر للتاجر فقط للتواصل أو التنبيه عند جهوزية طلبك، ولا يظهر على التلفزيون ولا يُحفظ في أي سيرفر.</div>
-              </div>
-            </div>
-            <div id="custStoreContactBox" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#f8fafc;border:1px solid #cbd5e1;color:#0f172a">
-              <div style="font-size:12px;font-weight:800;margin-bottom:8px;text-align:center">📞 تواصل ومعلومات المحل</div>
-              <div id="custStoreContactBtns" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center"></div>
-              <div style="font-size:11px;color:#cbd5e1;text-align:center;margin-top:8px;line-height:1.5">بيانات التواصل والروابط تخص المتجر مباشرة، جرّس وسيط تقني فقط.</div>
-            </div>
-            <details class="cust-more">
-          <summary>⚙️ خيارات إضافية — باركود الطلب، حفظ، طباعة، استرجاع</summary>
-          <div class="cust-more-body">
-<div class="cust-qr-auto">
-              <div class="title">🔳 باركود طلبك</div>
-              <img class="qrimg" id="custQrImg" alt="باركود الطلب">
-              <div class="hint">📸 احفظه أو اطبعه — إذا انقفلت الصفحة امسحه و ترجع لطلبك</div>
-            </div>
-            <div class="row" style="margin-top:10px">
-              <button type="button" class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="saveQrImage()">📥 حفظ صورة</button>
-              <button type="button" class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="printCustomerQR()">🖨️ طباعة</button>
-            </div>
-            <div class="save-link-box">
-              <div class="sl-title">📌 احفظ رابط طلبك</div>
-              <div class="sl-hint">احفظ هذا الرابط أو شاركه لنفسك لترجع لطلبك بضغطة واحدة، وعند تثبيت التطبيق يفتح على طلبك مباشرة.</div>
-              <div class="row">
-                <button type="button" class="btn btn-ok sm" onclick="saveMyLink()">⭐ حفظ الطلب</button>
-                <button type="button" class="btn btn-g sm" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1" onclick="copyMyLink()">🔗 نسخ الرابط</button>
-              </div>
-            </div>
-          </div>
-            </details>
-          <div id="custAdsBox" class="jarres-ad-slot" data-slot="customer" style="display:none;margin-top:14px"></div>
-          <button type="button" class="btn btn-g" style="margin-top:16px" onclick="goHome()">🏠 الرئيسية</button>
-        </div>
-        <div id="jarresCustGrowthBox" class="ly-wrap" style="max-width:440px;margin:14px auto 8px"></div>
-        <div class="card" id="doneCard" style="display:none;text-align:center;margin:24px auto;max-width:420px;background:#ffffff;color:#0f172a;border:1px solid #e2e8f0;border-radius:18px;padding:24px 18px;box-shadow:0 8px 30px rgba(15,23,42,.08)">
-          <div style="font-size:52px;margin-bottom:8px">✅</div>
-          <h2 style="font-size:22px;margin-bottom:6px">تم استلام طلبك بنجاح!</h2>
-          <div style="font-size:32px;font-weight:900;color:var(--accent);font-family:'Courier New',monospace;margin-bottom:10px">#<span id="dnum">0</span></div>
-          <div id="rateBox" style="margin:14px 0"></div>
-          <div id="v1160GoogleReviewBox" style="display:none;margin:10px 0"></div>
-          <div id="jarresDoneGrowthBox" class="ly-wrap"></div>
-          <button type="button" class="btn btn-g" style="width:100%;margin-top:10px" onclick="goHome()">🏠 العودة للرئيسية</button>
-        </div>
-      </div>
-      </div>
-<div id="view-tv">
-        <div id="tvOffline" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:999;background:#ef4444;color:#fff;text-align:center;font-weight:800;padding:8px 18px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:clamp(12px,1.6vw,17px);max-width:92vw;white-space:nowrap">📶 انقطع الاتصال — جارِ إعادة المحاولة…</div>
-        <div class="tvhead">
-          <button type="button" class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 14px" onclick="goHome()" title="رجوع للرئيسية">→ رجوع</button>
-          <h2 style="display:flex;align-items:center;gap:10px"><img id="tvBrandLogo" alt="" style="display:none;width:clamp(28px,3.2vw,44px);height:clamp(28px,3.2vw,44px);border-radius:10px;object-fit:contain;flex:0 0 auto" onerror="this.style.display='none'"><span id="tvstore">—</span></h2>
-          <div style="display:flex;align-items:center;gap:clamp(8px,1.5vw,20px);flex-wrap:wrap">
-            <button type="button" class="btn btn-g sm tv-ctrl-btn" id="tvFullscreenBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvFullscreen()">🖥️ ملء الشاشة</button>
-            <button type="button" class="btn btn-g sm tv-ctrl-btn" id="tvThemeBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTheme()">☀️ فاتح</button>
-            <button type="button" class="btn btn-g sm tv-ctrl-btn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="testSound('tv')">🔊 جرّب الصوت</button>
-            <button type="button" class="btn btn-g sm tv-ctrl-btn" id="tvMuteBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvMute()">🔊 الصوت: يعمل</button>
-            <button type="button" class="btn btn-g sm tv-ctrl-btn" id="tvTtsBtn" style="flex:0 0 auto;padding:6px 14px;font-size:clamp(11px,1.4vw,16px)" onclick="toggleTvTts()">🔊 تشغيل النطق</button>
-            <div class="clk" id="tvclk">00:00</div>
-            <div style="display:flex;gap:8px;font-size:clamp(11px,1.4vw,16px)"><span style="background:rgba(16,185,129,.2);color:var(--ok);padding:4px 12px;border-radius:99px;font-weight:700">جاهز: <b id="tvReadyCount">0</b></span><span style="background:rgba(249,115,22,.2);color:var(--accent);padding:4px 12px;border-radius:99px;font-weight:700">انتظار: <b id="tvWaitCount">0</b></span>
-            </div>
-          </div>
-        </div>
-        <div class="tvbody">
-          <div class="tvsection ready-sec">
-            <div class="tvsec-label ok"><span class="dot"></span> جاهز الآن</div>
-            <div class="tvnum-huge" id="tvnow">—</div>
-            <div class="tvnote-huge" id="tvnowNote">
-            </div>
-            <div class="tvready-grid" id="tvReadyGrid">
-            </div>
-            <div class="tvchips" id="tvReadyChips" style="flex:0 0 auto;justify-content:center;margin-top:8px">
-            </div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:clamp(10px,1.5vh,20px);overflow:hidden;min-height:0">
-            <div class="tvsection" style="flex:1">
-              <div class="tvsec-label wait"><span class="dot"></span> قيد التحضير</div>
-              <div class="tvchips" id="tvwait">
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="tvticker" id="tvTicker"><span id="tvTickerTxt"></span>
-        </div>
-      </div>
-      <div id="ov">
-        <div class="e">🎉</div>
-        <h1>طلبك جاهز!</h1>
-        <div class="n" id="ovnum">0</div>
-        <p style="font-size:clamp(16px,4.5vw,22px);opacity:.92">تفضّل بالاستلام من الكاونتر</p>
-        <div class="row" style="max-width:340px;margin-top:28px;gap:8px">
-          <button type="button" class="btn btn-ok sm" onclick="customerDone()">✅ تم الاستلام</button>
-          <button type="button" class="btn btn-g sm" onclick="muteAndHideAlert()">🔕 إيقاف الرنين</button>
-        </div>
-      </div>
-    </div>
+    /* KPI Grid */
+    .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+    @media (min-width:580px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0}
+    .kpi.wide{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#19253f,#131c31)}
+    @media (min-width:580px){.kpi.wide{grid-column:auto;display:block}}
+    .kpi .lbl{font-size:12px;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .kpi .val{font-size:26px;font-weight:900;margin-top:3px;color:var(--txt);line-height:1.1}
+    .kpi.wide .val{font-size:30px;color:#fde68a}
+
+    /* Cards */
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;min-width:0;overflow:visible}
+    .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;min-width:0}
+    .card-hd h2{margin:0;font-size:14px;font-weight:900;min-width:0}
+    .sub-tag{font-size:11px;font-weight:800;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:999px;white-space:nowrap}
+    .upd-txt{font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;text-align:center}
+    .ranges{display:inline-flex;gap:3px;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line);flex-wrap:nowrap}
+    .rbtn{border:0;background:transparent;color:var(--muted);padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
+    .rbtn.on{background:var(--warn);color:#0f172a}
+
+    /* Services & Fallbacks Grid */
+    .svc-grid{display:grid;grid-template-columns:1fr;gap:8px}
+    @media (min-width:520px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .svc{
+      background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+      display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+    }
+    .svc-info{min-width:0;flex:1}
+    .svc-name{font-size:12px;font-weight:900;color:var(--txt);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .svc-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+    .svc-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+    .svc-badge.on{color:#d1fae5;border-color:rgba(16,185,129,.45);background:rgba(4,120,87,.25)}
+    .svc-badge.ready{color:#fde68a;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.14)}
+    .svc-link{font-size:11px;font-weight:800;color:#7dd3fc;text-decoration:none;white-space:nowrap;flex:0 0 auto;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.1);padding:4px 8px;border-radius:8px}
 
     
-<div class="modal" id="waitGameModal" style="z-index:1300" onclick="if(event.target===this)closeWaitGame()">
-  <div class="modal-box" style="max-width:360px;text-align:center">
-    <h3 style="margin-bottom:6px">🎮 اصطد حبات القهوة</h3>
-    <div class="tiny muted" style="margin-bottom:8px">لعبة خفيفة أثناء الانتظار — تتوقف تلقائياً فور جاهزية طلبك!</div>
-    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px">
-      <span>النقاط: <b id="wgScore" style="color:#6ee7b7">0</b></span>
-      <span style="color:#fdba74">حرّك الكوب بإصبعك</span>
-    </div>
-    <canvas id="waitGameCanvas" width="300" height="260" style="width:100%;max-width:300px;background:#0b1120;border:1px solid rgba(255,255,255,.15);border-radius:14px;touch-action:none"></canvas>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button type="button" class="btn btn-p sm" style="flex:1" onclick="startWaitGame()">🔄 إعادة البدء</button>
-      <button type="button" class="btn btn-g sm" style="flex:1" onclick="closeWaitGame()">إغلاق</button>
-    </div>
-  </div>
-</div>
+    /* External Live Cards (Mobile-safe: 1 col phone, 3 cols desktop) */
+    .ext-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+    @media (min-width:620px){.ext-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .ext-box{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
+    .ext-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+    .ext-name{font-size:12px;font-weight:900;color:var(--txt);white-space:nowrap}
+    .ext-val{font-size:28px;font-weight:900;color:#fde68a;margin:8px 0 3px;line-height:1.1}
+    .ext-sub{font-size:11px;color:var(--muted);line-height:1.55;word-break:break-word}
 
+    
+    /* Cross-device touch, mouse, keyboard & Smart TV remote support */
+    .bars-scroll,.tbl-wrap{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}
+    .bars-scroll:active,.tbl-wrap:active{cursor:grabbing}
+    button:focus-visible,a:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{
+      outline:3px solid var(--brand);outline-offset:2px;
+    }
+    .bars-scroll::-webkit-scrollbar,.tbl-wrap::-webkit-scrollbar{height:6px}
+    .bars-scroll::-webkit-scrollbar-thumb,.tbl-wrap::-webkit-scrollbar-thumb{background:rgba(148,163,184,.38);border-radius:999px}
+    .bars-scroll::-webkit-scrollbar-track,.tbl-wrap::-webkit-scrollbar-track{background:rgba(15,23,42,.35);border-radius:999px}
 
-<div class="modal" id="loyaltyModal" style="z-index:1188" onclick="if(event.target===this)closeLoyaltyModal()">
-  <div class="modal-box ly-modal-box">
-    <div class="ly-modal-head">
-      <div>
-        <h3>🎁 نقاط الولاء والإحالات</h3>
-        <p class="ly-modal-sub">نظام مكافآت مرن — بسيط أو 3 رتب احترافية</p>
+    /* Scrollable Chart — fixes 30-day overflow bug! */
+    .bars-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+    .bars{display:flex;align-items:flex-end;gap:6px;height:142px;padding:10px 4px 2px;border-bottom:1px solid var(--line);min-width:100%;width:max-content}
+    .bars.is-empty{width:100%;justify-content:center;align-items:center}
+    .bcol{flex:1 0 32px;min-width:32px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+    .bar{width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f59e0b,#c2410c);min-height:4px;transition:height .25s}
+    .bval{font-size:11px;font-weight:800;color:var(--txt);margin-bottom:3px;line-height:1}
+    .blbl{font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap;direction:ltr}
+    .empty{text-align:center;width:100%;color:var(--muted);font-size:12px;line-height:1.7;padding:24px 10px}
+
+    /* Action Row */
+    .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+    .btn{border:0;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:38px}
+    .btn-p{background:var(--brand-dark);color:#fff}
+    .btn-ok{background:var(--ok-dark);color:#fff}
+    .btn-a{background:var(--warn);color:#0f172a}
+    .btn-g{background:var(--surface2);color:var(--txt);border:1px solid var(--line)}
+
+    /* Conversion Cards */
+    .conv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    @media (max-width:360px){.conv-grid{grid-template-columns:1fr}}
+    .conv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+    .conv-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+    .conv-lbl{font-size:12px;color:var(--muted);font-weight:700;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .conv-pct{font-size:19px;font-weight:900;color:#fde68a;line-height:1;flex:0 0 auto}
+    .conv.ok .conv-pct{color:#6ee7b7}
+    .conv-sub{font-size:11px;color:var(--muted);font-weight:700}
+    .conv-bar{height:5px;background:rgba(148,163,184,.16);border-radius:999px;overflow:hidden}
+    .conv-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px;transition:width .25s}
+    .conv.ok .conv-fill{background:linear-gradient(90deg,#10b981,#34d399)}
+
+    /* Event Grid (fixed RTL & overflow) */
+    .grp{font-size:12px;font-weight:800;color:#fde68a;margin:12px 0 6px}
+    .grp:first-of-type{margin-top:4px}
+    .ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    @media (max-width:360px){.ev-grid{grid-template-columns:1fr}}
+    .ev{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+    .ev span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .ev b{font-size:18px;font-weight:900;color:var(--txt);line-height:1;flex:0 0 auto}
+    .ev-grid .ev:last-child:nth-child(odd){grid-column:1 / -1}
+
+    /* Table */
+    .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;min-width:480px;border-collapse:collapse;font-size:12px}
+    th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+    th{color:var(--muted);font-weight:800;font-size:11px}
+    td.dt{text-align:start;direction:ltr;color:var(--muted)}
+
+    /* Forms */
+    label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
+    .inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:15px;direction:ltr;text-align:left;min-width:0}
+    .fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+    @media (min-width:560px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+    .fgrid > div{min-width:0}
+    .hint{font-size:12px;color:var(--muted);line-height:1.7;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);border-radius:12px;padding:10px 12px;margin-top:10px}
+    pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:#e2e8f0;overflow-x:auto;direction:ltr;text-align:left;line-height:1.55;margin:0}
+    .status{font-size:12px;font-weight:800;margin-top:8px;min-height:18px;color:#a7f3d0;line-height:1.5}
+
+    /* Clean In-Page Sheet Modal */
+    .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.74);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
+    @media (min-width:560px){.mb{align-items:center}}
+    .mb.on{display:flex}
+    .ms{width:100%;max-width:440px;max-height:85vh;max-height:88dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+    .ms h3{margin:0 0 8px;font-size:16px;font-weight:900}
+    .step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}
+    .step:last-of-type{border-bottom:0}
+    .snum{width:24px;height:24px;border-radius:50%;background:var(--brand-dark);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
+    .step b{color:var(--txt)}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+    .toast.on{display:block}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div class="brand">
+      <div class="logo"><img src="/icon-192.png" alt="Jarres"></div>
+      <div class="brand-txt">
+        <h1 id="tAppTitle">إحصائيات جرّس</h1>
+        <p id="tAppSub">متابعة الزيارات والنمو</p>
       </div>
-      <button type="button" class="btn btn-g sm ly-close-btn" onclick="closeLoyaltyModal()">إغلاق</button>
+    </div>
+    <div class="hdr-right">
+      <span class="dot-pill" id="modePill"><span class="d"></span><span id="modeTxt">محلي</span></span>
+      <button type="button" class="lang-btn" id="langBtn" onclick="toggleLang()" title="AR / EN">EN</button>
+      <button type="button" class="icon-btn" id="installStatsBtn" onclick="installStatsApp()">📲 تثبيت</button>
+    </div>
+  </header>
+
+  <nav class="seg" role="tablist">
+    <button type="button" class="on" id="tabBtn-dash" onclick="switchTab('dash')">📊 الملخص</button>
+    <button type="button" id="tabBtn-conn" onclick="switchTab('conn')">🔗 الربط</button>
+  </nav>
+
+  <!-- Dashboard Tab -->
+  <section class="panel on" id="panel-dash">
+    <div class="kpis">
+      <div class="kpi wide">
+        <div class="lbl" id="tKVisit">زيارات اليوم</div>
+        <div class="val" id="kVisit">0</div>
+      </div>
+      <div class="kpi"><div class="lbl" id="tKMerch">التاجر</div><div class="val" id="kMerch">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKCust">العميل</div><div class="val" id="kCust">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKTv">شاشة العرض</div><div class="val" id="kTv">0</div></div>
+      <div class="kpi"><div class="lbl" id="tKInst">التثبيت</div><div class="val" id="kInst">0</div></div>
     </div>
 
-    <div class="ly-tabs">
-      <button type="button" class="ly-tab on" id="lyTabBtn-loyalty" onclick="switchLoyaltyTab('loyalty')">🏆 النقاط والرتب</button>
-      <button type="button" class="ly-tab" id="lyTabBtn-receipts" onclick="switchLoyaltyTab('receipts')">🧾 الفواتير (<span id="lyPendingCnt">0</span>)</button>
-      <button type="button" class="ly-tab" id="lyTabBtn-refs" onclick="switchLoyaltyTab('refs')">🔗 الإحالات</button>
+    <!-- Unified Services & Fallbacks Status Card -->
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tSvcTitle">حالة الخدمات والبدائل</h2>
+        <span class="sub-tag" id="tSvcSub">تعمل معاً تلقائياً</span>
+      </div>
+      <div class="svc-grid" id="svcGrid"></div>
     </div>
 
-    <div class="ly-pane on" id="lyPane-loyalty">
-      <label class="ly-toggle-row" for="lyEnabled">
+    <!-- Live External Analytics Cards (Google + Cloudflare Analytics + Clarity — Zero D1 Quota!) -->
+    <div class="card" id="extCard">
+      <div class="card-hd">
+        <h2 id="tExtTitle">📡 بيانات المنصات المباشرة</h2>
+        <span class="sub-tag" id="extSrcTag">بدون استهلاك D1</span>
+      </div>
+      <div class="ext-grid">
+        <div class="ext-box">
+          <div class="ext-top">
+            <span class="ext-name">🔵 Google Analytics</span>
+            <span class="svc-badge" id="extGaBadge">غير مربوط</span>
+          </div>
+          <div class="ext-val" id="extGaVal">—</div>
+          <div class="ext-sub" id="extGaSub">أضف مفاتيح جوجل في Worker</div>
+        </div>
+        <div class="ext-box">
+          <div class="ext-top">
+            <span class="ext-name">🟠 Cloudflare Analytics</span>
+            <span class="svc-badge" id="extCfBadge">غير مربوط</span>
+          </div>
+          <div class="ext-val" id="extCfVal">—</div>
+          <div class="ext-sub" id="extCfSub">أضف CF_API_TOKEN و CF_ZONE_ID</div>
+        </div>
+        <div class="ext-box">
+          <div class="ext-top">
+            <span class="ext-name">🟣 Microsoft Clarity</span>
+            <span class="svc-badge" id="extClBadge">غير مربوط</span>
+          </div>
+          <div class="ext-val" id="extClVal">—</div>
+          <div class="ext-sub" id="extClSub">أضف CLARITY_API_TOKEN</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tDailyTitle">الزيارات اليومية</h2>
+        <div class="ranges">
+          <button type="button" class="rbtn" id="r7" onclick="setRange(7)">7 أيام</button>
+          <button type="button" class="rbtn on" id="r14" onclick="setRange(14)">14 يوم</button>
+          <button type="button" class="rbtn" id="r30" onclick="setRange(30)">30 يوم</button>
+        </div>
+      </div>
+      <div class="bars-scroll" tabindex="0" aria-label="Daily visits chart">
+        <div id="barsBox" class="bars"></div>
+      </div>
+      <div class="acts">
+        <button type="button" class="btn btn-p" id="tRefreshBtn" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
+        <button type="button" class="btn btn-g" id="tExportBtn" onclick="exportCsv()">⬇️ تصدير</button>
+      </div>
+      <div class="upd-txt" id="lastUpdated">آخر تحديث: —</div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tConvTitle">نسب التحويل</h2>
+        <span class="sub-tag" id="tConvSub">خلال المدة المختارة</span>
+      </div>
+      <div class="conv-grid" id="convGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tDetailsTitle">التفاصيل</h2>
+        <button type="button" class="btn btn-g" id="tClearLocalBtn" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px;min-height:32px">تصفير الجهاز</button>
+      </div>
+      <div class="grp" id="tGrpCore">الزيارات والشاشات</div>
+      <div class="ev-grid" id="evCore"></div>
+      <div class="grp" id="tGrpOrders">الطلبات والتنبيهات</div>
+      <div class="ev-grid" id="evOrders"></div>
+      <div class="grp" id="tGrpGrowth">النمو والولاء والكوبون</div>
+      <div class="ev-grid" id="evGrowth"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tTopBtnsTitle">الأزرار الأكثر استخداماً</h2>
+        <span class="sub-tag" id="topBtnsSrc">محلي</span>
+      </div>
+      <div id="topBtnsBox" class="ev-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tTopLinksTitle">الروابط الأكثر نقراً</h2>
+        <span class="sub-tag" id="topLinksSrc">محلي</span>
+      </div>
+      <div id="topLinksBox" class="ev-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2 id="tLogTitle">السجل اليومي</h2></div>
+      <div class="tbl-wrap" tabindex="0" aria-label="Daily log table">
+        <table>
+          <thead id="tblHead"><tr><th>التاريخ</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>عرض</th><th>تثبيت</th><th>طلبات</th><th>ولاء</th></tr></thead>
+          <tbody id="daysBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Connections Tab -->
+  <section class="panel" id="panel-conn">
+    <div class="card">
+      <div class="card-hd"><h2 id="tConnTitle">ربط الحسابات والبدائل</h2></div>
+      <p id="tConnDesc" style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.65">تعمل جميع الخدمات معاً بالتوازي؛ لو تعطلت خدمة تستمر الباقيات مع التخزين المحلي كبديل تلقائي. املأ الحقول التي تريدها فقط.</p>
+      <div class="fgrid">
         <div>
-          <div class="ly-toggle-title">تفعيل برنامج نقاط الولاء</div>
-          <div class="ly-toggle-sub">يظهر للعملاء داخل صفحة انتظار الطلب</div>
+          <label for="workerUrl" id="tLblWorker">رابط Cloudflare Worker D1</label>
+          <input class="inp" id="workerUrl" placeholder="https://jarres-stats.workers.dev">
         </div>
-        <input type="checkbox" id="lyEnabled" onchange="saveLoyaltyConfig()">
-      </label>
-
-      <div class="ly-grid-2" style="margin-top:10px">
-        <div class="ly-field">
-          <label for="lyMode">نوع النظام</label>
-          <select class="ly-inp" id="lyMode" onchange="toggleLoyaltyTierInputs();saveLoyaltyConfig()">
-            <option value="simple">بسيط (هدف واحد)</option>
-            <option value="tiers">متقدّم (3 رتب)</option>
-          </select>
+        <div>
+          <label for="adminKey" id="tLblKey">كلمة سر الإدارة (ADMIN_KEY)</label>
+          <input class="inp" id="adminKey" type="password" placeholder="••••••••">
         </div>
-        <div class="ly-field">
-          <label for="lyPtsPerOrder">نقاط كل طلب</label>
-          <input class="ly-inp" id="lyPtsPerOrder" type="number" min="1" max="500" value="10" oninput="saveLoyaltyConfig()">
+        <div>
+          <label for="ga4Id" id="tLblGa4">Google Analytics 4 (معرّف القياس)</label>
+          <input class="inp" id="ga4Id" placeholder="G-XXXXXXXXXX">
+        </div>
+        <div>
+          <label for="cfBeaconToken" id="tLblCf">Cloudflare Web Analytics (Token)</label>
+          <input class="inp" id="cfBeaconToken" placeholder="token">
         </div>
       </div>
-
-      <div id="lySimpleFields">
-        <div class="ly-tier-card silver">
-          <div class="ly-tier-hd"><span>⭐ مكافأة العضو</span><span class="ly-tier-tag">رتبة واحدة</span></div>
-          <div class="ly-grid-2">
-            <div class="ly-field">
-              <label for="lyGoalPts">الهدف (نقطة)</label>
-              <input class="ly-inp" id="lyGoalPts" type="number" min="1" max="5000" value="50" oninput="saveLoyaltyConfig()">
-            </div>
-            <div class="ly-field">
-              <label for="lyRewardText">وصف المكافأة</label>
-              <input class="ly-inp" id="lyRewardText" placeholder="مثال: قهوة مجانية" oninput="saveLoyaltyConfig()">
-            </div>
-          </div>
-        </div>
+      <label for="clarityId" id="tLblClarity">Microsoft Clarity (Project ID)</label>
+      <input class="inp" id="clarityId" placeholder="Project ID">
+      <div class="acts" style="margin-top:12px">
+        <button type="button" class="btn btn-ok" id="tSaveBtn" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
+        <button type="button" class="btn btn-a" id="tHealthBtn" onclick="testWorkerHealth()" style="flex:1">فحص الكل</button>
+        <button type="button" class="btn btn-p" id="tTestHitBtn" onclick="testWorkerHit()" style="flex:1">اختبار تسجيل</button>
+        <button type="button" class="btn btn-g" id="tClearBtn" onclick="clearConn()">مسح</button>
       </div>
-
-      <div id="lyTierFields" style="display:none">
-        <div class="ly-tier-card bronze">
-          <div class="ly-tier-hd"><span>🥉 البرونزي</span><span class="ly-tier-tag">البداية · 0 نقطة</span></div>
-          <p class="ly-tier-desc">الرتبة الترحيبية لكل عميل جديد حتى يصل لنقاط الفضي.</p>
-        </div>
-
-        <div class="ly-tier-card silver">
-          <div class="ly-tier-hd"><span>🥈 الفضي</span><span class="ly-tier-tag">المستوى الثاني</span></div>
-          <div class="ly-grid-2">
-            <div class="ly-field">
-              <label for="lySilverPts">يبدأ من (نقطة)</label>
-              <input class="ly-inp" id="lySilverPts" type="number" min="1" value="50" oninput="saveLoyaltyConfig()">
-            </div>
-            <div class="ly-field">
-              <label for="lySilverReward">المكافأة</label>
-              <input class="ly-inp" id="lySilverReward" placeholder="مثال: خصم 10%" oninput="saveLoyaltyConfig()">
-            </div>
-          </div>
-        </div>
-
-        <div class="ly-tier-card gold">
-          <div class="ly-tier-hd"><span>🥇 الذهبي</span><span class="ly-tier-tag">أعلى رتبة</span></div>
-          <div class="ly-grid-2">
-            <div class="ly-field">
-              <label for="lyGoldPts">يبدأ من (نقطة)</label>
-              <input class="ly-inp" id="lyGoldPts" type="number" min="2" value="150" oninput="saveLoyaltyConfig()">
-            </div>
-            <div class="ly-field">
-              <label for="lyGoldReward">المكافأة</label>
-              <input class="ly-inp" id="lyGoldReward" placeholder="مثال: هدية أو خصم 20%" oninput="saveLoyaltyConfig()">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="ly-grid-2" style="margin-top:10px">
-        <div class="ly-field">
-          <label for="lyExpiryDays">صلاحية النقاط (أيام)</label>
-          <input class="ly-inp" id="lyExpiryDays" type="number" min="0" max="1095" value="0" placeholder="0 = لا تنتهي" oninput="saveLoyaltyConfig()">
-        </div>
-        <div class="ly-field">
-          <label for="lyPtsToSar">قيمة كل 100 نقطة (ر.س)</label>
-          <input class="ly-inp" id="lyPtsToSar" type="number" min="0" step="0.5" max="500" value="0" placeholder="اختياري (مثال: 5)" oninput="saveLoyaltyConfig()">
-        </div>
-      </div>
-
-      <div class="ly-actions ly-actions-stack">
-        <button type="button" class="ly-btn orange" onclick="saveLoyaltyConfig(true)">💾 حفظ الإعدادات</button>
-        <button type="button" class="ly-btn green" onclick="awardDirectLoyaltyPoint()">➕ منح نقاط طلب مباشرة (بدون فاتورة)</button>
-      </div>
-      <div class="ly-terms-note">ℹ️ تُحفظ النقاط محلياً في المتصفح بدون سيرفر. ضع 0 في الصلاحية إذا كانت النقاط لا تنتهي، وضع 0 في القيمة إذا ما تبي تعرض معادلها بالريال. ويجب أن تكون نقاط الذهبي أكبر من الفضي.</div>
+      <div class="status" id="connStatus"></div>
     </div>
 
-    <div class="ly-pane" id="lyPane-receipts">
-      <div class="ly-terms-note" style="margin-top:0;margin-bottom:10px">صندوق مراجعة الفواتير المرفقة من العملاء لكسب النقاط (تظهر هنا للموافقة أو الرفض).</div>
-      <div id="lyReceiptsList"></div>
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tSnippetTitle">كود الربط لـ index.html</h2>
+        <button type="button" class="btn btn-p" id="tCopyBtn" onclick="copySnippet()" style="padding:6px 12px;font-size:11px;min-height:32px">📋 نسخ</button>
+      </div>
+      <pre id="snippetBox"></pre>
+      <div class="hint" id="tSnippetHint">مهم: لتسجيل زيارات كل الزوار الجدد من جميع الأجهزة، الصق هذا الكود داخل <b>index.html</b> (مكان <code>window.JARRES_ANALYTICS</code>). أما الإعدادات هنا فتحفظ في متصفحك فقط لقراءة بيانات Cloudflare D1 وعرض حالة الخدمات.</div>
     </div>
+  </section>
+</div>
 
-    <div class="ly-pane" id="lyPane-refs">
-      <div class="ly-tier-card silver" style="margin-bottom:10px">
-        <div class="ly-tier-hd"><span>🎁 إحالة / كوبون متجرك</span><span class="ly-tier-tag">اختياري</span></div>
-        <div class="ly-grid-2">
-          <div class="ly-field"><label for="lyStoreCoupon">كود الكوبون</label><input class="ly-inp" id="lyStoreCoupon" placeholder="WELCOME10" oninput="saveLoyaltyConfig()"></div>
-          <div class="ly-field"><label for="lyStoreRefGoal">عدد الإحالات</label><input class="ly-inp" id="lyStoreRefGoal" type="number" min="1" max="50" value="3" oninput="saveLoyaltyConfig()"></div>
-        </div>
-        <div class="ly-field"><label for="lyStoreReward">وصف العرض</label><input class="ly-inp" id="lyStoreReward" placeholder="مثال: خصم بعد 3 إحالات" oninput="saveLoyaltyConfig()"></div>
-        <button type="button" class="ly-btn green" style="width:100%;margin-top:6px" onclick="saveLoyaltyConfig(true)">💾 حفظ عرض متجري</button>
-      </div>
-
-      <div class="ly-tier-card bronze" style="margin-bottom:10px">
-        <div class="ly-tier-hd"><span>🤝 شارك جرّس مع تاجر ثاني</span><span class="ly-tier-tag">رابط خاص</span></div>
-        <p class="ly-tier-desc" style="margin-bottom:8px">شارك رابط إحالتك الخاص مع أصحاب المحلات والمطاعم ليستفيدون من جرّس مجاناً.</p>
-        <div class="ly-code-row"><div class="ly-code" id="lyMerchantRefLink" style="font-size:12px"></div></div>
-        <div class="ly-actions">
-          <button type="button" class="ly-btn orange" onclick="shareJarresMerchantRef()">📤 مشاركة الرابط</button>
-          <button type="button" class="ly-btn ghost" onclick="copyJarresMerchantRef()">📋 نسخ الرابط</button>
-        </div>
-      </div>
-
-      <div id="lyPlatformLockedPreview"></div>
+<!-- In-Page Install Sheet -->
+<div class="mb" id="installSheet" onclick="if(event.target===this)closeModal('installSheet')">
+  <div class="ms">
+    <h3 id="tInstModalTitle">📲 تثبيت «إحصائيات جرّس» منفصلاً</h3>
+    <div class="step"><span class="snum">1</span><div id="tInstStep1">تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.</div></div>
+    <div class="step"><span class="snum">2</span><div id="tInstStep2">في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.</div></div>
+    <div class="step"><span class="snum">3</span><div id="tInstStep3">اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.</div></div>
+    <div class="acts" style="margin-top:12px">
+      <button type="button" class="btn btn-p" id="tInstOk" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
     </div>
   </div>
 </div>
 
-
-<div class="modal" id="myLoyaltyModal" style="z-index:1189" onclick="if(event.target===this)closeMyLoyalty()">
-  <div class="modal-box ly-modal-box">
-    <div class="ly-modal-head">
-      <div>
-        <h3>🏆 نقاطي وولائي</h3>
-        <p class="ly-modal-sub">رصيدك، مكافآتك، ومشاركة جرّس</p>
-      </div>
-      <button type="button" class="btn btn-g sm ly-close-btn" onclick="closeMyLoyalty()">إغلاق</button>
-    </div>
-    <div id="myLoyaltyModalBody" class="ly-wrap" style="margin-top:0"></div>
-  </div>
-</div>
-
-<div class="modal" id="notifModal" style="z-index:1192" onclick="if(event.target===this)closeNotifsModal()">
-  <div class="modal-box ly-modal-box">
-    <div class="ly-modal-head">
-      <div>
-        <h3>🔔 الإشعارات</h3>
-        <p class="ly-modal-sub">هدايا الإحالة، الكوبونات، والتنبيهات</p>
-      </div>
-      <button type="button" class="btn btn-g sm ly-close-btn" onclick="closeNotifsModal()">إغلاق</button>
-    </div>
-    <div id="notifsList" class="ly-wrap" style="margin-top:0"></div>
-    <div class="ly-actions" style="margin-top:12px">
-      <button type="button" class="btn btn-g sm" id="notifsClearBtn" style="width:100%" onclick="JarresNotifs.clearAll()">🗑️ مسح الإشعارات</button>
+<!-- Confirm Clear Modal -->
+<div class="mb" id="clearSheet" onclick="if(event.target===this)closeModal('clearSheet')">
+  <div class="ms">
+    <h3 id="tClrModalTitle">تصفير بيانات هذا الجهاز؟</h3>
+    <p id="tClrModalDesc" style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6">سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر أو Google Analytics.</p>
+    <div class="acts">
+      <button type="button" class="btn btn-a" id="tClrConfirm" style="flex:1" onclick="confirmClearLocal()">نعم، تصفير</button>
+      <button type="button" class="btn btn-g" id="tClrCancel" style="flex:1" onclick="closeModal('clearSheet')">إلغاء</button>
     </div>
   </div>
 </div>
-    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.js"></script>
-    <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <script src="./app.js?v=11.85"></script>
-    <script>
-      setTimeout(function(){
-        if(!document.querySelector('.view.on')){
-          var h=document.getElementById('v-home');
-          if(h){h.classList.add('on');h.style.display='';}
-        }
-      },1200);
-    </script>
-  </body>
-  </html>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CONN_KEY = 'jarres_stats_conn_v1';
+const LOCAL_KEY = 'jarres_local_analytics_v1';
+const LANG_KEY = 'jr3:lang';
+
+// الإعدادات الافتراضية الظاهرة في الحالة (لا تحفظ كلمة سر الإدارة هنا أبداً)
+const DEFAULT_PUBLIC_CFG = {
+  ga4Id: 'G-5J84L4S7SJ',
+  workerUrl: 'https://royal-silence-beab.a1h2uda.workers.dev'
+};
+
+const I18N = {
+  ar: {
+    appTitle: 'إحصائيات جرّس',
+    appSub: 'متابعة الزيارات والنمو',
+    live: 'مباشر',
+    local: 'محلي',
+    install: '📲 تثبيت',
+    tabDash: '📊 الملخص',
+    tabConn: '🔗 الربط',
+    kVisit: 'زيارات اليوم',
+    kMerch: 'التاجر',
+    kCust: 'العميل',
+    kTv: 'شاشة العرض',
+    kInst: 'التثبيت',
+    svcTitle: 'حالة الخدمات والبدائل',
+    svcSub: 'تعمل معاً تلقائياً',
+    svcOn: 'مفعّل',
+    svcReady: 'مضبوط',
+    svcOff: 'اختياري',
+    svcOpen: 'فتح ↗',
+    svcD1Name: 'Cloudflare Worker D1',
+    svcD1Live: 'يقرأ كل الزوار مباشرة هنا',
+    svcD1Fallback: 'بديل تلقائي: التخزين المحلي',
+    svcGaName: 'Google Analytics 4',
+    svcGaSub: 'لوحة الزوار والأحداث الدائمة',
+    svcCfName: 'Cloudflare Web Analytics',
+    svcCfSub: 'إحصائيات سريعة بدون كوكيز',
+    svcClName: 'Microsoft Clarity',
+    svcClSub: 'تسجيلات وخريطة النقرات',
+    svcLocName: 'التخزين المحلي (بديل دائم)',
+    svcLocSub: 'يعمل داخل المتصفح لو انقطعت الخدمات',
+    dailyTitle: 'الزيارات اليومية',
+    r7: '7 أيام', r14: '14 يوم', r30: '30 يوم',
+    refresh: '🔄 تحديث',
+    exportBtn: '⬇️ تصدير',
+    lastUpd: 'آخر تحديث:',
+    convTitle: 'نسب التحويل',
+    convSub: 'خلال المدة المختارة',
+    convOrder: 'تحويل الطلب',
+    convInst: 'نسبة التثبيت',
+    convPromo: 'تفاعل الكوبون',
+    convWay: 'في الطريق',
+    ofWord: 'من',
+    detailsTitle: 'التفاصيل',
+    clearLocalBtn: 'تصفير الجهاز',
+    grpCore: 'الزيارات والشاشات',
+    grpOrders: 'الطلبات والتنبيهات',
+    grpGrowth: 'النمو والولاء والكوبون',
+    topBtnsTitle: 'الأزرار الأكثر استخداماً',
+    topLinksTitle: 'الروابط الأكثر نقراً',
+    noBtns: 'لا توجد نقرات أزرار مسجّلة بعد',
+    noLinks: 'لا توجد نقرات روابط مسجّلة بعد',
+    logTitle: 'السجل اليومي',
+    th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'],
+    noDays: 'لا توجد بيانات بعد',
+    emptyBars: 'لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».',
+    connTitle: 'ربط الحسابات والبدائل',
+    connDesc: 'تعمل جميع الخدمات معاً بالتوازي؛ لو تعطلت خدمة تستمر الباقيات مع التخزين المحلي كبديل تلقائي. املأ الحقول التي تريدها فقط.',
+    lblWorker: 'رابط Cloudflare Worker D1',
+    lblKey: 'كلمة سر الإدارة (ADMIN_KEY)',
+    lblGa4: 'Google Analytics 4 (معرّف القياس)',
+    lblCf: 'Cloudflare Web Analytics (Token)',
+    lblClarity: 'Microsoft Clarity (Project ID)',
+    saveBtn: '💾 حفظ وتحديث',
+    healthBtn: 'فحص الكل',
+    testHitBtn: 'اختبار تسجيل',
+    clearBtn: 'مسح',
+    snippetTitle: 'كود الربط لـ index.html',
+    copyBtn: '📋 نسخ',
+    snippetHint: 'مهم: لتسجيل زيارات كل الزوار الجدد من جميع الأجهزة، الصق هذا الكود داخل <b>index.html</b> (مكان <code>window.JARRES_ANALYTICS</code>). أما الإعدادات هنا فتحفظ في متصفحك فقط لقراءة بيانات Cloudflare D1 وعرض حالة الخدمات.',
+    instModalTitle: '📲 تثبيت «إحصائيات جرّس» منفصلاً',
+    instStep1: 'تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.',
+    instStep2: 'في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.',
+    instStep3: 'اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.',
+    instOk: 'فهمت',
+    clrModalTitle: 'تصفير بيانات هذا الجهاز؟',
+    clrModalDesc: 'سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر أو Google Analytics.',
+    clrConfirm: 'نعم، تصفير',
+    clrCancel: 'إلغاء',
+    tCleared: 'تم تصفير البيانات المحلية',
+    tInstalled: 'تم تثبيت «إحصائيات جرّس» بنجاح ✅',
+    tSaved: 'تم الحفظ ✅',
+    tConnCleared: 'تم مسح الربط',
+    tNeedUrl: 'اكتب رابط Cloudflare Worker أولاً',
+    tBadUrl: 'الرابط يجب أن يبدأ بـ https://',
+    tChecking: 'جاري الفحص...',
+    tHealthOk: (ev, db, key, ga4) => `يعمل بنجاح ✅ (${ev} حدث • D1: ${db ? 'متصل' : 'ناقص'} • المفتاح: ${key ? 'موجود' : 'ناقص'} • GA4 API: ${ga4 ? 'متصل' : 'اختياري'})`,
+    tHealthErr: (st) => `الرابط يرد لكن هناك خطأ في الإعداد (HTTP ${st})`,
+    tHealthFail: 'تعذر الوصول للرابط — تأكد من الرابط أو CORS أو الشبكة',
+    tCopied: 'تم نسخ الكود ✅',
+    tCopyManual: 'انسخ الكود يدوياً',
+    tServerErr: (st) => `تعذر جلب السيرفر (${st}) — تم التحويل تلقائياً للمحلي`,
+    tServerOff: 'السيرفر غير متاح حالياً — تم التحويل تلقائياً للمحلي',
+    ev: {
+      visit: 'الزيارات', merchant: 'دخول التاجر', customer: 'دخول العميل', tv: 'شاشة العرض', install: 'التثبيتات',
+      order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير', cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار', qr_open: 'فتح الباركود', qr_image_scan: 'صورة باركود', tv_call: 'نداء شاشة',
+      promo_copy: 'نسخ الكوبون', promo_click: 'فتح المتجر', ref_share_merchant: 'إحالة تاجر', ref_share_cust: 'إحالة عميل', loyalty_point_add: 'نقاط ولاء', receipt_submit: 'فواتير مرسلة', notif_open: 'فتح الإشعارات', loyalty_open: 'فتح الولاء', ad_click: 'نقر إعلان', ad_close: 'إغلاق إعلان', lang_toggle: 'تغيير اللغة', install_open: 'دليل التثبيت'
+    }
+  },
+  en: {
+    appTitle: 'Jarres Stats',
+    appSub: 'Visits & Growth Overview',
+    live: 'Live',
+    local: 'Local',
+    install: '📲 Install',
+    tabDash: '📊 Summary',
+    tabConn: '🔗 Connect',
+    kVisit: 'Visits Today',
+    kMerch: 'Merchant',
+    kCust: 'Customer',
+    kTv: 'TV Display',
+    kInst: 'Installs',
+    svcTitle: 'Services & Fallbacks',
+    svcSub: 'All run together',
+    svcOn: 'Active',
+    svcReady: 'Configured',
+    svcOff: 'Optional',
+    svcOpen: 'Open ↗',
+    svcD1Name: 'Cloudflare Worker D1',
+    svcD1Live: 'Live multi-device stats here',
+    svcD1Fallback: 'Auto fallback: Local storage',
+    svcGaName: 'Google Analytics 4',
+    svcGaSub: 'Permanent cloud dashboard',
+    svcCfName: 'Cloudflare Web Analytics',
+    svcCfSub: 'Fast cookie-free analytics',
+    svcClName: 'Microsoft Clarity',
+    svcClSub: 'Heatmaps & session replays',
+    svcLocName: 'Local Storage (Backup)',
+    svcLocSub: 'Always works even offline',
+    dailyTitle: 'Daily Visits',
+    r7: '7d', r14: '14d', r30: '30d',
+    refresh: '🔄 Refresh',
+    exportBtn: '⬇️ Export',
+    lastUpd: 'Updated:',
+    convTitle: 'Conversion Rates',
+    convSub: 'Selected period',
+    convOrder: 'Order Conv.',
+    convInst: 'Install Rate',
+    convPromo: 'Coupon Rate',
+    convWay: 'On My Way',
+    ofWord: 'of',
+    detailsTitle: 'Event Details',
+    clearLocalBtn: 'Reset Device',
+    grpCore: 'Visits & Screens',
+    grpOrders: 'Orders & Alerts',
+    grpGrowth: 'Growth, Loyalty & Coupon',
+    topBtnsTitle: 'Most Used Buttons',
+    topLinksTitle: 'Most Clicked Links',
+    noBtns: 'No button clicks recorded yet',
+    noLinks: 'No link clicks recorded yet',
+    logTitle: 'Daily Log',
+    th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'],
+    noDays: 'No data yet',
+    emptyBars: 'No visits recorded on this device yet.<br>Open Jarres, then come back and tap Refresh.',
+    connTitle: 'Connections & Fallbacks',
+    connDesc: 'All services run in parallel; if one fails, the others and local backup continue automatically. Fill only what you need.',
+    lblWorker: 'Cloudflare Worker D1 URL',
+    lblKey: 'Admin Secret Key (ADMIN_KEY)',
+    lblGa4: 'Google Analytics 4 ID',
+    lblCf: 'Cloudflare Web Analytics Token',
+    lblClarity: 'Microsoft Clarity Project ID',
+    saveBtn: '💾 Save & Refresh',
+    healthBtn: 'Check All',
+    testHitBtn: 'Test Write',
+    clearBtn: 'Clear',
+    snippetTitle: 'Snippet for index.html',
+    copyBtn: '📋 Copy',
+    snippetHint: 'Important: To track all new visitors across devices, paste this snippet inside <b>index.html</b> (<code>window.JARRES_ANALYTICS</code>). Settings here are stored locally in your browser to read Cloudflare D1.',
+    instModalTitle: '📲 Install Jarres Stats Separately',
+    instStep1: 'Make sure you are currently on <b><span dir="ltr">/stats/</span></b>.',
+    instStep2: 'On <b>Android / Chrome</b>: tap menu <b>(⋮)</b> at the top. On <b>iPhone / Safari</b>: tap Share <b>(↑)</b> at the bottom.',
+    instStep3: 'Choose <b>Install app</b> or <b>Add to Home screen</b> for its own icon.',
+    instOk: 'Got it',
+    clrModalTitle: 'Reset this device’s data?',
+    clrModalDesc: 'This clears only local counters in this browser and will not affect server data or Google Analytics.',
+    clrConfirm: 'Yes, Reset',
+    clrCancel: 'Cancel',
+    tCleared: 'Local data reset',
+    tInstalled: 'Jarres Stats installed ✅',
+    tSaved: 'Saved ✅',
+    tConnCleared: 'Connection cleared',
+    tNeedUrl: 'Enter the Cloudflare Worker URL first',
+    tBadUrl: 'URL must start with https://',
+    tChecking: 'Checking...',
+    tHealthOk: (ev, db, key, ga4) => `Healthy ✅ (${ev} events • D1: ${db ? 'connected' : 'missing'} • Key: ${key ? 'set' : 'missing'} • GA4 API: ${ga4 ? 'connected' : 'optional'})`,
+    tHealthErr: (st) => `Server responded with error (HTTP ${st})`,
+    tHealthFail: 'Could not reach URL — check address, CORS, or network',
+    tCopied: 'Snippet copied ✅',
+    tCopyManual: 'Copy the snippet manually',
+    tServerErr: (st) => `Server error (${st}) — fell back to local`,
+    tServerOff: 'Server unreachable — fell back to local',
+    ev: {
+      visit: 'Visits', merchant: 'Merchant', customer: 'Customer', tv: 'TV Display', install: 'Installs',
+      order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder', cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game', qr_open: 'QR Camera', qr_image_scan: 'QR Image', tv_call: 'TV Call',
+      promo_copy: 'Coupon Copy', promo_click: 'Store Click', ref_share_merchant: 'Merchant Ref', ref_share_cust: 'Customer Ref', loyalty_point_add: 'Loyalty Pts', receipt_submit: 'Receipts Sent', notif_open: 'Notifications', loyalty_open: 'My Loyalty', ad_click: 'Ad Click', ad_close: 'Ad Close', lang_toggle: 'Language', install_open: 'Install Help'
+    }
+  }
+};
+
+const EV_CORE = ['visit', 'merchant', 'customer', 'tv', 'install'];
+const EV_ORDERS = ['order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'qr_open', 'qr_image_scan', 'tv_call'];
+const EV_GROWTH = ['promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit', 'notif_open', 'loyalty_open', 'ad_click', 'ad_close', 'lang_toggle', 'install_open'];
+const EV_ALL = EV_CORE.concat(EV_ORDERS, EV_GROWTH);
+
+let CUR_LANG = 'ar';
+try { CUR_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ar'; } catch(_){}
+let LAST_STATE = { days: [], totals: {}, isLive: false, remoteClicks: null };
+let CUR_RANGE = 14;
+let deferredPrompt = null;
+let toastTimer = null;
+
+function T(){ return I18N[CUR_LANG] || I18N.ar; }
+
+function applyLang(){
+  const t = T();
+  const isEn = CUR_LANG === 'en';
+  document.documentElement.lang = isEn ? 'en' : 'ar';
+  document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+  document.title = t.appTitle;
+  const set = (id, v, html) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (html) el.innerHTML = v; else el.textContent = v;
+  };
+  set('tAppTitle', t.appTitle);
+  set('tAppSub', t.appSub);
+  set('langBtn', isEn ? 'ع' : 'EN');
+  set('installStatsBtn', t.install);
+  set('tabBtn-dash', t.tabDash);
+  set('tabBtn-conn', t.tabConn);
+  set('tKVisit', t.kVisit);
+  set('tKMerch', t.kMerch);
+  set('tKCust', t.kCust);
+  set('tKTv', t.kTv);
+  set('tKInst', t.kInst);
+  set('tSvcTitle', t.svcTitle);
+  set('tSvcSub', t.svcSub);
+  set('tExtTitle', CUR_LANG === 'en' ? '📡 Live External Platforms' : '📡 بيانات المنصات المباشرة');
+  set('extSrcTag', CUR_LANG === 'en' ? 'Zero D1 Quota' : 'بدون استهلاك D1');
+  set('tDailyTitle', t.dailyTitle);
+  set('r7', t.r7); set('r14', t.r14); set('r30', t.r30);
+  set('tRefreshBtn', t.refresh);
+  set('tExportBtn', t.exportBtn);
+  set('tConvTitle', t.convTitle);
+  set('tConvSub', t.convSub);
+  set('tDetailsTitle', t.detailsTitle);
+  set('tClearLocalBtn', t.clearLocalBtn);
+  set('tGrpCore', t.grpCore);
+  set('tGrpOrders', t.grpOrders);
+  set('tGrpGrowth', t.grpGrowth);
+  set('tTopBtnsTitle', t.topBtnsTitle);
+  set('tTopLinksTitle', t.topLinksTitle);
+  set('tLogTitle', t.logTitle);
+  set('tblHead', '<tr>' + t.th.map(h => `<th>${h}</th>`).join('') + '</tr>', true);
+  set('tConnTitle', t.connTitle);
+  set('tConnDesc', t.connDesc);
+  set('tLblWorker', t.lblWorker);
+  set('tLblKey', t.lblKey);
+  set('tLblGa4', t.lblGa4);
+  set('tLblCf', t.lblCf);
+  set('tLblClarity', t.lblClarity);
+  set('tSaveBtn', t.saveBtn);
+  set('tHealthBtn', t.healthBtn);
+  set('tTestHitBtn', t.testHitBtn);
+  set('tClearBtn', t.clearBtn);
+  set('tSnippetTitle', t.snippetTitle);
+  set('tCopyBtn', t.copyBtn);
+  set('tSnippetHint', t.snippetHint, true);
+  set('tInstModalTitle', t.instModalTitle);
+  set('tInstStep1', t.instStep1, true);
+  set('tInstStep2', t.instStep2, true);
+  set('tInstStep3', t.instStep3, true);
+  set('tInstOk', t.instOk);
+  set('tClrModalTitle', t.clrModalTitle);
+  set('tClrModalDesc', t.clrModalDesc);
+  set('tClrConfirm', t.clrConfirm);
+  set('tClrCancel', t.clrCancel);
+  renderAll(LAST_STATE.days, LAST_STATE.totals, LAST_STATE.isLive, LAST_STATE.remoteClicks);
+}
+
+function toggleLang(){
+  CUR_LANG = CUR_LANG === 'en' ? 'ar' : 'en';
+  try { localStorage.setItem(LANG_KEY, CUR_LANG); } catch(_){}
+  applyLang();
+}
+
+function showToast(msg){
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+}
+function closeModal(id){
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('on');
+}
+function openConfirmClear(){
+  const el = document.getElementById('clearSheet');
+  if (el) el.classList.add('on');
+}
+function confirmClearLocal(){
+  try {
+    localStorage.removeItem(LOCAL_KEY);
+    localStorage.removeItem('jarres_btn_stats_v1');
+    localStorage.removeItem('jarres_link_stats_v1');
+  } catch(_){}
+  closeModal('clearSheet');
+  showToast(T().tCleared);
+  loadStats();
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const btn = document.getElementById('installStatsBtn');
+  if (btn) btn.style.display = 'none';
+  showToast(T().tInstalled);
+});
+function installStatsApp(){
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
+  } else {
+    const el = document.getElementById('installSheet');
+    if (el) el.classList.add('on');
+  }
+}
+
+function getConn(){
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){}
+  return saved;
+}
+function effectiveConn(){
+  const c = getConn();
+  return {
+    url: (c.url || '').trim(),
+    key: (c.key || '').trim(),
+    ga4Id: (c.ga4Id !== undefined ? c.ga4Id : DEFAULT_PUBLIC_CFG.ga4Id).trim(),
+    cfBeaconToken: (c.cfBeaconToken || '').trim(),
+    clarityId: (c.clarityId || '').trim()
+  };
+}
+function saveConn(){
+  const obj = {
+    url: (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,''),
+    key: (document.getElementById('adminKey').value || '').trim(),
+    ga4Id: (document.getElementById('ga4Id').value || '').trim(),
+    cfBeaconToken: (document.getElementById('cfBeaconToken').value || '').trim(),
+    clarityId: (document.getElementById('clarityId').value || '').trim()
+  };
+  try { localStorage.setItem(CONN_KEY, JSON.stringify(obj)); } catch(_){}
+  updateSnippet();
+  renderServicesStatus(LAST_STATE.isLive);
+  const st = document.getElementById('connStatus');
+  if (st) st.textContent = T().tSaved;
+  showToast(T().tSaved);
+  loadStats();
+}
+function clearConn(){
+  try { localStorage.removeItem(CONN_KEY); } catch(_){}
+  ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  updateSnippet();
+  renderServicesStatus(false);
+  const st = document.getElementById('connStatus');
+  if (st) st.textContent = T().tConnCleared;
+  loadStats();
+}
+async function testWorkerHealth(){
+  const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
+  const ga4Field = (document.getElementById('ga4Id').value || '').trim();
+  const cfField = (document.getElementById('cfBeaconToken').value || '').trim();
+  const clField = (document.getElementById('clarityId').value || '').trim();
+  const st = document.getElementById('connStatus');
+  if (!st) return;
+  const en = CUR_LANG === 'en';
+  const localParts = [
+    `GA4 ID: ${ga4Field ? '✅ ' + ga4Field : '⚪'}`,
+    `CF Token: ${cfField ? '✅' : '⚪'}`,
+    `Clarity ID: ${clField ? '✅' : '⚪'}`
+  ];
+  if (!url) {
+    st.textContent = (en
+      ? 'Form check — '
+      : 'فحص الحقول — ') + localParts.join(' · ') + (en
+      ? ' | Add Worker URL to pull live numbers here.'
+      : ' | أضف رابط Worker لقراءة أرقام كل الخدمات داخل هذه الصفحة.');
+    return;
+  }
+  if (!/^https?:\/\//i.test(url)) { st.textContent = T().tBadUrl; return; }
+  st.textContent = T().tChecking;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+  try {
+    const r = await fetch(url + '/health', {
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      const ig = j.integrations || {};
+      const gOk = !!(j.hasGA4 || ig.google);
+      const cfOk = !!ig.cloudflare;
+      const clOk = !!ig.clarity;
+      st.textContent = en
+        ? `Worker v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · Key: ${j.hasAdminKey ? '✅' : '❌'} · Google API: ${gOk ? '✅' : '⚪'} · CF Analytics: ${cfOk ? '✅' : '⚪'} · Clarity: ${clOk ? '✅' : '⚪'}`
+        : `السيرفر v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · المفتاح: ${j.hasAdminKey ? '✅' : '❌'} · جوجل API: ${gOk ? '✅' : '⚪'} · كلاودفلير أناليتكس: ${cfOk ? '✅' : '⚪'} · كلارتي: ${clOk ? '✅' : '⚪'}`;
+      loadExternalStats();
+    } else {
+      st.textContent = T().tHealthErr(r.status);
+    }
+  } catch(_){
+    st.textContent = T().tHealthFail;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+async function testWorkerHit(){
+  const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
+  const st = document.getElementById('connStatus');
+  if (!st) return;
+  if (!url) { st.textContent = T().tNeedUrl; return; }
+  if (!/^https?:\/\//i.test(url)) { st.textContent = T().tBadUrl; return; }
+  st.textContent = CUR_LANG === 'en' ? 'Sending test visit...' : 'جاري إرسال زيارة تجريبية...';
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+  try {
+    const r = await fetch(url + '/hit?e=visit', {
+      method: 'POST',
+      mode: 'cors',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      st.textContent = CUR_LANG === 'en'
+        ? 'Write OK ✅ Visit saved to Cloudflare D1!'
+        : 'تم التسجيل بنجاح ✅ الزيارة انحفظت في قاعدة البيانات!';
+      loadStats();
+    } else {
+      st.textContent = CUR_LANG === 'en'
+        ? `Write failed (HTTP ${r.status}): ${j.error || 'check D1 binding'}`
+        : `فشل التسجيل (HTTP ${r.status}): ${j.error || 'تأكد من ربط قاعدة D1 باسم DB'}`;
+    }
+  } catch(_){
+    st.textContent = T().tHealthFail;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function updateSnippet(){
+  const c = effectiveConn();
+  const box = document.getElementById('snippetBox');
+  if (!box) return;
+  box.textContent =
+`window.JARRES_ANALYTICS = {
+  ga4Id: "${c.ga4Id || ''}",
+  cfBeaconToken: "${c.cfBeaconToken || ''}",
+  clarityId: "${c.clarityId || ''}",
+  workerUrl: "${c.url || DEFAULT_PUBLIC_CFG.workerUrl}"
+};`;
+}
+function copySnippet(){
+  const box = document.getElementById('snippetBox');
+  if (!box) return;
+  const t = box.textContent;
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); showToast(T().tCopied); }
+    catch(_){ showToast(T().tCopyManual); }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(() => showToast(T().tCopied)).catch(fallback);
+  } else fallback();
+}
+function switchTab(id){
+  ['dash','conn'].forEach(t => {
+    const b = document.getElementById('tabBtn-' + t);
+    const p = document.getElementById('panel-' + t);
+    if (b) b.classList.toggle('on', t === id);
+    if (p) p.classList.toggle('on', t === id);
+  });
+}
+function setRange(n){
+  CUR_RANGE = n;
+  [7, 14, 30].forEach(d => {
+    const el = document.getElementById('r' + d);
+    if (el) el.classList.toggle('on', d === n);
+  });
+  loadStats();
+}
+function readLocal(){
+  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; }
+}
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function renderServicesStatus(isLive){
+  const grid = document.getElementById('svcGrid');
+  if (!grid) return;
+  const t = T();
+  const c = effectiveConn();
+  const items = [
+    {
+      icon: '🟠',
+      name: t.svcD1Name,
+      sub: isLive ? t.svcD1Live : t.svcD1Fallback,
+      badge: isLive ? t.live : (c.url ? t.svcReady : t.svcOff),
+      cls: isLive ? 'on' : (c.url ? 'ready' : ''),
+      href: 'https://dash.cloudflare.com/'
+    },
+    {
+      icon: '🔵',
+      name: t.svcGaName,
+      sub: c.ga4Id ? c.ga4Id : t.svcGaSub,
+      badge: c.ga4Id ? t.svcOn : t.svcOff,
+      cls: c.ga4Id ? 'on' : '',
+      href: 'https://analytics.google.com/'
+    },
+    {
+      icon: '🟡',
+      name: t.svcCfName,
+      sub: t.svcCfSub,
+      badge: c.cfBeaconToken ? t.svcOn : t.svcOff,
+      cls: c.cfBeaconToken ? 'on' : '',
+      href: 'https://dash.cloudflare.com/?to=/:account/web-analytics'
+    },
+    {
+      icon: '🟣',
+      name: t.svcClName,
+      sub: c.clarityId ? c.clarityId : t.svcClSub,
+      badge: c.clarityId ? t.svcOn : t.svcOff,
+      cls: c.clarityId ? 'on' : '',
+      href: 'https://clarity.microsoft.com/'
+    },
+    {
+      icon: '🟢',
+      name: t.svcLocName,
+      sub: t.svcLocSub,
+      badge: t.svcOn,
+      cls: 'on',
+      href: ''
+    }
+  ];
+  grid.innerHTML = items.map(s => `
+    <div class="svc">
+      <div class="svc-info">
+        <div class="svc-name"><span>${s.icon}</span><span>${escHtml(s.name)}</span></div>
+        <div class="svc-sub">${escHtml(s.sub)}</div>
+      </div>
+      <span class="svc-badge ${s.cls}">${escHtml(s.badge)}</span>
+      ${s.href ? `<a class="svc-link" href="${s.href}" target="_blank" rel="noopener noreferrer">${escHtml(t.svcOpen)}</a>` : ''}
+    </div>
+  `).join('');
+}
+function renderGroup(id, keys, totals){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const evNames = T().ev;
+  el.innerHTML = keys.map((k) =>
+    `<div class="ev"><span>${escHtml(evNames[k] || k)}</span><b>${Number(totals[k]) || 0}</b></div>`
+  ).join('');
+}
+function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
+  const box = document.getElementById(boxId);
+  const srcEl = document.getElementById(srcId);
+  if (!box) return;
+  const hasRemote = remoteObj && typeof remoteObj === 'object' && Object.keys(remoteObj).length > 0;
+  let obj = {};
+  if (hasRemote) {
+    obj = remoteObj;
+    if (srcEl) srcEl.textContent = T().live;
+  } else {
+    try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
+    if (srcEl) srcEl.textContent = T().local;
+  }
+  const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0)).slice(0, 12);
+  if (!items.length) {
+    box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${escHtml(emptyMsg)}</span></div>`;
+    return;
+  }
+  box.innerHTML = items.map(([k, v]) =>
+    `<div class="ev"><span dir="auto">${escHtml(k)}</span><b>${Number(v)||0}</b></div>`
+  ).join('');
+}
+function fmtPct(num, den){
+  if (!den || den <= 0) return '0%';
+  const p = (num / den) * 100;
+  return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
+}
+function barWidth(num, den){
+  if (!den || den <= 0 || num <= 0) return 0;
+  return Math.min(100, Math.round((num / den) * 100));
+}
+function renderAll(days, totals, isLive, remoteClicks){
+  LAST_STATE = { days: days || [], totals: totals || {}, isLive: !!isLive, remoteClicks: remoteClicks || null };
+  const t = T();
+  const pill = document.getElementById('modePill');
+  const mtxt = document.getElementById('modeTxt');
+  if (pill) pill.classList.toggle('live', !!isLive);
+  if (mtxt) mtxt.textContent = isLive ? t.live : t.local;
+
+  renderServicesStatus(!!isLive);
+  renderExternal(LAST_STATE.external);
+
+  const upd = document.getElementById('lastUpdated');
+  if (upd) {
+    try {
+      const loc = CUR_LANG === 'en' ? 'en-US' : 'ar-SA';
+      upd.textContent = t.lastUpd + ' ' + new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch(_){ upd.textContent = t.lastUpd + ' —'; }
+  }
+
+  const today = (days && days.length) ? days[days.length - 1] : {};
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('kVisit', Number(today.visit) || 0);
+  setTxt('kMerch', Number(totals.merchant) || 0);
+  setTxt('kCust', Number(totals.customer) || 0);
+  setTxt('kTv', Number(totals.tv) || 0);
+  setTxt('kInst', Number(totals.install) || 0);
+
+  const vSum = Number(totals.visit) || 0;
+  const oSum = Number(totals.order_create) || 0;
+  const iSum = Number(totals.install) || 0;
+  const pSum = (Number(totals.promo_copy) || 0) + (Number(totals.promo_click) || 0);
+  const wSum = Number(totals.cust_on_my_way) || 0;
+  const convGrid = document.getElementById('convGrid');
+  if (convGrid) {
+    const cards = [
+      { lbl: t.convOrder, num: oSum, den: vSum, cls: '' },
+      { lbl: t.convInst, num: iSum, den: vSum, cls: 'ok' },
+      { lbl: t.convPromo, num: pSum, den: vSum, cls: '' },
+      { lbl: t.convWay, num: wSum, den: oSum, cls: 'ok' }
+    ];
+    convGrid.innerHTML = cards.map(c =>
+      `<div class="conv ${c.cls}">
+        <div class="conv-top"><span class="conv-lbl">${escHtml(c.lbl)}</span><span class="conv-pct">${fmtPct(c.num, c.den)}</span></div>
+        <div class="conv-sub">${c.num} ${escHtml(t.ofWord)} ${c.den}</div>
+        <div class="conv-bar"><div class="conv-fill" style="width:${barWidth(c.num, c.den)}%"></div></div>
+      </div>`
+    ).join('');
+  }
+
+  renderGroup('evCore', EV_CORE, totals);
+  renderGroup('evOrders', EV_ORDERS, totals);
+  renderGroup('evGrowth', EV_GROWTH, totals);
+  renderTopMap('topBtnsBox', 'topBtnsSrc', 'jarres_btn_stats_v1', t.noBtns, remoteClicks && remoteClicks.topButtons);
+  renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', t.noLinks, remoteClicks && remoteClicks.topLinks);
+
+  const barsBox = document.getElementById('barsBox');
+  if (barsBox) {
+    if (!days || !days.length) {
+      barsBox.classList.add('is-empty');
+      barsBox.innerHTML = `<div class="empty">${t.emptyBars}</div>`;
+    } else {
+      barsBox.classList.remove('is-empty');
+      const show = days.slice(-CUR_RANGE);
+      const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
+      barsBox.innerHTML = show.map(d => {
+        const v = Number(d.visit) || 0;
+        const pct = v > 0 ? Math.max(10, Math.round((v / maxV) * 100)) : 4;
+        return `<div class="bcol"><span class="bval">${v}</span><div class="bar" style="height:${pct}%;opacity:${v>0?1:.28}"></div><span class="blbl">${String(d.day).slice(5)}</span></div>`;
+      }).join('');
+    }
+  }
+
+  const tbody = document.getElementById('daysBody');
+  if (tbody) {
+    tbody.innerHTML = (days || []).slice().reverse().map(d =>
+      `<tr><td class="dt">${escHtml(d.day)}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
+    ).join('') || `<tr><td colspan="8" style="color:#cbd5e1;padding:16px">${escHtml(t.noDays)}</td></tr>`;
+  }
+}
+
+
+function renderExternal(ext){
+  const en = CUR_LANG === 'en';
+  const N = (n) => (Number(n) || 0).toLocaleString('en-US');
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const badge = (id, on) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = on ? (en ? 'Connected' : 'متصل') : (en ? 'Not linked' : 'غير مربوط');
+    el.className = 'svc-badge' + (on ? ' on' : '');
+  };
+  const ga = ext && ext.google;
+  const cf = ext && ext.cloudflare;
+  const cl = ext && ext.clarity;
+
+  badge('extGaBadge', !!(ga && ga.connected));
+  set('extGaVal', (ga && ga.connected) ? N(ga.active_users) : '—');
+  set('extGaSub', (ga && ga.connected)
+    ? (en
+      ? `Now: ${N(ga.realtime_users)} · Views: ${N(ga.page_views)} · Sessions: ${N(ga.sessions)} · Jarres: ${N(ga.jarres_events)}`
+      : `الآن: ${N(ga.realtime_users)} · مشاهدات: ${N(ga.page_views)} · جلسات: ${N(ga.sessions)} · أحداث جرّس: ${N(ga.jarres_events)}`)
+    : ((ga && ga.note) || (en ? 'Add Google keys in Worker Secrets' : 'أضف مفاتيح جوجل في إعدادات Worker')));
+
+  badge('extCfBadge', !!(cf && cf.connected));
+  set('extCfVal', (cf && cf.connected) ? N(cf.requests_24h) : '—');
+  set('extCfSub', (cf && cf.connected)
+    ? (en
+      ? `Today views: ${N(cf.pageviews_24h)} · Total req: ${N(cf.requests_total)}`
+      : `مشاهدات اليوم: ${N(cf.pageviews_24h)} · الإجمالي: ${N(cf.requests_total)}`)
+    : ((cf && cf.note) || (en ? 'Add CF_API_TOKEN & CF_ZONE_ID in Worker' : 'أضف CF_API_TOKEN و CF_ZONE_ID في Worker')));
+
+  badge('extClBadge', !!(cl && cl.connected));
+  set('extClVal', (cl && cl.connected) ? N(cl.sessions) : '—');
+  set('extClSub', (cl && cl.connected)
+    ? (en
+      ? `Users: ${N(cl.users)} (last 24h)${cl.stale ? ' · cached' : ''}`
+      : `مستخدمون: ${N(cl.users)} (آخر 24 ساعة دائماً)${cl.stale ? ' · محفوظة' : ''}`)
+    : ((cl && cl.note) || (en ? 'Add CLARITY_API_TOKEN in Worker' : 'أضف CLARITY_API_TOKEN في Worker')));
+}
+
+async function loadExternalStats(){
+  const c = getConn();
+  if (!c.url || !c.key) {
+    LAST_STATE.external = null;
+    renderExternal(null);
+    return;
+  }
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+  try {
+    const res = await fetch(c.url + '/external?days=' + CUR_RANGE, {
+      cache: 'no-store',
+      headers: { 'X-Admin-Key': c.key },
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok && data.external) {
+      LAST_STATE.external = data.external;
+      renderExternal(data.external);
+    }
+  } catch(_){}
+  finally { if (timer) clearTimeout(timer); }
+}
+
+async function loadStats(){
+  loadExternalStats();
+  const c = getConn();
+  if (c.url && c.key) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+    try {
+      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE, {
+        cache: 'no-store',
+        headers: { 'X-Admin-Key': c.key },
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const days = Array.isArray(data.days) ? data.days : [];
+        const totals = data.totals || {};
+        if (!data.totals) EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+        renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks });
+        return;
+      }
+      showToast(T().tServerErr(res.status));
+    } catch(_){
+      showToast(T().tServerOff);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  const local = readLocal();
+  const keys = Object.keys(local).sort().slice(-CUR_RANGE);
+  const days = keys.map(day => Object.assign({ day }, local[day] || {}));
+  const totals = {};
+  EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+  renderAll(days, totals, false, null);
+}
+
+function exportCsv(){
+  const cols = ['day'].concat(EV_ALL);
+  const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = LAST_STATE.days.map(d => cols.map(c => c === 'day' ? escCsv(d.day) : (Number(d[c]) || 0)).join(','));
+  const csv = '\uFEFF' + [cols.join(',')].concat(lines).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'jarres-stats-' + CUR_RANGE + 'd.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+(function init(){
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/stats/sw.js', { scope: '/stats/', updateViaCache: 'none' }).catch(() => {});
+  }
+  window.addEventListener('hashchange', () => {
+    switchTab(location.hash === '#connect' ? 'conn' : 'dash');
+  });
+  try {
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      const btn = document.getElementById('installStatsBtn');
+      if (btn) btn.style.display = 'none';
+    }
+  } catch(_){}
+  const c = effectiveConn();
+  document.getElementById('workerUrl').value = c.url || '';
+  document.getElementById('adminKey').value = c.key || '';
+  document.getElementById('ga4Id').value = c.ga4Id || '';
+  document.getElementById('cfBeaconToken').value = c.cfBeaconToken || '';
+  document.getElementById('clarityId').value = c.clarityId || '';
+  updateSnippet();
+  if (location.hash === '#connect') switchTab('conn');
+  applyLang();
+  loadStats();
+})();
+
+// Cross-device controls: mouse drag-scroll on wide tables/charts + Escape to close modals (TV/PC/Keyboard)
+(function initCrossDeviceControls(){
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
+      closeModal('installSheet');
+      closeModal('clearSheet');
+    }
+  });
+  document.querySelectorAll('.bars-scroll, .tbl-wrap').forEach((el) => {
+    let down = false, startX = 0, startLeft = 0;
+    el.addEventListener('mousedown', (e) => {
+      down = true;
+      startX = e.pageX - el.offsetLeft;
+      startLeft = el.scrollLeft;
+    });
+    window.addEventListener('mouseup', () => { down = false; });
+    el.addEventListener('mousemove', (e) => {
+      if (!down) return;
+      e.preventDefault();
+      const x = e.pageX - el.offsetLeft;
+      el.scrollLeft = startLeft - (x - startX);
+    });
+  });
+})();
+
+</script>
+</body>
+</html>
