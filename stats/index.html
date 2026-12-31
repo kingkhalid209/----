@@ -1,4 +1,4 @@
- 
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -20,124 +20,158 @@
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#0b1120;--surface:#131c31;--surface2:#19253f;--line:rgba(148,163,184,.16);
+      --bg:#0b1120;--surface:#131c31;--surface2:#19253f;--line:rgba(148,163,184,.18);
       --txt:#f8fafc;--muted:#cbd5e1;--brand:#f97316;--brand-dark:#c2410c;
-      --ok:#10b981;--ok-dark:#047857;--warn:#f59e0b;--radius:16px;
+      --ok:#10b981;--ok-dark:#047857;--warn:#f59e0b;--info:#38bdf8;--radius:16px;
     }
     *{box-sizing:border-box;font-family:'Tajawal',system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-    html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    html{overflow-x:hidden;max-width:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
     button,[role="button"],a,input,select,textarea{touch-action:manipulation}
     button{-webkit-user-select:none;user-select:none}
-    body{margin:0;background:var(--bg);color:var(--txt);padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
-    .wrap{max-width:760px;margin:0 auto}
- 
+    body{
+      margin:0;background:var(--bg);color:var(--txt);overflow-x:hidden;max-width:100%;
+      padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+      min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain;
+    }
+    .wrap{max-width:780px;margin:0 auto;width:100%;min-width:0}
+
     /* Header */
-    .hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 190px}
     .logo{width:42px;height:42px;border-radius:12px;overflow:hidden;flex:0 0 auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
     .logo img{width:100%;height:100%;object-fit:cover;display:block}
-    .brand h1{margin:0;font-size:18px;font-weight:900;line-height:1.2;white-space:nowrap}
-    .brand p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.3;white-space:nowrap}
-    .hdr-right{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-    .dot-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
-    .dot-pill .d{width:7px;height:7px;border-radius:50%;background:var(--warn)}
-    .dot-pill.live{color:#d1fae5;border-color:rgba(16,185,129,.4);background:rgba(4,120,87,.2)}
+    .brand-txt{min-width:0}
+    .brand h1{margin:0;font-size:18px;font-weight:900;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .brand p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .hdr-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+    .dot-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line);background:var(--surface);color:var(--muted);white-space:nowrap}
+    .dot-pill .d{width:7px;height:7px;border-radius:50%;background:var(--warn);flex:0 0 auto}
+    .dot-pill.live{color:#d1fae5;border-color:rgba(16,185,129,.45);background:rgba(4,120,87,.22)}
     .dot-pill.live .d{background:#34d399}
     .lang-btn{border:1px solid rgba(148,163,184,.35);background:var(--surface2);color:var(--txt);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:900;cursor:pointer;min-width:38px;white-space:nowrap}
     .icon-btn{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.14);color:#fde68a;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
- 
+
     /* Segmented Tabs */
-    .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:14px}
-    .seg button{border:0;background:transparent;color:var(--muted);padding:10px 8px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;transition:.18s}
+    .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:14px}
+    .seg button{border:0;background:transparent;color:var(--muted);padding:10px 8px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;transition:.18s;min-width:0;white-space:nowrap}
     .seg button.on{background:var(--brand-dark);color:#fff;box-shadow:0 4px 12px rgba(194,65,12,.35)}
- 
-    .panel{display:none}.panel.on{display:block}
- 
+
+    .panel{display:none;min-width:0}.panel.on{display:block}
+
     /* KPI Grid */
-    .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
-    @media (min-width:560px){.kpis{grid-template-columns:repeat(4,1fr)}}
-    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
+    .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+    @media (min-width:580px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+    .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0}
     .kpi.wide{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(135deg,#19253f,#131c31)}
-    @media (min-width:560px){.kpi.wide{grid-column:auto;display:block}}
-    .kpi .lbl{font-size:12px;color:var(--muted);font-weight:700}
+    @media (min-width:580px){.kpi.wide{grid-column:auto;display:block}}
+    .kpi .lbl{font-size:12px;color:var(--muted);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .kpi .val{font-size:26px;font-weight:900;margin-top:3px;color:var(--txt);line-height:1.1}
     .kpi.wide .val{font-size:30px;color:#fde68a}
- 
+
     /* Cards */
-    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
-    .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-    .card-hd h2{margin:0;font-size:14px;font-weight:900}
-    .sub-tag{font-size:11px;font-weight:800;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:2px 8px;border-radius:999px;white-space:nowrap}
+    .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;min-width:0;overflow:hidden}
+    .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;min-width:0}
+    .card-hd h2{margin:0;font-size:14px;font-weight:900;min-width:0}
+    .sub-tag{font-size:11px;font-weight:800;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:999px;white-space:nowrap}
     .upd-txt{font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;text-align:center}
-    .ranges{display:flex;gap:4px;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line)}
-    .rbtn{border:0;background:transparent;color:var(--muted);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer}
+    .ranges{display:inline-flex;gap:3px;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line);flex-wrap:nowrap}
+    .rbtn{border:0;background:transparent;color:var(--muted);padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
     .rbtn.on{background:var(--warn);color:#0f172a}
- 
-    /* Chart */
-    .bars{display:flex;align-items:flex-end;gap:6px;height:128px;padding:10px 4px 2px;border-bottom:1px solid var(--line)}
-    .bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
-    .bar{width:100%;max-width:28px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f59e0b,#c2410c);min-height:4px;transition:height .25s}
-    .bval{font-size:11px;font-weight:800;color:var(--txt);margin-bottom:3px}
-    .blbl{font-size:11px;color:var(--muted);margin-top:5px;white-space:nowrap}
+
+    /* Services & Fallbacks Grid */
+    .svc-grid{display:grid;grid-template-columns:1fr;gap:8px}
+    @media (min-width:520px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .svc{
+      background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+      display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+    }
+    .svc-info{min-width:0;flex:1}
+    .svc-name{font-size:12px;font-weight:900;color:var(--txt);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .svc-sub{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+    .svc-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;flex:0 0 auto;border:1px solid var(--line);color:var(--muted);background:var(--bg)}
+    .svc-badge.on{color:#d1fae5;border-color:rgba(16,185,129,.45);background:rgba(4,120,87,.25)}
+    .svc-badge.ready{color:#fde68a;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.14)}
+    .svc-link{font-size:11px;font-weight:800;color:#7dd3fc;text-decoration:none;white-space:nowrap;flex:0 0 auto;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.1);padding:4px 8px;border-radius:8px}
+
+    
+    /* External Live Cards (Mobile-safe: 1 col phone, 3 cols desktop) */
+    .ext-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+    @media (min-width:620px){.ext-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    .ext-box{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
+    .ext-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+    .ext-name{font-size:12px;font-weight:900;color:var(--txt);white-space:nowrap}
+    .ext-val{font-size:28px;font-weight:900;color:#fde68a;margin:8px 0 3px;line-height:1.1}
+    .ext-sub{font-size:11px;color:var(--muted);line-height:1.55;word-break:break-word}
+
+    /* Scrollable Chart — fixes 30-day overflow bug! */
+    .bars-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+    .bars{display:flex;align-items:flex-end;gap:6px;height:142px;padding:10px 4px 2px;border-bottom:1px solid var(--line);min-width:100%;width:max-content}
+    .bars.is-empty{width:100%;justify-content:center;align-items:center}
+    .bcol{flex:1 0 32px;min-width:32px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+    .bar{width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f59e0b,#c2410c);min-height:4px;transition:height .25s}
+    .bval{font-size:11px;font-weight:800;color:var(--txt);margin-bottom:3px;line-height:1}
+    .blbl{font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap;direction:ltr}
     .empty{text-align:center;width:100%;color:var(--muted);font-size:12px;line-height:1.7;padding:24px 10px}
- 
+
     /* Action Row */
     .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-    .btn{border:0;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+    .btn{border:0;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:38px}
     .btn-p{background:var(--brand-dark);color:#fff}
     .btn-ok{background:var(--ok-dark);color:#fff}
     .btn-a{background:var(--warn);color:#0f172a}
     .btn-g{background:var(--surface2);color:var(--txt);border:1px solid var(--line)}
- 
-    /* Conversion Cards (Percentage + Raw Ratio + Subtle Progress Bar) */
-    .conv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    .conv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
-    .conv-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
-    .conv-lbl{font-size:12px;color:var(--muted);font-weight:700;line-height:1.25}
-    .conv-pct{font-size:19px;font-weight:900;color:#fde68a;line-height:1}
+
+    /* Conversion Cards */
+    .conv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    @media (max-width:360px){.conv-grid{grid-template-columns:1fr}}
+    .conv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+    .conv-top{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+    .conv-lbl{font-size:12px;color:var(--muted);font-weight:700;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .conv-pct{font-size:19px;font-weight:900;color:#fde68a;line-height:1;flex:0 0 auto}
     .conv.ok .conv-pct{color:#6ee7b7}
     .conv-sub{font-size:11px;color:var(--muted);font-weight:700}
-    .conv-bar{height:4px;background:rgba(148,163,184,.16);border-radius:999px;overflow:hidden}
+    .conv-bar{height:5px;background:rgba(148,163,184,.16);border-radius:999px;overflow:hidden}
     .conv-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px;transition:width .25s}
     .conv.ok .conv-fill{background:linear-gradient(90deg,#10b981,#34d399)}
- 
-    /* Compact 2-col Event Grid */
+
+    /* Event Grid (fixed RTL & overflow) */
     .grp{font-size:12px;font-weight:800;color:#fde68a;margin:12px 0 6px}
     .grp:first-of-type{margin-top:4px}
-    .ev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-    .ev{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-    html[dir="rtl"] .ev{flex-direction:row-reverse}
+    .ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    @media (max-width:360px){.ev-grid{grid-template-columns:1fr}}
+    .ev{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+    .ev span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
     .ev b{font-size:18px;font-weight:900;color:var(--txt);line-height:1;flex:0 0 auto}
-    .ev span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .ev-grid .ev:last-child:nth-child(odd){grid-column:1 / -1}
- 
+
     /* Table */
-    .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-    table{width:100%;border-collapse:collapse;font-size:12px}
+    .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;min-width:480px;border-collapse:collapse;font-size:12px}
     th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
     th{color:var(--muted);font-weight:800;font-size:11px}
     td.dt{text-align:start;direction:ltr;color:var(--muted)}
- 
+
     /* Forms */
     label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
-    .inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:16px;direction:ltr;text-align:left}
-    .fgrid{display:grid;grid-template-columns:1fr;gap:4px}
-    @media (min-width:560px){.fgrid{grid-template-columns:1fr 1fr;gap:10px}}
-    .hint{font-size:12px;color:var(--muted);line-height:1.65;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.26);border-radius:12px;padding:10px 12px;margin-top:10px}
+    .inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:15px;direction:ltr;text-align:left;min-width:0}
+    .fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+    @media (min-width:560px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+    .fgrid > div{min-width:0}
+    .hint{font-size:12px;color:var(--muted);line-height:1.7;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);border-radius:12px;padding:10px 12px;margin-top:10px}
     pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:#e2e8f0;overflow-x:auto;direction:ltr;text-align:left;line-height:1.55;margin:0}
-    .status{font-size:12px;font-weight:800;margin-top:8px;min-height:18px;color:#a7f3d0}
- 
+    .status{font-size:12px;font-weight:800;margin-top:8px;min-height:18px;color:#a7f3d0;line-height:1.5}
+
     /* Clean In-Page Sheet Modal */
-    .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.72);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
+    .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.74);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
     @media (min-width:560px){.mb{align-items:center}}
     .mb.on{display:flex}
-    .ms{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+    .ms{width:100%;max-width:440px;max-height:88dvh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
     .ms h3{margin:0 0 8px;font-size:16px;font-weight:900}
     .step{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}
     .step:last-of-type{border-bottom:0}
     .snum{width:24px;height:24px;border-radius:50%;background:var(--brand-dark);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px}
     .step b{color:var(--txt)}
-    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4);white-space:nowrap}
+    .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4);max-width:92vw;text-align:center}
     .toast.on{display:block}
   </style>
 </head>
@@ -146,7 +180,7 @@
   <header class="hdr">
     <div class="brand">
       <div class="logo"><img src="/icon-192.png" alt="Jarres"></div>
-      <div>
+      <div class="brand-txt">
         <h1 id="tAppTitle">إحصائيات جرّس</h1>
         <p id="tAppSub">متابعة الزيارات والنمو</p>
       </div>
@@ -157,12 +191,12 @@
       <button type="button" class="icon-btn" id="installStatsBtn" onclick="installStatsApp()">📲 تثبيت</button>
     </div>
   </header>
- 
-  <nav class="seg">
+
+  <nav class="seg" role="tablist">
     <button type="button" class="on" id="tabBtn-dash" onclick="switchTab('dash')">📊 الملخص</button>
     <button type="button" id="tabBtn-conn" onclick="switchTab('conn')">🔗 الربط</button>
   </nav>
- 
+
   <!-- Dashboard Tab -->
   <section class="panel on" id="panel-dash">
     <div class="kpis">
@@ -175,7 +209,50 @@
       <div class="kpi"><div class="lbl" id="tKTv">شاشة العرض</div><div class="val" id="kTv">0</div></div>
       <div class="kpi"><div class="lbl" id="tKInst">التثبيت</div><div class="val" id="kInst">0</div></div>
     </div>
- 
+
+    <!-- Unified Services & Fallbacks Status Card -->
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tSvcTitle">حالة الخدمات والبدائل</h2>
+        <span class="sub-tag" id="tSvcSub">تعمل معاً تلقائياً</span>
+      </div>
+      <div class="svc-grid" id="svcGrid"></div>
+    </div>
+
+    <!-- Live External Analytics Cards (Google + Cloudflare Analytics + Clarity — Zero D1 Quota!) -->
+    <div class="card" id="extCard">
+      <div class="card-hd">
+        <h2 id="tExtTitle">📡 بيانات المنصات المباشرة</h2>
+        <span class="sub-tag" id="extSrcTag">بدون استهلاك D1</span>
+      </div>
+      <div class="ext-grid">
+        <div class="ext-box">
+          <div class="ext-top">
+            <span class="ext-name">🔵 Google Analytics</span>
+            <span class="svc-badge" id="extGaBadge">غير مربوط</span>
+          </div>
+          <div class="ext-val" id="extGaVal">—</div>
+          <div class="ext-sub" id="extGaSub">أضف مفاتيح جوجل في Worker</div>
+        </div>
+        <div class="ext-box">
+          <div class="ext-top">
+            <span class="ext-name">🟠 Cloudflare Analytics</span>
+            <span class="svc-badge" id="extCfBadge">غير مربوط</span>
+          </div>
+          <div class="ext-val" id="extCfVal">—</div>
+          <div class="ext-sub" id="extCfSub">أضف CF_API_TOKEN و CF_ZONE_ID</div>
+        </div>
+        <div class="ext-box">
+          <div class="ext-top">
+            <span class="ext-name">🟣 Microsoft Clarity</span>
+            <span class="svc-badge" id="extClBadge">غير مربوط</span>
+          </div>
+          <div class="ext-val" id="extClVal">—</div>
+          <div class="ext-sub" id="extClSub">أضف CLARITY_API_TOKEN</div>
+        </div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-hd">
         <h2 id="tDailyTitle">الزيارات اليومية</h2>
@@ -185,14 +262,16 @@
           <button type="button" class="rbtn" id="r30" onclick="setRange(30)">30 يوم</button>
         </div>
       </div>
-      <div id="barsBox" class="bars"></div>
+      <div class="bars-scroll">
+        <div id="barsBox" class="bars"></div>
+      </div>
       <div class="acts">
         <button type="button" class="btn btn-p" id="tRefreshBtn" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
         <button type="button" class="btn btn-g" id="tExportBtn" onclick="exportCsv()">⬇️ تصدير</button>
       </div>
       <div class="upd-txt" id="lastUpdated">آخر تحديث: —</div>
     </div>
- 
+
     <div class="card">
       <div class="card-hd">
         <h2 id="tConvTitle">نسب التحويل</h2>
@@ -200,11 +279,11 @@
       </div>
       <div class="conv-grid" id="convGrid"></div>
     </div>
- 
+
     <div class="card">
       <div class="card-hd">
         <h2 id="tDetailsTitle">التفاصيل</h2>
-        <button type="button" class="btn btn-g" id="tClearLocalBtn" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px">تصفير الجهاز</button>
+        <button type="button" class="btn btn-g" id="tClearLocalBtn" onclick="openConfirmClear()" style="padding:6px 10px;font-size:11px;min-height:32px">تصفير الجهاز</button>
       </div>
       <div class="grp" id="tGrpCore">الزيارات والشاشات</div>
       <div class="ev-grid" id="evCore"></div>
@@ -213,7 +292,7 @@
       <div class="grp" id="tGrpGrowth">النمو والولاء والكوبون</div>
       <div class="ev-grid" id="evGrowth"></div>
     </div>
- 
+
     <div class="card">
       <div class="card-hd">
         <h2 id="tTopBtnsTitle">الأزرار الأكثر استخداماً</h2>
@@ -221,7 +300,7 @@
       </div>
       <div id="topBtnsBox" class="ev-grid"></div>
     </div>
- 
+
     <div class="card">
       <div class="card-hd">
         <h2 id="tTopLinksTitle">الروابط الأكثر نقراً</h2>
@@ -229,7 +308,7 @@
       </div>
       <div id="topLinksBox" class="ev-grid"></div>
     </div>
- 
+
     <div class="card">
       <div class="card-hd"><h2 id="tLogTitle">السجل اليومي</h2></div>
       <div class="tbl-wrap">
@@ -240,83 +319,90 @@
       </div>
     </div>
   </section>
- 
+
   <!-- Connections Tab -->
   <section class="panel" id="panel-conn">
     <div class="card">
-      <div class="card-hd"><h2 id="tConnTitle">ربط الحسابات (اختياري)</h2></div>
-      <p id="tConnDesc" style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.6">بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.</p>
+      <div class="card-hd"><h2 id="tConnTitle">ربط الحسابات والبدائل</h2></div>
+      <p id="tConnDesc" style="font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.65">تعمل جميع الخدمات معاً بالتوازي؛ لو تعطلت خدمة تستمر الباقيات مع التخزين المحلي كبديل تلقائي. املأ الحقول التي تريدها فقط.</p>
       <div class="fgrid">
         <div>
-          <label for="workerUrl" id="tLblWorker">رابط Cloudflare Worker</label>
+          <label for="workerUrl" id="tLblWorker">رابط Cloudflare Worker D1</label>
           <input class="inp" id="workerUrl" placeholder="https://jarres-stats.workers.dev">
         </div>
         <div>
-          <label for="adminKey" id="tLblKey">كلمة سر الإدارة</label>
+          <label for="adminKey" id="tLblKey">كلمة سر الإدارة (ADMIN_KEY)</label>
           <input class="inp" id="adminKey" type="password" placeholder="••••••••">
         </div>
         <div>
-          <label for="ga4Id" id="tLblGa4">Google Analytics (اختياري)</label>
+          <label for="ga4Id" id="tLblGa4">Google Analytics 4 (معرّف القياس)</label>
           <input class="inp" id="ga4Id" placeholder="G-XXXXXXXXXX">
         </div>
         <div>
-          <label for="cfBeaconToken" id="tLblCf">Cloudflare Analytics (اختياري)</label>
+          <label for="cfBeaconToken" id="tLblCf">Cloudflare Web Analytics (Token)</label>
           <input class="inp" id="cfBeaconToken" placeholder="token">
         </div>
       </div>
-      <label for="clarityId" id="tLblClarity">Microsoft Clarity (اختياري)</label>
+      <label for="clarityId" id="tLblClarity">Microsoft Clarity (Project ID)</label>
       <input class="inp" id="clarityId" placeholder="Project ID">
       <div class="acts" style="margin-top:12px">
         <button type="button" class="btn btn-ok" id="tSaveBtn" onclick="saveConn()" style="flex:1">💾 حفظ وتحديث</button>
-        <button type="button" class="btn btn-a" id="tHealthBtn" onclick="testWorkerHealth()">فحص الربط</button>
+        <button type="button" class="btn btn-a" id="tHealthBtn" onclick="testWorkerHealth()" style="flex:1">فحص الكل</button>
+        <button type="button" class="btn btn-p" id="tTestHitBtn" onclick="testWorkerHit()" style="flex:1">اختبار تسجيل</button>
         <button type="button" class="btn btn-g" id="tClearBtn" onclick="clearConn()">مسح</button>
       </div>
       <div class="status" id="connStatus"></div>
     </div>
- 
+
     <div class="card">
       <div class="card-hd">
-        <h2 id="tSnippetTitle">كود الربط لـ app.js</h2>
-        <button type="button" class="btn btn-p" id="tCopyBtn" onclick="copySnippet()" style="padding:6px 12px;font-size:11px">📋 نسخ</button>
+        <h2 id="tSnippetTitle">كود الربط لـ index.html</h2>
+        <button type="button" class="btn btn-p" id="tCopyBtn" onclick="copySnippet()" style="padding:6px 12px;font-size:11px;min-height:32px">📋 نسخ</button>
       </div>
       <pre id="snippetBox"></pre>
-      <div class="hint" id="tSnippetHint">النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.</div>
+      <div class="hint" id="tSnippetHint">مهم: لتسجيل زيارات كل الزوار الجدد من جميع الأجهزة، الصق هذا الكود داخل <b>index.html</b> (مكان <code>window.JARRES_ANALYTICS</code>). أما الإعدادات هنا فتحفظ في متصفحك فقط لقراءة بيانات Cloudflare D1 وعرض حالة الخدمات.</div>
     </div>
   </section>
 </div>
- 
+
 <!-- In-Page Install Sheet -->
 <div class="mb" id="installSheet" onclick="if(event.target===this)closeModal('installSheet')">
   <div class="ms">
     <h3 id="tInstModalTitle">📲 تثبيت «إحصائيات جرّس» منفصلاً</h3>
     <div class="step"><span class="snum">1</span><div id="tInstStep1">تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.</div></div>
-    <div class="step"><span class="snum">2</span><div id="tInstStep2">اضغط قائمة المتصفح <b>(⋮)</b> أعلى الشاشة في Chrome.</div></div>
+    <div class="step"><span class="snum">2</span><div id="tInstStep2">في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.</div></div>
     <div class="step"><span class="snum">3</span><div id="tInstStep3">اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.</div></div>
     <div class="acts" style="margin-top:12px">
       <button type="button" class="btn btn-p" id="tInstOk" style="width:100%" onclick="closeModal('installSheet')">فهمت</button>
     </div>
   </div>
 </div>
- 
+
 <!-- Confirm Clear Modal -->
 <div class="mb" id="clearSheet" onclick="if(event.target===this)closeModal('clearSheet')">
   <div class="ms">
     <h3 id="tClrModalTitle">تصفير بيانات هذا الجهاز؟</h3>
-    <p id="tClrModalDesc" style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6">سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.</p>
+    <p id="tClrModalDesc" style="font-size:13px;color:var(--muted);margin:0 0 12px;line-height:1.6">سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر أو Google Analytics.</p>
     <div class="acts">
       <button type="button" class="btn btn-a" id="tClrConfirm" style="flex:1" onclick="confirmClearLocal()">نعم، تصفير</button>
       <button type="button" class="btn btn-g" id="tClrCancel" style="flex:1" onclick="closeModal('clearSheet')">إلغاء</button>
     </div>
   </div>
 </div>
- 
+
 <div class="toast" id="toast"></div>
- 
+
 <script>
 const CONN_KEY = 'jarres_stats_conn_v1';
 const LOCAL_KEY = 'jarres_local_analytics_v1';
 const LANG_KEY = 'jr3:lang';
- 
+
+// الإعدادات الافتراضية الظاهرة في الحالة (لا تحفظ كلمة سر الإدارة هنا أبداً)
+const DEFAULT_PUBLIC_CFG = {
+  ga4Id: 'G-5J84L4S7SJ',
+  workerUrl: 'https://royal-silence-beab.a1h2uda.workers.dev'
+};
+
 const I18N = {
   ar: {
     appTitle: 'إحصائيات جرّس',
@@ -331,6 +417,23 @@ const I18N = {
     kCust: 'العميل',
     kTv: 'شاشة العرض',
     kInst: 'التثبيت',
+    svcTitle: 'حالة الخدمات والبدائل',
+    svcSub: 'تعمل معاً تلقائياً',
+    svcOn: 'مفعّل',
+    svcReady: 'مضبوط',
+    svcOff: 'اختياري',
+    svcOpen: 'فتح ↗',
+    svcD1Name: 'Cloudflare Worker D1',
+    svcD1Live: 'يقرأ كل الزوار مباشرة هنا',
+    svcD1Fallback: 'بديل تلقائي: التخزين المحلي',
+    svcGaName: 'Google Analytics 4',
+    svcGaSub: 'لوحة الزوار والأحداث الدائمة',
+    svcCfName: 'Cloudflare Web Analytics',
+    svcCfSub: 'إحصائيات سريعة بدون كوكيز',
+    svcClName: 'Microsoft Clarity',
+    svcClSub: 'تسجيلات وخريطة النقرات',
+    svcLocName: 'التخزين المحلي (بديل دائم)',
+    svcLocSub: 'يعمل داخل المتصفح لو انقطعت الخدمات',
     dailyTitle: 'الزيارات اليومية',
     r7: '7 أيام', r14: '14 يوم', r30: '30 يوم',
     refresh: '🔄 تحديث',
@@ -356,26 +459,27 @@ const I18N = {
     th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'],
     noDays: 'لا توجد بيانات بعد',
     emptyBars: 'لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».',
-    connTitle: 'ربط الحسابات (اختياري)',
-    connDesc: 'بدون أي ربط، تظهر لك إحصائيات هذا المتصفح فقط. املأ الحقول التي تريدها فقط واترك الباقي فارغاً.',
-    lblWorker: 'رابط Cloudflare Worker',
-    lblKey: 'كلمة سر الإدارة',
-    lblGa4: 'Google Analytics (اختياري)',
-    lblCf: 'Cloudflare Analytics (اختياري)',
-    lblClarity: 'Microsoft Clarity (اختياري)',
+    connTitle: 'ربط الحسابات والبدائل',
+    connDesc: 'تعمل جميع الخدمات معاً بالتوازي؛ لو تعطلت خدمة تستمر الباقيات مع التخزين المحلي كبديل تلقائي. املأ الحقول التي تريدها فقط.',
+    lblWorker: 'رابط Cloudflare Worker D1',
+    lblKey: 'كلمة سر الإدارة (ADMIN_KEY)',
+    lblGa4: 'Google Analytics 4 (معرّف القياس)',
+    lblCf: 'Cloudflare Web Analytics (Token)',
+    lblClarity: 'Microsoft Clarity (Project ID)',
     saveBtn: '💾 حفظ وتحديث',
-    healthBtn: 'فحص الربط',
+    healthBtn: 'فحص الكل',
+    testHitBtn: 'اختبار تسجيل',
     clearBtn: 'مسح',
-    snippetTitle: 'كود الربط لـ app.js',
+    snippetTitle: 'كود الربط لـ index.html',
     copyBtn: '📋 نسخ',
-    snippetHint: 'النسخة الحالية تقبل الربط مع Cloudflare D1 لقراءة زيارات كل المستخدمين ونقرات الأزرار والروابط مباشرة، وتبقي هذا التطبيق معزولاً تماماً في التثبيت عن تطبيق جرّس.',
+    snippetHint: 'مهم: لتسجيل زيارات كل الزوار الجدد من جميع الأجهزة، الصق هذا الكود داخل <b>index.html</b> (مكان <code>window.JARRES_ANALYTICS</code>). أما الإعدادات هنا فتحفظ في متصفحك فقط لقراءة بيانات Cloudflare D1 وعرض حالة الخدمات.',
     instModalTitle: '📲 تثبيت «إحصائيات جرّس» منفصلاً',
     instStep1: 'تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.',
     instStep2: 'في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.',
     instStep3: 'اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> — بتنزل بأيقونة مستقلة لحالها.',
     instOk: 'فهمت',
     clrModalTitle: 'تصفير بيانات هذا الجهاز؟',
-    clrModalDesc: 'سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر.',
+    clrModalDesc: 'سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر أو Google Analytics.',
     clrConfirm: 'نعم، تصفير',
     clrCancel: 'إلغاء',
     tCleared: 'تم تصفير البيانات المحلية',
@@ -385,13 +489,13 @@ const I18N = {
     tNeedUrl: 'اكتب رابط Cloudflare Worker أولاً',
     tBadUrl: 'الرابط يجب أن يبدأ بـ https://',
     tChecking: 'جاري الفحص...',
-    tHealthOk: (ev, db) => `يعمل بنجاح ✅ (${ev} حدث • قاعدة البيانات: ${db ? 'متصلة' : 'غير متصلة'})`,
+    tHealthOk: (ev, db, key, ga4) => `يعمل بنجاح ✅ (${ev} حدث • D1: ${db ? 'متصل' : 'ناقص'} • المفتاح: ${key ? 'موجود' : 'ناقص'} • GA4 API: ${ga4 ? 'متصل' : 'اختياري'})`,
     tHealthErr: (st) => `الرابط يرد لكن هناك خطأ في الإعداد (HTTP ${st})`,
-    tHealthFail: 'تعذر الوصول للرابط — تأكد من الرابط أو CORS',
+    tHealthFail: 'تعذر الوصول للرابط — تأكد من الرابط أو CORS أو الشبكة',
     tCopied: 'تم نسخ الكود ✅',
     tCopyManual: 'انسخ الكود يدوياً',
-    tServerErr: (st) => `تعذر جلب السيرفر (${st}) — تم عرض المحلي`,
-    tServerOff: 'لا يوجد اتصال بالسيرفر — تم عرض المحلي',
+    tServerErr: (st) => `تعذر جلب السيرفر (${st}) — تم التحويل تلقائياً للمحلي`,
+    tServerOff: 'السيرفر غير متاح حالياً — تم التحويل تلقائياً للمحلي',
     ev: {
       visit: 'الزيارات', merchant: 'دخول التاجر', customer: 'دخول العميل', tv: 'شاشة العرض', install: 'التثبيتات',
       order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير', cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار', qr_open: 'فتح الباركود', qr_image_scan: 'صورة باركود', tv_call: 'نداء شاشة',
@@ -411,6 +515,23 @@ const I18N = {
     kCust: 'Customer',
     kTv: 'TV Display',
     kInst: 'Installs',
+    svcTitle: 'Services & Fallbacks',
+    svcSub: 'All run together',
+    svcOn: 'Active',
+    svcReady: 'Configured',
+    svcOff: 'Optional',
+    svcOpen: 'Open ↗',
+    svcD1Name: 'Cloudflare Worker D1',
+    svcD1Live: 'Live multi-device stats here',
+    svcD1Fallback: 'Auto fallback: Local storage',
+    svcGaName: 'Google Analytics 4',
+    svcGaSub: 'Permanent cloud dashboard',
+    svcCfName: 'Cloudflare Web Analytics',
+    svcCfSub: 'Fast cookie-free analytics',
+    svcClName: 'Microsoft Clarity',
+    svcClSub: 'Heatmaps & session replays',
+    svcLocName: 'Local Storage (Backup)',
+    svcLocSub: 'Always works even offline',
     dailyTitle: 'Daily Visits',
     r7: '7d', r14: '14d', r30: '30d',
     refresh: '🔄 Refresh',
@@ -436,26 +557,27 @@ const I18N = {
     th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'],
     noDays: 'No data yet',
     emptyBars: 'No visits recorded on this device yet.<br>Open Jarres, then come back and tap Refresh.',
-    connTitle: 'Connections (Optional)',
-    connDesc: 'Without any connection, only this browser’s stats appear. Fill only the fields you want.',
-    lblWorker: 'Cloudflare Worker URL',
-    lblKey: 'Admin Secret Key',
-    lblGa4: 'Google Analytics (Optional)',
-    lblCf: 'Cloudflare Analytics (Optional)',
-    lblClarity: 'Microsoft Clarity (Optional)',
+    connTitle: 'Connections & Fallbacks',
+    connDesc: 'All services run in parallel; if one fails, the others and local backup continue automatically. Fill only what you need.',
+    lblWorker: 'Cloudflare Worker D1 URL',
+    lblKey: 'Admin Secret Key (ADMIN_KEY)',
+    lblGa4: 'Google Analytics 4 ID',
+    lblCf: 'Cloudflare Web Analytics Token',
+    lblClarity: 'Microsoft Clarity Project ID',
     saveBtn: '💾 Save & Refresh',
-    healthBtn: 'Check',
+    healthBtn: 'Check All',
+    testHitBtn: 'Test Write',
     clearBtn: 'Clear',
-    snippetTitle: 'Snippet for app.js',
+    snippetTitle: 'Snippet for index.html',
     copyBtn: '📋 Copy',
-    snippetHint: 'Connect Cloudflare D1 to read live visits and button/link clicks across all users while keeping this app installed separately from Jarres.',
+    snippetHint: 'Important: To track all new visitors across devices, paste this snippet inside <b>index.html</b> (<code>window.JARRES_ANALYTICS</code>). Settings here are stored locally in your browser to read Cloudflare D1.',
     instModalTitle: '📲 Install Jarres Stats Separately',
     instStep1: 'Make sure you are currently on <b><span dir="ltr">/stats/</span></b>.',
     instStep2: 'On <b>Android / Chrome</b>: tap menu <b>(⋮)</b> at the top. On <b>iPhone / Safari</b>: tap Share <b>(↑)</b> at the bottom.',
     instStep3: 'Choose <b>Install app</b> or <b>Add to Home screen</b> for its own icon.',
     instOk: 'Got it',
     clrModalTitle: 'Reset this device’s data?',
-    clrModalDesc: 'This clears only the local counters stored in this browser and will not affect server data.',
+    clrModalDesc: 'This clears only local counters in this browser and will not affect server data or Google Analytics.',
     clrConfirm: 'Yes, Reset',
     clrCancel: 'Cancel',
     tCleared: 'Local data reset',
@@ -465,13 +587,13 @@ const I18N = {
     tNeedUrl: 'Enter the Cloudflare Worker URL first',
     tBadUrl: 'URL must start with https://',
     tChecking: 'Checking...',
-    tHealthOk: (ev, db) => `Healthy ✅ (${ev} events • DB: ${db ? 'connected' : 'missing'})`,
+    tHealthOk: (ev, db, key, ga4) => `Healthy ✅ (${ev} events • D1: ${db ? 'connected' : 'missing'} • Key: ${key ? 'set' : 'missing'} • GA4 API: ${ga4 ? 'connected' : 'optional'})`,
     tHealthErr: (st) => `Server responded with error (HTTP ${st})`,
-    tHealthFail: 'Could not reach URL — check address or CORS',
+    tHealthFail: 'Could not reach URL — check address, CORS, or network',
     tCopied: 'Snippet copied ✅',
     tCopyManual: 'Copy the snippet manually',
-    tServerErr: (st) => `Server error (${st}) — showing local`,
-    tServerOff: 'Server unreachable — showing local',
+    tServerErr: (st) => `Server error (${st}) — fell back to local`,
+    tServerOff: 'Server unreachable — fell back to local',
     ev: {
       visit: 'Visits', merchant: 'Merchant', customer: 'Customer', tv: 'TV Display', install: 'Installs',
       order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder', cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game', qr_open: 'QR Camera', qr_image_scan: 'QR Image', tv_call: 'TV Call',
@@ -479,20 +601,21 @@ const I18N = {
     }
   }
 };
- 
+
 const EV_CORE = ['visit', 'merchant', 'customer', 'tv', 'install'];
 const EV_ORDERS = ['order_create', 'order_ready', 'order_call', 'order_remind', 'cust_on_my_way', 'wait_game_open', 'qr_open', 'qr_image_scan', 'tv_call'];
 const EV_GROWTH = ['promo_copy', 'promo_click', 'ref_share_merchant', 'ref_share_cust', 'loyalty_point_add', 'receipt_submit', 'notif_open', 'loyalty_open', 'ad_click', 'ad_close', 'lang_toggle', 'install_open'];
 const EV_ALL = EV_CORE.concat(EV_ORDERS, EV_GROWTH);
- 
-let CUR_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ar';
+
+let CUR_LANG = 'ar';
+try { CUR_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ar'; } catch(_){}
 let LAST_STATE = { days: [], totals: {}, isLive: false, remoteClicks: null };
 let CUR_RANGE = 14;
 let deferredPrompt = null;
 let toastTimer = null;
- 
+
 function T(){ return I18N[CUR_LANG] || I18N.ar; }
- 
+
 function applyLang(){
   const t = T();
   const isEn = CUR_LANG === 'en';
@@ -515,6 +638,10 @@ function applyLang(){
   set('tKCust', t.kCust);
   set('tKTv', t.kTv);
   set('tKInst', t.kInst);
+  set('tSvcTitle', t.svcTitle);
+  set('tSvcSub', t.svcSub);
+  set('tExtTitle', CUR_LANG === 'en' ? '📡 Live External Platforms' : '📡 بيانات المنصات المباشرة');
+  set('extSrcTag', CUR_LANG === 'en' ? 'Zero D1 Quota' : 'بدون استهلاك D1');
   set('tDailyTitle', t.dailyTitle);
   set('r7', t.r7); set('r14', t.r14); set('r30', t.r30);
   set('tRefreshBtn', t.refresh);
@@ -539,10 +666,11 @@ function applyLang(){
   set('tLblClarity', t.lblClarity);
   set('tSaveBtn', t.saveBtn);
   set('tHealthBtn', t.healthBtn);
+  set('tTestHitBtn', t.testHitBtn);
   set('tClearBtn', t.clearBtn);
   set('tSnippetTitle', t.snippetTitle);
   set('tCopyBtn', t.copyBtn);
-  set('tSnippetHint', t.snippetHint);
+  set('tSnippetHint', t.snippetHint, true);
   set('tInstModalTitle', t.instModalTitle);
   set('tInstStep1', t.instStep1, true);
   set('tInstStep2', t.instStep2, true);
@@ -554,29 +682,40 @@ function applyLang(){
   set('tClrCancel', t.clrCancel);
   renderAll(LAST_STATE.days, LAST_STATE.totals, LAST_STATE.isLive, LAST_STATE.remoteClicks);
 }
- 
+
 function toggleLang(){
   CUR_LANG = CUR_LANG === 'en' ? 'ar' : 'en';
   try { localStorage.setItem(LANG_KEY, CUR_LANG); } catch(_){}
   applyLang();
 }
- 
+
 function showToast(msg){
   const el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 2400);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
 }
-function closeModal(id){ document.getElementById(id).classList.remove('on'); }
-function openConfirmClear(){ document.getElementById('clearSheet').classList.add('on'); }
+function closeModal(id){
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('on');
+}
+function openConfirmClear(){
+  const el = document.getElementById('clearSheet');
+  if (el) el.classList.add('on');
+}
 function confirmClearLocal(){
-  try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem('jarres_btn_stats_v1'); localStorage.removeItem('jarres_link_stats_v1'); } catch(_){}
+  try {
+    localStorage.removeItem(LOCAL_KEY);
+    localStorage.removeItem('jarres_btn_stats_v1');
+    localStorage.removeItem('jarres_link_stats_v1');
+  } catch(_){}
   closeModal('clearSheet');
   showToast(T().tCleared);
   loadStats();
 }
- 
+
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
@@ -592,12 +731,25 @@ function installStatsApp(){
     deferredPrompt.prompt();
     deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
   } else {
-    document.getElementById('installSheet').classList.add('on');
+    const el = document.getElementById('installSheet');
+    if (el) el.classList.add('on');
   }
 }
- 
+
 function getConn(){
-  try { return JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){ return {}; }
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){}
+  return saved;
+}
+function effectiveConn(){
+  const c = getConn();
+  return {
+    url: (c.url || '').trim(),
+    key: (c.key || '').trim(),
+    ga4Id: (c.ga4Id !== undefined ? c.ga4Id : DEFAULT_PUBLIC_CFG.ga4Id).trim(),
+    cfBeaconToken: (c.cfBeaconToken || '').trim(),
+    clarityId: (c.clarityId || '').trim()
+  };
 }
 function saveConn(){
   const obj = {
@@ -609,47 +761,124 @@ function saveConn(){
   };
   try { localStorage.setItem(CONN_KEY, JSON.stringify(obj)); } catch(_){}
   updateSnippet();
-  document.getElementById('connStatus').textContent = T().tSaved;
+  renderServicesStatus(LAST_STATE.isLive);
+  const st = document.getElementById('connStatus');
+  if (st) st.textContent = T().tSaved;
   showToast(T().tSaved);
   loadStats();
 }
 function clearConn(){
-  localStorage.removeItem(CONN_KEY);
+  try { localStorage.removeItem(CONN_KEY); } catch(_){}
   ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => {
-    document.getElementById(id).value = '';
+    const el = document.getElementById(id);
+    if (el) el.value = '';
   });
   updateSnippet();
-  document.getElementById('connStatus').textContent = T().tConnCleared;
+  renderServicesStatus(false);
+  const st = document.getElementById('connStatus');
+  if (st) st.textContent = T().tConnCleared;
   loadStats();
 }
 async function testWorkerHealth(){
   const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
+  const ga4Field = (document.getElementById('ga4Id').value || '').trim();
+  const cfField = (document.getElementById('cfBeaconToken').value || '').trim();
+  const clField = (document.getElementById('clarityId').value || '').trim();
   const st = document.getElementById('connStatus');
-  if (!url) { st.textContent = T().tNeedUrl; return; }
+  if (!st) return;
+  const en = CUR_LANG === 'en';
+  const localParts = [
+    `GA4 ID: ${ga4Field ? '✅ ' + ga4Field : '⚪'}`,
+    `CF Token: ${cfField ? '✅' : '⚪'}`,
+    `Clarity ID: ${clField ? '✅' : '⚪'}`
+  ];
+  if (!url) {
+    st.textContent = (en
+      ? 'Form check — '
+      : 'فحص الحقول — ') + localParts.join(' · ') + (en
+      ? ' | Add Worker URL to pull live numbers here.'
+      : ' | أضف رابط Worker لقراءة أرقام كل الخدمات داخل هذه الصفحة.');
+    return;
+  }
   if (!/^https?:\/\//i.test(url)) { st.textContent = T().tBadUrl; return; }
   st.textContent = T().tChecking;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
   try {
-    const r = await fetch(url + '/health', { cache: 'no-store' });
+    const r = await fetch(url + '/health', {
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
     const j = await r.json().catch(() => ({}));
-    st.textContent = (r.ok && j.ok)
-      ? T().tHealthOk(j.events || 17, !!j.hasDB)
-      : T().tHealthErr(r.status);
+    if (r.ok && j.ok) {
+      const ig = j.integrations || {};
+      const gOk = !!(j.hasGA4 || ig.google);
+      const cfOk = !!ig.cloudflare;
+      const clOk = !!ig.clarity;
+      st.textContent = en
+        ? `Worker v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · Key: ${j.hasAdminKey ? '✅' : '❌'} · Google API: ${gOk ? '✅' : '⚪'} · CF Analytics: ${cfOk ? '✅' : '⚪'} · Clarity: ${clOk ? '✅' : '⚪'}`
+        : `السيرفر v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · المفتاح: ${j.hasAdminKey ? '✅' : '❌'} · جوجل API: ${gOk ? '✅' : '⚪'} · كلاودفلير أناليتكس: ${cfOk ? '✅' : '⚪'} · كلارتي: ${clOk ? '✅' : '⚪'}`;
+      loadExternalStats();
+    } else {
+      st.textContent = T().tHealthErr(r.status);
+    }
   } catch(_){
     st.textContent = T().tHealthFail;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
+
+async function testWorkerHit(){
+  const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
+  const st = document.getElementById('connStatus');
+  if (!st) return;
+  if (!url) { st.textContent = T().tNeedUrl; return; }
+  if (!/^https?:\/\//i.test(url)) { st.textContent = T().tBadUrl; return; }
+  st.textContent = CUR_LANG === 'en' ? 'Sending test visit...' : 'جاري إرسال زيارة تجريبية...';
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+  try {
+    const r = await fetch(url + '/hit?e=visit', {
+      method: 'POST',
+      mode: 'cors',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) {
+      st.textContent = CUR_LANG === 'en'
+        ? 'Write OK ✅ Visit saved to Cloudflare D1!'
+        : 'تم التسجيل بنجاح ✅ الزيارة انحفظت في قاعدة البيانات!';
+      loadStats();
+    } else {
+      st.textContent = CUR_LANG === 'en'
+        ? `Write failed (HTTP ${r.status}): ${j.error || 'check D1 binding'}`
+        : `فشل التسجيل (HTTP ${r.status}): ${j.error || 'تأكد من ربط قاعدة D1 باسم DB'}`;
+    }
+  } catch(_){
+    st.textContent = T().tHealthFail;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 function updateSnippet(){
-  const c = getConn();
-  document.getElementById('snippetBox').textContent =
+  const c = effectiveConn();
+  const box = document.getElementById('snippetBox');
+  if (!box) return;
+  box.textContent =
 `window.JARRES_ANALYTICS = {
   ga4Id: "${c.ga4Id || ''}",
   cfBeaconToken: "${c.cfBeaconToken || ''}",
   clarityId: "${c.clarityId || ''}",
-  workerUrl: "${c.url || ''}"
+  workerUrl: "${c.url || DEFAULT_PUBLIC_CFG.workerUrl}"
 };`;
 }
 function copySnippet(){
-  const t = document.getElementById('snippetBox').textContent;
+  const box = document.getElementById('snippetBox');
+  if (!box) return;
+  const t = box.textContent;
   const fallback = () => {
     const ta = document.createElement('textarea');
     ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -664,13 +893,18 @@ function copySnippet(){
 }
 function switchTab(id){
   ['dash','conn'].forEach(t => {
-    document.getElementById('tabBtn-' + t).classList.toggle('on', t === id);
-    document.getElementById('panel-' + t).classList.toggle('on', t === id);
+    const b = document.getElementById('tabBtn-' + t);
+    const p = document.getElementById('panel-' + t);
+    if (b) b.classList.toggle('on', t === id);
+    if (p) p.classList.toggle('on', t === id);
   });
 }
 function setRange(n){
   CUR_RANGE = n;
-  [7, 14, 30].forEach(d => document.getElementById('r' + d).classList.toggle('on', d === n));
+  [7, 14, 30].forEach(d => {
+    const el = document.getElementById('r' + d);
+    if (el) el.classList.toggle('on', d === n);
+  });
   loadStats();
 }
 function readLocal(){
@@ -679,10 +913,70 @@ function readLocal(){
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
+function renderServicesStatus(isLive){
+  const grid = document.getElementById('svcGrid');
+  if (!grid) return;
+  const t = T();
+  const c = effectiveConn();
+  const items = [
+    {
+      icon: '🟠',
+      name: t.svcD1Name,
+      sub: isLive ? t.svcD1Live : t.svcD1Fallback,
+      badge: isLive ? t.live : (c.url ? t.svcReady : t.svcOff),
+      cls: isLive ? 'on' : (c.url ? 'ready' : ''),
+      href: 'https://dash.cloudflare.com/'
+    },
+    {
+      icon: '🔵',
+      name: t.svcGaName,
+      sub: c.ga4Id ? c.ga4Id : t.svcGaSub,
+      badge: c.ga4Id ? t.svcOn : t.svcOff,
+      cls: c.ga4Id ? 'on' : '',
+      href: 'https://analytics.google.com/'
+    },
+    {
+      icon: '🟡',
+      name: t.svcCfName,
+      sub: t.svcCfSub,
+      badge: c.cfBeaconToken ? t.svcOn : t.svcOff,
+      cls: c.cfBeaconToken ? 'on' : '',
+      href: 'https://dash.cloudflare.com/?to=/:account/web-analytics'
+    },
+    {
+      icon: '🟣',
+      name: t.svcClName,
+      sub: c.clarityId ? c.clarityId : t.svcClSub,
+      badge: c.clarityId ? t.svcOn : t.svcOff,
+      cls: c.clarityId ? 'on' : '',
+      href: 'https://clarity.microsoft.com/'
+    },
+    {
+      icon: '🟢',
+      name: t.svcLocName,
+      sub: t.svcLocSub,
+      badge: t.svcOn,
+      cls: 'on',
+      href: ''
+    }
+  ];
+  grid.innerHTML = items.map(s => `
+    <div class="svc">
+      <div class="svc-info">
+        <div class="svc-name"><span>${s.icon}</span><span>${escHtml(s.name)}</span></div>
+        <div class="svc-sub">${escHtml(s.sub)}</div>
+      </div>
+      <span class="svc-badge ${s.cls}">${escHtml(s.badge)}</span>
+      ${s.href ? `<a class="svc-link" href="${s.href}" target="_blank" rel="noopener noreferrer">${escHtml(t.svcOpen)}</a>` : ''}
+    </div>
+  `).join('');
+}
 function renderGroup(id, keys, totals){
+  const el = document.getElementById(id);
+  if (!el) return;
   const evNames = T().ev;
-  document.getElementById(id).innerHTML = keys.map((k) =>
-    `<div class="ev"><b>${Number(totals[k]) || 0}</b><span>${escHtml(evNames[k] || k)}</span></div>`
+  el.innerHTML = keys.map((k) =>
+    `<div class="ev"><span>${escHtml(evNames[k] || k)}</span><b>${Number(totals[k]) || 0}</b></div>`
   ).join('');
 }
 function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
@@ -704,7 +998,7 @@ function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
     return;
   }
   box.innerHTML = items.map(([k, v]) =>
-    `<div class="ev"><b>${Number(v)||0}</b><span dir="auto">${escHtml(k)}</span></div>`
+    `<div class="ev"><span dir="auto">${escHtml(k)}</span><b>${Number(v)||0}</b></div>`
   ).join('');
 }
 function fmtPct(num, den){
@@ -721,9 +1015,12 @@ function renderAll(days, totals, isLive, remoteClicks){
   const t = T();
   const pill = document.getElementById('modePill');
   const mtxt = document.getElementById('modeTxt');
-  pill.classList.toggle('live', !!isLive);
-  mtxt.textContent = isLive ? t.live : t.local;
- 
+  if (pill) pill.classList.toggle('live', !!isLive);
+  if (mtxt) mtxt.textContent = isLive ? t.live : t.local;
+
+  renderServicesStatus(!!isLive);
+  renderExternal(LAST_STATE.external);
+
   const upd = document.getElementById('lastUpdated');
   if (upd) {
     try {
@@ -731,14 +1028,15 @@ function renderAll(days, totals, isLive, remoteClicks){
       upd.textContent = t.lastUpd + ' ' + new Date().toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     } catch(_){ upd.textContent = t.lastUpd + ' —'; }
   }
- 
+
   const today = (days && days.length) ? days[days.length - 1] : {};
-  document.getElementById('kVisit').textContent = Number(today.visit) || 0;
-  document.getElementById('kMerch').textContent = Number(totals.merchant) || 0;
-  document.getElementById('kCust').textContent = Number(totals.customer) || 0;
-  document.getElementById('kTv').textContent = Number(totals.tv) || 0;
-  document.getElementById('kInst').textContent = Number(totals.install) || 0;
- 
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setTxt('kVisit', Number(today.visit) || 0);
+  setTxt('kMerch', Number(totals.merchant) || 0);
+  setTxt('kCust', Number(totals.customer) || 0);
+  setTxt('kTv', Number(totals.tv) || 0);
+  setTxt('kInst', Number(totals.install) || 0);
+
   const vSum = Number(totals.visit) || 0;
   const oSum = Number(totals.order_create) || 0;
   const iSum = Number(totals.install) || 0;
@@ -760,36 +1058,114 @@ function renderAll(days, totals, isLive, remoteClicks){
       </div>`
     ).join('');
   }
- 
+
   renderGroup('evCore', EV_CORE, totals);
   renderGroup('evOrders', EV_ORDERS, totals);
   renderGroup('evGrowth', EV_GROWTH, totals);
   renderTopMap('topBtnsBox', 'topBtnsSrc', 'jarres_btn_stats_v1', t.noBtns, remoteClicks && remoteClicks.topButtons);
   renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', t.noLinks, remoteClicks && remoteClicks.topLinks);
- 
+
   const barsBox = document.getElementById('barsBox');
-  if (!days || !days.length) {
-    barsBox.innerHTML = `<div class="empty">${t.emptyBars}</div>`;
-  } else {
-    const show = days.slice(-CUR_RANGE);
-    const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
-    barsBox.innerHTML = show.map(d => {
-      const v = Number(d.visit) || 0;
-      const pct = v > 0 ? Math.max(10, Math.round((v / maxV) * 100)) : 4;
-      return `<div class="bcol"><span class="bval">${v}</span><div class="bar" style="height:${pct}%;opacity:${v>0?1:.28}"></div><span class="blbl">${String(d.day).slice(5)}</span></div>`;
-    }).join('');
+  if (barsBox) {
+    if (!days || !days.length) {
+      barsBox.classList.add('is-empty');
+      barsBox.innerHTML = `<div class="empty">${t.emptyBars}</div>`;
+    } else {
+      barsBox.classList.remove('is-empty');
+      const show = days.slice(-CUR_RANGE);
+      const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
+      barsBox.innerHTML = show.map(d => {
+        const v = Number(d.visit) || 0;
+        const pct = v > 0 ? Math.max(10, Math.round((v / maxV) * 100)) : 4;
+        return `<div class="bcol"><span class="bval">${v}</span><div class="bar" style="height:${pct}%;opacity:${v>0?1:.28}"></div><span class="blbl">${String(d.day).slice(5)}</span></div>`;
+      }).join('');
+    }
   }
- 
-  document.getElementById('daysBody').innerHTML = (days || []).slice().reverse().map(d =>
-    `<tr><td class="dt">${escHtml(d.day)}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
-  ).join('') || `<tr><td colspan="8" style="color:#cbd5e1;padding:16px">${escHtml(t.noDays)}</td></tr>`;
+
+  const tbody = document.getElementById('daysBody');
+  if (tbody) {
+    tbody.innerHTML = (days || []).slice().reverse().map(d =>
+      `<tr><td class="dt">${escHtml(d.day)}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
+    ).join('') || `<tr><td colspan="8" style="color:#cbd5e1;padding:16px">${escHtml(t.noDays)}</td></tr>`;
+  }
 }
- 
+
+
+function renderExternal(ext){
+  const en = CUR_LANG === 'en';
+  const N = (n) => (Number(n) || 0).toLocaleString('en-US');
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const badge = (id, on) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = on ? (en ? 'Connected' : 'متصل') : (en ? 'Not linked' : 'غير مربوط');
+    el.className = 'svc-badge' + (on ? ' on' : '');
+  };
+  const ga = ext && ext.google;
+  const cf = ext && ext.cloudflare;
+  const cl = ext && ext.clarity;
+
+  badge('extGaBadge', !!(ga && ga.connected));
+  set('extGaVal', (ga && ga.connected) ? N(ga.active_users) : '—');
+  set('extGaSub', (ga && ga.connected)
+    ? (en
+      ? `Now: ${N(ga.realtime_users)} · Views: ${N(ga.page_views)} · Sessions: ${N(ga.sessions)} · Jarres: ${N(ga.jarres_events)}`
+      : `الآن: ${N(ga.realtime_users)} · مشاهدات: ${N(ga.page_views)} · جلسات: ${N(ga.sessions)} · أحداث جرّس: ${N(ga.jarres_events)}`)
+    : ((ga && ga.note) || (en ? 'Add Google keys in Worker Secrets' : 'أضف مفاتيح جوجل في إعدادات Worker')));
+
+  badge('extCfBadge', !!(cf && cf.connected));
+  set('extCfVal', (cf && cf.connected) ? N(cf.requests_24h) : '—');
+  set('extCfSub', (cf && cf.connected)
+    ? (en
+      ? `Today views: ${N(cf.pageviews_24h)} · Total req: ${N(cf.requests_total)}`
+      : `مشاهدات اليوم: ${N(cf.pageviews_24h)} · الإجمالي: ${N(cf.requests_total)}`)
+    : ((cf && cf.note) || (en ? 'Add CF_API_TOKEN & CF_ZONE_ID in Worker' : 'أضف CF_API_TOKEN و CF_ZONE_ID في Worker')));
+
+  badge('extClBadge', !!(cl && cl.connected));
+  set('extClVal', (cl && cl.connected) ? N(cl.sessions) : '—');
+  set('extClSub', (cl && cl.connected)
+    ? (en
+      ? `Users: ${N(cl.users)} (last 24h)${cl.stale ? ' · cached' : ''}`
+      : `مستخدمون: ${N(cl.users)} (آخر 24 ساعة دائماً)${cl.stale ? ' · محفوظة' : ''}`)
+    : ((cl && cl.note) || (en ? 'Add CLARITY_API_TOKEN in Worker' : 'أضف CLARITY_API_TOKEN في Worker')));
+}
+
+async function loadExternalStats(){
+  const c = getConn();
+  if (!c.url || !c.key) {
+    LAST_STATE.external = null;
+    renderExternal(null);
+    return;
+  }
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+  try {
+    const res = await fetch(c.url + '/external?days=' + CUR_RANGE, {
+      cache: 'no-store',
+      headers: { 'X-Admin-Key': c.key },
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok && data.external) {
+      LAST_STATE.external = data.external;
+      renderExternal(data.external);
+    }
+  } catch(_){}
+  finally { if (timer) clearTimeout(timer); }
+}
+
 async function loadStats(){
+  loadExternalStats();
   const c = getConn();
   if (c.url && c.key) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
     try {
-      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE, { cache: 'no-store', headers: { 'X-Admin-Key': c.key } });
+      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE, {
+        cache: 'no-store',
+        headers: { 'X-Admin-Key': c.key },
+        signal: ctrl ? ctrl.signal : undefined
+      });
       if (res.ok) {
         const data = await res.json();
         const days = Array.isArray(data.days) ? data.days : [];
@@ -801,6 +1177,8 @@ async function loadStats(){
       showToast(T().tServerErr(res.status));
     } catch(_){
       showToast(T().tServerOff);
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
   const local = readLocal();
@@ -810,7 +1188,7 @@ async function loadStats(){
   EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
   renderAll(days, totals, false, null);
 }
- 
+
 function exportCsv(){
   const cols = ['day'].concat(EV_ALL);
   const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -826,7 +1204,7 @@ function exportCsv(){
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
- 
+
 (function init(){
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/stats/sw.js', { scope: '/stats/', updateViaCache: 'none' }).catch(() => {});
@@ -834,11 +1212,13 @@ function exportCsv(){
   window.addEventListener('hashchange', () => {
     switchTab(location.hash === '#connect' ? 'conn' : 'dash');
   });
-  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-    const btn = document.getElementById('installStatsBtn');
-    if (btn) btn.style.display = 'none';
-  }
-  const c = getConn();
+  try {
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
+      const btn = document.getElementById('installStatsBtn');
+      if (btn) btn.style.display = 'none';
+    }
+  } catch(_){}
+  const c = effectiveConn();
   document.getElementById('workerUrl').value = c.url || '';
   document.getElementById('adminKey').value = c.key || '';
   document.getElementById('ga4Id').value = c.ga4Id || '';
