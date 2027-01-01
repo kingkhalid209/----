@@ -8786,3 +8786,25 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
     });
   }
 })();
+
+// ===== Live QA Fix: Remaining Merchant Dashboard EN Translations (v12.2) =====
+(function(){
+  if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
+    Object.assign(JARRES_EN_MAP, {
+      'محلي': 'Local',
+      'نشطة': 'Active',
+      'متصلون': 'Online',
+      'جاهزون': 'Ready',
+      'متأخرة': 'Delayed',
+      'متأخر': 'Delayed',
+      'منتهية': 'Completed',
+      'إضافة ملاحظة +': '+ Add Note',
+      'إضافة ملاحظة': 'Add Note',
+      'دفع': 'Push',
+      'نداء تلقائي': 'Auto-call',
+      'نداء تلقائي: 3 د': 'Auto-call: 3m',
+      'السبت': 'Sat', 'الأحد': 'Sun', 'الإثنين': 'Mon', 'الاثنين': 'Mon',
+      'الثلاثاء': 'Tue', 'الأربعاء': 'Wed', 'الخميس': 'Thu', 'الجمعة': 'Fri'
+    });
+  }
+})();
