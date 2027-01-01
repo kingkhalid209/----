@@ -276,6 +276,18 @@ details.fold .fold-body{padding:0 14px 14px;border-top:1px solid var(--line)}
   .conv-sub,#quotaCard .conv-sub{font-size:12px!important}
 }
 details.fold > summary > span:first-child{min-width:0;line-height:1.35}
+
+.dev-cols{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:600px){.dev-cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+.dev-sec h3{margin:0 0 8px;font-size:12.5px;font-weight:800;color:#fde68a}
+.dev-row{margin-bottom:7px}
+.dev-row:last-child{margin-bottom:0}
+.dev-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:3px}
+.dev-lbl{color:var(--txt);font-weight:700;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.dev-val{color:var(--muted);font-weight:800;flex:0 0 auto;direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-size:11.5px}
+.dev-bar{height:5px;background:rgba(148,163,184,.16);border-radius:999px;overflow:hidden}
+.dev-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#10b981);border-radius:999px;transition:width .25s}
+.dev-empty{font-size:12px;color:var(--muted);text-align:center;padding:12px 6px}
 </style>
 </head>
 <body>
@@ -355,6 +367,21 @@ details.fold > summary > span:first-child{min-width:0;line-height:1.35}
         </div>
       </div>
     </div>
+
+    <details class="card fold" id="devicesFold">
+      <summary>
+        <span id="tDevicesTitle">📱 الأجهزة والمتصفحات والدول</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto">
+          <span class="sub-tag" id="devicesSrcTag">GA4</span>
+          <span class="sub-tag"><span id="tDevicesToggle">عرض</span> <span class="chev">▾</span></span>
+        </span>
+      </summary>
+      <div class="fold-body" style="padding-top:12px">
+        <div class="dev-cols" id="devicesBody">
+          <div class="dev-empty" style="grid-column:1 / -1">بانتظار بيانات Google Analytics 4…</div>
+        </div>
+      </div>
+    </details>
 
     <div class="card" id="quotaCard">
       <div class="card-hd">
@@ -1451,6 +1478,95 @@ function renderAll(days, totals, isLive, remoteClicks){
 }
 
 
+
+function fmtDeviceLabel(cat, os, en){
+  const c = String(cat || '').toLowerCase();
+  const o = String(os || '').trim();
+  const ol = o.toLowerCase();
+  if (c === 'mobile') {
+    if (ol.includes('ios')) return en ? 'iPhone (iOS)' : 'جوال آيفون (iOS)';
+    if (ol.includes('android')) return en ? 'Android Phone' : 'جوال أندرويد';
+    if (ol.includes('harmony')) return en ? 'Huawei (HarmonyOS)' : 'جوال هواوي (HarmonyOS)';
+    if (ol.includes('windows')) return en ? 'Windows Phone' : 'جوال ويندوز';
+    return en ? ('Mobile (' + (o || 'Other') + ')') : ('جوال (' + (o || 'أخرى') + ')');
+  }
+  if (c === 'tablet') {
+    if (ol.includes('ios') || ol.includes('ipad')) return en ? 'iPad (iPadOS)' : 'آيباد (iPad / iOS)';
+    if (ol.includes('android')) return en ? 'Android Tablet' : 'تابلت أندرويد';
+    if (ol.includes('windows')) return en ? 'Windows Tablet' : 'تابلت ويندوز';
+    return en ? ('Tablet (' + (o || 'Other') + ')') : ('تابلت (' + (o || 'أخرى') + ')');
+  }
+  if (c === 'desktop') {
+    if (ol.includes('windows')) return en ? 'Windows PC' : 'كمبيوتر ويندوز';
+    if (ol.includes('mac')) return en ? 'Mac (macOS)' : 'كمبيوتر ماك (macOS)';
+    if (ol.includes('chrome')) return en ? 'Chromebook (Chrome OS)' : 'كروم بوك (Chrome OS)';
+    if (ol.includes('linux')) return en ? 'Linux PC' : 'كمبيوتر لينكس';
+    return en ? ('Desktop (' + (o || 'Other') + ')') : ('كمبيوتر (' + (o || 'أخرى') + ')');
+  }
+  if (c === 'smart tv' || c === 'tv') {
+    return en ? ('Smart TV (' + (o || 'TV OS') + ')') : ('شاشة ذكية (' + (o || 'TV OS') + ')');
+  }
+  return (o && o !== '(not set)') ? (c ? (o + ' · ' + c) : o) : (en ? 'Other Device' : 'جهاز آخر');
+}
+
+function renderDevicesBreakdown(ga){
+  const body = document.getElementById('devicesBody');
+  const tag = document.getElementById('devicesSrcTag');
+  if (!body) return;
+  const en = CUR_LANG === 'en';
+  const devices = (ga && Array.isArray(ga.devices)) ? ga.devices : [];
+  const browsers = (ga && Array.isArray(ga.browsers)) ? ga.browsers : [];
+  const countries = (ga && Array.isArray(ga.countries)) ? ga.countries : [];
+
+  const titleEl = document.getElementById('tDevicesTitle');
+  if (titleEl) titleEl.textContent = en ? '📱 Devices, Browsers & Countries' : '📱 الأجهزة والمتصفحات والدول';
+  const togEl = document.getElementById('tDevicesToggle');
+  const fold = document.getElementById('devicesFold');
+  if (togEl) togEl.textContent = (fold && fold.open) ? (en ? 'Hide' : 'إخفاء') : (en ? 'Show' : 'عرض');
+
+  if (!ga || !ga.connected) {
+    if (tag) tag.textContent = en ? 'GA4 · Off' : 'GA4 · غير مربوط';
+    body.innerHTML = `<div class="dev-empty" style="grid-column:1 / -1">${en ? 'Connect Google Analytics 4 in Worker Secrets to see devices, browsers & countries (zero D1 quota).' : 'اربط Google Analytics 4 في إعدادات السيرفر لعرض الأجهزة والمتصفحات والدول (بدون استهلاك حد D1).'}</div>`;
+    return;
+  }
+
+  const devCount = devices.length;
+  if (tag) {
+    tag.textContent = devCount
+      ? (en ? (`GA4 · ${devCount} types`) : (`GA4 · ${devCount} ${devCount === 1 ? 'نوع' : (devCount === 2 ? 'نوعان' : (devCount <= 10 ? 'أنواع' : 'نوع'))}`))
+      : (en ? 'GA4 · Live' : 'GA4 · مباشر');
+  }
+
+  if (!devices.length && !browsers.length && !countries.length) {
+    body.innerHTML = `<div class="dev-empty" style="grid-column:1 / -1">${en ? 'No device data yet for this period.' : 'لا توجد بيانات أجهزة لهذه الفترة بعد.'}</div>`;
+    return;
+  }
+
+  const renderList = (title, rows) => {
+    if (!rows.length) return '';
+    const total = rows.reduce((s, r) => s + (Number(r.users) || 0), 0) || 1;
+    const htmlRows = rows.map(r => {
+      const pct = Math.round(((Number(r.users) || 0) / total) * 100);
+      return `<div class="dev-row">
+        <div class="dev-top"><span class="dev-lbl" dir="auto">${escHtml(r.label)}</span><span class="dev-val">${Number(r.users).toLocaleString('en-US')} (${pct}%)</span></div>
+        <div class="dev-bar"><div class="dev-fill" style="width:${Math.max(2, pct)}%"></div></div>
+      </div>`;
+    }).join('');
+    return `<div class="dev-sec"><h3>${escHtml(title)}</h3>${htmlRows}</div>`;
+  };
+
+  const devRows = devices.map(d => ({ label: fmtDeviceLabel(d.category, d.os, en), users: d.users }));
+  const brRows = browsers.map(b => ({ label: b.name === '(not set)' ? (en ? 'Other' : 'أخرى') : b.name, users: b.users }));
+  const coRows = countries.map(c => ({ label: c.name === '(not set)' ? (en ? 'Unknown' : 'غير معروف') : c.name, users: c.users }));
+
+  let html = renderList(en ? 'Devices & OS' : 'الأجهزة والأنظمة', devRows);
+  html += renderList(en ? 'Browsers' : 'المتصفحات', brRows);
+  if (coRows.length) {
+    html += `<div style="grid-column:1 / -1">${renderList(en ? 'Top Countries' : 'الدول', coRows)}</div>`;
+  }
+  body.innerHTML = html;
+}
+
 function renderExternal(ext){
   const en = CUR_LANG === 'en';
   const N = (n) => (Number(n) || 0).toLocaleString('en-US');
@@ -1481,6 +1597,7 @@ function renderExternal(ext){
       : `مشاهدات اليوم: ${N(cf.pageviews_24h)} · إجمالي الفترة: ${N(cf.requests_total)}${cf.stale ? ' · محفوظة' : ''}`)
     : ((cf && cf.note) || (en ? 'Add CF_API_TOKEN & CF_ZONE_ID in Worker' : 'أضف مفاتيح Cloudflare داخل إعدادات السيرفر')));
 
+  renderDevicesBreakdown(ga);
   badge('extClBadge', !!(cl && cl.connected));
   set('extClVal', (cl && cl.connected) ? N(cl.sessions) : '—');
   set('extClSub', (cl && cl.connected)
@@ -1679,10 +1796,10 @@ function exportCsv(){
 })();
 
 
-['detailsFold','topBtnsFold','topLinksFold'].forEach(function(fid){
+['detailsFold','topBtnsFold','topLinksFold','devicesFold'].forEach(function(fid){
   var d = document.getElementById(fid);
   if (!d) return;
-  var map = { detailsFold: 'tDetailsToggle', topBtnsFold: 'tTopBtnsToggle', topLinksFold: 'tTopLinksToggle' };
+  var map = { detailsFold: 'tDetailsToggle', topBtnsFold: 'tTopBtnsToggle', topLinksFold: 'tTopLinksToggle', devicesFold: 'tDevicesToggle' };
   d.addEventListener('toggle', function(){
     var lbl = document.getElementById(map[fid]);
     if (!lbl) return;
