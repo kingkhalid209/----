@@ -624,12 +624,46 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
       }
 
       const last = days.length ? days[days.length - 1] : { requests: 0, pageviews: 0 };
+      let cfDevices = [], cfBrowsers = [], cfCountries = [];
+      if (accountId && siteTag) {
+        try {
+          const bq = `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:100,filter:{siteTag:$site,datetime_geq:$since,datetime_leq:$until}){count dimensions{deviceType userAgentOS userAgentBrowser countryName}}}}}`;
+          const br = await fetchWithTimeout("https://api.cloudflare.com/client/v4/graphql", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+            body: JSON.stringify({ query: bq, variables: { acc: accountId, site: siteTag, since, until } })
+          }, 4000).catch(() => null);
+          if (br && br.ok) {
+            const bj = await br.json().catch(() => ({}));
+            const bGroups = bj.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups || [];
+            const dMap = new Map(), brMap = new Map(), cMap = new Map();
+            for (const g of bGroups) {
+              const cnt = Number(g.count) || 0;
+              if (!cnt) continue;
+              const dm = g.dimensions || {};
+              const cat = String(dm.deviceType || "other").toLowerCase();
+              const os = String(dm.userAgentOS || "Unknown");
+              const dk = cat + "||" + os;
+              dMap.set(dk, (dMap.get(dk) || 0) + cnt);
+              const bn = String(dm.userAgentBrowser || "Unknown");
+              brMap.set(bn, (brMap.get(bn) || 0) + cnt);
+              const cn = String(dm.countryName || "Unknown");
+              cMap.set(cn, (cMap.get(cn) || 0) + cnt);
+            }
+            cfDevices = [...dMap.entries()].map(([k, users]) => { const [category, os] = k.split("||"); return { category, os, users }; }).sort((a,b) => b.users - a.users).slice(0, 20);
+            cfBrowsers = [...brMap.entries()].map(([name, users]) => ({ name, users })).sort((a,b) => b.users - a.users).slice(0, 15);
+            cfCountries = [...cMap.entries()].map(([name, users]) => ({ name, users })).sort((a,b) => b.users - a.users).slice(0, 15);
+          }
+        } catch (_) {}
+      }
+
       const out = {
         connected: true, configured: true,
         source: (accountId && siteTag) ? "web-analytics" : "zone",
         requests_24h: last.requests || 0, pageviews_24h: last.pageviews || 0,
         requests_total: req, pageviews_total: pv,
         pageviews_1h, visits_1h, pageviews_5m, visits_5m,
+        devices: cfDevices, browsers: cfBrowsers, countries: cfCountries,
         days, range_days: daysCount, note: ""
       };
       memSet(cacheKey, out);
@@ -659,15 +693,40 @@ async function fetchClarity(env, forceRefresh = false) {
       const j = await res.json().catch(() => null);
       if (!res.ok) throw new Error("HTTP " + res.status);
       let sessions = 0, users = 0;
+      const clDevMap = new Map(), clBrMap = new Map(), clCoMap = new Map();
       const arr = Array.isArray(j) ? j : (j && Array.isArray(j.data) ? j.data : []);
       for (const block of arr) {
-        if (String(block.metricName || "").toLowerCase() !== "traffic") continue;
-        for (const info of (block.information || [])) {
-          sessions += Number(info.totalSessionCount || 0) || 0;
-          users += Number(info.distinctUserCount || 0) || 0;
+        const mn = String(block.metricName || "").toLowerCase();
+        const infos = Array.isArray(block.information) ? block.information : [];
+        if (mn === "traffic") {
+          for (const info of infos) {
+            sessions += Number(info.totalSessionCount || 0) || 0;
+            users += Number(info.distinctUserCount || 0) || 0;
+          }
+        } else if (mn === "device" || mn === "os") {
+          for (const info of infos) {
+            const cnt = Number(info.sessionsCount || info.totalSessionCount || info.distinctUserCount || 0) || 0;
+            const nm = String(info.name || info.Name || "Unknown");
+            if (cnt > 0) clDevMap.set(nm, (clDevMap.get(nm) || 0) + cnt);
+          }
+        } else if (mn === "browser") {
+          for (const info of infos) {
+            const cnt = Number(info.sessionsCount || info.totalSessionCount || info.distinctUserCount || 0) || 0;
+            const nm = String(info.name || info.Name || "Unknown");
+            if (cnt > 0) clBrMap.set(nm, (clBrMap.get(nm) || 0) + cnt);
+          }
+        } else if (mn === "country") {
+          for (const info of infos) {
+            const cnt = Number(info.sessionsCount || info.totalSessionCount || info.distinctUserCount || 0) || 0;
+            const nm = String(info.name || info.Name || "Unknown");
+            if (cnt > 0) clCoMap.set(nm, (clCoMap.get(nm) || 0) + cnt);
+          }
         }
       }
-      const out = { connected: true, configured: true, sessions, users, window: "24h", note: "" };
+      const clDevices = [...clDevMap.entries()].map(([os, u]) => ({ category: /mobile|phone|android|ios/i.test(os) ? "mobile" : /tablet|ipad/i.test(os) ? "tablet" : "desktop", os, users: u })).sort((a,b) => b.users - a.users).slice(0, 20);
+      const clBrowsers = [...clBrMap.entries()].map(([name, u]) => ({ name, users: u })).sort((a,b) => b.users - a.users).slice(0, 15);
+      const clCountries = [...clCoMap.entries()].map(([name, u]) => ({ name, users: u })).sort((a,b) => b.users - a.users).slice(0, 15);
+      const out = { connected: true, configured: true, sessions, users, devices: clDevices, browsers: clBrowsers, countries: clCountries, window: "24h", note: "" };
       await clarityWrite(env, out);
       return out;
     } catch (e) {
