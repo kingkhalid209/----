@@ -410,6 +410,10 @@ const RANGE_KEY = 'jarres_stats_range_v1';
 let LAST_HEALTH = null;
 let EXT_REQ_ID = 0;
 let STATS_REQ_ID = 0;
+let EXT_CTRL = null;
+let STATS_CTRL = null;
+const RANGE_CACHE = {};
+const EXT_RANGE_CACHE = {};
 const LOCAL_KEY = 'jarres_local_analytics_v1';
 const LANG_KEY = 'jr3:lang';
 
@@ -1178,8 +1182,15 @@ async function loadExternalStats(){
   if (!c.url || !c.key) return;
   const reqId = ++EXT_REQ_ID;
   const range = CUR_RANGE;
+  if (EXT_RANGE_CACHE[range]) {
+    LAST_STATE.external = mergeExternal(LAST_STATE.external, EXT_RANGE_CACHE[range]);
+    renderExternal(LAST_STATE.external);
+    renderServicesStatus(LAST_STATE.isLive);
+  }
+  if (EXT_CTRL) { try { EXT_CTRL.abort(); } catch(_){} }
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+  EXT_CTRL = ctrl;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
   try {
     const res = await fetch(c.url + '/external?days=' + range, {
       cache: 'no-store',
@@ -1189,13 +1200,17 @@ async function loadExternalStats(){
     const data = await res.json().catch(() => ({}));
     if (reqId !== EXT_REQ_ID) return;
     if (res.ok && data.ok && data.external) {
+      EXT_RANGE_CACHE[range] = data.external;
       LAST_STATE.external = mergeExternal(LAST_STATE.external, data.external);
       try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(LAST_STATE.external)); } catch(_){}
       renderExternal(LAST_STATE.external);
       renderServicesStatus(LAST_STATE.isLive);
     }
   } catch(_){}
-  finally { if (timer) clearTimeout(timer); }
+  finally {
+    if (timer) clearTimeout(timer);
+    if (EXT_CTRL === ctrl) EXT_CTRL = null;
+  }
 }
 
 async function loadStats(){
@@ -1203,8 +1218,14 @@ async function loadStats(){
   const c = getConn();
   const reqId = ++STATS_REQ_ID;
   const range = CUR_RANGE;
+  if (RANGE_CACHE[range]) {
+    const cached = RANGE_CACHE[range];
+    renderAll(cached.days, cached.totals, true, cached.remoteClicks);
+  }
   if (c.url && c.key) {
+    if (STATS_CTRL) { try { STATS_CTRL.abort(); } catch(_){} }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    STATS_CTRL = ctrl;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
     try {
       const res = await fetch(c.url + '/summary?days=' + range + '&ext=0', {
@@ -1220,16 +1241,20 @@ async function loadStats(){
         if (!data.totals) EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
         if (data.external) {
           LAST_STATE.external = mergeExternal(LAST_STATE.external, data.external);
-          try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(data.external)); } catch(_){}
+          try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(LAST_STATE.external)); } catch(_){}
         }
-        renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks });
+        const remoteClicks = { topButtons: data.topButtons, topLinks: data.topLinks };
+        RANGE_CACHE[range] = { days, totals, remoteClicks };
+        renderAll(days, totals, true, remoteClicks);
         return;
       }
       showToast(T().tServerErr(res.status));
-    } catch(_){
-      showToast(T().tServerOff);
+    } catch(e){
+      if (e && e.name === 'AbortError') return;
+      if (!RANGE_CACHE[range]) showToast(T().tServerOff);
     } finally {
       if (timer) clearTimeout(timer);
+      if (STATS_CTRL === ctrl) STATS_CTRL = null;
     }
   }
   const local = readLocal();
