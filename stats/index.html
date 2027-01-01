@@ -406,7 +406,10 @@
 <script>
 const CONN_KEY = 'jarres_stats_conn_v1';
 const EXT_CACHE_KEY = 'jarres_stats_ext_cache_v1';
+const RANGE_KEY = 'jarres_stats_range_v1';
 let LAST_HEALTH = null;
+let EXT_REQ_ID = 0;
+let STATS_REQ_ID = 0;
 const LOCAL_KEY = 'jarres_local_analytics_v1';
 const LANG_KEY = 'jr3:lang';
 
@@ -919,6 +922,7 @@ function switchTab(id){
 }
 function setRange(n){
   CUR_RANGE = n;
+  try { localStorage.setItem(RANGE_KEY, String(n)); } catch(_){}
   [7, 14, 30].forEach(d => {
     const el = document.getElementById('r' + d);
     if (el) el.classList.toggle('on', d === n);
@@ -1152,26 +1156,42 @@ function renderExternal(ext){
     : ((cl && cl.note) || (en ? 'Add CLARITY_API_TOKEN in Worker' : 'أضف CLARITY_API_TOKEN في Worker')));
 }
 
+function mergeExternal(prev, next){
+  const out = {};
+  const p = prev || {};
+  const n = next || {};
+  ['google', 'cloudflare', 'clarity'].forEach(k => {
+    if (n[k] && n[k].connected) {
+      out[k] = n[k];
+    } else if (p[k] && p[k].connected) {
+      out[k] = Object.assign({}, p[k], { stale: true });
+    } else {
+      out[k] = n[k] || p[k] || null;
+    }
+  });
+  out.ts = Date.now();
+  return out;
+}
+
 async function loadExternalStats(){
   const c = getConn();
-  if (!c.url || !c.key) {
-    LAST_STATE.external = null;
-    renderExternal(null);
-    return;
-  }
+  if (!c.url || !c.key) return;
+  const reqId = ++EXT_REQ_ID;
+  const range = CUR_RANGE;
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
   try {
-    const res = await fetch(c.url + '/external?days=' + CUR_RANGE, {
+    const res = await fetch(c.url + '/external?days=' + range, {
       cache: 'no-store',
       headers: { 'X-Admin-Key': c.key },
       signal: ctrl ? ctrl.signal : undefined
     });
     const data = await res.json().catch(() => ({}));
+    if (reqId !== EXT_REQ_ID) return;
     if (res.ok && data.ok && data.external) {
-      LAST_STATE.external = data.external;
-      try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(data.external)); } catch(_){}
-      renderExternal(data.external);
+      LAST_STATE.external = mergeExternal(LAST_STATE.external, data.external);
+      try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(LAST_STATE.external)); } catch(_){}
+      renderExternal(LAST_STATE.external);
       renderServicesStatus(LAST_STATE.isLive);
     }
   } catch(_){}
@@ -1181,22 +1201,25 @@ async function loadExternalStats(){
 async function loadStats(){
   loadExternalStats();
   const c = getConn();
+  const reqId = ++STATS_REQ_ID;
+  const range = CUR_RANGE;
   if (c.url && c.key) {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), 4500) : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
     try {
-      const res = await fetch(c.url + '/summary?days=' + CUR_RANGE, {
+      const res = await fetch(c.url + '/summary?days=' + range + '&ext=0', {
         cache: 'no-store',
         headers: { 'X-Admin-Key': c.key },
         signal: ctrl ? ctrl.signal : undefined
       });
+      if (reqId !== STATS_REQ_ID) return;
       if (res.ok) {
         const data = await res.json();
         const days = Array.isArray(data.days) ? data.days : [];
         const totals = data.totals || {};
         if (!data.totals) EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
         if (data.external) {
-          LAST_STATE.external = data.external;
+          LAST_STATE.external = mergeExternal(LAST_STATE.external, data.external);
           try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(data.external)); } catch(_){}
         }
         renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks });
@@ -1253,6 +1276,14 @@ function exportCsv(){
   document.getElementById('cfBeaconToken').value = c.cfBeaconToken || '';
   document.getElementById('clarityId').value = c.clarityId || '';
   try {
+    const savedRange = Number(localStorage.getItem(RANGE_KEY) || 0);
+    if (savedRange === 7 || savedRange === 14 || savedRange === 30) {
+      CUR_RANGE = savedRange;
+      [7, 14, 30].forEach(d => {
+        const el = document.getElementById('r' + d);
+        if (el) el.classList.toggle('on', d === savedRange);
+      });
+    }
     const cachedExt = JSON.parse(localStorage.getItem(EXT_CACHE_KEY) || 'null');
     if (cachedExt) LAST_STATE.external = cachedExt;
   } catch(_){}
