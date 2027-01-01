@@ -1,5 +1,5 @@
 
-// جرّس — Cloudflare Worker للإحصائيات (v11.91)
+// جرّس — Cloudflare Worker للإحصائيات (v11.92)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
 // مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
 // صفر استهلاك D1 عند قراءة الخدمات الخارجية (/external و /ga4)
@@ -28,7 +28,7 @@ const VALID_EVENTS = new Set([
 let schemaReady = false;
 const MEM_CACHE = new Map();
 const INFLIGHT = new Map();
-const EXT_TTL_SEC = { google: 300, cloudflare: 60, clarity: 10800, gaToken: 3000 };
+const EXT_TTL_SEC = { google: 600, cloudflare: 300, clarity: 10800, gaToken: 3000 };
 const CLARITY_KV_KEY = "clarity_live_v1";
 
 // عدّاد أمان يومي وشهري بالذاكرة (بدون أي استهلاك D1 إضافي)
@@ -392,24 +392,9 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
         const until = new Date(nowMs).toISOString();
         const lim = Math.min(400, Math.max(1, daysCount));
         const buildDaily = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date}}}}}`;
-        const fetchWin = async (mins) => {
-          const sinceIso = new Date(nowMs - mins * 60 * 1000).toISOString();
-          const qWin = (withV) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:1,filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withV ? "sum{visits}" : ""}}}}}`;
-          let jw;
-          try { jw = await gql(qWin(true), { acc: accountId, site: siteTag, since: sinceIso, until }); }
-          catch (_) { jw = await gql(qWin(false), { acc: accountId, site: siteTag, since: sinceIso, until }); }
-          const grp = jw.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups?.[0];
-          return { p: Number(grp?.count) || 0, v: Number(grp?.sum?.visits) || 0 };
-        };
-        const dailyPromise = gql(buildDaily(true), { acc: accountId, site: siteTag, since, until })
-          .catch(() => gql(buildDaily(false), { acc: accountId, site: siteTag, since, until }));
-        const [j, w1h, w5m] = await Promise.all([
-          dailyPromise,
-          fetchWin(60).catch(() => ({ p: 0, v: 0 })),
-          fetchWin(5).catch(() => ({ p: 0, v: 0 }))
-        ]);
-        pageviews_1h = w1h.p; visits_1h = w1h.v || w1h.p;
-        pageviews_5m = w5m.p; visits_5m = w5m.v || w5m.p;
+        let j;
+        try { j = await gql(buildDaily(true), { acc: accountId, site: siteTag, since, until }); }
+        catch (_) { j = await gql(buildDaily(false), { acc: accountId, site: siteTag, since, until }); }
         const groups = j.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups || [];
         let visitsTotal = 0;
         days = groups.map(g => {
@@ -542,7 +527,7 @@ export default {
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
-        ok: true, service: "jarres-stats-d1", version: "11.91",
+        ok: true, service: "jarres-stats-d1", version: "11.92",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
         dailyWrites: checkWriteCaps(env).daily,
         monthlyWrites: checkWriteCaps(env).monthly,
