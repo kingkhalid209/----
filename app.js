@@ -1,3 +1,4 @@
+
 function baseAppUrl(){
   try{
     return(location.origin&&location.origin!=='null')?(location.origin+location.pathname):location.href.split('#')[0].split('?')[0]
