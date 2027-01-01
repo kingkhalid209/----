@@ -6663,7 +6663,7 @@ function printDailyZReport(){
   const widthMm = typeof getThermalWidth === 'function' ? getThermalWidth() : 80;
   const bodyW = widthMm === 58 ? '50mm' : '72mm';
   const branch = (lsGet('jr3:branchName', '') || '').trim();
-  const nowStr = new Date().toLocaleString('ar-SA');
+  const nowStr = new Date().toLocaleString('en-US');
   const todayStart = new Date(); todayStart.setHours(0,0,0,0);
   const allToday = [
     ...State.history.filter(o => (o.doneAt || o.at || 0) >= todayStart.getTime()),
@@ -8180,7 +8180,7 @@ const JarresGrowth = (function(){
             : ''
         }</div>
         ${(Number(cfg.expiryDays) > 0 && pts > 0 && getPtsAt() > 0)
-          ? `<div style="font-size:11px;color:#94a3b8;margin-top:2px">⏳ ${en ? 'Expires on:' : 'تنتهي النقاط في:'} ${new Date(getPtsAt() + Number(cfg.expiryDays)*86400000).toLocaleDateString(en ? 'en-US' : 'ar-SA')}</div>`
+          ? `<div style="font-size:11px;color:#94a3b8;margin-top:2px">⏳ ${en ? 'Expires on:' : 'تنتهي النقاط في:'} <span dir="ltr" style="unicode-bidi:isolate">${new Date(getPtsAt() + Number(cfg.expiryDays)*86400000).toLocaleDateString('en-US')}</span></div>`
           : ''}
         ${ti.currentReward ? `<div class="ly-goal-line" style="color:#6ee7b7">✅ ${en ? 'Unlocked now:' : 'متاحة لك الآن:'} ${ti.currentReward}</div>` : ''}
         ${ti.rem > 0 ? `<div class="ly-goal-line">${en ? `Next goal at ${ti.nextPts} pts: ${ti.nextReward || ti.reward}` : `المكافأة القادمة عند ${ti.nextPts} نقطة: ${ti.nextReward || ti.reward}`}</div>` : ''}
@@ -8324,7 +8324,7 @@ const JarresGrowth = (function(){
     if (!num || !(amt > 0)) { notify('أدخل رقم الفاتورة والمبلغ أولاً'); return; }
     const fileName = (fEl && fEl.files && fEl.files[0]) ? fEl.files[0].name : '';
     const arr = getReceipts();
-    arr.unshift({ num, amt, fileName, status: 'pending', time: new Date().toLocaleTimeString('ar-SA', {hour:'2-digit',minute:'2-digit'}) });
+    arr.unshift({ num, amt, fileName, status: 'pending', time: new Date().toLocaleTimeString('en-US', {hour:'2-digit',minute:'2-digit'}) });
     setReceipts(arr);
     if (numEl) numEl.value = '';
     if (amtEl) amtEl.value = '';
@@ -8503,12 +8503,29 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
     try {
       const base = String((window.JARRES_ANALYTICS && window.JARRES_ANALYTICS.workerUrl) || '').trim().replace(/\/+$/, '');
       if (!base || !/^https:\/\//i.test(base)) return;
-      fetch(base + '/click', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kind, name }),
-        keepalive: true
-      }).catch(() => {});
+      const url = base + '/click';
+      const payload = JSON.stringify({ kind, name });
+      // Use text/plain to avoid CORS preflight OPTIONS (halves Worker requests & works on Safari/TVs)
+      if (typeof fetch === 'function') {
+        fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: payload,
+          keepalive: true,
+          mode: 'cors',
+          cache: 'no-store'
+        }).then(res => {
+          if ((!res || !res.ok) && navigator.sendBeacon) {
+            try { navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain;charset=UTF-8' })); } catch(_) {}
+          }
+        }).catch(() => {
+          if (navigator.sendBeacon) {
+            try { navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain;charset=UTF-8' })); } catch(_) {}
+          }
+        });
+      } else if (navigator.sendBeacon) {
+        navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+      }
     } catch(_){}
   }
   function bump(key, name){
@@ -8601,7 +8618,7 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
       return;
     }
     box.innerHTML = list.map(item => {
-      const t = item.at ? new Date(item.at).toLocaleDateString(en ? 'en-US' : 'ar-SA') : '';
+      const t = item.at ? new Date(item.at).toLocaleDateString('en-US') : '';
       const chips = item.terms
         ? `<div class="ly-terms-chips">${String(item.terms).split('•').map(s => s.trim()).filter(Boolean).map(s => `<span class="ly-tchip">${escN(s)}</span>`).join('')}</div>`
         : '';
@@ -8689,4 +8706,29 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkRefArrival);
   else setTimeout(checkRefArrival, 150);
+})();
+
+
+// ===== Auto-convert Arabic-Indic & Persian digits to Western (0-9) =====
+(function(){
+  function toEnDigits(v){
+    return String(v == null ? '' : v)
+      .replace(/[\u0660-\u0669]/g, function(ch){ return String(ch.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function(ch){ return String(ch.charCodeAt(0) - 0x06F0); });
+  }
+  window.toEnDigits = toEnDigits;
+  document.addEventListener('input', function(ev){
+    var el = ev.target;
+    if (!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')) return;
+    var tp = (el.type || '').toLowerCase();
+    if (tp === 'password' || tp === 'file' || tp === 'checkbox' || tp === 'radio' || tp === 'color' || tp === 'range') return;
+    var orig = el.value;
+    var conv = toEnDigits(orig);
+    if (conv !== orig) {
+      var s = null, e = null;
+      try { s = el.selectionStart; e = el.selectionEnd; } catch(_){}
+      el.value = conv;
+      if (s !== null && e !== null) { try { el.setSelectionRange(s, e); } catch(_){} }
+    }
+  }, true);
 })();
