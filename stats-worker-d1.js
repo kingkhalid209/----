@@ -1,11 +1,12 @@
-// جرّس — Cloudflare Worker للإحصائيات (v11.85)
+// جرّس — Cloudflare Worker للإحصائيات (v11.86)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
-// مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) لحماية حد الـ 100 ألف
+// مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
 // صفر استهلاك D1 عند قراءة الخدمات الخارجية (/external و /ga4)
 //
 // المتغيرات في Cloudflare -> Settings -> Variables and Secrets:
 //   ADMIN_KEY (إلزامي للقراءة)
 //   DAILY_WRITE_LIMIT (اختياري — الافتراضي 80000 كتابة يومياً)
+//   MONTHLY_WRITE_LIMIT (اختياري — الافتراضي 2400000 كتابة شهرياً)
 //   DB (ربط D1 - اختياري للعداد الداخلي)
 //   STATS_CACHE (ربط KV - اختياري لحماية حد كلارتي)
 //   GA4_PROPERTY_ID + GA4_CLIENT_EMAIL + GA4_PRIVATE_KEY
@@ -29,24 +30,39 @@ const INFLIGHT = new Map();
 const EXT_TTL_SEC = { google: 900, cloudflare: 900, clarity: 10800, gaToken: 3000 };
 const CLARITY_KV_KEY = "clarity_live_v1";
 
-// عدّاد أمان يومي بالذاكرة (بدون أي استهلاك D1 إضافي)
+// عدّاد أمان يومي وشهري بالذاكرة (بدون أي استهلاك D1 إضافي)
 const DEFAULT_DAILY_WRITE_LIMIT = 80000;
+const DEFAULT_MONTHLY_WRITE_LIMIT = 2400000;
 let dailyWriteState = { day: "", count: 0 };
+let monthlyWriteState = { month: "", count: 0 };
 
 function getDailyLimit(env) {
   const n = Number(env.DAILY_WRITE_LIMIT);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : DEFAULT_DAILY_WRITE_LIMIT;
 }
-function checkDailyWriteCap(env) {
-  const day = todayKeyKSA();
-  if (dailyWriteState.day !== day) dailyWriteState = { day, count: 0 };
-  const limit = getDailyLimit(env);
-  return { day, used: dailyWriteState.count, limit, capped: dailyWriteState.count >= limit };
+function getMonthlyLimit(env) {
+  const n = Number(env.MONTHLY_WRITE_LIMIT);
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : DEFAULT_MONTHLY_WRITE_LIMIT;
 }
-function bumpDailyWriteCap() {
+function checkWriteCaps(env) {
   const day = todayKeyKSA();
+  const month = day.slice(0, 7);
   if (dailyWriteState.day !== day) dailyWriteState = { day, count: 0 };
+  if (monthlyWriteState.month !== month) monthlyWriteState = { month, count: 0 };
+  const dailyLimit = getDailyLimit(env);
+  const monthlyLimit = getMonthlyLimit(env);
+  const daily = { day, used: dailyWriteState.count, limit: dailyLimit, capped: dailyWriteState.count >= dailyLimit };
+  const monthly = { month, used: monthlyWriteState.count, limit: monthlyLimit, capped: monthlyWriteState.count >= monthlyLimit };
+  const reason = monthly.capped ? "monthly_limit_reached" : daily.capped ? "daily_limit_reached" : "";
+  return { capped: !!(daily.capped || monthly.capped), reason, daily, monthly };
+}
+function bumpWriteCaps() {
+  const day = todayKeyKSA();
+  const month = day.slice(0, 7);
+  if (dailyWriteState.day !== day) dailyWriteState = { day, count: 0 };
+  if (monthlyWriteState.month !== month) monthlyWriteState = { month, count: 0 };
   dailyWriteState.count += 1;
+  monthlyWriteState.count += 1;
 }
 
 function memGet(key, ttlSec) {
@@ -475,9 +491,10 @@ export default {
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
-        ok: true, service: "jarres-stats-d1", version: "11.85",
+        ok: true, service: "jarres-stats-d1", version: "11.86",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
-        dailyWrites: checkDailyWriteCap(env),
+        dailyWrites: checkWriteCaps(env).daily,
+        monthlyWrites: checkWriteCaps(env).monthly,
         integrations: { google: hasGA4, cloudflare: hasCF, clarity: hasClarity },
         events: VALID_EVENTS.size
       }, 200, headers);
@@ -501,8 +518,8 @@ export default {
     await ensureSchema(env.DB);
 
     if (request.method === "POST" && url.pathname === "/hit") {
-      const cap = checkDailyWriteCap(env);
-      if (cap.capped) return jsonRes({ ok: false, error: "daily_limit_reached", ...cap }, 429, headers);
+      const cap = checkWriteCaps(env);
+      if (cap.capped) return jsonRes({ ok: false, error: cap.reason, ...cap }, 429, headers);
       let ev = (url.searchParams.get("e") || "").trim().toLowerCase();
       if (!VALID_EVENTS.has(ev)) {
         try { const body = await request.json(); ev = String(body.e || "").trim().toLowerCase(); } catch (_) {}
@@ -513,13 +530,13 @@ export default {
         `INSERT INTO daily_stats (day, event, count) VALUES (?, ?, 1)
          ON CONFLICT(day, event) DO UPDATE SET count = count + 1`
       ).bind(day, ev).run();
-      bumpDailyWriteCap();
+      bumpWriteCaps();
       return jsonRes({ ok: true, day, event: ev }, 200, headers);
     }
 
     if (request.method === "POST" && url.pathname === "/click") {
-      const cap = checkDailyWriteCap(env);
-      if (cap.capped) return jsonRes({ ok: false, error: "daily_limit_reached", ...cap }, 429, headers);
+      const cap = checkWriteCaps(env);
+      if (cap.capped) return jsonRes({ ok: false, error: cap.reason, ...cap }, 429, headers);
       let body = {};
       try { body = await request.json(); } catch (_) {}
       const kind = body.kind === "link" ? "link" : body.kind === "btn" ? "btn" : "";
@@ -530,7 +547,7 @@ export default {
         `INSERT INTO daily_clicks (day, kind, name, count) VALUES (?, ?, ?, 1)
          ON CONFLICT(day, kind, name) DO UPDATE SET count = count + 1`
       ).bind(day, kind, name).run();
-      bumpDailyWriteCap();
+      bumpWriteCaps();
       return jsonRes({ ok: true, day, kind, name }, 200, headers);
     }
 
