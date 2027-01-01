@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -274,6 +275,7 @@ details.fold .fold-body{padding:0 14px 14px;border-top:1px solid var(--line)}
   .conv-pct,#quotaCard .conv-pct{font-size:18px!important}
   .conv-sub,#quotaCard .conv-sub{font-size:12px!important}
 }
+details.fold > summary > span:first-child{min-width:0;line-height:1.35}
 </style>
 </head>
 <body>
@@ -424,21 +426,31 @@ details.fold .fold-body{padding:0 14px 14px;border-top:1px solid var(--line)}
       </div>
     </details>
 
-    <div class="card">
-      <div class="card-hd">
-        <h2 id="tTopBtnsTitle">الأزرار الأكثر استخداماً</h2>
-        <span class="sub-tag" id="topBtnsSrc">محلي</span>
+    <details class="card fold" id="topBtnsFold">
+      <summary>
+        <span id="tTopBtnsTitle">كل الأزرار المستخدمة (الأكثر نقراً)</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto">
+          <span class="sub-tag" id="topBtnsSrc">محلي</span>
+          <span class="sub-tag"><span id="tTopBtnsToggle">عرض</span> <span class="chev">▾</span></span>
+        </span>
+      </summary>
+      <div class="fold-body" style="padding-top:12px">
+        <div id="topBtnsBox" class="ev-grid"></div>
       </div>
-      <div id="topBtnsBox" class="ev-grid"></div>
-    </div>
+    </details>
 
-    <div class="card">
-      <div class="card-hd">
-        <h2 id="tTopLinksTitle">الروابط الأكثر نقراً</h2>
-        <span class="sub-tag" id="topLinksSrc">محلي</span>
+    <details class="card fold" id="topLinksFold">
+      <summary>
+        <span id="tTopLinksTitle">كل الروابط المنقورة (الأكثر نقراً)</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto">
+          <span class="sub-tag" id="topLinksSrc">محلي</span>
+          <span class="sub-tag"><span id="tTopLinksToggle">عرض</span> <span class="chev">▾</span></span>
+        </span>
+      </summary>
+      <div class="fold-body" style="padding-top:12px">
+        <div id="topLinksBox" class="ev-grid"></div>
       </div>
-      <div id="topLinksBox" class="ev-grid"></div>
-    </div>
+    </details>
 
     <div class="card">
       <div class="card-hd"><h2 id="tLogTitle">السجل التفصيلي</h2><span class="sub-tag" id="tSwipeHint">↔ اسحب لعرض كل الأعمدة</span></div>
@@ -837,7 +849,11 @@ function applyLang(){
   set('tConvTitle', t.convTitle);
   set('tConvSub', t.convSub);
   set('tDetailsTitle', t.detailsTitle);
-  set('tDetailsToggle', CUR_LANG === 'en' ? 'Show' : 'عرض');
+  const _enT = CUR_LANG === 'en';
+  const _foldLbl = (id) => { const d = document.getElementById(id); return (d && d.open) ? (_enT ? 'Hide' : 'إخفاء') : (_enT ? 'Show' : 'عرض'); };
+  set('tDetailsToggle', _foldLbl('detailsFold'));
+  set('tTopBtnsToggle', _foldLbl('topBtnsFold'));
+  set('tTopLinksToggle', _foldLbl('topLinksFold'));
   set('tClearLocalBtn', t.clearLocalBtn);
   set('tGrpCore', t.grpCore);
   set('tGrpOrders', t.grpOrders);
@@ -1310,7 +1326,14 @@ function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
     var _modeLbl = T().local;
   }
   const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0));
-  if (srcEl) srcEl.textContent = items.length ? (_modeLbl + ' · ' + items.length) : _modeLbl;
+  if (srcEl) {
+    const _isLink = boxId === 'topLinksBox';
+    const _en = CUR_LANG === 'en';
+    const _unit = _isLink
+      ? (_en ? (items.length === 1 ? 'link' : 'links') : (items.length === 1 ? 'رابط' : (items.length === 2 ? 'رابطين' : (items.length >= 3 && items.length <= 10 ? 'روابط' : 'رابطاً'))))
+      : (_en ? (items.length === 1 ? 'button' : 'buttons') : (items.length === 1 ? 'زر' : (items.length === 2 ? 'زرّين' : (items.length >= 3 && items.length <= 10 ? 'أزرار' : 'زر'))));
+    srcEl.textContent = items.length ? (_modeLbl + ' · ' + items.length + ' ' + _unit) : _modeLbl;
+  }
   if (!items.length) {
     box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${escHtml(emptyMsg)}</span></div>`;
     return;
@@ -1638,6 +1661,18 @@ function exportCsv(){
   });
 })();
 
+
+['detailsFold','topBtnsFold','topLinksFold'].forEach(function(fid){
+  var d = document.getElementById(fid);
+  if (!d) return;
+  var map = { detailsFold: 'tDetailsToggle', topBtnsFold: 'tTopBtnsToggle', topLinksFold: 'tTopLinksToggle' };
+  d.addEventListener('toggle', function(){
+    var lbl = document.getElementById(map[fid]);
+    if (!lbl) return;
+    var en = CUR_LANG === 'en';
+    lbl.textContent = d.open ? (en ? 'Hide' : 'إخفاء') : (en ? 'Show' : 'عرض');
+  });
+});
 </script>
 </body>
 </html>
