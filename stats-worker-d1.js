@@ -1,5 +1,5 @@
 
-// جرّس — Cloudflare Worker للإحصائيات (v11.90)
+// جرّس — Cloudflare Worker للإحصائيات (v11.91)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
 // مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
 // صفر استهلاك D1 عند قراءة الخدمات الخارجية (/external و /ga4)
@@ -351,10 +351,10 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
 }
 
 async function fetchCloudflare(env, daysCount, forceRefresh = false) {
-  const token = String(env.CF_API_TOKEN || "").trim();
-  const accountId = String(env.CF_ACCOUNT_ID || "").trim();
-  const siteTag = String(env.CF_SITE_TAG || env.CF_BEACON_TOKEN || "").trim();
-  const zoneId = String(env.CF_ZONE_ID || "").trim();
+  const token = String(env.CF_API_TOKEN || "").replace(/\s+/g, "");
+  const accountId = String(env.CF_ACCOUNT_ID || "").replace(/\s+/g, "");
+  const siteTag = String(env.CF_SITE_TAG || env.CF_BEACON_TOKEN || "").replace(/\s+/g, "");
+  const zoneId = String(env.CF_ZONE_ID || "").replace(/\s+/g, "");
   if (!token || (!accountId && !zoneId)) {
     return { connected: false, configured: false, note: "أضف CF_API_TOKEN + CF_ACCOUNT_ID + CF_SITE_TAG (أو CF_ZONE_ID)" };
   }
@@ -453,7 +453,7 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
 }
 
 async function fetchClarity(env, forceRefresh = false) {
-  const token = String(env.CLARITY_API_TOKEN || "").trim();
+  const token = String(env.CLARITY_API_TOKEN || "").replace(/\s+/g, "");
   if (!token) return { connected: false, configured: false, note: "أضف CLARITY_API_TOKEN في Worker" };
   const { fresh, stale } = await clarityRead(env);
   if (fresh && !forceRefresh) return fresh;
@@ -488,14 +488,24 @@ async function fetchClarity(env, forceRefresh = false) {
 }
 
 async function buildExternal(env, daysCount, forceRefresh = false) {
+  const g = gaCfg(env);
+  const hasGA4 = !!(g.propertyId && (g.accessToken || (g.clientEmail && g.privateKey)));
+  const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
+  const hasClarity = !!env.CLARITY_API_TOKEN;
   const withCap = (p, fallback) => Promise.race([
     p.catch(() => fallback),
     new Promise(resolve => setTimeout(() => resolve(fallback), 5500))
   ]);
   const [google, cloudflare, clarity] = await Promise.all([
-    withCap(fetchGoogle(env, daysCount, forceRefresh), { connected: false, note: "جوجل: بطء مؤقت" }),
-    withCap(fetchCloudflare(env, daysCount, forceRefresh), { connected: false, note: "كلاودفلير: بطء مؤقت" }),
-    withCap(fetchClarity(env, forceRefresh), { connected: false, note: "كلارتي: بطء مؤقت" })
+    hasGA4
+      ? withCap(fetchGoogle(env, daysCount, forceRefresh), { connected: false, configured: true, note: "جوجل: بطء مؤقت" })
+      : Promise.resolve({ connected: false, configured: false, skipped: true, note: "غير مضاف في Worker" }),
+    hasCF
+      ? withCap(fetchCloudflare(env, daysCount, forceRefresh), { connected: false, configured: true, note: "كلاودفلير: بطء مؤقت" })
+      : Promise.resolve({ connected: false, configured: false, skipped: true, note: "غير مضاف في Worker" }),
+    hasClarity
+      ? withCap(fetchClarity(env, forceRefresh), { connected: false, configured: true, note: "كلارتي: بطء مؤقت" })
+      : Promise.resolve({ connected: false, configured: false, skipped: true, note: "غير مضاف في Worker" })
   ]);
   return { google, cloudflare, clarity, ts: Date.now() };
 }
@@ -532,7 +542,7 @@ export default {
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
-        ok: true, service: "jarres-stats-d1", version: "11.90",
+        ok: true, service: "jarres-stats-d1", version: "11.91",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
         dailyWrites: checkWriteCaps(env).daily,
         monthlyWrites: checkWriteCaps(env).monthly,
