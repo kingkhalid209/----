@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -35,7 +34,6 @@
     }
     .wrap{max-width:780px;margin:0 auto;width:100%;min-width:0}
 
-    /* Header */
     .hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
     .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 190px}
     .logo{width:42px;height:42px;border-radius:12px;overflow:hidden;flex:0 0 auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -51,14 +49,12 @@
     .lang-btn{border:1px solid rgba(148,163,184,.35);background:var(--surface2);color:var(--txt);border-radius:10px;padding:7px 10px;font-size:12px;font-weight:900;cursor:pointer;min-width:38px;white-space:nowrap}
     .icon-btn{border:1px solid rgba(245,158,11,.45);background:rgba(245,158,11,.14);color:#fde68a;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
 
-    /* Segmented Tabs */
     .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px;margin-bottom:14px}
     .seg button{border:0;background:transparent;color:var(--muted);padding:10px 8px;border-radius:9px;font-size:13px;font-weight:800;cursor:pointer;transition:.18s;min-width:0;white-space:nowrap}
     .seg button.on{background:var(--brand-dark);color:#fff;box-shadow:0 4px 12px rgba(194,65,12,.35)}
 
     .panel{display:none;min-width:0}.panel.on{display:block}
 
-    /* KPI Grid */
     .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
     @media (min-width:580px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
     .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0}
@@ -68,17 +64,18 @@
     .kpi .val{font-size:26px;font-weight:900;margin-top:3px;color:var(--txt);line-height:1.1}
     .kpi.wide .val{font-size:30px;color:#fde68a}
 
-    /* Cards */
     .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;min-width:0;overflow:visible}
     .card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;min-width:0}
     .card-hd h2{margin:0;font-size:14px;font-weight:900;min-width:0}
     .sub-tag{font-size:11px;font-weight:800;color:var(--muted);background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:999px;white-space:nowrap}
     .upd-txt{font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;text-align:center}
-    .ranges{display:inline-flex;gap:3px;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line);flex-wrap:nowrap}
+    .ranges{display:inline-flex;gap:3px;background:var(--bg);padding:3px;border-radius:999px;border:1px solid var(--line);flex-wrap:wrap}
     .rbtn{border:0;background:transparent;color:var(--muted);padding:5px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
     .rbtn.on{background:var(--warn);color:#0f172a}
+    .rbtn.minute.on{background:#f59e0b}
+    .rbtn.day.on{background:#38bdf8}
+    .rbtn.all.on{background:#a78bfa;color:#0f172a}
 
-    /* Services & Fallbacks Grid */
     .svc-grid{display:grid;grid-template-columns:1fr;gap:8px}
     @media (min-width:520px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     .svc{
@@ -93,8 +90,6 @@
     .svc-badge.ready{color:#fde68a;border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.14)}
     .svc-link{font-size:11px;font-weight:800;color:#7dd3fc;text-decoration:none;white-space:nowrap;flex:0 0 auto;border:1px solid rgba(56,189,248,.35);background:rgba(56,189,248,.1);padding:4px 8px;border-radius:8px}
 
-    
-    /* External Live Cards (Mobile-safe: 1 col phone, 3 cols desktop) */
     .ext-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
     @media (min-width:620px){.ext-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
     .ext-box{background:var(--surface2);border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
@@ -103,8 +98,16 @@
     .ext-val{font-size:28px;font-weight:900;color:#fde68a;margin:8px 0 3px;line-height:1.1}
     .ext-sub{font-size:11px;color:var(--muted);line-height:1.55;word-break:break-word}
 
-    
-    /* Cross-device touch, mouse, keyboard & Smart TV remote support */
+    .cap-card{background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(56,189,248,.02));border:1px solid rgba(56,189,248,.3);border-radius:13px;padding:12px;margin-bottom:12px}
+    .cap-title{font-size:13px;font-weight:900;color:#7dd3fc;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+    .cap-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+    .cap-label{font-size:12px;color:var(--muted);font-weight:700;min-width:80px}
+    .cap-bar{flex:1;height:8px;background:rgba(148,163,184,.16);border-radius:999px;overflow:hidden;min-width:100px}
+    .cap-fill{height:100%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:999px;transition:width .25s}
+    .cap-fill.warn{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+    .cap-fill.danger{background:linear-gradient(90deg,#ef4444,#f87171)}
+    .cap-num{font-size:12px;font-weight:900;color:var(--txt);min-width:120px;text-align:end;direction:ltr}
+
     .bars-scroll,.tbl-wrap{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}
     .bars-scroll:active,.tbl-wrap:active{cursor:grabbing}
     button:focus-visible,a:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{
@@ -114,17 +117,16 @@
     .bars-scroll::-webkit-scrollbar-thumb,.tbl-wrap::-webkit-scrollbar-thumb{background:rgba(148,163,184,.38);border-radius:999px}
     .bars-scroll::-webkit-scrollbar-track,.tbl-wrap::-webkit-scrollbar-track{background:rgba(15,23,42,.35);border-radius:999px}
 
-    /* Scrollable Chart — fixes 30-day overflow bug! */
     .bars-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
     .bars{display:flex;align-items:flex-end;gap:6px;height:142px;padding:10px 4px 2px;border-bottom:1px solid var(--line);min-width:100%;width:max-content}
     .bars.is-empty{width:100%;justify-content:center;align-items:center}
     .bcol{flex:1 0 32px;min-width:32px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
     .bar{width:100%;max-width:26px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#f59e0b,#c2410c);min-height:4px;transition:height .25s}
+    .bar.minute{background:linear-gradient(180deg,#f59e0b,#f97316)}
     .bval{font-size:11px;font-weight:800;color:var(--txt);margin-bottom:3px;line-height:1}
     .blbl{font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap;direction:ltr}
     .empty{text-align:center;width:100%;color:var(--muted);font-size:12px;line-height:1.7;padding:24px 10px}
 
-    /* Action Row */
     .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
     .btn{border:0;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:38px}
     .btn-p{background:var(--brand-dark);color:#fff}
@@ -132,7 +134,6 @@
     .btn-a{background:var(--warn);color:#0f172a}
     .btn-g{background:var(--surface2);color:var(--txt);border:1px solid var(--line)}
 
-    /* Conversion Cards */
     .conv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     @media (max-width:360px){.conv-grid{grid-template-columns:1fr}}
     .conv{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -145,7 +146,6 @@
     .conv-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#f97316);border-radius:999px;transition:width .25s}
     .conv.ok .conv-fill{background:linear-gradient(90deg,#10b981,#34d399)}
 
-    /* Event Grid (fixed RTL & overflow) */
     .grp{font-size:12px;font-weight:800;color:#fde68a;margin:12px 0 6px}
     .grp:first-of-type{margin-top:4px}
     .ev-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -155,14 +155,12 @@
     .ev b{font-size:18px;font-weight:900;color:var(--txt);line-height:1;flex:0 0 auto}
     .ev-grid .ev:last-child:nth-child(odd){grid-column:1 / -1}
 
-    /* Table */
     .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
     table{width:100%;min-width:480px;border-collapse:collapse;font-size:12px}
     th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
     th{color:var(--muted);font-weight:800;font-size:11px}
     td.dt{text-align:start;direction:ltr;color:var(--muted)}
 
-    /* Forms */
     label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:10px 0 4px}
     .inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:15px;direction:ltr;text-align:left;min-width:0}
     .fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
@@ -172,7 +170,6 @@
     pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:#e2e8f0;overflow-x:auto;direction:ltr;text-align:left;line-height:1.55;margin:0}
     .status{font-size:12px;font-weight:800;margin-top:8px;min-height:18px;color:#a7f3d0;line-height:1.5}
 
-    /* Clean In-Page Sheet Modal */
     .mb{display:none;position:fixed;inset:0;background:rgba(2,6,23,.74);z-index:99;align-items:flex-end;justify-content:center;padding:12px}
     @media (min-width:560px){.mb{align-items:center}}
     .mb.on{display:flex}
@@ -184,6 +181,10 @@
     .step b{color:var(--txt)}
     .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4);max-width:92vw;text-align:center}
     .toast.on{display:block}
+
+    .live-indicator{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#fbbf24;margin-inline-start:6px}
+    .live-indicator .pulse{width:6px;height:6px;border-radius:50%;background:#fbbf24;animation:pulse 1.5s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
   </style>
 </head>
 <body>
@@ -208,11 +209,60 @@
     <button type="button" id="tabBtn-conn" onclick="switchTab('conn')">🔗 الربط</button>
   </nav>
 
-  <!-- Dashboard Tab -->
   <section class="panel on" id="panel-dash">
+    <div class="card">
+      <div class="card-hd">
+        <h2 id="tRangeTitle">⏱️ النطاق الزمني</h2>
+        <span class="sub-tag" id="rangeTag">14 يوم</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div>
+          <div style="font-size:11px;color:#fbbf24;font-weight:800;margin-bottom:4px">🔥 مباشر (يُحدَّث كل دقيقة)</div>
+          <div class="ranges">
+            <button type="button" class="rbtn minute on" data-r="5m" onclick="setRange(5,'min')">5 دقائق</button>
+            <button type="button" class="rbtn minute" data-r="10m" onclick="setRange(10,'min')">10 دقائق</button>
+            <button type="button" class="rbtn minute" data-r="60m" onclick="setRange(60,'min')">ساعة</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:#7dd3fc;font-weight:800;margin-bottom:4px">📅 يومي</div>
+          <div class="ranges">
+            <button type="button" class="rbtn day" data-r="1d" onclick="setRange(1,'day')">اليوم</button>
+            <button type="button" class="rbtn day" data-r="7d" onclick="setRange(7,'day')">7 أيام</button>
+            <button type="button" class="rbtn day" data-r="14d" onclick="setRange(14,'day')">14 يوم</button>
+            <button type="button" class="rbtn day" data-r="30d" onclick="setRange(30,'day')">30 يوم</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:#a78bfa;font-weight:800;margin-bottom:4px">📊 إجمالي</div>
+          <div class="ranges">
+            <button type="button" class="rbtn all" data-r="all" onclick="setRange(0,'all')">كل الفترات</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="capCard" class="cap-card" style="display:none">
+      <div class="cap-title">📈 استهلاك قاعدة البيانات (D1)</div>
+      <div class="cap-row">
+        <span class="cap-label">اليوم</span>
+        <div class="cap-bar"><div class="cap-fill" id="capDayFill" style="width:0%"></div></div>
+        <span class="cap-num" id="capDayNum">0 / 0</span>
+      </div>
+      <div class="cap-row">
+        <span class="cap-label">الشهر</span>
+        <div class="cap-bar"><div class="cap-fill" id="capMonthFill" style="width:0%"></div></div>
+        <span class="cap-num" id="capMonthNum">0 / 0</span>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5">الحد المجاني: 100,000 كتابة يومياً. لا تقلق، استهلاكك آمن جداً.</div>
+    </div>
+
     <div class="kpis">
       <div class="kpi wide">
-        <div class="lbl" id="tKVisit">زيارات اليوم</div>
+        <div>
+          <div class="lbl" id="tKVisit">الزيارات</div>
+          <div id="kVisitSub" style="font-size:10px;color:var(--muted);margin-top:2px">—</div>
+        </div>
         <div class="val" id="kVisit">0</div>
       </div>
       <div class="kpi"><div class="lbl" id="tKMerch">التاجر</div><div class="val" id="kMerch">0</div></div>
@@ -221,7 +271,6 @@
       <div class="kpi"><div class="lbl" id="tKInst">التثبيت</div><div class="val" id="kInst">0</div></div>
     </div>
 
-    <!-- Unified Services & Fallbacks Status Card -->
     <div class="card">
       <div class="card-hd">
         <h2 id="tSvcTitle">حالة الخدمات والبدائل</h2>
@@ -230,7 +279,6 @@
       <div class="svc-grid" id="svcGrid"></div>
     </div>
 
-    <!-- Live External Analytics Cards (Google + Cloudflare Analytics + Clarity — Zero D1 Quota!) -->
     <div class="card" id="extCard">
       <div class="card-hd">
         <h2 id="tExtTitle">📡 بيانات المنصات المباشرة</h2>
@@ -266,18 +314,14 @@
 
     <div class="card">
       <div class="card-hd">
-        <h2 id="tDailyTitle">الزيارات اليومية</h2>
-        <div class="ranges">
-          <button type="button" class="rbtn" id="r7" onclick="setRange(7)">7 أيام</button>
-          <button type="button" class="rbtn on" id="r14" onclick="setRange(14)">14 يوم</button>
-          <button type="button" class="rbtn" id="r30" onclick="setRange(30)">30 يوم</button>
-        </div>
+        <h2 id="tDailyTitle">الزيارات</h2>
+        <span class="sub-tag" id="chartRangeTag">14 يوم</span>
       </div>
-      <div class="bars-scroll" tabindex="0" aria-label="Daily visits chart">
+      <div class="bars-scroll" tabindex="0" aria-label="Chart">
         <div id="barsBox" class="bars"></div>
       </div>
       <div class="acts">
-        <button type="button" class="btn btn-p" id="tRefreshBtn" onclick="loadStats()" style="flex:1">🔄 تحديث</button>
+        <button type="button" class="btn btn-p" id="tRefreshBtn" onclick="loadAll()" style="flex:1">🔄 تحديث</button>
         <button type="button" class="btn btn-g" id="tExportBtn" onclick="exportCsv()">⬇️ تصدير</button>
       </div>
       <div class="upd-txt" id="lastUpdated">آخر تحديث: —</div>
@@ -321,8 +365,8 @@
     </div>
 
     <div class="card">
-      <div class="card-hd"><h2 id="tLogTitle">السجل اليومي</h2></div>
-      <div class="tbl-wrap" tabindex="0" aria-label="Daily log table">
+      <div class="card-hd"><h2 id="tLogTitle">السجل</h2><span class="sub-tag" id="logRangeTag">14 يوم</span></div>
+      <div class="tbl-wrap" tabindex="0" aria-label="Log table">
         <table>
           <thead id="tblHead"><tr><th>التاريخ</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>عرض</th><th>تثبيت</th><th>طلبات</th><th>ولاء</th></tr></thead>
           <tbody id="daysBody"></tbody>
@@ -331,7 +375,6 @@
     </div>
   </section>
 
-  <!-- Connections Tab -->
   <section class="panel" id="panel-conn">
     <div class="card">
       <div class="card-hd"><h2 id="tConnTitle">ربط الحسابات والبدائل</h2></div>
@@ -376,7 +419,6 @@
   </section>
 </div>
 
-<!-- In-Page Install Sheet -->
 <div class="mb" id="installSheet" onclick="if(event.target===this)closeModal('installSheet')">
   <div class="ms">
     <h3 id="tInstModalTitle">📲 تثبيت «إحصائيات جرّس» منفصلاً</h3>
@@ -389,7 +431,6 @@
   </div>
 </div>
 
-<!-- Confirm Clear Modal -->
 <div class="mb" id="clearSheet" onclick="if(event.target===this)closeModal('clearSheet')">
   <div class="ms">
     <h3 id="tClrModalTitle">تصفير بيانات هذا الجهاز؟</h3>
@@ -406,95 +447,51 @@
 <script>
 const CONN_KEY = 'jarres_stats_conn_v1';
 const EXT_CACHE_KEY = 'jarres_stats_ext_cache_v1';
-const RANGE_KEY = 'jarres_stats_range_v1';
-let LAST_HEALTH = null;
-let EXT_REQ_ID = 0;
-let STATS_REQ_ID = 0;
-let EXT_CTRL = null;
-let STATS_CTRL = null;
-const RANGE_CACHE = {};
-const EXT_RANGE_CACHE = {};
+const RANGE_KEY = 'jarres_stats_range_v2';
 const SUMMARY_CACHE_KEY = 'jarres_stats_summary30_v1';
-let FULL_30D = null;
 const LOCAL_KEY = 'jarres_local_analytics_v1';
 const LANG_KEY = 'jr3:lang';
 
-// الإعدادات الافتراضية الظاهرة في الحالة (لا تحفظ كلمة سر الإدارة هنا أبداً)
-const DEFAULT_PUBLIC_CFG = {
-  ga4Id: '',
-  workerUrl: ''
-};
+let LAST_HEALTH = null;
+let LAST_STATE = { days: [], totals: {}, isLive: false, remoteClicks: null, minute: null };
+let CUR_RANGE = 5;
+let CUR_UNIT = 'min';
+let FULL_30D = null;
+let LAST_MINUTE = null;
+let deferredPrompt = null;
+let toastTimer = null;
+let autoRefreshTimer = null;
+
+const DEFAULT_PUBLIC_CFG = { ga4Id: '', workerUrl: '' };
 
 const I18N = {
   ar: {
-    appTitle: 'إحصائيات جرّس',
-    appSub: 'متابعة الزيارات والنمو',
-    live: 'مباشر',
-    local: 'محلي',
-    install: '📲 تثبيت',
-    tabDash: '📊 الملخص',
-    tabConn: '🔗 الربط',
-    kVisit: 'زيارات اليوم',
-    kMerch: 'التاجر',
-    kCust: 'العميل',
-    kTv: 'شاشة العرض',
-    kInst: 'التثبيت',
-    svcTitle: 'حالة الخدمات والبدائل',
-    svcSub: 'تعمل معاً تلقائياً',
-    svcOn: 'مفعّل',
-    svcReady: 'مضبوط',
-    svcOff: 'اختياري',
-    svcOpen: 'فتح ↗',
-    svcD1Name: 'Cloudflare Worker D1',
-    svcD1Live: 'يقرأ كل الزوار مباشرة هنا',
-    svcD1Fallback: 'بديل تلقائي: التخزين المحلي',
-    svcGaName: 'Google Analytics 4',
-    svcGaSub: 'لوحة الزوار والأحداث الدائمة',
-    svcCfName: 'Cloudflare Web Analytics',
-    svcCfSub: 'إحصائيات سريعة بدون كوكيز',
-    svcClName: 'Microsoft Clarity',
-    svcClSub: 'تسجيلات وخريطة النقرات',
-    svcLocName: 'التخزين المحلي (بديل دائم)',
-    svcLocSub: 'يعمل داخل المتصفح لو انقطعت الخدمات',
-    dailyTitle: 'الزيارات اليومية',
-    r7: '7 أيام', r14: '14 يوم', r30: '30 يوم',
-    refresh: '🔄 تحديث',
-    exportBtn: '⬇️ تصدير',
-    lastUpd: 'آخر تحديث:',
-    convTitle: 'نسب التحويل',
-    convSub: 'خلال المدة المختارة',
-    convOrder: 'تحويل الطلب',
-    convInst: 'نسبة التثبيت',
-    convPromo: 'تفاعل الكوبون',
-    convWay: 'في الطريق',
-    ofWord: 'من',
-    detailsTitle: 'التفاصيل',
-    clearLocalBtn: 'تصفير الجهاز',
-    grpCore: 'الزيارات والشاشات',
-    grpOrders: 'الطلبات والتنبيهات',
-    grpGrowth: 'النمو والولاء والكوبون',
-    topBtnsTitle: 'الأزرار الأكثر استخداماً',
-    topLinksTitle: 'الروابط الأكثر نقراً',
-    noBtns: 'لا توجد نقرات أزرار مسجّلة بعد',
-    noLinks: 'لا توجد نقرات روابط مسجّلة بعد',
-    logTitle: 'السجل اليومي',
-    th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'],
+    appTitle: 'إحصائيات جرّس', appSub: 'متابعة الزيارات والنمو', live: 'مباشر', local: 'محلي', install: '📲 تثبيت',
+    tabDash: '📊 الملخص', tabConn: '🔗 الربط', rangeTitle: '⏱️ النطاق الزمني',
+    kVisit: 'الزيارات', kMerch: 'التاجر', kCust: 'العميل', kTv: 'شاشة العرض', kInst: 'التثبيت',
+    svcTitle: 'حالة الخدمات والبدائل', svcSub: 'تعمل معاً تلقائياً', svcOn: 'مفعّل', svcReady: 'مضبوط', svcOff: 'اختياري', svcOpen: 'فتح ↗',
+    svcD1Name: 'Cloudflare Worker D1', svcD1Live: 'يقرأ كل الزوار مباشرة هنا', svcD1Fallback: 'بديل تلقائي: التخزين المحلي',
+    svcGaName: 'Google Analytics 4', svcGaSub: 'لوحة الزوار والأحداث الدائمة',
+    svcCfName: 'Cloudflare Web Analytics', svcCfSub: 'إحصائيات سريعة بدون كوكيز',
+    svcClName: 'Microsoft Clarity', svcClSub: 'تسجيلات وخريطة النقرات',
+    svcLocName: 'التخزين المحلي (بديل دائم)', svcLocSub: 'يعمل داخل المتصفح لو انقطعت الخدمات',
+    extTitle: '📡 بيانات المنصات المباشرة', extSrcTag: 'بدون استهلاك D1',
+    dailyTitle: 'الزيارات', refresh: '🔄 تحديث', exportBtn: '⬇️ تصدير', lastUpd: 'آخر تحديث:',
+    convTitle: 'نسب التحويل', convSub: 'خلال المدة المختارة',
+    convOrder: 'تحويل الطلب', convInst: 'نسبة التثبيت', convPromo: 'تفاعل الكوبون', convWay: 'في الطريق', ofWord: 'من',
+    detailsTitle: 'التفاصيل', clearLocalBtn: 'تصفير الجهاز',
+    grpCore: 'الزيارات والشاشات', grpOrders: 'الطلبات والتنبيهات', grpGrowth: 'النمو والولاء والكوبون',
+    topBtnsTitle: 'الأزرار الأكثر استخداماً', topLinksTitle: 'الروابط الأكثر نقراً',
+    noBtns: 'لا توجد نقرات أزرار مسجّلة بعد', noLinks: 'لا توجد نقرات روابط مسجّلة بعد',
+    logTitle: 'السجل', th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'],
     noDays: 'لا توجد بيانات بعد',
-    emptyBars: 'لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».',
-    connTitle: 'ربط الحسابات والبدائل',
-    connDesc: 'تعمل جميع الخدمات معاً بالتوازي؛ لو تعطلت خدمة تستمر الباقيات مع التخزين المحلي كبديل تلقائي. املأ الحقول التي تريدها فقط.',
-    lblWorker: 'رابط Cloudflare Worker D1',
-    lblKey: 'كلمة سر الإدارة (ADMIN_KEY)',
-    lblGa4: 'Google Analytics 4 (معرّف القياس)',
-    lblCf: 'Cloudflare Web Analytics (Token)',
-    lblClarity: 'Microsoft Clarity (Project ID)',
-    saveBtn: '💾 حفظ وتحديث',
-    healthBtn: 'فحص الكل',
-    testHitBtn: 'اختبار تسجيل',
-    clearBtn: 'مسح',
-    snippetTitle: 'كود الربط لـ index.html',
-    copyBtn: '📋 نسخ',
-    snippetHint: 'مهم: لتسجيل زيارات كل الزوار الجدد من جميع الأجهزة، الصق هذا الكود داخل <b>index.html</b> (مكان <code>window.JARRES_ANALYTICS</code>). أما الإعدادات هنا فتحفظ في متصفحك فقط لقراءة بيانات Cloudflare D1 وعرض حالة الخدمات.',
+    emptyBars: 'لا توجد بيانات مسجّلة بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».',
+    connTitle: 'ربط الحسابات والبدائل', connDesc: 'تعمل جميع الخدمات معاً بالتوازي؛ لو تعطلت خدمة تستمر الباقيات مع التخزين المحلي كبديل تلقائي. املأ الحقول التي تريدها فقط.',
+    lblWorker: 'رابط Cloudflare Worker D1', lblKey: 'كلمة سر الإدارة (ADMIN_KEY)',
+    lblGa4: 'Google Analytics 4 (معرّف القياس)', lblCf: 'Cloudflare Web Analytics (Token)', lblClarity: 'Microsoft Clarity (Project ID)',
+    saveBtn: '💾 حفظ وتحديث', healthBtn: 'فحص الكل', testHitBtn: 'اختبار تسجيل', clearBtn: 'مسح',
+    snippetTitle: 'كود الربط لـ index.html', copyBtn: '📋 نسخ',
+    snippetHint: 'مهم: لتسجيل زيارات كل الزوار الجدد من جميع الأجهزة، الصق هذا الكود داخل <b>index.html</b> (<code>window.JARRES_ANALYTICS</code>). أما الإعدادات هنا فتحفظ في متصفحك فقط لقراءة بيانات Cloudflare D1 وعرض حالة الخدمات.',
     instModalTitle: '📲 تثبيت «إحصائيات جرّس» منفصلاً',
     instStep1: 'تأكد إنك فاتح رابط <b><span dir="ltr">/stats/</span></b> حالياً.',
     instStep2: 'في <b>Android / Chrome</b>: اضغط قائمة <b>(⋮)</b> أعلى الشاشة. وفي <b>iPhone / Safari</b>: اضغط زر المشاركة <b>(↑)</b> أسفل الشاشة.',
@@ -502,124 +499,74 @@ const I18N = {
     instOk: 'فهمت',
     clrModalTitle: 'تصفير بيانات هذا الجهاز؟',
     clrModalDesc: 'سيتم مسح العدادات المحلية المحفوظة في هذا المتصفح فقط، ولن يؤثر على بيانات السيرفر أو Google Analytics.',
-    clrConfirm: 'نعم، تصفير',
-    clrCancel: 'إلغاء',
-    tCleared: 'تم تصفير البيانات المحلية',
-    tInstalled: 'تم تثبيت «إحصائيات جرّس» بنجاح ✅',
-    tSaved: 'تم الحفظ ✅',
-    tConnCleared: 'تم مسح الربط',
-    tNeedUrl: 'اكتب رابط Cloudflare Worker أولاً',
-    tBadUrl: 'الرابط يجب أن يبدأ بـ https://',
-    tChecking: 'جاري الفحص...',
+    clrConfirm: 'نعم، تصفير', clrCancel: 'إلغاء',
+    tCleared: 'تم تصفير البيانات المحلية', tInstalled: 'تم تثبيت «إحصائيات جرّس» بنجاح ✅', tSaved: 'تم الحفظ ✅', tConnCleared: 'تم مسح الربط',
+    tNeedUrl: 'اكتب رابط Cloudflare Worker أولاً', tBadUrl: 'الرابط يجب أن يبدأ بـ https://', tChecking: 'جاري الفحص...',
     tHealthOk: (ev, db, key, ga4) => `يعمل بنجاح ✅ (${ev} حدث • D1: ${db ? 'متصل' : 'ناقص'} • المفتاح: ${key ? 'موجود' : 'ناقص'} • GA4 API: ${ga4 ? 'متصل' : 'اختياري'})`,
     tHealthErr: (st) => `الرابط يرد لكن هناك خطأ في الإعداد (HTTP ${st})`,
     tHealthFail: 'تعذر الوصول للرابط — تأكد من الرابط أو CORS أو الشبكة',
-    tCopied: 'تم نسخ الكود ✅',
-    tCopyManual: 'انسخ الكود يدوياً',
+    tCopied: 'تم نسخ الكود ✅', tCopyManual: 'انسخ الكود يدوياً',
     tServerErr: (st) => `تعذر جلب السيرفر (${st}) — تم التحويل تلقائياً للمحلي`,
     tServerOff: 'السيرفر غير متاح حالياً — تم التحويل تلقائياً للمحلي',
     ev: {
       visit: 'الزيارات', merchant: 'دخول التاجر', customer: 'دخول العميل', tv: 'شاشة العرض', install: 'التثبيتات',
-      order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير', cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار', qr_open: 'فتح الباركود', qr_image_scan: 'صورة باركود', tv_call: 'نداء شاشة',
-      promo_copy: 'نسخ الكوبون', promo_click: 'فتح المتجر', ref_share_merchant: 'إحالة تاجر', ref_share_cust: 'إحالة عميل', loyalty_point_add: 'نقاط ولاء', receipt_submit: 'فواتير مرسلة', notif_open: 'فتح الإشعارات', loyalty_open: 'فتح الولاء', ad_click: 'نقر إعلان', ad_close: 'إغلاق إعلان', lang_toggle: 'تغيير اللغة', install_open: 'دليل التثبيت'
+      order_create: 'إنشاء طلب', order_ready: 'طلب جاهز', order_call: 'نداء / رنين', order_remind: 'تذكير',
+      cust_on_my_way: 'في الطريق', wait_game_open: 'لعبة الانتظار', qr_open: 'فتح الباركود', qr_image_scan: 'صورة باركود', tv_call: 'نداء شاشة',
+      promo_copy: 'نسخ الكوبون', promo_click: 'فتح المتجر', ref_share_merchant: 'إحالة تاجر', ref_share_cust: 'إحالة عميل',
+      loyalty_point_add: 'نقاط ولاء', receipt_submit: 'فواتير مرسلة', notif_open: 'فتح الإشعارات', loyalty_open: 'فتح الولاء',
+      ad_click: 'نقر إعلان', ad_close: 'إغلاق إعلان', lang_toggle: 'تغيير اللغة', install_open: 'دليل التثبيت'
     }
   },
   en: {
-    appTitle: 'Jarres Stats',
-    appSub: 'Visits & Growth Overview',
-    live: 'Live',
-    local: 'Local',
-    install: '📲 Install',
-    tabDash: '📊 Summary',
-    tabConn: '🔗 Connect',
-    kVisit: 'Visits Today',
-    kMerch: 'Merchant',
-    kCust: 'Customer',
-    kTv: 'TV Display',
-    kInst: 'Installs',
-    svcTitle: 'Services & Fallbacks',
-    svcSub: 'All run together',
-    svcOn: 'Active',
-    svcReady: 'Configured',
-    svcOff: 'Optional',
-    svcOpen: 'Open ↗',
-    svcD1Name: 'Cloudflare Worker D1',
-    svcD1Live: 'Live multi-device stats here',
-    svcD1Fallback: 'Auto fallback: Local storage',
-    svcGaName: 'Google Analytics 4',
-    svcGaSub: 'Permanent cloud dashboard',
-    svcCfName: 'Cloudflare Web Analytics',
-    svcCfSub: 'Fast cookie-free analytics',
-    svcClName: 'Microsoft Clarity',
-    svcClSub: 'Heatmaps & session replays',
-    svcLocName: 'Local Storage (Backup)',
-    svcLocSub: 'Always works even offline',
-    dailyTitle: 'Daily Visits',
-    r7: '7d', r14: '14d', r30: '30d',
-    refresh: '🔄 Refresh',
-    exportBtn: '⬇️ Export',
-    lastUpd: 'Updated:',
-    convTitle: 'Conversion Rates',
-    convSub: 'Selected period',
-    convOrder: 'Order Conv.',
-    convInst: 'Install Rate',
-    convPromo: 'Coupon Rate',
-    convWay: 'On My Way',
-    ofWord: 'of',
-    detailsTitle: 'Event Details',
-    clearLocalBtn: 'Reset Device',
-    grpCore: 'Visits & Screens',
-    grpOrders: 'Orders & Alerts',
-    grpGrowth: 'Growth, Loyalty & Coupon',
-    topBtnsTitle: 'Most Used Buttons',
-    topLinksTitle: 'Most Clicked Links',
-    noBtns: 'No button clicks recorded yet',
-    noLinks: 'No link clicks recorded yet',
-    logTitle: 'Daily Log',
-    th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'],
+    appTitle: 'Jarres Stats', appSub: 'Visits & Growth Overview', live: 'Live', local: 'Local', install: '📲 Install',
+    tabDash: '📊 Summary', tabConn: '🔗 Connect', rangeTitle: '⏱️ Time Range',
+    kVisit: 'Visits', kMerch: 'Merchant', kCust: 'Customer', kTv: 'TV Display', kInst: 'Installs',
+    svcTitle: 'Services & Fallbacks', svcSub: 'All run together', svcOn: 'Active', svcReady: 'Configured', svcOff: 'Optional', svcOpen: 'Open ↗',
+    svcD1Name: 'Cloudflare Worker D1', svcD1Live: 'Live multi-device stats here', svcD1Fallback: 'Auto fallback: Local storage',
+    svcGaName: 'Google Analytics 4', svcGaSub: 'Permanent cloud dashboard',
+    svcCfName: 'Cloudflare Web Analytics', svcCfSub: 'Fast cookie-free analytics',
+    svcClName: 'Microsoft Clarity', svcClSub: 'Heatmaps & session replays',
+    svcLocName: 'Local Storage (Backup)', svcLocSub: 'Always works even offline',
+    extTitle: '📡 Live External Platforms', extSrcTag: 'Zero D1 Quota',
+    dailyTitle: 'Visits', refresh: '🔄 Refresh', exportBtn: '⬇️ Export', lastUpd: 'Updated:',
+    convTitle: 'Conversion Rates', convSub: 'Selected period',
+    convOrder: 'Order Conv.', convInst: 'Install Rate', convPromo: 'Coupon Rate', convWay: 'On My Way', ofWord: 'of',
+    detailsTitle: 'Event Details', clearLocalBtn: 'Reset Device',
+    grpCore: 'Visits & Screens', grpOrders: 'Orders & Alerts', grpGrowth: 'Growth, Loyalty & Coupon',
+    topBtnsTitle: 'Most Used Buttons', topLinksTitle: 'Most Clicked Links',
+    noBtns: 'No button clicks recorded yet', noLinks: 'No link clicks recorded yet',
+    logTitle: 'Log', th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'],
     noDays: 'No data yet',
-    emptyBars: 'No visits recorded on this device yet.<br>Open Jarres, then come back and tap Refresh.',
-    connTitle: 'Connections & Fallbacks',
-    connDesc: 'All services run in parallel; if one fails, the others and local backup continue automatically. Fill only what you need.',
-    lblWorker: 'Cloudflare Worker D1 URL',
-    lblKey: 'Admin Secret Key (ADMIN_KEY)',
-    lblGa4: 'Google Analytics 4 ID',
-    lblCf: 'Cloudflare Web Analytics Token',
-    lblClarity: 'Microsoft Clarity Project ID',
-    saveBtn: '💾 Save & Refresh',
-    healthBtn: 'Check All',
-    testHitBtn: 'Test Write',
-    clearBtn: 'Clear',
-    snippetTitle: 'Snippet for index.html',
-    copyBtn: '📋 Copy',
+    emptyBars: 'No data recorded yet.<br>Open Jarres, then come back and tap Refresh.',
+    connTitle: 'Connections & Fallbacks', connDesc: 'All services run in parallel; if one fails, the others and local backup continue automatically. Fill only what you need.',
+    lblWorker: 'Cloudflare Worker D1 URL', lblKey: 'Admin Secret Key (ADMIN_KEY)',
+    lblGa4: 'Google Analytics 4 ID', lblCf: 'Cloudflare Web Analytics Token', lblClarity: 'Microsoft Clarity Project ID',
+    saveBtn: '💾 Save & Refresh', healthBtn: 'Check All', testHitBtn: 'Test Write', clearBtn: 'Clear',
+    snippetTitle: 'Snippet for index.html', copyBtn: '📋 Copy',
     snippetHint: 'Important: To track all new visitors across devices, paste this snippet inside <b>index.html</b> (<code>window.JARRES_ANALYTICS</code>). Settings here are stored locally in your browser to read Cloudflare D1.',
     instModalTitle: '📲 Install Jarres Stats Separately',
     instStep1: 'Make sure you are currently on <b><span dir="ltr">/stats/</span></b>.',
     instStep2: 'On <b>Android / Chrome</b>: tap menu <b>(⋮)</b> at the top. On <b>iPhone / Safari</b>: tap Share <b>(↑)</b> at the bottom.',
     instStep3: 'Choose <b>Install app</b> or <b>Add to Home screen</b> for its own icon.',
     instOk: 'Got it',
-    clrModalTitle: 'Reset this device’s data?',
+    clrModalTitle: 'Reset this device\'s data?',
     clrModalDesc: 'This clears only local counters in this browser and will not affect server data or Google Analytics.',
-    clrConfirm: 'Yes, Reset',
-    clrCancel: 'Cancel',
-    tCleared: 'Local data reset',
-    tInstalled: 'Jarres Stats installed ✅',
-    tSaved: 'Saved ✅',
-    tConnCleared: 'Connection cleared',
-    tNeedUrl: 'Enter the Cloudflare Worker URL first',
-    tBadUrl: 'URL must start with https://',
-    tChecking: 'Checking...',
+    clrConfirm: 'Yes, Reset', clrCancel: 'Cancel',
+    tCleared: 'Local data reset', tInstalled: 'Jarres Stats installed ✅', tSaved: 'Saved ✅', tConnCleared: 'Connection cleared',
+    tNeedUrl: 'Enter the Cloudflare Worker URL first', tBadUrl: 'URL must start with https://', tChecking: 'Checking...',
     tHealthOk: (ev, db, key, ga4) => `Healthy ✅ (${ev} events • D1: ${db ? 'connected' : 'missing'} • Key: ${key ? 'set' : 'missing'} • GA4 API: ${ga4 ? 'connected' : 'optional'})`,
     tHealthErr: (st) => `Server responded with error (HTTP ${st})`,
     tHealthFail: 'Could not reach URL — check address, CORS, or network',
-    tCopied: 'Snippet copied ✅',
-    tCopyManual: 'Copy the snippet manually',
+    tCopied: 'Snippet copied ✅', tCopyManual: 'Copy the snippet manually',
     tServerErr: (st) => `Server error (${st}) — fell back to local`,
     tServerOff: 'Server unreachable — fell back to local',
     ev: {
       visit: 'Visits', merchant: 'Merchant', customer: 'Customer', tv: 'TV Display', install: 'Installs',
-      order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder', cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game', qr_open: 'QR Camera', qr_image_scan: 'QR Image', tv_call: 'TV Call',
-      promo_copy: 'Coupon Copy', promo_click: 'Store Click', ref_share_merchant: 'Merchant Ref', ref_share_cust: 'Customer Ref', loyalty_point_add: 'Loyalty Pts', receipt_submit: 'Receipts Sent', notif_open: 'Notifications', loyalty_open: 'My Loyalty', ad_click: 'Ad Click', ad_close: 'Ad Close', lang_toggle: 'Language', install_open: 'Install Help'
+      order_create: 'Orders Created', order_ready: 'Order Ready', order_call: 'Call / Ring', order_remind: 'Reminder',
+      cust_on_my_way: 'On My Way', wait_game_open: 'Wait Game', qr_open: 'QR Camera', qr_image_scan: 'QR Image', tv_call: 'TV Call',
+      promo_copy: 'Coupon Copy', promo_click: 'Store Click', ref_share_merchant: 'Merchant Ref', ref_share_cust: 'Customer Ref',
+      loyalty_point_add: 'Loyalty Pts', receipt_submit: 'Receipts Sent', notif_open: 'Notifications', loyalty_open: 'My Loyalty',
+      ad_click: 'Ad Click', ad_close: 'Ad Close', lang_toggle: 'Language', install_open: 'Install Help'
     }
   }
 };
@@ -631,80 +578,36 @@ const EV_ALL = EV_CORE.concat(EV_ORDERS, EV_GROWTH);
 
 let CUR_LANG = 'ar';
 try { CUR_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ar'; } catch(_){}
-let LAST_STATE = { days: [], totals: {}, isLive: false, remoteClicks: null };
-let CUR_RANGE = 14;
-let deferredPrompt = null;
-let toastTimer = null;
 
 function T(){ return I18N[CUR_LANG] || I18N.ar; }
-
 function applyLang(){
   const t = T();
   const isEn = CUR_LANG === 'en';
   document.documentElement.lang = isEn ? 'en' : 'ar';
   document.documentElement.dir = isEn ? 'ltr' : 'rtl';
   document.title = t.appTitle;
-  const set = (id, v, html) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (html) el.innerHTML = v; else el.textContent = v;
-  };
-  set('tAppTitle', t.appTitle);
-  set('tAppSub', t.appSub);
-  set('langBtn', isEn ? 'ع' : 'EN');
-  set('installStatsBtn', t.install);
-  set('tabBtn-dash', t.tabDash);
-  set('tabBtn-conn', t.tabConn);
-  set('tKVisit', t.kVisit);
-  set('tKMerch', t.kMerch);
-  set('tKCust', t.kCust);
-  set('tKTv', t.kTv);
-  set('tKInst', t.kInst);
-  set('tSvcTitle', t.svcTitle);
-  set('tSvcSub', t.svcSub);
-  set('tExtTitle', CUR_LANG === 'en' ? '📡 Live External Platforms' : '📡 بيانات المنصات المباشرة');
-  set('extSrcTag', CUR_LANG === 'en' ? 'Zero D1 Quota' : 'بدون استهلاك D1');
-  set('tDailyTitle', t.dailyTitle);
-  set('r7', t.r7); set('r14', t.r14); set('r30', t.r30);
-  set('tRefreshBtn', t.refresh);
-  set('tExportBtn', t.exportBtn);
-  set('tConvTitle', t.convTitle);
-  set('tConvSub', t.convSub);
-  set('tDetailsTitle', t.detailsTitle);
-  set('tClearLocalBtn', t.clearLocalBtn);
-  set('tGrpCore', t.grpCore);
-  set('tGrpOrders', t.grpOrders);
-  set('tGrpGrowth', t.grpGrowth);
-  set('tTopBtnsTitle', t.topBtnsTitle);
-  set('tTopLinksTitle', t.topLinksTitle);
-  set('tLogTitle', t.logTitle);
+  const set = (id, v, html) => { const el = document.getElementById(id); if (!el) return; if (html) el.innerHTML = v; else el.textContent = v; };
+  set('tAppTitle', t.appTitle); set('tAppSub', t.appSub);
+  set('langBtn', isEn ? 'ع' : 'EN'); set('installStatsBtn', t.install);
+  set('tabBtn-dash', t.tabDash); set('tabBtn-conn', t.tabConn);
+  set('tRangeTitle', t.rangeTitle);
+  set('tKVisit', t.kVisit); set('tKMerch', t.kMerch); set('tKCust', t.kCust); set('tKTv', t.kTv); set('tKInst', t.kInst);
+  set('tSvcTitle', t.svcTitle); set('tSvcSub', t.svcSub);
+  set('tExtTitle', t.extTitle); set('extSrcTag', t.extSrcTag);
+  set('tDailyTitle', t.dailyTitle); set('tRefreshBtn', t.refresh); set('tExportBtn', t.exportBtn);
+  set('tConvTitle', t.convTitle); set('tConvSub', t.convSub);
+  set('tDetailsTitle', t.detailsTitle); set('tClearLocalBtn', t.clearLocalBtn);
+  set('tGrpCore', t.grpCore); set('tGrpOrders', t.grpOrders); set('tGrpGrowth', t.grpGrowth);
+  set('tTopBtnsTitle', t.topBtnsTitle); set('tTopLinksTitle', t.topLinksTitle); set('tLogTitle', t.logTitle);
   set('tblHead', '<tr>' + t.th.map(h => `<th>${h}</th>`).join('') + '</tr>', true);
-  set('tConnTitle', t.connTitle);
-  set('tConnDesc', t.connDesc);
-  set('tLblWorker', t.lblWorker);
-  set('tLblKey', t.lblKey);
-  set('tLblGa4', t.lblGa4);
-  set('tLblCf', t.lblCf);
-  set('tLblClarity', t.lblClarity);
-  set('tSaveBtn', t.saveBtn);
-  set('tHealthBtn', t.healthBtn);
-  set('tTestHitBtn', t.testHitBtn);
-  set('tClearBtn', t.clearBtn);
-  set('tSnippetTitle', t.snippetTitle);
-  set('tCopyBtn', t.copyBtn);
-  set('tSnippetHint', t.snippetHint, true);
-  set('tInstModalTitle', t.instModalTitle);
-  set('tInstStep1', t.instStep1, true);
-  set('tInstStep2', t.instStep2, true);
-  set('tInstStep3', t.instStep3, true);
-  set('tInstOk', t.instOk);
-  set('tClrModalTitle', t.clrModalTitle);
-  set('tClrModalDesc', t.clrModalDesc);
-  set('tClrConfirm', t.clrConfirm);
-  set('tClrCancel', t.clrCancel);
-  renderAll(LAST_STATE.days, LAST_STATE.totals, LAST_STATE.isLive, LAST_STATE.remoteClicks);
+  set('tConnTitle', t.connTitle); set('tConnDesc', t.connDesc);
+  set('tLblWorker', t.lblWorker); set('tLblKey', t.lblKey); set('tLblGa4', t.lblGa4); set('tLblCf', t.lblCf); set('tLblClarity', t.lblClarity);
+  set('tSaveBtn', t.saveBtn); set('tHealthBtn', t.healthBtn); set('tTestHitBtn', t.testHitBtn); set('tClearBtn', t.clearBtn);
+  set('tSnippetTitle', t.snippetTitle); set('tCopyBtn', t.copyBtn); set('tSnippetHint', t.snippetHint, true);
+  set('tInstModalTitle', t.instModalTitle); set('tInstStep1', t.instStep1, true); set('tInstStep2', t.instStep2, true); set('tInstStep3', t.instStep3, true); set('tInstOk', t.instOk);
+  set('tClrModalTitle', t.clrModalTitle); set('tClrModalDesc', t.clrModalDesc); set('tClrConfirm', t.clrConfirm); set('tClrCancel', t.clrCancel);
+  renderAll();
 }
-
 function toggleLang(){
   CUR_LANG = CUR_LANG === 'en' ? 'ar' : 'en';
   try { localStorage.setItem(LANG_KEY, CUR_LANG); } catch(_){}
@@ -714,63 +617,31 @@ function toggleLang(){
 function showToast(msg){
   const el = document.getElementById('toast');
   if (!el) return;
-  el.textContent = msg;
-  el.classList.add('on');
+  el.textContent = msg; el.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
 }
-function closeModal(id){
-  const el = document.getElementById(id);
-  if (el) el.classList.remove('on');
-}
-function openConfirmClear(){
-  const el = document.getElementById('clearSheet');
-  if (el) el.classList.add('on');
-}
+function closeModal(id){ const el = document.getElementById(id); if (el) el.classList.remove('on'); }
+function openConfirmClear(){ const el = document.getElementById('clearSheet'); if (el) el.classList.add('on'); }
 function confirmClearLocal(){
-  try {
-    localStorage.removeItem(LOCAL_KEY);
-    localStorage.removeItem('jarres_btn_stats_v1');
-    localStorage.removeItem('jarres_link_stats_v1');
-  } catch(_){}
-  closeModal('clearSheet');
-  showToast(T().tCleared);
-  loadStats();
+  try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem('jarres_btn_stats_v1'); localStorage.removeItem('jarres_link_stats_v1'); } catch(_){}
+  closeModal('clearSheet'); showToast(T().tCleared); loadAll();
 }
 
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-});
-window.addEventListener('appinstalled', () => {
-  deferredPrompt = null;
-  const btn = document.getElementById('installStatsBtn');
-  if (btn) btn.style.display = 'none';
-  showToast(T().tInstalled);
-});
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; const btn = document.getElementById('installStatsBtn'); if (btn) btn.style.display = 'none'; showToast(T().tInstalled); });
 function installStatsApp(){
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.finally(() => { deferredPrompt = null; });
-  } else {
-    const el = document.getElementById('installSheet');
-    if (el) el.classList.add('on');
-  }
+  if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt.userChoice.finally(() => { deferredPrompt = null; }); }
+  else { const el = document.getElementById('installSheet'); if (el) el.classList.add('on'); }
 }
 
-function getConn(){
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){}
-  return saved;
-}
+function getConn(){ let saved = {}; try { saved = JSON.parse(localStorage.getItem(CONN_KEY) || '{}') || {}; } catch(_){} return saved; }
 function effectiveConn(){
   const c = getConn();
   return {
-    url: (c.url || '').trim(),
-    key: (c.key || '').trim(),
+    url: (c.url || '').trim(), key: (c.key || '').trim(),
     ga4Id: (c.ga4Id !== undefined ? c.ga4Id : DEFAULT_PUBLIC_CFG.ga4Id).trim(),
-    cfBeaconToken: (c.cfBeaconToken || '').trim(),
-    clarityId: (c.clarityId || '').trim()
+    cfBeaconToken: (c.cfBeaconToken || '').trim(), clarityId: (c.clarityId || '').trim()
   };
 }
 function saveConn(){
@@ -782,47 +653,36 @@ function saveConn(){
     clarityId: (document.getElementById('clarityId').value || '').trim()
   };
   try { localStorage.setItem(CONN_KEY, JSON.stringify(obj)); } catch(_){}
-  updateSnippet();
-  renderServicesStatus(LAST_STATE.isLive);
+  updateSnippet(); renderServicesStatus(LAST_STATE.isLive);
   const st = document.getElementById('connStatus');
   if (st) st.textContent = T().tSaved;
-  showToast(T().tSaved);
-  loadStats();
+  showToast(T().tSaved); loadAll();
   if (obj.url) testWorkerHealth();
 }
 function clearConn(){
-  LAST_HEALTH = null;
-  LAST_STATE.external = null;
+  LAST_HEALTH = null; LAST_STATE.external = null;
   try { localStorage.removeItem(CONN_KEY); localStorage.removeItem(EXT_CACHE_KEY); localStorage.removeItem(SUMMARY_CACHE_KEY); } catch(_){}
-  ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
-  updateSnippet();
-  renderServicesStatus(false);
-  const st = document.getElementById('connStatus');
-  if (st) st.textContent = T().tConnCleared;
-  loadStats();
+  ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  updateSnippet(); renderServicesStatus(false);
+  const st = document.getElementById('connStatus'); if (st) st.textContent = T().tConnCleared;
+  loadAll();
 }
+
 async function testWorkerHealth(){
   const url = (document.getElementById('workerUrl').value || '').trim().replace(/\/+$/,'');
-  const ga4Field = (document.getElementById('ga4Id').value || '').trim();
-  const cfField = (document.getElementById('cfBeaconToken').value || '').trim();
-  const clField = (document.getElementById('clarityId').value || '').trim();
   const st = document.getElementById('connStatus');
   if (!st) return;
   const en = CUR_LANG === 'en';
+  const ga4Field = (document.getElementById('ga4Id').value || '').trim();
+  const cfField = (document.getElementById('cfBeaconToken').value || '').trim();
+  const clField = (document.getElementById('clarityId').value || '').trim();
   const localParts = [
     `GA4 ID: ${ga4Field ? '✅ ' + ga4Field : '⚪'}`,
     `CF Token: ${cfField ? '✅' : '⚪'}`,
     `Clarity ID: ${clField ? '✅' : '⚪'}`
   ];
   if (!url) {
-    st.textContent = (en
-      ? 'Form check — '
-      : 'فحص الحقول — ') + localParts.join(' · ') + (en
-      ? ' | Add Worker URL to pull live numbers here.'
-      : ' | أضف رابط Worker لقراءة أرقام كل الخدمات داخل هذه الصفحة.');
+    st.textContent = (en ? 'Form check — ' : 'فحص الحقول — ') + localParts.join(' · ') + (en ? ' | Add Worker URL to pull live numbers here.' : ' | أضف رابط Worker لقراءة أرقام كل الخدمات داخل هذه الصفحة.');
     return;
   }
   if (!/^https?:\/\//i.test(url)) { st.textContent = T().tBadUrl; return; }
@@ -830,30 +690,21 @@ async function testWorkerHealth(){
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
   try {
-    const r = await fetch(url + '/health', {
-      cache: 'no-store',
-      signal: ctrl ? ctrl.signal : undefined
-    });
+    const r = await fetch(url + '/health', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) {
       const ig = j.integrations || {};
-      LAST_HEALTH = { hasDB: !!j.hasDB, hasAdminKey: !!j.hasAdminKey, google: !!(j.hasGA4 || ig.google), cloudflare: !!ig.cloudflare, clarity: !!ig.clarity };
-      const gOk = LAST_HEALTH.google;
-      const cfOk = LAST_HEALTH.cloudflare;
-      const clOk = LAST_HEALTH.clarity;
+      LAST_HEALTH = { hasDB: !!j.hasDB, hasAdminKey: !!j.hasAdminKey, google: !!(j.hasGA4 || ig.google), cloudflare: !!ig.cloudflare, clarity: !!ig.clarity, dailyWrites: j.dailyWrites, monthlyWrites: j.monthlyWrites };
+      const gOk = LAST_HEALTH.google, cfOk = LAST_HEALTH.cloudflare, clOk = LAST_HEALTH.clarity;
       st.textContent = en
-        ? `Worker v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · Key: ${j.hasAdminKey ? '✅' : '❌'} · Google API: ${gOk ? '✅' : '⚪'} · CF Analytics: ${cfOk ? '✅' : '⚪'} · Clarity: ${clOk ? '✅' : '⚪'}`
-        : `السيرفر v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · المفتاح: ${j.hasAdminKey ? '✅' : '❌'} · جوجل API: ${gOk ? '✅' : '⚪'} · كلاودفلير أناليتكس: ${cfOk ? '✅' : '⚪'} · كلارتي: ${clOk ? '✅' : '⚪'}`;
+        ? `Worker v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · Key: ${j.hasAdminKey ? '✅' : '❌'} · Google: ${gOk ? '✅' : '⚪'} · CF: ${cfOk ? '✅' : '⚪'} · Clarity: ${clOk ? '✅' : '⚪'}`
+        : `السيرفر v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · المفتاح: ${j.hasAdminKey ? '✅' : '❌'} · جوجل: ${gOk ? '✅' : '⚪'} · كلاودفلير: ${cfOk ? '✅' : '⚪'} · كلارتي: ${clOk ? '✅' : '⚪'}`;
+      renderCapCards();
       renderServicesStatus(LAST_STATE.isLive);
       loadExternalStats();
-    } else {
-      st.textContent = T().tHealthErr(r.status);
-    }
-  } catch(_){
-    st.textContent = T().tHealthFail;
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+    } else { st.textContent = T().tHealthErr(r.status); }
+  } catch(_){ st.textContent = T().tHealthFail; }
+  finally { if (timer) clearTimeout(timer); }
 }
 
 async function testWorkerHit(){
@@ -866,58 +717,36 @@ async function testWorkerHit(){
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
   try {
-    const r = await fetch(url + '/hit?e=visit', {
-      method: 'POST',
-      mode: 'cors',
-      cache: 'no-store',
-      signal: ctrl ? ctrl.signal : undefined
-    });
+    const r = await fetch(url + '/hit?e=visit', { method: 'POST', mode: 'cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) {
-      st.textContent = CUR_LANG === 'en'
-        ? 'Write OK ✅ Visit saved to Cloudflare D1!'
-        : 'تم التسجيل بنجاح ✅ الزيارة انحفظت في قاعدة البيانات!';
-      loadStats();
+      st.textContent = CUR_LANG === 'en' ? 'Write OK ✅ Visit saved to Cloudflare D1!' : 'تم التسجيل بنجاح ✅ الزيارة انحفظت في قاعدة البيانات!';
+      loadAll();
     } else {
-      st.textContent = CUR_LANG === 'en'
-        ? `Write failed (HTTP ${r.status}): ${j.error || 'check D1 binding'}`
-        : `فشل التسجيل (HTTP ${r.status}): ${j.error || 'تأكد من ربط قاعدة D1 باسم DB'}`;
+      st.textContent = CUR_LANG === 'en' ? `Write failed (HTTP ${r.status}): ${j.error || 'check D1 binding'}` : `فشل التسجيل (HTTP ${r.status}): ${j.error || 'تأكد من ربط قاعدة D1 باسم DB'}`;
     }
-  } catch(_){
-    st.textContent = T().tHealthFail;
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
+  } catch(_){ st.textContent = T().tHealthFail; }
+  finally { if (timer) clearTimeout(timer); }
 }
 
 function updateSnippet(){
-  const c = effectiveConn();
-  const box = document.getElementById('snippetBox');
-  if (!box) return;
-  box.textContent =
-`window.JARRES_ANALYTICS = {
-  ga4Id: "${c.ga4Id || ''}",
-  cfBeaconToken: "${c.cfBeaconToken || ''}",
-  clarityId: "${c.clarityId || ''}",
-  workerUrl: "${c.url || DEFAULT_PUBLIC_CFG.workerUrl}"
-};`;
+  const c = effectiveConn(); const box = document.getElementById('snippetBox'); if (!box) return;
+  box.textContent = `window.JARRES_ANALYTICS = {\n  ga4Id: "${c.ga4Id || ''}",\n  cfBeaconToken: "${c.cfBeaconToken || ''}",\n  clarityId: "${c.clarityId || ''}",\n  workerUrl: "${c.url || DEFAULT_PUBLIC_CFG.workerUrl}"\n};`;
 }
 function copySnippet(){
-  const box = document.getElementById('snippetBox');
-  if (!box) return;
+  const box = document.getElementById('snippetBox'); if (!box) return;
   const t = box.textContent;
   const fallback = () => {
     const ta = document.createElement('textarea');
     ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
     document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); showToast(T().tCopied); }
-    catch(_){ showToast(T().tCopyManual); }
+    try { document.execCommand('copy'); showToast(T().tCopied); } catch(_){ showToast(T().tCopyManual); }
     document.body.removeChild(ta);
   };
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(t).then(() => showToast(T().tCopied)).catch(fallback);
-  } else fallback();
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => showToast(T().tCopied)).catch(fallback);
+  else fallback();
 }
+
 function switchTab(id){
   ['dash','conn'].forEach(t => {
     const b = document.getElementById('tabBtn-' + t);
@@ -926,177 +755,110 @@ function switchTab(id){
     if (p) p.classList.toggle('on', t === id);
   });
 }
-function sliceSummary(full, range){
-  if (!full || !Array.isArray(full.days)) return null;
-  const days = full.days.slice(-range);
-  const totals = {};
-  EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
-  return { days, totals, remoteClicks: full.remoteClicks || null };
-}
-function sliceExternal(ext, range){
-  if (!ext) return null;
-  const out = { ts: ext.ts || Date.now() };
-  if (ext.google) {
-    const g = Object.assign({}, ext.google);
-    if (g.connected && Array.isArray(g.days) && g.days.length) {
-      const gd = g.days.slice(-range);
-      g.page_views = gd.reduce((s, d) => s + (Number(d.page_views) || 0), 0);
-      g.sessions = gd.reduce((s, d) => s + (Number(d.sessions) || 0), 0);
-      g.days = gd;
-    }
-    out.google = g;
-  }
-  if (ext.cloudflare) {
-    const cf = Object.assign({}, ext.cloudflare);
-    if (cf.connected && Array.isArray(cf.days) && cf.days.length) {
-      const cd = cf.days.slice(-range);
-      cf.requests_total = cd.reduce((s, d) => s + (Number(d.requests) || 0), 0);
-      cf.pageviews_total = cd.reduce((s, d) => s + (Number(d.pageviews) || 0), 0);
-      cf.days = cd;
-    }
-    out.cloudflare = cf;
-  }
-  if (ext.clarity) out.clarity = ext.clarity;
-  return out;
-}
-function applyCurrentRangeInstant(){
-  if (FULL_30D) {
-    const s = sliceSummary(FULL_30D, CUR_RANGE);
-    if (s) renderAll(s.days, s.totals, true, s.remoteClicks);
-  }
-  if (LAST_STATE.external) {
-    renderExternal(sliceExternal(LAST_STATE.external, CUR_RANGE));
-  }
-}
-function setRange(n){
+
+function setRange(n, unit){
   CUR_RANGE = n;
-  try { localStorage.setItem(RANGE_KEY, String(n)); } catch(_){}
-  [7, 14, 30].forEach(d => {
-    const el = document.getElementById('r' + d);
-    if (el) el.classList.toggle('on', d === n);
-  });
-  if (FULL_30D || LAST_STATE.external) {
-    applyCurrentRangeInstant();
-  } else {
-    loadStats();
+  CUR_UNIT = unit;
+  try { localStorage.setItem(RANGE_KEY, JSON.stringify({ n, unit })); } catch(_){}
+  document.querySelectorAll('.rbtn').forEach(b => b.classList.remove('on'));
+  const tag = unit === 'min' ? `${n}m` : unit === 'day' ? `${n}d` : 'all';
+  const btn = document.querySelector(`.rbtn[data-r="${tag}"]`);
+  if (btn) btn.classList.add('on');
+  const t = T();
+  const rangeTag = document.getElementById('rangeTag');
+  const chartTag = document.getElementById('chartRangeTag');
+  const logTag = document.getElementById('logRangeTag');
+  let label;
+  if (unit === 'min') label = unit === 'min' && n === 60 ? (CUR_LANG === 'en' ? '1 hour' : 'ساعة') : `${n} ${CUR_LANG === 'en' ? 'minutes' : 'دقيقة'}`;
+  else if (unit === 'day') label = n === 1 ? (CUR_LANG === 'en' ? 'Today' : 'اليوم') : `${n} ${CUR_LANG === 'en' ? 'days' : 'يوم'}`;
+  else label = CUR_LANG === 'en' ? 'All time' : 'كل الفترات';
+  if (rangeTag) rangeTag.textContent = label;
+  if (chartTag) chartTag.textContent = label;
+  if (logTag) logTag.textContent = label;
+  renderAll();
+  setupAutoRefresh();
+}
+
+function setupAutoRefresh(){
+  if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
+  if (CUR_UNIT === 'min') {
+    autoRefreshTimer = setInterval(() => {
+      if (!document.hidden && getConn().url && getConn().key) loadMinuteStats();
+    }, 60000);
   }
 }
-function readLocal(){
-  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; }
+
+function readLocal(){ try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; } }
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function renderCapCards(){
+  const cap = document.getElementById('capCard');
+  if (!cap) return;
+  if (!LAST_HEALTH || !LAST_HEALTH.dailyWrites) { cap.style.display = 'none'; return; }
+  cap.style.display = '';
+  const dw = LAST_HEALTH.dailyWrites, mw = LAST_HEALTH.monthlyWrites;
+  const dayPct = dw.limit > 0 ? Math.min(100, Math.round((dw.used / dw.limit) * 100)) : 0;
+  const monthPct = mw.limit > 0 ? Math.min(100, Math.round((mw.used / mw.limit) * 100)) : 0;
+  const dayFill = document.getElementById('capDayFill');
+  const monthFill = document.getElementById('capMonthFill');
+  const dayNum = document.getElementById('capDayNum');
+  const monthNum = document.getElementById('capMonthNum');
+  if (dayFill) { dayFill.style.width = dayPct + '%'; dayFill.className = 'cap-fill' + (dayPct > 80 ? ' danger' : dayPct > 50 ? ' warn' : ''); }
+  if (monthFill) { monthFill.style.width = monthPct + '%'; monthFill.className = 'cap-fill' + (monthPct > 80 ? ' danger' : monthPct > 50 ? ' warn' : ''); }
+  if (dayNum) dayNum.textContent = `${dw.used.toLocaleString('en-US')} / ${dw.limit.toLocaleString('en-US')}`;
+  if (monthNum) monthNum.textContent = `${mw.used.toLocaleString('en-US')} / ${mw.limit.toLocaleString('en-US')}`;
 }
-function escHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
+
 function renderServicesStatus(isLive){
-  const grid = document.getElementById('svcGrid');
-  if (!grid) return;
-  const t = T();
-  const c = effectiveConn();
-  const ex = LAST_STATE.external || {};
+  const grid = document.getElementById('svcGrid'); if (!grid) return;
+  const t = T(); const c = effectiveConn(); const ex = LAST_STATE.external || {};
   const gaOn = !!(c.ga4Id || (LAST_HEALTH && LAST_HEALTH.google) || (ex.google && ex.google.connected));
   const cfOn = !!(c.cfBeaconToken || (LAST_HEALTH && LAST_HEALTH.cloudflare) || (ex.cloudflare && ex.cloudflare.connected));
   const clOn = !!(c.clarityId || (LAST_HEALTH && LAST_HEALTH.clarity) || (ex.clarity && ex.clarity.connected));
   const items = [
-    {
-      icon: '🟠',
-      name: t.svcD1Name,
-      sub: isLive ? t.svcD1Live : t.svcD1Fallback,
-      badge: isLive ? t.live : (c.url ? t.svcReady : t.svcOff),
-      cls: isLive ? 'on' : (c.url ? 'ready' : ''),
-      href: 'https://dash.cloudflare.com/'
-    },
-    {
-      icon: '🔵',
-      name: t.svcGaName,
-      sub: c.ga4Id ? c.ga4Id : ((ex.google && ex.google.connected) ? t.live : t.svcGaSub),
-      badge: gaOn ? t.svcOn : t.svcOff,
-      cls: gaOn ? 'on' : '',
-      href: 'https://analytics.google.com/'
-    },
-    {
-      icon: '🟡',
-      name: t.svcCfName,
-      sub: (ex.cloudflare && ex.cloudflare.connected) ? t.live : t.svcCfSub,
-      badge: cfOn ? t.svcOn : t.svcOff,
-      cls: cfOn ? 'on' : '',
-      href: 'https://dash.cloudflare.com/?to=/:account/web-analytics'
-    },
-    {
-      icon: '🟣',
-      name: t.svcClName,
-      sub: c.clarityId ? c.clarityId : ((ex.clarity && ex.clarity.connected) ? t.live : t.svcClSub),
-      badge: clOn ? t.svcOn : t.svcOff,
-      cls: clOn ? 'on' : '',
-      href: 'https://clarity.microsoft.com/'
-    },
-    {
-      icon: '🟢',
-      name: t.svcLocName,
-      sub: t.svcLocSub,
-      badge: t.svcOn,
-      cls: 'on',
-      href: ''
-    }
+    { icon: '🟠', name: t.svcD1Name, sub: isLive ? t.svcD1Live : t.svcD1Fallback, badge: isLive ? t.live : (c.url ? t.svcReady : t.svcOff), cls: isLive ? 'on' : (c.url ? 'ready' : ''), href: 'https://dash.cloudflare.com/' },
+    { icon: '🔵', name: t.svcGaName, sub: c.ga4Id ? c.ga4Id : ((ex.google && ex.google.connected) ? t.live : t.svcGaSub), badge: gaOn ? t.svcOn : t.svcOff, cls: gaOn ? 'on' : '', href: 'https://analytics.google.com/' },
+    { icon: '🟡', name: t.svcCfName, sub: (ex.cloudflare && ex.cloudflare.connected) ? t.live : t.svcCfSub, badge: cfOn ? t.svcOn : t.svcOff, cls: cfOn ? 'on' : '', href: 'https://dash.cloudflare.com/?to=/:account/web-analytics' },
+    { icon: '🟣', name: t.svcClName, sub: c.clarityId ? c.clarityId : ((ex.clarity && ex.clarity.connected) ? t.live : t.svcClSub), badge: clOn ? t.svcOn : t.svcOff, cls: clOn ? 'on' : '', href: 'https://clarity.microsoft.com/' },
+    { icon: '🟢', name: t.svcLocName, sub: t.svcLocSub, badge: t.svcOn, cls: 'on', href: '' }
   ];
   grid.innerHTML = items.map(s => `
     <div class="svc">
-      <div class="svc-info">
-        <div class="svc-name"><span>${s.icon}</span><span>${escHtml(s.name)}</span></div>
-        <div class="svc-sub">${escHtml(s.sub)}</div>
-      </div>
+      <div class="svc-info"><div class="svc-name"><span>${s.icon}</span><span>${escHtml(s.name)}</span></div><div class="svc-sub">${escHtml(s.sub)}</div></div>
       <span class="svc-badge ${s.cls}">${escHtml(s.badge)}</span>
       ${s.href ? `<a class="svc-link" href="${s.href}" target="_blank" rel="noopener noreferrer">${escHtml(t.svcOpen)}</a>` : ''}
     </div>
   `).join('');
 }
+
 function renderGroup(id, keys, totals){
-  const el = document.getElementById(id);
-  if (!el) return;
+  const el = document.getElementById(id); if (!el) return;
   const evNames = T().ev;
-  el.innerHTML = keys.map((k) =>
-    `<div class="ev"><span>${escHtml(evNames[k] || k)}</span><b>${Number(totals[k]) || 0}</b></div>`
-  ).join('');
+  el.innerHTML = keys.map((k) => `<div class="ev"><span>${escHtml(evNames[k] || k)}</span><b>${Number(totals[k]) || 0}</b></div>`).join('');
 }
+
 function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
-  const box = document.getElementById(boxId);
-  const srcEl = document.getElementById(srcId);
+  const box = document.getElementById(boxId); const srcEl = document.getElementById(srcId);
   if (!box) return;
   const hasRemote = remoteObj && typeof remoteObj === 'object' && Object.keys(remoteObj).length > 0;
   let obj = {};
-  if (hasRemote) {
-    obj = remoteObj;
-    if (srcEl) srcEl.textContent = T().live;
-  } else {
-    try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){}
-    if (srcEl) srcEl.textContent = T().local;
-  }
+  if (hasRemote) { obj = remoteObj; if (srcEl) srcEl.textContent = T().live; }
+  else { try { obj = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(_){} if (srcEl) srcEl.textContent = T().local; }
   const items = Object.entries(obj).sort((a,b) => (Number(b[1])||0) - (Number(a[1])||0)).slice(0, 12);
-  if (!items.length) {
-    box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${escHtml(emptyMsg)}</span></div>`;
-    return;
-  }
-  box.innerHTML = items.map(([k, v]) =>
-    `<div class="ev"><span dir="auto">${escHtml(k)}</span><b>${Number(v)||0}</b></div>`
-  ).join('');
+  if (!items.length) { box.innerHTML = `<div class="ev" style="grid-column:1 / -1;justify-content:center"><span style="text-align:center">${escHtml(emptyMsg)}</span></div>`; return; }
+  box.innerHTML = items.map(([k, v]) => `<div class="ev"><span dir="auto">${escHtml(k)}</span><b>${Number(v)||0}</b></div>`).join('');
 }
-function fmtPct(num, den){
-  if (!den || den <= 0) return '0%';
-  const p = (num / den) * 100;
-  return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%';
-}
-function barWidth(num, den){
-  if (!den || den <= 0 || num <= 0) return 0;
-  return Math.min(100, Math.round((num / den) * 100));
-}
-function renderAll(days, totals, isLive, remoteClicks){
-  LAST_STATE = { days: days || [], totals: totals || {}, isLive: !!isLive, remoteClicks: remoteClicks || null };
-  const t = T();
-  const pill = document.getElementById('modePill');
-  const mtxt = document.getElementById('modeTxt');
-  if (pill) pill.classList.toggle('live', !!isLive);
-  if (mtxt) mtxt.textContent = isLive ? t.live : t.local;
 
-  renderServicesStatus(!!isLive);
+function fmtPct(num, den){ if (!den || den <= 0) return '0%'; const p = (num / den) * 100; return (p >= 10 || p === 0 ? Math.round(p) : p.toFixed(1)) + '%'; }
+function barWidth(num, den){ if (!den || den <= 0 || num <= 0) return 0; return Math.min(100, Math.round((num / den) * 100)); }
+
+function renderAll(){
+  const t = T();
+  const pill = document.getElementById('modePill'); const mtxt = document.getElementById('modeTxt');
+  if (pill) pill.classList.toggle('live', !!LAST_STATE.isLive);
+  if (mtxt) mtxt.textContent = LAST_STATE.isLive ? t.live : t.local;
+  renderServicesStatus(!!LAST_STATE.isLive);
+  renderCapCards();
   renderExternal(LAST_STATE.external);
 
   const upd = document.getElementById('lastUpdated');
@@ -1107,9 +869,25 @@ function renderAll(days, totals, isLive, remoteClicks){
     } catch(_){ upd.textContent = t.lastUpd + ' —'; }
   }
 
-  const today = (days && days.length) ? days[days.length - 1] : {};
+  let totals = LAST_STATE.totals || {};
+  if (CUR_UNIT === 'min' && LAST_MINUTE) {
+    const m = LAST_MINUTE;
+    if (CUR_RANGE === 5) totals = m.last_5_min || {};
+    else if (CUR_RANGE === 10) totals = m.last_10_min || {};
+    else if (CUR_RANGE === 60) totals = m.last_hour || {};
+  }
+
+  const today = (LAST_STATE.days && LAST_STATE.days.length) ? LAST_STATE.days[LAST_STATE.days.length - 1] : {};
   const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setTxt('kVisit', Number(today.visit) || 0);
+  const visitVal = CUR_UNIT === 'min' ? (Number(totals.visit) || 0) : (Number(today.visit) || 0);
+  setTxt('kVisit', visitVal);
+  const subEl = document.getElementById('kVisitSub');
+  if (subEl) {
+    if (CUR_UNIT === 'min') {
+      const lbl = CUR_RANGE === 60 ? (CUR_LANG === 'en' ? 'last hour' : 'آخر ساعة') : (CUR_RANGE + ' ' + (CUR_LANG === 'en' ? 'min' : 'د'));
+      subEl.textContent = lbl;
+    } else subEl.textContent = CUR_LANG === 'en' ? 'today' : 'اليوم';
+  }
   setTxt('kMerch', Number(totals.merchant) || 0);
   setTxt('kCust', Number(totals.customer) || 0);
   setTxt('kTv', Number(totals.tv) || 0);
@@ -1140,17 +918,36 @@ function renderAll(days, totals, isLive, remoteClicks){
   renderGroup('evCore', EV_CORE, totals);
   renderGroup('evOrders', EV_ORDERS, totals);
   renderGroup('evGrowth', EV_GROWTH, totals);
-  renderTopMap('topBtnsBox', 'topBtnsSrc', 'jarres_btn_stats_v1', t.noBtns, remoteClicks && remoteClicks.topButtons);
-  renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', t.noLinks, remoteClicks && remoteClicks.topLinks);
+
+  const remoteBtns = (CUR_UNIT === 'min' && LAST_MINUTE)
+    ? (CUR_RANGE === 5 ? LAST_MINUTE.top_buttons_5min : LAST_MINUTE.top_buttons_60min)
+    : (LAST_STATE.remoteClicks && LAST_STATE.remoteClicks.topButtons);
+  const remoteLinks = (CUR_UNIT === 'min' && LAST_MINUTE)
+    ? (CUR_RANGE === 5 ? LAST_MINUTE.top_links_5min : LAST_MINUTE.top_links_60min)
+    : (LAST_STATE.remoteClicks && LAST_STATE.remoteClicks.topLinks);
+  renderTopMap('topBtnsBox', 'topBtnsSrc', 'jarres_btn_stats_v1', t.noBtns, remoteBtns);
+  renderTopMap('topLinksBox', 'topLinksSrc', 'jarres_link_stats_v1', t.noLinks, remoteLinks);
 
   const barsBox = document.getElementById('barsBox');
   if (barsBox) {
-    if (!days || !days.length) {
+    const days = LAST_STATE.days || [];
+    const series = (CUR_UNIT === 'min' && LAST_MINUTE) ? (LAST_MINUTE.series_60_min || []) : null;
+    if (CUR_UNIT === 'min' && series && series.length) {
+      barsBox.classList.remove('is-empty');
+      const show = series.slice(-Math.min(60, CUR_RANGE));
+      const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
+      barsBox.innerHTML = show.map(d => {
+        const v = Number(d.visit) || 0;
+        const pct = v > 0 ? Math.max(10, Math.round((v / maxV) * 100)) : 4;
+        const lbl = String(d.minute || '').slice(11, 16) || '';
+        return `<div class="bcol"><span class="bval">${v}</span><div class="bar minute" style="height:${pct}%;opacity:${v>0?1:.28}"></div><span class="blbl">${lbl}</span></div>`;
+      }).join('');
+    } else if (!days || !days.length) {
       barsBox.classList.add('is-empty');
       barsBox.innerHTML = `<div class="empty">${t.emptyBars}</div>`;
     } else {
       barsBox.classList.remove('is-empty');
-      const show = days.slice(-CUR_RANGE);
+      const show = CUR_UNIT === 'all' ? days : days.slice(-CUR_RANGE);
       const maxV = Math.max(1, ...show.map(d => Number(d.visit) || 0));
       barsBox.innerHTML = show.map(d => {
         const v = Number(d.visit) || 0;
@@ -1162,76 +959,65 @@ function renderAll(days, totals, isLive, remoteClicks){
 
   const tbody = document.getElementById('daysBody');
   if (tbody) {
+    const days = LAST_STATE.days || [];
     tbody.innerHTML = (days || []).slice().reverse().map(d =>
       `<tr><td class="dt">${escHtml(d.day)}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
     ).join('') || `<tr><td colspan="8" style="color:#cbd5e1;padding:16px">${escHtml(t.noDays)}</td></tr>`;
   }
 }
 
-
 function renderExternal(ext){
   const en = CUR_LANG === 'en';
   const N = (n) => (Number(n) || 0).toLocaleString('en-US');
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const badge = (id, on) => {
-    const el = document.getElementById(id);
-    if (!el) return;
+    const el = document.getElementById(id); if (!el) return;
     el.textContent = on ? (en ? 'Connected' : 'متصل') : (en ? 'Not linked' : 'غير مربوط');
     el.className = 'svc-badge' + (on ? ' on' : '');
   };
-  const ga = ext && ext.google;
-  const cf = ext && ext.cloudflare;
-  const cl = ext && ext.clarity;
-
+  const ga = ext && ext.google; const cf = ext && ext.cloudflare; const cl = ext && ext.clarity;
   badge('extGaBadge', !!(ga && ga.connected));
   set('extGaVal', (ga && ga.connected) ? N(ga.active_users) : '—');
   set('extGaSub', (ga && ga.connected)
-    ? (en
-      ? `Now: ${N(ga.realtime_users)} · Views: ${N(ga.page_views)} · Sessions: ${N(ga.sessions)} · Jarres: ${N(ga.jarres_events)}`
-      : `الآن: ${N(ga.realtime_users)} · مشاهدات: ${N(ga.page_views)} · جلسات: ${N(ga.sessions)} · أحداث جرّس: ${N(ga.jarres_events)}`)
-    : ((ga && ga.note) || (en ? 'Add Google keys in Worker Secrets' : 'أضف مفاتيح جوجل في إعدادات Worker')));
-
+    ? (en ? `Now: ${N(ga.realtime_users)} · Views: ${N(ga.page_views)} · Sessions: ${N(ga.sessions)}` : `الآن: ${N(ga.realtime_users)} · مشاهدات: ${N(ga.page_views)} · جلسات: ${N(ga.sessions)}`)
+    : ((ga && ga.note) || (en ? 'Add Google keys in Worker' : 'أضف مفاتيح جوجل في Worker')));
   badge('extCfBadge', !!(cf && cf.connected));
   set('extCfVal', (cf && cf.connected) ? N(cf.requests_24h) : '—');
   set('extCfSub', (cf && cf.connected)
-    ? (en
-      ? `Today views: ${N(cf.pageviews_24h)} · Period total: ${N(cf.requests_total)}${cf.stale ? ' · cached' : ''}`
-      : `مشاهدات اليوم: ${N(cf.pageviews_24h)} · إجمالي الفترة: ${N(cf.requests_total)}${cf.stale ? ' · محفوظة' : ''}`)
+    ? (en ? `Today: ${N(cf.pageviews_24h)} · Total: ${N(cf.requests_total)}` : `اليوم: ${N(cf.pageviews_24h)} · الإجمالي: ${N(cf.requests_total)}`)
     : ((cf && cf.note) || (en ? 'Add CF_API_TOKEN & CF_ZONE_ID in Worker' : 'أضف CF_API_TOKEN و CF_ZONE_ID في Worker')));
-
   badge('extClBadge', !!(cl && cl.connected));
   set('extClVal', (cl && cl.connected) ? N(cl.sessions) : '—');
   set('extClSub', (cl && cl.connected)
-    ? (en
-      ? `Users: ${N(cl.users)} (last 24h)${cl.stale ? ' · cached' : ''}`
-      : `مستخدمون: ${N(cl.users)} (آخر 24 ساعة دائماً)${cl.stale ? ' · محفوظة' : ''}`)
+    ? (en ? `Users: ${N(cl.users)} (24h)` : `مستخدمون: ${N(cl.users)} (24 ساعة)`)
     : ((cl && cl.note) || (en ? 'Add CLARITY_API_TOKEN in Worker' : 'أضف CLARITY_API_TOKEN في Worker')));
 }
 
-function mergeExternal(prev, next){
-  const out = {};
-  const p = prev || {};
-  const n = next || {};
-  ['google', 'cloudflare', 'clarity'].forEach(k => {
-    if (n[k] && n[k].connected) {
-      out[k] = n[k];
-    } else if (p[k] && p[k].connected) {
-      out[k] = Object.assign({}, p[k], { stale: true });
-    } else {
-      out[k] = n[k] || p[k] || null;
+async function loadMinuteStats(){
+  const c = getConn();
+  if (!c.url || !c.key) return;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 6000) : null;
+  try {
+    const res = await fetch(c.url + '/minute', {
+      cache: 'no-store',
+      headers: { 'X-Admin-Key': c.key },
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.ok && data.minute) {
+      LAST_MINUTE = data.minute;
+      LAST_STATE.isLive = true;
+      if (CUR_UNIT === 'min') renderAll();
     }
-  });
-  out.ts = Date.now();
-  return out;
+  } catch(_){}
+  finally { if (timer) clearTimeout(timer); }
 }
 
 async function loadExternalStats(){
   const c = getConn();
   if (!c.url || !c.key) return;
-  const reqId = ++EXT_REQ_ID;
-  if (EXT_CTRL) { try { EXT_CTRL.abort(); } catch(_){} }
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  EXT_CTRL = ctrl;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
   try {
     const res = await fetch(c.url + '/external?days=30', {
@@ -1240,32 +1026,22 @@ async function loadExternalStats(){
       signal: ctrl ? ctrl.signal : undefined
     });
     const data = await res.json().catch(() => ({}));
-    if (reqId !== EXT_REQ_ID) return;
     if (res.ok && data.ok && data.external) {
-      LAST_STATE.external = mergeExternal(LAST_STATE.external, data.external);
+      LAST_STATE.external = data.external;
       try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(LAST_STATE.external)); } catch(_){}
-      renderExternal(sliceExternal(LAST_STATE.external, CUR_RANGE));
+      renderExternal(LAST_STATE.external);
       renderServicesStatus(LAST_STATE.isLive);
     }
   } catch(_){}
-  finally {
-    if (timer) clearTimeout(timer);
-    if (EXT_CTRL === ctrl) EXT_CTRL = null;
-  }
+  finally { if (timer) clearTimeout(timer); }
 }
 
-async function loadStats(){
+async function loadAll(){
   loadExternalStats();
+  loadMinuteStats();
   const c = getConn();
-  const reqId = ++STATS_REQ_ID;
-  if (FULL_30D) {
-    const s = sliceSummary(FULL_30D, CUR_RANGE);
-    if (s) renderAll(s.days, s.totals, true, s.remoteClicks);
-  }
   if (c.url && c.key) {
-    if (STATS_CTRL) { try { STATS_CTRL.abort(); } catch(_){} }
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    STATS_CTRL = ctrl;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
     try {
       const res = await fetch(c.url + '/summary?days=30&ext=0', {
@@ -1273,33 +1049,35 @@ async function loadStats(){
         headers: { 'X-Admin-Key': c.key },
         signal: ctrl ? ctrl.signal : undefined
       });
-      if (reqId !== STATS_REQ_ID) return;
       if (res.ok) {
         const data = await res.json();
         const days30 = Array.isArray(data.days) ? data.days : [];
         const remoteClicks = { topButtons: data.topButtons, topLinks: data.topLinks };
         FULL_30D = { days: days30, remoteClicks };
+        LAST_STATE.days = days30;
+        LAST_STATE.totals = data.totals || {};
+        LAST_STATE.remoteClicks = remoteClicks;
+        LAST_STATE.isLive = true;
         try { localStorage.setItem(SUMMARY_CACHE_KEY, JSON.stringify(FULL_30D)); } catch(_){}
-        const s = sliceSummary(FULL_30D, CUR_RANGE);
-        renderAll(s.days, s.totals, true, remoteClicks);
-        if (LAST_STATE.external) renderExternal(sliceExternal(LAST_STATE.external, CUR_RANGE));
+        renderAll();
         return;
       }
       showToast(T().tServerErr(res.status));
     } catch(e){
       if (e && e.name === 'AbortError') return;
       if (!FULL_30D) showToast(T().tServerOff);
-    } finally {
-      if (timer) clearTimeout(timer);
-      if (STATS_CTRL === ctrl) STATS_CTRL = null;
-    }
+    } finally { if (timer) clearTimeout(timer); }
   }
   const local = readLocal();
-  const keys = Object.keys(local).sort().slice(-CUR_RANGE);
+  const keys = Object.keys(local).sort().slice(-30);
   const days = keys.map(day => Object.assign({ day }, local[day] || {}));
   const totals = {};
   EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
-  renderAll(days, totals, false, null);
+  LAST_STATE.days = days;
+  LAST_STATE.totals = totals;
+  LAST_STATE.isLive = false;
+  LAST_STATE.remoteClicks = null;
+  renderAll();
 }
 
 function exportCsv(){
@@ -1310,25 +1088,17 @@ function exportCsv(){
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = 'jarres-stats-' + CUR_RANGE + 'd.csv';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  a.href = url; a.download = 'jarres-stats-' + CUR_RANGE + (CUR_UNIT === 'min' ? 'm' : 'd') + '.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 (function init(){
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/stats/sw.js', { scope: '/stats/', updateViaCache: 'none' }).catch(() => {});
-  }
-  window.addEventListener('hashchange', () => {
-    switchTab(location.hash === '#connect' ? 'conn' : 'dash');
-  });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/stats/sw.js', { scope: '/stats/', updateViaCache: 'none' }).catch(() => {});
+  window.addEventListener('hashchange', () => { switchTab(location.hash === '#connect' ? 'conn' : 'dash'); });
   try {
     if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone) {
-      const btn = document.getElementById('installStatsBtn');
-      if (btn) btn.style.display = 'none';
+      const btn = document.getElementById('installStatsBtn'); if (btn) btn.style.display = 'none';
     }
   } catch(_){}
   const c = effectiveConn();
@@ -1338,54 +1108,42 @@ function exportCsv(){
   document.getElementById('cfBeaconToken').value = c.cfBeaconToken || '';
   document.getElementById('clarityId').value = c.clarityId || '';
   try {
-    const savedRange = Number(localStorage.getItem(RANGE_KEY) || 0);
-    if (savedRange === 7 || savedRange === 14 || savedRange === 30) {
-      CUR_RANGE = savedRange;
-      [7, 14, 30].forEach(d => {
-        const el = document.getElementById('r' + d);
-        if (el) el.classList.toggle('on', d === savedRange);
-      });
+    const savedRange = JSON.parse(localStorage.getItem(RANGE_KEY) || 'null');
+    if (savedRange && typeof savedRange.n === 'number') {
+      CUR_RANGE = savedRange.n; CUR_UNIT = savedRange.unit || 'min';
     }
     const cachedSum = JSON.parse(localStorage.getItem(SUMMARY_CACHE_KEY) || 'null');
     if (cachedSum && Array.isArray(cachedSum.days)) FULL_30D = cachedSum;
     const cachedExt = JSON.parse(localStorage.getItem(EXT_CACHE_KEY) || 'null');
     if (cachedExt) LAST_STATE.external = cachedExt;
   } catch(_){}
+  setRange(CUR_RANGE, CUR_UNIT);
   updateSnippet();
   if (location.hash === '#connect') switchTab('conn');
   applyLang();
-  loadStats();
+  loadAll();
   if (c.url) testWorkerHealth();
   setInterval(() => {
     if (!document.hidden && getConn().url && getConn().key) loadExternalStats();
   }, 300000);
 })();
 
-// Cross-device controls: mouse drag-scroll on wide tables/charts + Escape to close modals (TV/PC/Keyboard)
 (function initCrossDeviceControls(){
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' || e.key === 'Esc' || e.keyCode === 27) {
-      closeModal('installSheet');
-      closeModal('clearSheet');
+      closeModal('installSheet'); closeModal('clearSheet');
     }
   });
   document.querySelectorAll('.bars-scroll, .tbl-wrap').forEach((el) => {
     let down = false, startX = 0, startLeft = 0;
-    el.addEventListener('mousedown', (e) => {
-      down = true;
-      startX = e.pageX - el.offsetLeft;
-      startLeft = el.scrollLeft;
-    });
+    el.addEventListener('mousedown', (e) => { down = true; startX = e.pageX - el.offsetLeft; startLeft = el.scrollLeft; });
     window.addEventListener('mouseup', () => { down = false; });
     el.addEventListener('mousemove', (e) => {
-      if (!down) return;
-      e.preventDefault();
-      const x = e.pageX - el.offsetLeft;
-      el.scrollLeft = startLeft - (x - startX);
+      if (!down) return; e.preventDefault();
+      const x = e.pageX - el.offsetLeft; el.scrollLeft = startLeft - (x - startX);
     });
   });
 })();
-
 </script>
 </body>
 </html>
