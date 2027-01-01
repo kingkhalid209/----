@@ -220,7 +220,7 @@ async function readRangeStats(db, daysCount) {
   }
   return { days: dayKeys.map((d) => map.get(d)), totals };
 }
-async function readTopClicks(db, startDay, endDay, kind, limit = 12) {
+async function readTopClicks(db, startDay, endDay, kind, limit = 250) {
   const { results } = await db.prepare(
     `SELECT name, SUM(count) AS total FROM daily_clicks
      WHERE kind = ? AND day >= ? AND day <= ?
@@ -236,7 +236,7 @@ async function readBucketStats(db, startBucket, endBucket) {
     .bind(startBucket, endBucket).all();
   return results || [];
 }
-async function readBucketClicks(db, startBucket, endBucket, kind, limit = 12) {
+async function readBucketClicks(db, startBucket, endBucket, kind, limit = 250) {
   const { results } = await db.prepare(
     `SELECT name, SUM(count) AS total FROM bucket_clicks
      WHERE kind = ? AND bucket >= ? AND bucket <= ?
@@ -254,7 +254,7 @@ async function readAllTimeStats(db) {
   for (const row of results || []) if (VALID_EVENTS.has(row.event)) stats[row.event] = Number(row.total) || 0;
   return stats;
 }
-async function readAllTimeClicks(db, kind, limit = 12) {
+async function readAllTimeClicks(db, kind, limit = 250) {
   const { results } = await db.prepare(
     `SELECT name, SUM(count) AS total FROM daily_clicks
      WHERE kind = ? GROUP BY name ORDER BY total DESC LIMIT ?`
