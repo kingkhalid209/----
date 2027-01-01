@@ -3,7 +3,15 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
   <head>
-    <!-- Google Analytics 4 (متصل ومفعل) -->
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-5FSCVWJK');</script>
+    <!-- End Google Tag Manager -->
+    <!-- Google Analytics 4 -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5J84L4S7SJ"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){window.dataLayer.push(arguments);}
@@ -13,8 +21,7 @@
         gtag('config', 'G-5J84L4S7SJ', { anonymize_ip: true });
       }
     </script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5J84L4S7SJ"></script>
-    <meta charset="UTF-8">
+        <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#0b1120">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -48,13 +55,17 @@
          لا تُرسَل أي بيانات شخصية أو أرقام طلبات أو روابط عملاء. */
       window.JARRES_ANALYTICS = {
         ga4Id: "G-5J84L4S7SJ",                                    // Google Analytics 4 (شغّال)
-        cfBeaconToken: "",                                        // Cloudflare Web Analytics token (اختياري — الصقه هنا للتفعيل)
+        cfBeaconToken: "",                                        // اتركها فاضية ما دام كود Cloudflare مضاف تحت قبل إغلاق body
         clarityId: "",                                            // Microsoft Clarity Project ID (اختياري — الصقه هنا للتفعيل)
         workerUrl: "" // Cloudflare Worker D1 (شغّال مع بديل تلقائي محلي + GA4)
       };
     </script>
   </head>
   <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5FSCVWJK"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <div id="connBar">
     </div>
     <div id="toast">
@@ -1146,5 +1157,8 @@
         }
       },1200);
     </script>
+    <!-- Cloudflare Web Analytics -->
+    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "36de4258ffd64963bc65f0a03c283d14"}'></script>
+    <!-- End Cloudflare Web Analytics -->
   </body>
   </html>
