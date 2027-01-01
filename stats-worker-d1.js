@@ -487,10 +487,61 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
         const jrt = await rt.json().catch(() => ({}));
         realtimeUsers = Number(jrt.rows?.[0]?.metricValues?.[0]?.value) || 0;
       }
+      // Fetch Devices+OS, Browsers, and Countries breakdowns in parallel (graceful fallback, zero D1 writes)
+      let devices = [], browsers = [], countries = [];
+      try {
+        const [rDev, rBr, rCo] = await Promise.all([
+          fetchWithTimeout(base, { method: "POST", headers: hdr, body: JSON.stringify({
+            dateRanges: range,
+            dimensions: [{ name: "deviceCategory" }, { name: "operatingSystem" }],
+            metrics: [{ name: "activeUsers" }],
+            orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+            limit: 30
+          }) }, 4000).catch(() => null),
+          fetchWithTimeout(base, { method: "POST", headers: hdr, body: JSON.stringify({
+            dateRanges: range,
+            dimensions: [{ name: "browser" }],
+            metrics: [{ name: "activeUsers" }],
+            orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+            limit: 20
+          }) }, 4000).catch(() => null),
+          fetchWithTimeout(base, { method: "POST", headers: hdr, body: JSON.stringify({
+            dateRanges: range,
+            dimensions: [{ name: "country" }],
+            metrics: [{ name: "activeUsers" }],
+            orderBys: [{ metric: { metricName: "activeUsers" }, desc: true }],
+            limit: 15
+          }) }, 4000).catch(() => null)
+        ]);
+        if (rDev && rDev.ok) {
+          const j = await rDev.json().catch(() => ({}));
+          devices = (j.rows || []).map(row => ({
+            category: String(row.dimensionValues?.[0]?.value || "other").toLowerCase(),
+            os: String(row.dimensionValues?.[1]?.value || "Unknown"),
+            users: Number(row.metricValues?.[0]?.value) || 0
+          })).filter(x => x.users > 0);
+        }
+        if (rBr && rBr.ok) {
+          const j = await rBr.json().catch(() => ({}));
+          browsers = (j.rows || []).map(row => ({
+            name: String(row.dimensionValues?.[0]?.value || "Unknown"),
+            users: Number(row.metricValues?.[0]?.value) || 0
+          })).filter(x => x.users > 0);
+        }
+        if (rCo && rCo.ok) {
+          const j = await rCo.json().catch(() => ({}));
+          countries = (j.rows || []).map(row => ({
+            name: String(row.dimensionValues?.[0]?.value || "Unknown"),
+            users: Number(row.metricValues?.[0]?.value) || 0
+          })).filter(x => x.users > 0);
+        }
+      } catch (_) {}
+
       const out = {
         connected: true, configured: true, propertyId: cfg.propertyId,
         realtime_users: realtimeUsers, active_users: users, page_views: views,
         sessions, jarres_events: jarresEvents,
+        devices, browsers, countries,
         days: Object.keys(byDay).sort().map(d => byDay[d]),
         range_days: daysCount, note: ""
       };
