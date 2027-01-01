@@ -1,14 +1,15 @@
-// جرّس — Cloudflare Worker للإحصائيات والخدمات الخارجية (v11.84)
-// يسحب مباشرة من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
-// كاش في الذاكرة + KV اختياري لكلارتي — صفر استهلاك D1 عند قراءة الخدمات الخارجية
+// جرّس — Cloudflare Worker للإحصائيات (v11.84)
+// يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
+// كاش في الذاكرة + KV اختياري لكلارتي — صفر استهلاك D1 عند القراءة الخارجية
 //
-// المتغيرات في لوحة Cloudflare (Settings -> Variables and Secrets):
-//   إلزامي للقراءة المحمية: ADMIN_KEY
-//   اختياري للعداد الداخلي:  DB (ربط قاعدة D1)
-//   Google Analytics 4:    GA4_PROPERTY_ID + GA4_CLIENT_EMAIL + GA4_PRIVATE_KEY (تقبل GA_* أيضاً)
-//   Cloudflare Analytics:  CF_API_TOKEN + CF_ACCOUNT_ID + CF_SITE_TAG — أو CF_ZONE_ID للمواقع الممررة عبر كلاودفلير
-//   Microsoft Clarity:     CLARITY_API_TOKEN (+ STATS_CACHE ربط KV اختياري)
-//   اختياري:               ALLOWED_ORIGIN / SITE_LABEL / PROMO_LABEL / TG_BOT_TOKEN + TG_CHAT_ID
+// المتغيرات في Cloudflare → Settings → Variables and Secrets:
+//   ADMIN_KEY (إلزامي)
+//   DB (ربط D1 - اختياري للعداد الداخلي)
+//   STATS_CACHE (ربط KV - اختياري لحماية حد كلارتي)
+//   GA4_PROPERTY_ID + GA4_CLIENT_EMAIL + GA4_PRIVATE_KEY
+//   CF_API_TOKEN + CF_ACCOUNT_ID + CF_SITE_TAG (أو CF_ZONE_ID)
+//   CLARITY_API_TOKEN
+//   ALLOWED_ORIGIN / SITE_LABEL / PROMO_LABEL / TG_BOT_TOKEN + TG_CHAT_ID (اختياري)
 
 const VALID_EVENTS = new Set([
   "visit", "merchant", "customer", "tv", "install",
@@ -21,34 +22,19 @@ const VALID_EVENTS = new Set([
 ]);
 
 let schemaReady = false;
-
 const MEM_CACHE = new Map();
 const INFLIGHT = new Map();
-const EXT_TTL_SEC = {
-  google: 900,
-  cloudflare: 900,
-  clarity: 10800,
-  gaToken: 3000
-};
-
+const EXT_TTL_SEC = { google: 900, cloudflare: 900, clarity: 10800, gaToken: 3000 };
 const CLARITY_KV_KEY = "clarity_live_v1";
 
 function memGet(key, ttlSec) {
   const item = MEM_CACHE.get(key);
   if (!item) return null;
-  if ((Date.now() - item.ts) > ttlSec * 1000) {
-    MEM_CACHE.delete(key);
-    return null;
-  }
+  if ((Date.now() - item.ts) > ttlSec * 1000) { MEM_CACHE.delete(key); return null; }
   return item.val;
 }
-function memSet(key, val) {
-  MEM_CACHE.set(key, { val, ts: Date.now() });
-}
-function memPeek(key) {
-  const item = MEM_CACHE.get(key);
-  return item ? item.val : null;
-}
+function memSet(key, val) { MEM_CACHE.set(key, { val, ts: Date.now() }); }
+function memPeek(key) { const item = MEM_CACHE.get(key); return item ? item.val : null; }
 
 function dedup(key, fn) {
   if (INFLIGHT.has(key)) return INFLIGHT.get(key);
@@ -75,13 +61,10 @@ async function clarityRead(env) {
   if (!stale) stale = memPeek("clarity");
   return { fresh, stale };
 }
-
 async function clarityWrite(env, val) {
   memSet("clarity", val);
   try {
-    if (env.STATS_CACHE) {
-      await env.STATS_CACHE.put(CLARITY_KV_KEY, JSON.stringify({ val, ts: Date.now() }));
-    }
+    if (env.STATS_CACHE) await env.STATS_CACHE.put(CLARITY_KV_KEY, JSON.stringify({ val, ts: Date.now() }));
   } catch (_) {}
 }
 
@@ -108,20 +91,17 @@ function corsHeaders(env, request) {
     "Vary": "Origin"
   };
 }
-
 function jsonRes(obj, status, headers) {
   return new Response(JSON.stringify(obj), {
     status,
     headers: { ...headers, "Content-Type": "application/json; charset=utf-8" }
   });
 }
-
 function emptyStats() {
   const o = {};
   for (const k of VALID_EVENTS) o[k] = 0;
   return o;
 }
-
 function gaCfg(env) {
   return {
     propertyId: String(env.GA4_PROPERTY_ID || env.GA_PROPERTY_ID || "").replace(/[^0-9]/g, ""),
@@ -131,7 +111,6 @@ function gaCfg(env) {
   };
 }
 
-/* ===== D1 (العداد الداخلي فقط — لا يُستدعى في القراءة الخارجية) ===== */
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.prepare(
@@ -148,14 +127,12 @@ async function ensureSchema(db) {
   ).run();
   schemaReady = true;
 }
-
 async function readDayStats(db, day) {
   const stats = emptyStats();
   const { results } = await db.prepare("SELECT event, count FROM daily_stats WHERE day = ?").bind(day).all();
   for (const row of results || []) if (VALID_EVENTS.has(row.event)) stats[row.event] = Number(row.count) || 0;
   return stats;
 }
-
 async function readRangeStats(db, daysCount) {
   const dayKeys = [];
   for (let i = daysCount - 1; i >= 0; i--) dayKeys.push(dayKeyOffsetKSA(i));
@@ -175,7 +152,6 @@ async function readRangeStats(db, daysCount) {
   }
   return { days: dayKeys.map((d) => map.get(d)), totals };
 }
-
 async function readTopClicks(db, startDay, endDay, kind, limit = 12) {
   const { results } = await db.prepare(
     `SELECT name, SUM(count) AS total FROM daily_clicks
@@ -186,12 +162,10 @@ async function readTopClicks(db, startDay, endDay, kind, limit = 12) {
   for (const row of results || []) if (row.name) obj[row.name] = Number(row.total) || 0;
   return obj;
 }
-
 function sanitizeClickName(s) {
   return String(s || "").replace(/\s+/g, " ").trim().slice(0, 60).replace(/#\d+/g, "#N").replace(/\d{6,}/g, "****");
 }
 
-/* ===== 1) Google Analytics 4 Data API (RS256 عبر Web Crypto — بدون مكتبات) ===== */
 function b64urlBytes(buf) {
   const bytes = new Uint8Array(buf);
   let bin = "";
@@ -220,15 +194,11 @@ async function getGaAccessToken(cfg) {
     iss: cfg.clientEmail,
     scope: "https://www.googleapis.com/auth/analytics.readonly",
     aud: "https://oauth2.googleapis.com/token",
-    iat: now,
-    exp: now + 3600
+    iat: now, exp: now + 3600
   }));
   const key = await crypto.subtle.importKey(
-    "pkcs8",
-    pemToDer(cfg.privateKey),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"]
+    "pkcs8", pemToDer(cfg.privateKey),
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]
   );
   const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(header + "." + claim));
   const jwt = header + "." + claim + "." + b64urlBytes(sig);
@@ -265,8 +235,7 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
         fetch(base, {
           method: "POST", headers: hdr,
           body: JSON.stringify({
-            dateRanges: range,
-            dimensions: [{ name: "date" }],
+            dateRanges: range, dimensions: [{ name: "date" }],
             metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }, { name: "sessions" }],
             orderBys: [{ dimension: { dimensionName: "date" } }]
           })
@@ -278,8 +247,7 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
         fetch(base, {
           method: "POST", headers: hdr,
           body: JSON.stringify({
-            dateRanges: range,
-            dimensions: [{ name: "eventName" }],
+            dateRanges: range, dimensions: [{ name: "eventName" }],
             metrics: [{ name: "eventCount" }],
             dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { matchType: "BEGINS_WITH", value: "jarres_" } } }
           })
@@ -295,7 +263,7 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
       let views = 0, sessions = 0;
       for (const row of (j1.rows || [])) {
         const raw = row.dimensionValues?.[0]?.value || "";
-        const day = raw.length === 8 ? `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}` : raw;
+        const day = raw.length === 8 ? `${raw.slice(0,4)}-${raw.slice(4,6)}-${raw.slice(6,8)}` : raw;
         const mv = row.metricValues || [];
         const u = Number(mv[0]?.value) || 0;
         const p = Number(mv[1]?.value) || 0;
@@ -334,7 +302,6 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
   });
 }
 
-/* ===== 2) Cloudflare Web Analytics (RUM beacon) + Zone احتياطي ===== */
 async function fetchCloudflare(env, daysCount, forceRefresh = false) {
   const token = String(env.CF_API_TOKEN || "").trim();
   const accountId = String(env.CF_ACCOUNT_ID || "").trim();
@@ -410,7 +377,6 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
   });
 }
 
-/* ===== 3) Microsoft Clarity (كاش 3 ساعات + KV + حماية حد 10 طلبات/يوم) ===== */
 async function fetchClarity(env, forceRefresh = false) {
   const token = String(env.CLARITY_API_TOKEN || "").trim();
   if (!token) return { connected: false, configured: false, note: "أضف CLARITY_API_TOKEN في Worker" };
@@ -455,7 +421,6 @@ async function buildExternal(env, daysCount, forceRefresh = false) {
   return { google, cloudflare, clarity, ts: Date.now() };
 }
 
-/* ===== تقرير تليجرام اليومي (اختياري) ===== */
 async function sendTelegramReport(env, day, stats) {
   if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return { ok: false, skipped: true };
   const site = String(env.SITE_LABEL || "موقعك").trim();
@@ -470,8 +435,7 @@ async function sendTelegramReport(env, day, stats) {
     `📤 إحالة عميل: ${stats.ref_share_cust}\n🏆 نقاط ولاء: ${stats.loyalty_point_add}\n🧾 فواتير: ${stats.receipt_submit}\n━━━━━━━━━━━━━━\n` +
     site;
   const res = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text })
   });
   return { ok: res.ok, status: res.status };
