@@ -1,14 +1,13 @@
-
 // جرّس — Cloudflare Worker للإحصائيات والخدمات الخارجية (v11.84)
-// يسحب مباشرة من: Google Analytics 4 + Cloudflare Analytics + Microsoft Clarity
-// يستخدم كاش في الذاكرة (بدون استهلاك حد D1 عند قراءة الخدمات الخارجية!)
+// يسحب مباشرة من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
+// كاش في الذاكرة + KV اختياري لكلارتي — صفر استهلاك D1 عند قراءة الخدمات الخارجية
 //
 // المتغيرات في لوحة Cloudflare (Settings -> Variables and Secrets):
 //   إلزامي للقراءة المحمية: ADMIN_KEY
 //   اختياري للعداد الداخلي:  DB (ربط قاعدة D1)
-//   Google Analytics 4:    GA4_PROPERTY_ID (أو GA_PROPERTY_ID) + GA4_CLIENT_EMAIL (أو GA_CLIENT_EMAIL) + GA4_PRIVATE_KEY (أو GA_PRIVATE_KEY)
-//   Cloudflare Analytics:  CF_API_TOKEN + CF_ZONE_ID
-//   Microsoft Clarity:     CLARITY_API_TOKEN
+//   Google Analytics 4:    GA4_PROPERTY_ID + GA4_CLIENT_EMAIL + GA4_PRIVATE_KEY (تقبل GA_* أيضاً)
+//   Cloudflare Analytics:  CF_API_TOKEN + CF_ACCOUNT_ID + CF_SITE_TAG — أو CF_ZONE_ID للمواقع الممررة عبر كلاودفلير
+//   Microsoft Clarity:     CLARITY_API_TOKEN (+ STATS_CACHE ربط KV اختياري)
 //   اختياري:               ALLOWED_ORIGIN / SITE_LABEL / PROMO_LABEL / TG_BOT_TOKEN + TG_CHAT_ID
 
 const VALID_EVENTS = new Set([
@@ -23,20 +22,39 @@ const VALID_EVENTS = new Set([
 
 let schemaReady = false;
 
-// كاش في ذاكرة الـ Worker (صفر قراءة/كتابة على D1)
 const MEM_CACHE = new Map();
+const INFLIGHT = new Map();
 const EXT_TTL_SEC = {
-  google: 900,       // 15 دقيقة
-  cloudflare: 900,   // 15 دقيقة
-  clarity: 10800,    // 3 ساعات (لحماية الحد اليومي في Clarity)
-  gaToken: 3000      // ~50 دقيقة
+  google: 900,
+  cloudflare: 900,
+  clarity: 10800,
+  gaToken: 3000
 };
 
 const CLARITY_KV_KEY = "clarity_live_v1";
 
+function memGet(key, ttlSec) {
+  const item = MEM_CACHE.get(key);
+  if (!item) return null;
+  if ((Date.now() - item.ts) > ttlSec * 1000) {
+    MEM_CACHE.delete(key);
+    return null;
+  }
+  return item.val;
+}
+function memSet(key, val) {
+  MEM_CACHE.set(key, { val, ts: Date.now() });
+}
 function memPeek(key) {
   const item = MEM_CACHE.get(key);
   return item ? item.val : null;
+}
+
+function dedup(key, fn) {
+  if (INFLIGHT.has(key)) return INFLIGHT.get(key);
+  const p = Promise.resolve().then(fn).finally(() => INFLIGHT.delete(key));
+  INFLIGHT.set(key, p);
+  return p;
 }
 
 async function clarityRead(env) {
@@ -65,19 +83,6 @@ async function clarityWrite(env, val) {
       await env.STATS_CACHE.put(CLARITY_KV_KEY, JSON.stringify({ val, ts: Date.now() }));
     }
   } catch (_) {}
-}
-
-function memGet(key, ttlSec) {
-  const item = MEM_CACHE.get(key);
-  if (!item) return null;
-  if ((Date.now() - item.ts) > ttlSec * 1000) {
-    MEM_CACHE.delete(key);
-    return null;
-  }
-  return item.val;
-}
-function memSet(key, val) {
-  MEM_CACHE.set(key, { val, ts: Date.now() });
 }
 
 function todayKeyKSA(date = new Date()) {
@@ -117,7 +122,6 @@ function emptyStats() {
   return o;
 }
 
-// قراءة مرنة للمتغيرات (تدعم GA4_* و GA_* معاً)
 function gaCfg(env) {
   return {
     propertyId: String(env.GA4_PROPERTY_ID || env.GA_PROPERTY_ID || "").replace(/[^0-9]/g, ""),
@@ -127,7 +131,7 @@ function gaCfg(env) {
   };
 }
 
-/* ===== D1 Helpers (تُستدعى فقط عند استخدام مسارات D1 الداخلية) ===== */
+/* ===== D1 (العداد الداخلي فقط — لا يُستدعى في القراءة الخارجية) ===== */
 async function ensureSchema(db) {
   if (schemaReady) return;
   await db.prepare(
@@ -148,9 +152,7 @@ async function ensureSchema(db) {
 async function readDayStats(db, day) {
   const stats = emptyStats();
   const { results } = await db.prepare("SELECT event, count FROM daily_stats WHERE day = ?").bind(day).all();
-  for (const row of results || []) {
-    if (VALID_EVENTS.has(row.event)) stats[row.event] = Number(row.count) || 0;
-  }
+  for (const row of results || []) if (VALID_EVENTS.has(row.event)) stats[row.event] = Number(row.count) || 0;
   return stats;
 }
 
@@ -189,7 +191,7 @@ function sanitizeClickName(s) {
   return String(s || "").replace(/\s+/g, " ").trim().slice(0, 60).replace(/#\d+/g, "#N").replace(/\d{6,}/g, "****");
 }
 
-/* ===== 1) Google Analytics 4 Data API (RS256 JWT via Web Crypto — صفر مكتبات + صفر D1) ===== */
+/* ===== 1) Google Analytics 4 Data API (RS256 عبر Web Crypto — بدون مكتبات) ===== */
 function b64urlBytes(buf) {
   const bytes = new Uint8Array(buf);
   let bin = "";
@@ -252,93 +254,87 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
     const cached = memGet(cacheKey, EXT_TTL_SEC.google);
     if (cached) return cached;
   }
-  try {
-    const token = await getGaAccessToken(cfg);
-    const range = [{ startDate: (daysCount - 1) + "daysAgo", endDate: "today" }];
-    const base = `https://analyticsdata.googleapis.com/v1beta/properties/${cfg.propertyId}:runReport`;
-    const rtUrl = `https://analyticsdata.googleapis.com/v1beta/properties/${cfg.propertyId}:runRealtimeReport`;
-    const hdr = { "Authorization": "Bearer " + token, "Content-Type": "application/json" };
-
-    const [r1, r0, r2, rt] = await Promise.all([
-      fetch(base, {
-        method: "POST", headers: hdr,
-        body: JSON.stringify({
-          dateRanges: range,
-          dimensions: [{ name: "date" }],
-          metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }, { name: "sessions" }],
-          orderBys: [{ dimension: { dimensionName: "date" } }]
-        })
-      }),
-      fetch(base, {
-        method: "POST", headers: hdr,
-        body: JSON.stringify({ dateRanges: range, metrics: [{ name: "activeUsers" }] })
-      }).catch(() => null),
-      fetch(base, {
-        method: "POST", headers: hdr,
-        body: JSON.stringify({
-          dateRanges: range,
-          dimensions: [{ name: "eventName" }],
-          metrics: [{ name: "eventCount" }],
-          dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { matchType: "BEGINS_WITH", value: "jarres_" } } }
-        })
-      }).catch(() => null),
-      fetch(rtUrl, {
-        method: "POST", headers: hdr,
-        body: JSON.stringify({ metrics: [{ name: "activeUsers" }] })
-      }).catch(() => null)
-    ]);
-
-    const j1 = await r1.json().catch(() => ({}));
-    if (!r1.ok) throw new Error((j1.error && j1.error.message) || ("HTTP " + r1.status));
-
-    const byDay = {};
-    let views = 0, sessions = 0;
-    for (const row of (j1.rows || [])) {
-      const raw = row.dimensionValues?.[0]?.value || "";
-      const day = raw.length === 8 ? `${raw.slice(0,4)}-${raw.slice(4,6)}-${raw.slice(6,8)}` : raw;
-      const mv = row.metricValues || [];
-      const u = Number(mv[0]?.value) || 0;
-      const p = Number(mv[1]?.value) || 0;
-      const s = Number(mv[2]?.value) || 0;
-      byDay[day] = { day, active_users: u, page_views: p, sessions: s };
-      views += p;
-      sessions += s;
+  return dedup(cacheKey, async () => {
+    try {
+      const token = await getGaAccessToken(cfg);
+      const range = [{ startDate: (daysCount - 1) + "daysAgo", endDate: "today" }];
+      const base = `https://analyticsdata.googleapis.com/v1beta/properties/${cfg.propertyId}:runReport`;
+      const rtUrl = `https://analyticsdata.googleapis.com/v1beta/properties/${cfg.propertyId}:runRealtimeReport`;
+      const hdr = { "Authorization": "Bearer " + token, "Content-Type": "application/json" };
+      const [r1, r0, r2, rt] = await Promise.all([
+        fetch(base, {
+          method: "POST", headers: hdr,
+          body: JSON.stringify({
+            dateRanges: range,
+            dimensions: [{ name: "date" }],
+            metrics: [{ name: "activeUsers" }, { name: "screenPageViews" }, { name: "sessions" }],
+            orderBys: [{ dimension: { dimensionName: "date" } }]
+          })
+        }),
+        fetch(base, {
+          method: "POST", headers: hdr,
+          body: JSON.stringify({ dateRanges: range, metrics: [{ name: "activeUsers" }] })
+        }).catch(() => null),
+        fetch(base, {
+          method: "POST", headers: hdr,
+          body: JSON.stringify({
+            dateRanges: range,
+            dimensions: [{ name: "eventName" }],
+            metrics: [{ name: "eventCount" }],
+            dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { matchType: "BEGINS_WITH", value: "jarres_" } } }
+          })
+        }).catch(() => null),
+        fetch(rtUrl, {
+          method: "POST", headers: hdr,
+          body: JSON.stringify({ metrics: [{ name: "activeUsers" }] })
+        }).catch(() => null)
+      ]);
+      const j1 = await r1.json().catch(() => ({}));
+      if (!r1.ok) throw new Error((j1.error && j1.error.message) || ("HTTP " + r1.status));
+      const byDay = {};
+      let views = 0, sessions = 0;
+      for (const row of (j1.rows || [])) {
+        const raw = row.dimensionValues?.[0]?.value || "";
+        const day = raw.length === 8 ? `${raw.slice(0, 4)}-${raw.slice(4, 6)}-${raw.slice(6, 8)}` : raw;
+        const mv = row.metricValues || [];
+        const u = Number(mv[0]?.value) || 0;
+        const p = Number(mv[1]?.value) || 0;
+        const s = Number(mv[2]?.value) || 0;
+        byDay[day] = { day, active_users: u, page_views: p, sessions: s };
+        views += p; sessions += s;
+      }
+      let users = 0;
+      if (r0 && r0.ok) {
+        const j0 = await r0.json().catch(() => ({}));
+        users = Number(j0.rows?.[0]?.metricValues?.[0]?.value || j0.totals?.[0]?.metricValues?.[0]?.value) || 0;
+      }
+      if (!users) users = Object.keys(byDay).reduce((sum, d) => sum + (byDay[d].active_users || 0), 0);
+      let jarresEvents = 0;
+      if (r2 && r2.ok) {
+        const j2 = await r2.json().catch(() => ({}));
+        for (const row of (j2.rows || [])) jarresEvents += Number(row.metricValues?.[0]?.value) || 0;
+      }
+      let realtimeUsers = 0;
+      if (rt && rt.ok) {
+        const jrt = await rt.json().catch(() => ({}));
+        realtimeUsers = Number(jrt.rows?.[0]?.metricValues?.[0]?.value) || 0;
+      }
+      const out = {
+        connected: true, configured: true, propertyId: cfg.propertyId,
+        realtime_users: realtimeUsers, active_users: users, page_views: views,
+        sessions, jarres_events: jarresEvents,
+        days: Object.keys(byDay).sort().map(d => byDay[d]),
+        range_days: daysCount, note: ""
+      };
+      memSet(cacheKey, out);
+      return out;
+    } catch (e) {
+      return { connected: false, configured: true, note: "جوجل: " + String(e?.message || e).slice(0, 140) };
     }
-
-    let users = 0;
-    if (r0 && r0.ok) {
-      const j0 = await r0.json().catch(() => ({}));
-      users = Number(j0.rows?.[0]?.metricValues?.[0]?.value || j0.totals?.[0]?.metricValues?.[0]?.value) || 0;
-    }
-    if (!users) users = Object.keys(byDay).reduce((sum, d) => sum + (byDay[d].active_users || 0), 0);
-
-    let jarresEvents = 0;
-    if (r2 && r2.ok) {
-      const j2 = await r2.json().catch(() => ({}));
-      for (const row of (j2.rows || [])) jarresEvents += Number(row.metricValues?.[0]?.value) || 0;
-    }
-
-    let realtimeUsers = 0;
-    if (rt && rt.ok) {
-      const jrt = await rt.json().catch(() => ({}));
-      realtimeUsers = Number(jrt.rows?.[0]?.metricValues?.[0]?.value) || 0;
-    }
-
-    const out = {
-      connected: true, configured: true, propertyId: cfg.propertyId,
-      realtime_users: realtimeUsers, active_users: users, page_views: views,
-      sessions, jarres_events: jarresEvents,
-      days: Object.keys(byDay).sort().map(d => byDay[d]),
-      range_days: daysCount, note: ""
-    };
-    memSet(cacheKey, out);
-    return out;
-  } catch (e) {
-    return { connected: false, configured: true, note: "جوجل: " + String(e?.message || e).slice(0, 140) };
-  }
+  });
 }
 
-/* ===== 2) Cloudflare Analytics — Web Analytics (beacon) + Zone احتياطي ===== */
+/* ===== 2) Cloudflare Web Analytics (RUM beacon) + Zone احتياطي ===== */
 async function fetchCloudflare(env, daysCount, forceRefresh = false) {
   const token = String(env.CF_API_TOKEN || "").trim();
   const accountId = String(env.CF_ACCOUNT_ID || "").trim();
@@ -348,108 +344,106 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
     return { connected: false, configured: false, note: "أضف CF_API_TOKEN + CF_ACCOUNT_ID + CF_SITE_TAG (أو CF_ZONE_ID)" };
   }
   if (accountId && !siteTag && !zoneId) {
-    return { connected: false, configured: false, note: "أضف CF_SITE_TAG (نفس توكن البيكون أو siteTag في Web Analytics)" };
+    return { connected: false, configured: false, note: "أضف CF_SITE_TAG (نفس توكن البيكون في موقعك)" };
   }
   const cacheKey = `cf_${(accountId || zoneId).slice(0, 12)}_${siteTag.slice(0, 8)}_${daysCount}`;
   if (!forceRefresh) {
     const cached = memGet(cacheKey, EXT_TTL_SEC.cloudflare);
     if (cached) return cached;
   }
-  const gql = async (query, variables) => {
-    const res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
-      method: "POST",
-      headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify({ query, variables })
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok || j.errors) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || ("HTTP " + res.status));
-    return j;
-  };
-  try {
-    let days = [], req = 0, pv = 0;
-    if (accountId && siteTag) {
-      const since = dayKeyOffsetKSA(daysCount - 1) + "T00:00:00Z";
-      const until = new Date().toISOString();
-      const lim = Math.min(400, Math.max(1, daysCount));
-      const build = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date_DAY}}}}}`;
-      let j;
-      try { j = await gql(build(true), { acc: accountId, site: siteTag, since, until }); }
-      catch (_) { j = await gql(build(false), { acc: accountId, site: siteTag, since, until }); }
-      const groups = j.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups || [];
-      let visitsTotal = 0;
-      days = groups.map(g => {
-        const p = Number(g.count) || 0;
-        const v = Number(g.sum?.visits) || 0;
-        pv += p; visitsTotal += v;
-        return { day: g.dimensions?.date_DAY || "", requests: v || p, pageviews: p };
-      }).sort((a, b) => String(a.day).localeCompare(String(b.day)));
-      req = visitsTotal || pv;
-    } else {
-      const start = dayKeyOffsetKSA(daysCount - 1);
-      const lim = Math.min(365, Math.max(1, daysCount));
-      const query = `query($zone:String!,$since:Date!){viewer{zones(filter:{zoneTag:$zone}){httpRequests1dGroups(limit:${lim},filter:{date_geq:$since},orderBy:[date_ASC]){dimensions{date}sum{requests pageViews}}}}}`;
-      const j = await gql(query, { zone: zoneId, since: start });
-      const groups = j.data?.viewer?.zones?.[0]?.httpRequests1dGroups || [];
-      days = groups.map(g => {
-        const r = Number(g.sum?.requests) || 0;
-        const p = Number(g.sum?.pageViews) || 0;
-        req += r; pv += p;
-        return { day: g.dimensions?.date || "", requests: r, pageviews: p };
+  return dedup(cacheKey, async () => {
+    const gql = async (query, variables) => {
+      const res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ query, variables })
       });
-    }
-    const last = days.length ? days[days.length - 1] : { requests: 0, pageviews: 0 };
-    const out = {
-      connected: true, configured: true,
-      source: (accountId && siteTag) ? "web-analytics" : "zone",
-      requests_24h: last.requests || 0, pageviews_24h: last.pageviews || 0,
-      requests_total: req, pageviews_total: pv,
-      days, range_days: daysCount, note: ""
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || j.errors) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || ("HTTP " + res.status));
+      return j;
     };
-    memSet(cacheKey, out);
-    return out;
-  } catch (e) {
-    return { connected: false, configured: true, note: "كلاودفلير: " + String(e?.message || e).slice(0, 140) };
-  }
+    try {
+      let days = [], req = 0, pv = 0;
+      if (accountId && siteTag) {
+        const since = dayKeyOffsetKSA(daysCount - 1) + "T00:00:00Z";
+        const until = new Date().toISOString();
+        const lim = Math.min(400, Math.max(1, daysCount));
+        const build = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date_DAY}}}}}`;
+        let j;
+        try { j = await gql(build(true), { acc: accountId, site: siteTag, since, until }); }
+        catch (_) { j = await gql(build(false), { acc: accountId, site: siteTag, since, until }); }
+        const groups = j.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups || [];
+        let visitsTotal = 0;
+        days = groups.map(g => {
+          const p = Number(g.count) || 0;
+          const v = Number(g.sum?.visits) || 0;
+          pv += p; visitsTotal += v;
+          return { day: g.dimensions?.date_DAY || "", requests: v || p, pageviews: p };
+        }).sort((a, b) => String(a.day).localeCompare(String(b.day)));
+        req = visitsTotal || pv;
+      } else {
+        const start = dayKeyOffsetKSA(daysCount - 1);
+        const lim = Math.min(365, Math.max(1, daysCount));
+        const query = `query($zone:String!,$since:Date!){viewer{zones(filter:{zoneTag:$zone}){httpRequests1dGroups(limit:${lim},filter:{date_geq:$since},orderBy:[date_ASC]){dimensions{date}sum{requests pageViews}}}}}`;
+        const j = await gql(query, { zone: zoneId, since: start });
+        const groups = j.data?.viewer?.zones?.[0]?.httpRequests1dGroups || [];
+        days = groups.map(g => {
+          const r = Number(g.sum?.requests) || 0;
+          const p = Number(g.sum?.pageViews) || 0;
+          req += r; pv += p;
+          return { day: g.dimensions?.date || "", requests: r, pageviews: p };
+        });
+      }
+      const last = days.length ? days[days.length - 1] : { requests: 0, pageviews: 0 };
+      const out = {
+        connected: true, configured: true,
+        source: (accountId && siteTag) ? "web-analytics" : "zone",
+        requests_24h: last.requests || 0, pageviews_24h: last.pageviews || 0,
+        requests_total: req, pageviews_total: pv,
+        days, range_days: daysCount, note: ""
+      };
+      memSet(cacheKey, out);
+      return out;
+    } catch (e) {
+      return { connected: false, configured: true, note: "كلاودفلير: " + String(e?.message || e).slice(0, 140) };
+    }
+  });
 }
 
-/* ===== 3) Microsoft Clarity Data Export API (كاش 3 ساعات + صفر D1) ===== */
+/* ===== 3) Microsoft Clarity (كاش 3 ساعات + KV + حماية حد 10 طلبات/يوم) ===== */
 async function fetchClarity(env, forceRefresh = false) {
   const token = String(env.CLARITY_API_TOKEN || "").trim();
   if (!token) return { connected: false, configured: false, note: "أضف CLARITY_API_TOKEN في Worker" };
-
   const { fresh, stale } = await clarityRead(env);
   if (fresh && !forceRefresh) return fresh;
-
-  try {
-    const res = await fetch("https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1", {
-      headers: { "Authorization": "Bearer " + token }
-    });
-
-    if (res.status === 429) {
-      if (stale) return { ...stale, stale: true, note: "حد كلارتي اليومي (10 طلبات) — عرض آخر قراءة محفوظة" };
-      return { connected: false, configured: true, note: "حد كلارتي اليومي استُنفد — أعد المحاولة غداً" };
-    }
-
-    const j = await res.json().catch(() => null);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-
-    let sessions = 0, users = 0;
-    const arr = Array.isArray(j) ? j : (j && Array.isArray(j.data) ? j.data : []);
-    for (const block of arr) {
-      if (String(block.metricName || "").toLowerCase() !== "traffic") continue;
-      for (const info of (block.information || [])) {
-        sessions += Number(info.totalSessionCount || 0) || 0;
-        users += Number(info.distinctUserCount || 0) || 0;
+  return dedup("clarity", async () => {
+    try {
+      const res = await fetch("https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+      if (res.status === 429) {
+        if (stale) return { ...stale, stale: true, note: "حد كلارتي اليومي (10 طلبات) — عرض آخر قراءة محفوظة" };
+        return { connected: false, configured: true, note: "حد كلارتي اليومي استُنفد — أعد المحاولة غداً" };
       }
+      const j = await res.json().catch(() => null);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      let sessions = 0, users = 0;
+      const arr = Array.isArray(j) ? j : (j && Array.isArray(j.data) ? j.data : []);
+      for (const block of arr) {
+        if (String(block.metricName || "").toLowerCase() !== "traffic") continue;
+        for (const info of (block.information || [])) {
+          sessions += Number(info.totalSessionCount || 0) || 0;
+          users += Number(info.distinctUserCount || 0) || 0;
+        }
+      }
+      const out = { connected: true, configured: true, sessions, users, window: "24h", note: "" };
+      await clarityWrite(env, out);
+      return out;
+    } catch (e) {
+      if (stale) return { ...stale, stale: true, note: "كلارتي: " + String(e?.message || e).slice(0, 100) + " — عرض آخر قراءة" };
+      return { connected: false, configured: true, note: "كلارتي: " + String(e?.message || e).slice(0, 140) };
     }
-
-    const out = { connected: true, configured: true, sessions, users, window: "24h", note: "" };
-    await clarityWrite(env, out);
-    return out;
-  } catch (e) {
-    if (stale) return { ...stale, stale: true, note: "كلارتي: " + String(e?.message || e).slice(0, 100) + " — عرض آخر قراءة" };
-    return { connected: false, configured: true, note: "كلارتي: " + String(e?.message || e).slice(0, 140) };
-  }
+  });
 }
 
 async function buildExternal(env, daysCount, forceRefresh = false) {
@@ -461,7 +455,7 @@ async function buildExternal(env, daysCount, forceRefresh = false) {
   return { google, cloudflare, clarity, ts: Date.now() };
 }
 
-/* ===== Telegram Daily Report (اختياري) ===== */
+/* ===== تقرير تليجرام اليومي (اختياري) ===== */
 async function sendTelegramReport(env, day, stats) {
   if (!env.TG_BOT_TOKEN || !env.TG_CHAT_ID) return { ok: false, skipped: true };
   const site = String(env.SITE_LABEL || "موقعك").trim();
@@ -476,7 +470,8 @@ async function sendTelegramReport(env, day, stats) {
     `📤 إحالة عميل: ${stats.ref_share_cust}\n🏆 نقاط ولاء: ${stats.loyalty_point_add}\n🧾 فواتير: ${stats.receipt_submit}\n━━━━━━━━━━━━━━\n` +
     site;
   const res = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: env.TG_CHAT_ID, text })
   });
   return { ok: res.ok, status: res.status };
@@ -488,25 +483,19 @@ export default {
     const headers = corsHeaders(env, request);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
 
-    // 1) فحص صحة السيرفر وحالة كل الخدمات (صفر D1)
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       const g = gaCfg(env);
       const hasGA4 = !!(g.propertyId && (g.accessToken || (g.clientEmail && g.privateKey)));
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
-        ok: true,
-        service: "jarres-stats-d1",
-        version: "11.84",
-        hasDB: !!env.DB,
-        hasAdminKey: !!env.ADMIN_KEY,
-        hasGA4,
+        ok: true, service: "jarres-stats-d1", version: "11.84",
+        hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
         integrations: { google: hasGA4, cloudflare: hasCF, clarity: hasClarity },
         events: VALID_EVENTS.size
       }, 200, headers);
     }
 
-    // 2) قراءة الخدمات الخارجية فقط (Google + Cloudflare Analytics + Clarity) — صفر استهلاك لحد D1!
     if (request.method === "GET" && (url.pathname === "/external" || url.pathname === "/ga4")) {
       const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
       if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return jsonRes({ ok: false, error: "unauthorized" }, 401, headers);
@@ -520,7 +509,6 @@ export default {
       return jsonRes({ ok: true, external }, 200, headers);
     }
 
-    // المسارات التالية تستخدم D1 فقط
     if (!env.DB) return jsonRes({ ok: false, error: "missing_d1_binding_DB" }, 500, headers);
     await ensureSchema(env.DB);
 
