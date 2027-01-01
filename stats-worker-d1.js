@@ -1,4 +1,5 @@
 
+
 // جرّس — Cloudflare Worker للإحصائيات (v12.0)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
 // مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
@@ -301,18 +302,18 @@ async function readWindowsBundle(db, days30) {
   ] = await Promise.all([
     readBucketStats(db, start1h, bNow),
     readAllTimeStats(db),
-    readBucketClicks(db, start5m, bNow, "btn", 12),
-    readBucketClicks(db, start5m, bNow, "link", 12),
-    readBucketClicks(db, start10m, bNow, "btn", 12),
-    readBucketClicks(db, start10m, bNow, "link", 12),
-    readBucketClicks(db, start1h, bNow, "btn", 12),
-    readBucketClicks(db, start1h, bNow, "link", 12),
-    readTopClicks(db, today, today, "btn", 12),
-    readTopClicks(db, today, today, "link", 12),
-    readTopClicks(db, start30, end30, "btn", 12),
-    readTopClicks(db, start30, end30, "link", 12),
-    readAllTimeClicks(db, "btn", 12),
-    readAllTimeClicks(db, "link", 12)
+    readBucketClicks(db, start5m, bNow, "btn", 250),
+    readBucketClicks(db, start5m, bNow, "link", 250),
+    readBucketClicks(db, start10m, bNow, "btn", 250),
+    readBucketClicks(db, start10m, bNow, "link", 250),
+    readBucketClicks(db, start1h, bNow, "btn", 250),
+    readBucketClicks(db, start1h, bNow, "link", 250),
+    readTopClicks(db, today, today, "btn", 250),
+    readTopClicks(db, today, today, "link", 250),
+    readTopClicks(db, start30, end30, "btn", 250),
+    readTopClicks(db, start30, end30, "link", 250),
+    readAllTimeClicks(db, "btn", 250),
+    readAllTimeClicks(db, "link", 250)
   ]);
 
   const s5m = sumBuckets(bRows, new Set(b5m));
