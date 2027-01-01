@@ -1333,8 +1333,8 @@ function renderTopMap(boxId, srcId, key, emptyMsg, remoteObj){
     const _isLink = boxId === 'topLinksBox';
     const _en = CUR_LANG === 'en';
     const _unit = _isLink
-      ? (_en ? (items.length === 1 ? 'link' : 'links') : (items.length === 1 ? 'رابط' : (items.length === 2 ? 'رابطين' : (items.length >= 3 && items.length <= 10 ? 'روابط' : 'رابطاً'))))
-      : (_en ? (items.length === 1 ? 'button' : 'buttons') : (items.length === 1 ? 'زر' : (items.length === 2 ? 'زرّين' : (items.length >= 3 && items.length <= 10 ? 'أزرار' : 'زر'))));
+      ? (_en ? (items.length === 1 ? 'link' : 'links') : (items.length === 0 || items.length === 1 ? 'رابط' : (items.length === 2 ? 'رابطين' : (items.length >= 3 && items.length <= 10 ? 'روابط' : 'رابطاً'))))
+      : (_en ? (items.length === 1 ? 'button' : 'buttons') : (items.length === 0 || items.length === 1 ? 'زر' : (items.length === 2 ? 'زرّين' : (items.length >= 3 && items.length <= 10 ? 'أزرار' : 'زر'))));
     srcEl.textContent = _modeLbl + ' · ' + items.length + ' ' + _unit;
   }
   if (!items.length) {
