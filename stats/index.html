@@ -1195,8 +1195,8 @@ function renderExternal(ext){
   set('extCfVal', (cf && cf.connected) ? N(cf.requests_24h) : '—');
   set('extCfSub', (cf && cf.connected)
     ? (en
-      ? `Last 5m: ${N(cf.pageviews_5m)} · 1h: ${N(cf.pageviews_1h)} · Today: ${N(cf.pageviews_24h)} · Total: ${N(cf.requests_total)}`
-      : `آخر 5 د: ${N(cf.pageviews_5m)} · آخر ساعة: ${N(cf.pageviews_1h)} · اليوم: ${N(cf.pageviews_24h)} · الإجمالي: ${N(cf.requests_total)}`)
+      ? `Today views: ${N(cf.pageviews_24h)} · Period total: ${N(cf.requests_total)}${cf.stale ? ' · cached' : ''}`
+      : `مشاهدات اليوم: ${N(cf.pageviews_24h)} · إجمالي الفترة: ${N(cf.requests_total)}${cf.stale ? ' · محفوظة' : ''}`)
     : ((cf && cf.note) || (en ? 'Add CF_API_TOKEN & CF_ZONE_ID in Worker' : 'أضف CF_API_TOKEN و CF_ZONE_ID في Worker')));
 
   badge('extClBadge', !!(cl && cl.connected));
@@ -1358,7 +1358,7 @@ function exportCsv(){
   if (c.url) testWorkerHealth();
   setInterval(() => {
     if (!document.hidden && getConn().url && getConn().key) loadExternalStats();
-  }, 60000);
+  }, 300000);
 })();
 
 // Cross-device controls: mouse drag-scroll on wide tables/charts + Escape to close modals (TV/PC/Keyboard)
