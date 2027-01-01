@@ -405,6 +405,8 @@
 
 <script>
 const CONN_KEY = 'jarres_stats_conn_v1';
+const EXT_CACHE_KEY = 'jarres_stats_ext_cache_v1';
+let LAST_HEALTH = null;
 const LOCAL_KEY = 'jarres_local_analytics_v1';
 const LANG_KEY = 'jr3:lang';
 
@@ -777,9 +779,12 @@ function saveConn(){
   if (st) st.textContent = T().tSaved;
   showToast(T().tSaved);
   loadStats();
+  if (obj.url) testWorkerHealth();
 }
 function clearConn(){
-  try { localStorage.removeItem(CONN_KEY); } catch(_){}
+  LAST_HEALTH = null;
+  LAST_STATE.external = null;
+  try { localStorage.removeItem(CONN_KEY); localStorage.removeItem(EXT_CACHE_KEY); } catch(_){}
   ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
@@ -823,12 +828,14 @@ async function testWorkerHealth(){
     const j = await r.json().catch(() => ({}));
     if (r.ok && j.ok) {
       const ig = j.integrations || {};
-      const gOk = !!(j.hasGA4 || ig.google);
-      const cfOk = !!ig.cloudflare;
-      const clOk = !!ig.clarity;
+      LAST_HEALTH = { hasDB: !!j.hasDB, hasAdminKey: !!j.hasAdminKey, google: !!(j.hasGA4 || ig.google), cloudflare: !!ig.cloudflare, clarity: !!ig.clarity };
+      const gOk = LAST_HEALTH.google;
+      const cfOk = LAST_HEALTH.cloudflare;
+      const clOk = LAST_HEALTH.clarity;
       st.textContent = en
         ? `Worker v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · Key: ${j.hasAdminKey ? '✅' : '❌'} · Google API: ${gOk ? '✅' : '⚪'} · CF Analytics: ${cfOk ? '✅' : '⚪'} · Clarity: ${clOk ? '✅' : '⚪'}`
         : `السيرفر v${j.version || '?'} ✅ | D1: ${j.hasDB ? '✅' : '❌'} · المفتاح: ${j.hasAdminKey ? '✅' : '❌'} · جوجل API: ${gOk ? '✅' : '⚪'} · كلاودفلير أناليتكس: ${cfOk ? '✅' : '⚪'} · كلارتي: ${clOk ? '✅' : '⚪'}`;
+      renderServicesStatus(LAST_STATE.isLive);
       loadExternalStats();
     } else {
       st.textContent = T().tHealthErr(r.status);
@@ -929,6 +936,10 @@ function renderServicesStatus(isLive){
   if (!grid) return;
   const t = T();
   const c = effectiveConn();
+  const ex = LAST_STATE.external || {};
+  const gaOn = !!(c.ga4Id || (LAST_HEALTH && LAST_HEALTH.google) || (ex.google && ex.google.connected));
+  const cfOn = !!(c.cfBeaconToken || (LAST_HEALTH && LAST_HEALTH.cloudflare) || (ex.cloudflare && ex.cloudflare.connected));
+  const clOn = !!(c.clarityId || (LAST_HEALTH && LAST_HEALTH.clarity) || (ex.clarity && ex.clarity.connected));
   const items = [
     {
       icon: '🟠',
@@ -941,25 +952,25 @@ function renderServicesStatus(isLive){
     {
       icon: '🔵',
       name: t.svcGaName,
-      sub: c.ga4Id ? c.ga4Id : t.svcGaSub,
-      badge: c.ga4Id ? t.svcOn : t.svcOff,
-      cls: c.ga4Id ? 'on' : '',
+      sub: c.ga4Id ? c.ga4Id : ((ex.google && ex.google.connected) ? t.live : t.svcGaSub),
+      badge: gaOn ? t.svcOn : t.svcOff,
+      cls: gaOn ? 'on' : '',
       href: 'https://analytics.google.com/'
     },
     {
       icon: '🟡',
       name: t.svcCfName,
-      sub: t.svcCfSub,
-      badge: c.cfBeaconToken ? t.svcOn : t.svcOff,
-      cls: c.cfBeaconToken ? 'on' : '',
+      sub: (ex.cloudflare && ex.cloudflare.connected) ? t.live : t.svcCfSub,
+      badge: cfOn ? t.svcOn : t.svcOff,
+      cls: cfOn ? 'on' : '',
       href: 'https://dash.cloudflare.com/?to=/:account/web-analytics'
     },
     {
       icon: '🟣',
       name: t.svcClName,
-      sub: c.clarityId ? c.clarityId : t.svcClSub,
-      badge: c.clarityId ? t.svcOn : t.svcOff,
-      cls: c.clarityId ? 'on' : '',
+      sub: c.clarityId ? c.clarityId : ((ex.clarity && ex.clarity.connected) ? t.live : t.svcClSub),
+      badge: clOn ? t.svcOn : t.svcOff,
+      cls: clOn ? 'on' : '',
       href: 'https://clarity.microsoft.com/'
     },
     {
@@ -1159,7 +1170,9 @@ async function loadExternalStats(){
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.ok && data.external) {
       LAST_STATE.external = data.external;
+      try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(data.external)); } catch(_){}
       renderExternal(data.external);
+      renderServicesStatus(LAST_STATE.isLive);
     }
   } catch(_){}
   finally { if (timer) clearTimeout(timer); }
@@ -1182,6 +1195,10 @@ async function loadStats(){
         const days = Array.isArray(data.days) ? data.days : [];
         const totals = data.totals || {};
         if (!data.totals) EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+        if (data.external) {
+          LAST_STATE.external = data.external;
+          try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(data.external)); } catch(_){}
+        }
         renderAll(days, totals, true, { topButtons: data.topButtons, topLinks: data.topLinks });
         return;
       }
@@ -1235,10 +1252,15 @@ function exportCsv(){
   document.getElementById('ga4Id').value = c.ga4Id || '';
   document.getElementById('cfBeaconToken').value = c.cfBeaconToken || '';
   document.getElementById('clarityId').value = c.clarityId || '';
+  try {
+    const cachedExt = JSON.parse(localStorage.getItem(EXT_CACHE_KEY) || 'null');
+    if (cachedExt) LAST_STATE.external = cachedExt;
+  } catch(_){}
   updateSnippet();
   if (location.hash === '#connect') switchTab('conn');
   applyLang();
   loadStats();
+  if (c.url) testWorkerHealth();
 })();
 
 // Cross-device controls: mouse drag-scroll on wide tables/charts + Escape to close modals (TV/PC/Keyboard)
