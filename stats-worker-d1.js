@@ -1,3 +1,4 @@
+
 // جرّس — Cloudflare Worker للإحصائيات والخدمات الخارجية (v11.84)
 // يسحب مباشرة من: Google Analytics 4 + Cloudflare Analytics + Microsoft Clarity
 // يستخدم كاش في الذاكرة (بدون استهلاك حد D1 عند قراءة الخدمات الخارجية!)
