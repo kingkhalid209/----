@@ -1,7 +1,7 @@
-// جرّس — Cloudflare Worker للإحصائيات (v11.93)
+
+// جرّس — Cloudflare Worker للإحصائيات (v12.0)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
 // مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
-// يحفظ الأحداث بالدقيقة + اليوم (دقة 5 د، 10 د، ساعة، يوم، شهر، إجمالي)
 // صفر استهلاك D1 عند قراءة الخدمات الخارجية (/external و /ga4)
 //
 // المتغيرات في Cloudflare -> Settings -> Variables and Secrets:
@@ -31,6 +31,7 @@ const INFLIGHT = new Map();
 const EXT_TTL_SEC = { google: 600, cloudflare: 300, clarity: 10800, gaToken: 3000 };
 const CLARITY_KV_KEY = "clarity_live_v1";
 
+// عدّاد أمان يومي وشهري بالذاكرة (بدون أي استهلاك D1 إضافي)
 const DEFAULT_DAILY_WRITE_LIMIT = 80000;
 const DEFAULT_MONTHLY_WRITE_LIMIT = 2400000;
 let dailyWriteState = { day: "", count: 0 };
@@ -120,12 +121,15 @@ function todayKeyKSA(date = new Date()) {
 function dayKeyOffsetKSA(daysAgo) {
   return todayKeyKSA(new Date(Date.now() - daysAgo * 86400 * 1000));
 }
-function minuteKeyKSA(date = new Date()) {
+function bucketKeyKSA(date = new Date()) {
   const ksa = new Date(date.getTime() + 3 * 3600 * 1000);
-  return ksa.toISOString().slice(0, 16);
+  const mins = Math.floor(ksa.getUTCMinutes() / 5) * 5;
+  const hh = String(ksa.getUTCHours()).padStart(2, "0");
+  const mm = String(mins).padStart(2, "0");
+  return `${ksa.toISOString().slice(0, 10)}T${hh}:${mm}`;
 }
-function minuteOffsetKSA(minutesAgo) {
-  return minuteKeyKSA(new Date(Date.now() - minutesAgo * 60 * 1000));
+function bucketKeyOffsetKSA(minsAgo) {
+  return bucketKeyKSA(new Date(Date.now() - minsAgo * 60 * 1000));
 }
 
 function corsHeaders(env, request) {
@@ -178,27 +182,25 @@ async function ensureSchema(db) {
     )`
   ).run();
   await db.prepare(
-    `CREATE TABLE IF NOT EXISTS minute_stats (
-      minute TEXT NOT NULL, event TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0,
-      PRIMARY KEY (minute, event)
+    `CREATE TABLE IF NOT EXISTS bucket_stats (
+      bucket TEXT NOT NULL, event TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (bucket, event)
     )`
   ).run();
   await db.prepare(
-    `CREATE TABLE IF NOT EXISTS minute_clicks (
-      minute TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL,
-      count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (minute, kind, name)
+    `CREATE TABLE IF NOT EXISTS bucket_clicks (
+      bucket TEXT NOT NULL, kind TEXT NOT NULL, name TEXT NOT NULL,
+      count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (bucket, kind, name)
     )`
   ).run();
   schemaReady = true;
 }
-
 async function readDayStats(db, day) {
   const stats = emptyStats();
   const { results } = await db.prepare("SELECT event, count FROM daily_stats WHERE day = ?").bind(day).all();
   for (const row of results || []) if (VALID_EVENTS.has(row.event)) stats[row.event] = Number(row.count) || 0;
   return stats;
 }
-
 async function readRangeStats(db, daysCount) {
   const dayKeys = [];
   for (let i = daysCount - 1; i >= 0; i--) dayKeys.push(dayKeyOffsetKSA(i));
@@ -218,7 +220,6 @@ async function readRangeStats(db, daysCount) {
   }
   return { days: dayKeys.map((d) => map.get(d)), totals };
 }
-
 async function readTopClicks(db, startDay, endDay, kind, limit = 12) {
   const { results } = await db.prepare(
     `SELECT name, SUM(count) AS total FROM daily_clicks
@@ -229,45 +230,109 @@ async function readTopClicks(db, startDay, endDay, kind, limit = 12) {
   for (const row of results || []) if (row.name) obj[row.name] = Number(row.total) || 0;
   return obj;
 }
-
-async function readMinuteStats(db, minutesBack) {
-  const since = minuteOffsetKSA(minutesBack);
-  const stats = emptyStats();
-  const { results } = await db.prepare(
-    "SELECT event, count FROM minute_stats WHERE minute >= ?"
-  ).bind(since).all();
-  for (const row of results || []) {
-    if (VALID_EVENTS.has(row.event)) stats[row.event] = (stats[row.event] || 0) + (Number(row.count) || 0);
-  }
-  return stats;
+async function readBucketStats(db, startBucket, endBucket) {
+  const { results } = await db
+    .prepare("SELECT bucket, event, count FROM bucket_stats WHERE bucket >= ? AND bucket <= ?")
+    .bind(startBucket, endBucket).all();
+  return results || [];
 }
-
-async function readMinuteClicks(db, minutesBack, kind, limit = 12) {
-  const since = minuteOffsetKSA(minutesBack);
+async function readBucketClicks(db, startBucket, endBucket, kind, limit = 12) {
   const { results } = await db.prepare(
-    `SELECT name, SUM(count) AS total FROM minute_clicks
-     WHERE kind = ? AND minute >= ?
+    `SELECT name, SUM(count) AS total FROM bucket_clicks
+     WHERE kind = ? AND bucket >= ? AND bucket <= ?
      GROUP BY name ORDER BY total DESC LIMIT ?`
-  ).bind(kind, since, limit).all();
+  ).bind(kind, startBucket, endBucket, limit).all();
   const obj = {};
   for (const row of results || []) if (row.name) obj[row.name] = Number(row.total) || 0;
   return obj;
 }
-
-async function readMinuteSeries(db, minutesBack) {
-  const since = minuteOffsetKSA(minutesBack);
-  const { results } = await db.prepare(
-    "SELECT minute, event, count FROM minute_stats WHERE minute >= ? ORDER BY minute ASC"
-  ).bind(since).all();
-  const map = new Map();
-  for (const row of results || []) {
-    if (!map.has(row.minute)) map.set(row.minute, { minute: row.minute, ...emptyStats() });
-    const entry = map.get(row.minute);
-    if (VALID_EVENTS.has(row.event)) entry[row.event] = (entry[row.event] || 0) + (Number(row.count) || 0);
-  }
-  return Array.from(map.values()).sort((a, b) => a.minute.localeCompare(b.minute));
+async function readAllTimeStats(db) {
+  const stats = emptyStats();
+  const { results } = await db
+    .prepare("SELECT event, SUM(count) AS total FROM daily_stats GROUP BY event")
+    .all();
+  for (const row of results || []) if (VALID_EVENTS.has(row.event)) stats[row.event] = Number(row.total) || 0;
+  return stats;
 }
+async function readAllTimeClicks(db, kind, limit = 12) {
+  const { results } = await db.prepare(
+    `SELECT name, SUM(count) AS total FROM daily_clicks
+     WHERE kind = ? GROUP BY name ORDER BY total DESC LIMIT ?`
+  ).bind(kind, limit).all();
+  const obj = {};
+  for (const row of results || []) if (row.name) obj[row.name] = Number(row.total) || 0;
+  return obj;
+}
+function sumBuckets(rows, allowedSet) {
+  const totals = emptyStats();
+  const byBucket = new Map();
+  for (const b of allowedSet) byBucket.set(b, { day: b.slice(11), label: b.slice(11), bucket: b, ...emptyStats() });
+  for (const row of rows) {
+    if (!allowedSet.has(row.bucket) || !VALID_EVENTS.has(row.event)) continue;
+    const n = Number(row.count) || 0;
+    totals[row.event] = (totals[row.event] || 0) + n;
+    const e = byBucket.get(row.bucket);
+    if (e) e[row.event] = (e[row.event] || 0) + n;
+  }
+  return { totals, rows: Array.from(byBucket.values()) };
+}
+async function readWindowsBundle(db, days30) {
+  const today = todayKeyKSA();
+  const bNow = bucketKeyKSA();
+  const b5m = [bNow];
+  const b10m = [bucketKeyOffsetKSA(5), bNow];
+  const b1h = [];
+  for (let i = 11; i >= 0; i--) b1h.push(bucketKeyOffsetKSA(i * 5));
+  const start1h = b1h[0];
+  const start10m = b10m[0];
+  const start5m = b5m[0];
+  const start30 = days30[0]?.day || today;
+  const end30 = days30[days30.length - 1]?.day || today;
 
+  const [
+    bRows,
+    allTotals,
+    btn5m, lnk5m,
+    btn10m, lnk10m,
+    btn1h, lnk1h,
+    btn1d, lnk1d,
+    btn30d, lnk30d,
+    btnAll, lnkAll
+  ] = await Promise.all([
+    readBucketStats(db, start1h, bNow),
+    readAllTimeStats(db),
+    readBucketClicks(db, start5m, bNow, "btn", 12),
+    readBucketClicks(db, start5m, bNow, "link", 12),
+    readBucketClicks(db, start10m, bNow, "btn", 12),
+    readBucketClicks(db, start10m, bNow, "link", 12),
+    readBucketClicks(db, start1h, bNow, "btn", 12),
+    readBucketClicks(db, start1h, bNow, "link", 12),
+    readTopClicks(db, today, today, "btn", 12),
+    readTopClicks(db, today, today, "link", 12),
+    readTopClicks(db, start30, end30, "btn", 12),
+    readTopClicks(db, start30, end30, "link", 12),
+    readAllTimeClicks(db, "btn", 12),
+    readAllTimeClicks(db, "link", 12)
+  ]);
+
+  const s5m = sumBuckets(bRows, new Set(b5m));
+  const s10m = sumBuckets(bRows, new Set(b10m));
+  const s1h = sumBuckets(bRows, new Set(b1h));
+  const d1 = days30.find(d => d.day === today) || { day: today, ...emptyStats() };
+  const t1d = emptyStats();
+  for (const k of VALID_EVENTS) t1d[k] = Number(d1[k]) || 0;
+  const t30d = emptyStats();
+  for (const d of days30) for (const k of VALID_EVENTS) t30d[k] = (t30d[k] || 0) + (Number(d[k]) || 0);
+
+  return {
+    "5m":  { label: "5m",  totals: s5m.totals,  rows: s5m.rows,  topButtons: btn5m,  topLinks: lnk5m },
+    "10m": { label: "10m", totals: s10m.totals, rows: s10m.rows, topButtons: btn10m, topLinks: lnk10m },
+    "1h":  { label: "1h",  totals: s1h.totals,  rows: s1h.rows,  topButtons: btn1h,  topLinks: lnk1h },
+    "1d":  { label: "1d",  totals: t1d,         rows: [d1],      topButtons: btn1d,  topLinks: lnk1d },
+    "30d": { label: "30d", totals: t30d,        rows: days30,    topButtons: btn30d, topLinks: lnk30d },
+    "all": { label: "all", totals: allTotals,   rows: days30,    topButtons: btnAll, topLinks: lnkAll }
+  };
+}
 function sanitizeClickName(s) {
   return String(s || "").replace(/\s+/g, " ").trim().slice(0, 60).replace(/#\d+/g, "#N").replace(/\d{6,}/g, "****");
 }
@@ -445,12 +510,13 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
     };
     try {
       let days = [], req = 0, pv = 0;
+      let pageviews_1h = 0, visits_1h = 0, pageviews_5m = 0, visits_5m = 0;
       if (accountId && siteTag) {
         const nowMs = Date.now();
         const since = dayKeyOffsetKSA(daysCount - 1) + "T00:00:00Z";
         const until = new Date(nowMs).toISOString();
         const lim = Math.min(400, Math.max(1, daysCount));
-        const buildDaily = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date_DAY}}}}}`;
+        const buildDaily = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date}}}}}`;
         let j;
         try { j = await gql(buildDaily(true), { acc: accountId, site: siteTag, since, until }); }
         catch (_) { j = await gql(buildDaily(false), { acc: accountId, site: siteTag, since, until }); }
@@ -460,7 +526,7 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
           const p = Number(g.count) || 0;
           const v = Number(g.sum?.visits) || 0;
           pv += p; visitsTotal += v;
-          return { day: g.dimensions?.date_DAY || "", requests: v || p, pageviews: p };
+          return { day: g.dimensions?.date || "", requests: v || p, pageviews: p };
         }).sort((a, b) => String(a.day).localeCompare(String(b.day)));
         req = visitsTotal || pv;
       } else {
@@ -483,6 +549,7 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
         source: (accountId && siteTag) ? "web-analytics" : "zone",
         requests_24h: last.requests || 0, pageviews_24h: last.pageviews || 0,
         requests_total: req, pageviews_total: pv,
+        pageviews_1h, visits_1h, pageviews_5m, visits_5m,
         days, range_days: daysCount, note: ""
       };
       memSet(cacheKey, out);
@@ -584,17 +651,17 @@ export default {
       const hasGA4 = !!(g.propertyId && (g.accessToken || (g.clientEmail && g.privateKey)));
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
-      const caps = checkWriteCaps(env);
       return jsonRes({
-        ok: true, service: "jarres-stats-d1", version: "11.93",
+        ok: true, service: "jarres-stats-d1", version: "12.0",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
-        dailyWrites: caps.daily,
-        monthlyWrites: caps.monthly,
+        dailyWrites: checkWriteCaps(env).daily,
+        monthlyWrites: checkWriteCaps(env).monthly,
         integrations: { google: hasGA4, cloudflare: hasCF, clarity: hasClarity },
         events: VALID_EVENTS.size
       }, 200, headers);
     }
 
+    // قراءة المنصات الرسمية — تعمل دائماً بدون استهلاك D1 وحتى لو وصل الحد اليومي
     if (request.method === "GET" && (url.pathname === "/external" || url.pathname === "/ga4")) {
       const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
       if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return jsonRes({ ok: false, error: "unauthorized" }, 401, headers);
@@ -620,17 +687,20 @@ export default {
       }
       if (!VALID_EVENTS.has(ev)) return jsonRes({ ok: false, error: "invalid_event" }, 400, headers);
       const day = todayKeyKSA();
-      const minute = minuteKeyKSA();
-      await env.DB.prepare(
-        `INSERT INTO daily_stats (day, event, count) VALUES (?, ?, 1)
-         ON CONFLICT(day, event) DO UPDATE SET count = count + 1`
-      ).bind(day, ev).run();
-      await env.DB.prepare(
-        `INSERT INTO minute_stats (minute, event, count) VALUES (?, ?, 1)
-         ON CONFLICT(minute, event) DO UPDATE SET count = count + 1`
-      ).bind(minute, ev).run();
+      const bucket = bucketKeyKSA();
+      await Promise.all([
+        env.DB.prepare(
+          `INSERT INTO daily_stats (day, event, count) VALUES (?, ?, 1)
+           ON CONFLICT(day, event) DO UPDATE SET count = count + 1`
+        ).bind(day, ev).run(),
+        env.DB.prepare(
+          `INSERT INTO bucket_stats (bucket, event, count) VALUES (?, ?, 1)
+           ON CONFLICT(bucket, event) DO UPDATE SET count = count + 1`
+        ).bind(bucket, ev).run()
+      ]);
       bumpWriteCaps();
-      return jsonRes({ ok: true, day, minute, event: ev }, 200, headers);
+      bumpWriteCaps();
+      return jsonRes({ ok: true, day, bucket, event: ev }, 200, headers);
     }
 
     if (request.method === "POST" && url.pathname === "/click") {
@@ -642,89 +712,37 @@ export default {
       const name = sanitizeClickName(body.name);
       if (!kind || !name) return jsonRes({ ok: false, error: "invalid_click" }, 400, headers);
       const day = todayKeyKSA();
-      const minute = minuteKeyKSA();
-      await env.DB.prepare(
-        `INSERT INTO daily_clicks (day, kind, name, count) VALUES (?, ?, ?, 1)
-         ON CONFLICT(day, kind, name) DO UPDATE SET count = count + 1`
-      ).bind(day, kind, name).run();
-      await env.DB.prepare(
-        `INSERT INTO minute_clicks (minute, kind, name, count) VALUES (?, ?, ?, 1)
-         ON CONFLICT(minute, kind, name) DO UPDATE SET count = count + 1`
-      ).bind(minute, kind, name).run();
+      const bucket = bucketKeyKSA();
+      await Promise.all([
+        env.DB.prepare(
+          `INSERT INTO daily_clicks (day, kind, name, count) VALUES (?, ?, ?, 1)
+           ON CONFLICT(day, kind, name) DO UPDATE SET count = count + 1`
+        ).bind(day, kind, name).run(),
+        env.DB.prepare(
+          `INSERT INTO bucket_clicks (bucket, kind, name, count) VALUES (?, ?, ?, 1)
+           ON CONFLICT(bucket, kind, name) DO UPDATE SET count = count + 1`
+        ).bind(bucket, kind, name).run()
+      ]);
       bumpWriteCaps();
-      return jsonRes({ ok: true, day, minute, kind, name }, 200, headers);
-    }
-
-    if (request.method === "GET" && url.pathname === "/minute") {
-      const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
-      if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return jsonRes({ ok: false, error: "unauthorized" }, 401, headers);
-      const m5 = await readMinuteStats(env.DB, 5);
-      const m10 = await readMinuteStats(env.DB, 10);
-      const m60 = await readMinuteStats(env.DB, 60);
-      const series = await readMinuteSeries(env.DB, 60);
-      const topBtn5 = await readMinuteClicks(env.DB, 5, "btn", 12);
-      const topBtn60 = await readMinuteClicks(env.DB, 60, "btn", 12);
-      const topLink5 = await readMinuteClicks(env.DB, 5, "link", 12);
-      const topLink60 = await readMinuteClicks(env.DB, 60, "link", 12);
-      return jsonRes({
-        ok: true,
-        minute: {
-          last_5_min: m5,
-          last_10_min: m10,
-          last_hour: m60,
-          series_60_min: series,
-          top_buttons_5min: topBtn5,
-          top_buttons_60min: topBtn60,
-          top_links_5min: topLink5,
-          top_links_60min: topLink60
-        },
-        ts: Date.now()
-      }, 200, headers);
+      bumpWriteCaps();
+      return jsonRes({ ok: true, day, bucket, kind, name }, 200, headers);
     }
 
     if (request.method === "GET" && (url.pathname === "/summary" || url.pathname === "/stats")) {
       const key = request.headers.get("X-Admin-Key") || url.searchParams.get("key") || "";
       if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return jsonRes({ ok: false, error: "unauthorized" }, 401, headers);
       const daysCount = Math.min(365, Math.max(1, Number(url.searchParams.get("days") || 14)));
-      const { days, totals } = await readRangeStats(env.DB, daysCount);
-      const startDay = days[0]?.day || todayKeyKSA();
-      const endDay = days[days.length - 1]?.day || startDay;
-      const topButtons = await readTopClicks(env.DB, startDay, endDay, "btn", 12);
-      const topLinks = await readTopClicks(env.DB, startDay, endDay, "link", 12);
-
-      const m5 = await readMinuteStats(env.DB, 5);
-      const m10 = await readMinuteStats(env.DB, 10);
-      const m60 = await readMinuteStats(env.DB, 60);
-      const series = await readMinuteSeries(env.DB, 60);
-      const topBtn5 = await readMinuteClicks(env.DB, 5, "btn", 12);
-      const topBtn60 = await readMinuteClicks(env.DB, 60, "btn", 12);
-      const topLink5 = await readMinuteClicks(env.DB, 5, "link", 12);
-      const topLink60 = await readMinuteClicks(env.DB, 60, "link", 12);
-
+      const { days, totals } = await readRangeStats(env.DB, Math.max(30, daysCount));
+      const days30 = days.slice(-30);
+      const windows = await readWindowsBundle(env.DB, days30);
+      const topButtons = windows["30d"].topButtons;
+      const topLinks = windows["30d"].topLinks;
       let external = null;
       if (url.searchParams.get("ext") !== "0") {
-        try { external = await buildExternal(env, daysCount, url.searchParams.get("fresh") === "1"); }
+        try { external = await buildExternal(env, 30, url.searchParams.get("fresh") === "1"); }
         catch (_) { external = null; }
       }
-      return jsonRes({
-        ok: true,
-        today: days[days.length - 1],
-        totals,
-        days,
-        topButtons,
-        topLinks,
-        minute: {
-          last_5_min: m5,
-          last_10_min: m10,
-          last_hour: m60,
-          series_60_min: series,
-          top_buttons_5min: topBtn5,
-          top_buttons_60min: topBtn60,
-          top_links_5min: topLink5,
-          top_links_60min: topLink60
-        },
-        external
-      }, 200, headers);
+      return jsonRes({ ok: true, today: days30[days30.length - 1], totals, days: days30, topButtons, topLinks, windows, external }, 200, headers);
     }
 
     return jsonRes({ ok: false, error: "not_found" }, 404, headers);
@@ -735,6 +753,11 @@ export default {
     await ensureSchema(env.DB);
     const day = todayKeyKSA();
     const stats = await readDayStats(env.DB, day);
-    ctx.waitUntil(sendTelegramReport(env, day, stats));
+    const cutoff = bucketKeyOffsetKSA(48 * 60);
+    ctx.waitUntil(Promise.all([
+      sendTelegramReport(env, day, stats),
+      env.DB.prepare("DELETE FROM bucket_stats WHERE bucket < ?").bind(cutoff).run().catch(() => {}),
+      env.DB.prepare("DELETE FROM bucket_clicks WHERE bucket < ?").bind(cutoff).run().catch(() => {})
+    ]));
   }
 };
