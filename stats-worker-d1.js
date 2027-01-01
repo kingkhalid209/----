@@ -1,5 +1,5 @@
 
-// جرّس — Cloudflare Worker للإحصائيات (v11.89)
+// جرّس — Cloudflare Worker للإحصائيات (v11.90)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
 // مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
 // صفر استهلاك D1 عند قراءة الخدمات الخارجية (/external و /ga4)
@@ -80,6 +80,13 @@ function dedup(key, fn) {
   const p = Promise.resolve().then(fn).finally(() => INFLIGHT.delete(key));
   INFLIGHT.set(key, p);
   return p;
+}
+async function fetchWithTimeout(url, opts = {}, ms = 4000) {
+  const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const t = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  try {
+    return await fetch(url, { ...opts, signal: ctrl ? ctrl.signal : undefined });
+  } finally { if (t) clearTimeout(t); }
 }
 
 async function clarityRead(env) {
@@ -241,11 +248,11 @@ async function getGaAccessToken(cfg) {
   );
   const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(header + "." + claim));
   const jwt = header + "." + claim + "." + b64urlBytes(sig);
-  const res = await fetch("https://oauth2.googleapis.com/token", {
+  const res = await fetchWithTimeout("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion=" + encodeURIComponent(jwt)
-  });
+  }, 3500);
   const j = await res.json().catch(() => ({}));
   if (!res.ok || !j.access_token) throw new Error(j.error_description || j.error || ("OAuth HTTP " + res.status));
   memSet("ga_token", j.access_token);
@@ -271,7 +278,7 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
       const rtUrl = `https://analyticsdata.googleapis.com/v1beta/properties/${cfg.propertyId}:runRealtimeReport`;
       const hdr = { "Authorization": "Bearer " + token, "Content-Type": "application/json" };
       const [r1, r0, r2, rt] = await Promise.all([
-        fetch(base, {
+        fetchWithTimeout(base, {
           method: "POST", headers: hdr,
           body: JSON.stringify({
             dateRanges: range, dimensions: [{ name: "date" }],
@@ -279,11 +286,11 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
             orderBys: [{ dimension: { dimensionName: "date" } }]
           })
         }),
-        fetch(base, {
+        fetchWithTimeout(base, {
           method: "POST", headers: hdr,
           body: JSON.stringify({ dateRanges: range, metrics: [{ name: "activeUsers" }] })
         }).catch(() => null),
-        fetch(base, {
+        fetchWithTimeout(base, {
           method: "POST", headers: hdr,
           body: JSON.stringify({
             dateRanges: range, dimensions: [{ name: "eventName" }],
@@ -291,7 +298,7 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
             dimensionFilter: { filter: { fieldName: "eventName", stringFilter: { matchType: "BEGINS_WITH", value: "jarres_" } } }
           })
         }).catch(() => null),
-        fetch(rtUrl, {
+        fetchWithTimeout(rtUrl, {
           method: "POST", headers: hdr,
           body: JSON.stringify({ metrics: [{ name: "activeUsers" }] })
         }).catch(() => null)
@@ -336,6 +343,8 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
       memSet(cacheKey, out);
       return out;
     } catch (e) {
+      const stale = memPeek(cacheKey);
+      if (stale && stale.connected) return { ...stale, stale: true, note: "جوجل: عرض آخر قراءة محفوظة" };
       return { connected: false, configured: true, note: "جوجل: " + String(e?.message || e).slice(0, 140) };
     }
   });
@@ -436,6 +445,8 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
       memSet(cacheKey, out);
       return out;
     } catch (e) {
+      const stale = memPeek(cacheKey);
+      if (stale && stale.connected) return { ...stale, stale: true, note: "كلاودفلير: عرض آخر قراءة محفوظة" };
       return { connected: false, configured: true, note: "كلاودفلير: " + String(e?.message || e).slice(0, 140) };
     }
   });
@@ -448,9 +459,9 @@ async function fetchClarity(env, forceRefresh = false) {
   if (fresh && !forceRefresh) return fresh;
   return dedup("clarity", async () => {
     try {
-      const res = await fetch("https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1", {
+      const res = await fetchWithTimeout("https://www.clarity.ms/export-data/api/v1/project-live-insights?numOfDays=1", {
         headers: { "Authorization": "Bearer " + token }
-      });
+      }, 3500);
       if (res.status === 429) {
         if (stale) return { ...stale, stale: true, note: "حد كلارتي اليومي (10 طلبات) — عرض آخر قراءة محفوظة" };
         return { connected: false, configured: true, note: "حد كلارتي اليومي استُنفد — أعد المحاولة غداً" };
@@ -477,10 +488,14 @@ async function fetchClarity(env, forceRefresh = false) {
 }
 
 async function buildExternal(env, daysCount, forceRefresh = false) {
+  const withCap = (p, fallback) => Promise.race([
+    p.catch(() => fallback),
+    new Promise(resolve => setTimeout(() => resolve(fallback), 5500))
+  ]);
   const [google, cloudflare, clarity] = await Promise.all([
-    fetchGoogle(env, daysCount, forceRefresh).catch(() => ({ connected: false, note: "جوجل: خطأ" })),
-    fetchCloudflare(env, daysCount, forceRefresh).catch(() => ({ connected: false, note: "كلاودفلير: خطأ" })),
-    fetchClarity(env, forceRefresh).catch(() => ({ connected: false, note: "كلارتي: خطأ" }))
+    withCap(fetchGoogle(env, daysCount, forceRefresh), { connected: false, note: "جوجل: بطء مؤقت" }),
+    withCap(fetchCloudflare(env, daysCount, forceRefresh), { connected: false, note: "كلاودفلير: بطء مؤقت" }),
+    withCap(fetchClarity(env, forceRefresh), { connected: false, note: "كلارتي: بطء مؤقت" })
   ]);
   return { google, cloudflare, clarity, ts: Date.now() };
 }
@@ -517,7 +532,7 @@ export default {
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
-        ok: true, service: "jarres-stats-d1", version: "11.89",
+        ok: true, service: "jarres-stats-d1", version: "11.90",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
         dailyWrites: checkWriteCaps(env).daily,
         monthlyWrites: checkWriteCaps(env).monthly,
