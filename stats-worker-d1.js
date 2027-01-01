@@ -67,6 +67,34 @@ function bumpWriteCaps() {
   monthlyWriteState.count += 1;
 }
 
+async function readRealWriteCaps(db, env) {
+  const day = todayKeyKSA();
+  const month = day.slice(0, 7);
+  const monthPrefix = month + "%";
+  const dailyLimit = getDailyLimit(env);
+  const monthlyLimit = getMonthlyLimit(env);
+  try {
+    const [dEv, dCl, mEv, mCl] = await Promise.all([
+      db.prepare("SELECT COALESCE(SUM(count), 0) AS total FROM daily_stats WHERE day = ?").bind(day).first(),
+      db.prepare("SELECT COALESCE(SUM(count), 0) AS total FROM daily_clicks WHERE day = ?").bind(day).first(),
+      db.prepare("SELECT COALESCE(SUM(count), 0) AS total FROM daily_stats WHERE day LIKE ?").bind(monthPrefix).first(),
+      db.prepare("SELECT COALESCE(SUM(count), 0) AS total FROM daily_clicks WHERE day LIKE ?").bind(monthPrefix).first()
+    ]);
+    // Each hit/click performs 2 D1 writes: daily_* and bucket_*
+    const dUsed = ((Number(dEv && dEv.total) || 0) + (Number(dCl && dCl.total) || 0)) * 2;
+    const mUsed = ((Number(mEv && mEv.total) || 0) + (Number(mCl && mCl.total) || 0)) * 2;
+    dailyWriteState = { day, count: Math.max(dailyWriteState.day === day ? dailyWriteState.count : 0, dUsed) };
+    monthlyWriteState = { month, count: Math.max(monthlyWriteState.month === month ? monthlyWriteState.count : 0, mUsed) };
+    const daily = { day, used: dUsed, limit: dailyLimit, capped: dUsed >= dailyLimit };
+    const monthly = { month, used: mUsed, limit: monthlyLimit, capped: mUsed >= monthlyLimit };
+    const reason = monthly.capped ? "monthly_limit_reached" : daily.capped ? "daily_limit_reached" : "";
+    return { capped: !!(daily.capped || monthly.capped), reason, daily, monthly, source: "d1_live" };
+  } catch (_) {
+    return checkWriteCaps(env);
+  }
+}
+
+
 function memGet(key, ttlSec) {
   const item = MEM_CACHE.get(key);
   if (!item) return null;
@@ -655,8 +683,7 @@ export default {
       return jsonRes({
         ok: true, service: "jarres-stats-d1", version: "12.0",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
-        dailyWrites: checkWriteCaps(env).daily,
-        monthlyWrites: checkWriteCaps(env).monthly,
+        ...(await (async () => { const c = env.DB ? await readRealWriteCaps(env.DB, env) : checkWriteCaps(env); return { dailyWrites: c.daily, monthlyWrites: c.monthly, writesSource: c.source || "mem" }; })()),
         integrations: { google: hasGA4, cloudflare: hasCF, clarity: hasClarity },
         events: VALID_EVENTS.size
       }, 200, headers);
@@ -743,7 +770,8 @@ export default {
         try { external = await buildExternal(env, 30, url.searchParams.get("fresh") === "1"); }
         catch (_) { external = null; }
       }
-      return jsonRes({ ok: true, today: days30[days30.length - 1], totals, days: days30, topButtons, topLinks, windows, external }, 200, headers);
+      const caps = await readRealWriteCaps(env.DB, env);
+      return jsonRes({ ok: true, today: days30[days30.length - 1], totals, days: days30, topButtons, topLinks, windows, external, dailyWrites: caps.daily, monthlyWrites: caps.monthly }, 200, headers);
     }
 
     return jsonRes({ ok: false, error: "not_found" }, 404, headers);
