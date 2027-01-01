@@ -1,6 +1,7 @@
- 
+
+
 /* إحصائيات جرّس — Service Worker مستقل تماماً (v11.84) */
-const CACHE_NAME = 'jarres-stats-v11-84';
+const CACHE_NAME = 'jarres-stats-v11-89';
 const ASSETS = [
   '/stats/',
   '/stats/index.html',
@@ -8,7 +9,7 @@ const ASSETS = [
   '/icon-192.png',
   '/icon-512.png'
 ];
- 
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -16,7 +17,7 @@ self.addEventListener('install', (event) => {
       .then(() => self.skipWaiting())
   );
 });
- 
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
@@ -30,19 +31,19 @@ self.addEventListener('activate', (event) => {
       .then(() => self.clients.claim())
   );
 });
- 
+
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
- 
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
- 
+
   // كاش سريع للأيقونات المشتركة داخل تطبيق الإحصائيات
   if (url.pathname === '/icon-192.png' || url.pathname === '/icon-512.png') {
     event.respondWith(
@@ -58,10 +59,10 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
- 
+
   // لا يتدخل إلا في نطاق /stats/ فقط
   if (!url.pathname.startsWith('/stats/')) return;
- 
+
   event.respondWith(
     fetch(req)
       .then((res) => {
