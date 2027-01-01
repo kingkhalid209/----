@@ -1,5 +1,5 @@
 
-// جرّس — Cloudflare Worker للإحصائيات (v11.87)
+// جرّس — Cloudflare Worker للإحصائيات (v11.88)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
 // مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
 // صفر استهلاك D1 عند قراءة الخدمات الخارجية (/external و /ga4)
@@ -28,7 +28,7 @@ const VALID_EVENTS = new Set([
 let schemaReady = false;
 const MEM_CACHE = new Map();
 const INFLIGHT = new Map();
-const EXT_TTL_SEC = { google: 900, cloudflare: 900, clarity: 10800, gaToken: 3000 };
+const EXT_TTL_SEC = { google: 900, cloudflare: 60, clarity: 10800, gaToken: 3000 };
 const CLARITY_KV_KEY = "clarity_live_v1";
 
 // عدّاد أمان يومي وشهري بالذاكرة (بدون أي استهلاك D1 إضافي)
@@ -400,12 +400,32 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
           return { day: g.dimensions?.date || "", requests: r, pageviews: p };
         });
       }
+      let pageviews_1h = 0, visits_1h = 0, pageviews_5m = 0, visits_5m = 0;
+      if (accountId && siteTag) {
+        const nowMs = Date.now();
+        const untilIso = new Date(nowMs).toISOString();
+        const fetchWindow = async (mins) => {
+          const sinceIso = new Date(nowMs - mins * 60 * 1000).toISOString();
+          const qWin = (withV) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:1,filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withV ? "sum{visits}" : ""}}}}}`;
+          let jw;
+          try { jw = await gql(qWin(true), { acc: accountId, site: siteTag, since: sinceIso, until: untilIso }); }
+          catch (_) { jw = await gql(qWin(false), { acc: accountId, site: siteTag, since: sinceIso, until: untilIso }); }
+          const grp = jw.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups?.[0];
+          return { p: Number(grp?.count) || 0, v: Number(grp?.sum?.visits) || 0 };
+        };
+        try {
+          const [w1h, w5m] = await Promise.all([fetchWindow(60), fetchWindow(5)]);
+          pageviews_1h = w1h.p; visits_1h = w1h.v || w1h.p;
+          pageviews_5m = w5m.p; visits_5m = w5m.v || w5m.p;
+        } catch (_) {}
+      }
       const last = days.length ? days[days.length - 1] : { requests: 0, pageviews: 0 };
       const out = {
         connected: true, configured: true,
         source: (accountId && siteTag) ? "web-analytics" : "zone",
         requests_24h: last.requests || 0, pageviews_24h: last.pageviews || 0,
         requests_total: req, pageviews_total: pv,
+        pageviews_1h, visits_1h, pageviews_5m, visits_5m,
         days, range_days: daysCount, note: ""
       };
       memSet(cacheKey, out);
@@ -492,7 +512,7 @@ export default {
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
-        ok: true, service: "jarres-stats-d1", version: "11.87",
+        ok: true, service: "jarres-stats-d1", version: "11.88",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
         dailyWrites: checkWriteCaps(env).daily,
         monthlyWrites: checkWriteCaps(env).monthly,
