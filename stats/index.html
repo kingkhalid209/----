@@ -372,7 +372,7 @@ details.fold > summary > span:first-child{min-width:0;line-height:1.35}
       <summary>
         <span id="tDevicesTitle">📱 الأجهزة والمتصفحات والدول</span>
         <span style="display:inline-flex;align-items:center;gap:6px;flex:0 0 auto">
-          <span class="sub-tag" id="devicesSrcTag">GA4</span>
+          <span class="sub-tag" id="devicesSrcTag">تلقائي</span>
           <span class="sub-tag"><span id="tDevicesToggle">عرض</span> <span class="chev">▾</span></span>
         </span>
       </summary>
@@ -1509,14 +1509,23 @@ function fmtDeviceLabel(cat, os, en){
   return (o && o !== '(not set)') ? (c ? (o + ' · ' + c) : o) : (en ? 'Other Device' : 'جهاز آخر');
 }
 
-function renderDevicesBreakdown(ga){
+function renderDevicesBreakdown(ext){
   const body = document.getElementById('devicesBody');
   const tag = document.getElementById('devicesSrcTag');
   if (!body) return;
   const en = CUR_LANG === 'en';
-  const devices = (ga && Array.isArray(ga.devices)) ? ga.devices : [];
-  const browsers = (ga && Array.isArray(ga.browsers)) ? ga.browsers : [];
-  const countries = (ga && Array.isArray(ga.countries)) ? ga.countries : [];
+  const candidates = [
+    { key: 'google', name: 'GA4', data: ext && ext.google },
+    { key: 'clarity', name: 'Clarity', data: ext && ext.clarity },
+    { key: 'cloudflare', name: 'Cloudflare', data: ext && ext.cloudflare }
+  ];
+  const hasData = (s) => s && s.connected && (
+    (Array.isArray(s.devices) && s.devices.length > 0) ||
+    (Array.isArray(s.browsers) && s.browsers.length > 0) ||
+    (Array.isArray(s.countries) && s.countries.length > 0)
+  );
+  // Use ALL working sources together; if only 1 or 2 work, automatically show whichever work!
+  const activeList = candidates.filter(c => hasData(c.data));
 
   const titleEl = document.getElementById('tDevicesTitle');
   if (titleEl) titleEl.textContent = en ? '📱 Devices, Browsers & Countries' : '📱 الأجهزة والمتصفحات والدول';
@@ -1524,22 +1533,27 @@ function renderDevicesBreakdown(ga){
   const fold = document.getElementById('devicesFold');
   if (togEl) togEl.textContent = (fold && fold.open) ? (en ? 'Hide' : 'إخفاء') : (en ? 'Show' : 'عرض');
 
-  if (!ga || !ga.connected) {
-    if (tag) tag.textContent = en ? 'GA4 · Off' : 'GA4 · غير مربوط';
-    body.innerHTML = `<div class="dev-empty" style="grid-column:1 / -1">${en ? 'Connect Google Analytics 4 in Worker Secrets to see devices, browsers & countries (zero D1 quota).' : 'اربط Google Analytics 4 في إعدادات السيرفر لعرض الأجهزة والمتصفحات والدول (بدون استهلاك حد D1).'}</div>`;
+  if (!activeList.length) {
+    const connNames = candidates.filter(c => c.data && c.data.connected).map(c => c.name);
+    if (tag) tag.textContent = connNames.length ? (connNames.join(' + ') + (en ? ' · Waiting' : ' · بانتظار')) : (en ? 'Auto · Off' : 'تلقائي · غير مربوط');
+    body.innerHTML = `<div class="dev-empty" style="grid-column:1 / -1">${
+      connNames.length
+        ? (en ? `Connected via ${connNames.join(' + ')} — no device breakdown data yet for this period.` : `متصل عبر ${connNames.join(' + ')} — لا توجد تفاصيل أجهزة لهذه الفترة بعد.`)
+        : (en ? 'Connect GA4, Clarity, or Cloudflare in Worker Secrets — all working sources run together automatically (zero D1 quota).' : 'اربط GA4 أو Clarity أو Cloudflare في إعدادات السيرفر — كل الخدمات الشغّالة تعرض معاً تلقائياً، وإذا تعطل شيء يبدّل للباقي فوراً (بدون استهلاك حد D1).')
+    }</div>`;
     return;
   }
 
-  const devCount = devices.length;
+  const labelStr = activeList.map(c => c.name).join(' + ');
+  const firstDevCnt = (activeList[0].data.devices || []).length;
   if (tag) {
-    tag.textContent = devCount
-      ? (en ? (`GA4 · ${devCount} types`) : (`GA4 · ${devCount} ${devCount === 1 ? 'نوع' : (devCount === 2 ? 'نوعان' : (devCount <= 10 ? 'أنواع' : 'نوع'))}`))
-      : (en ? 'GA4 · Live' : 'GA4 · مباشر');
-  }
-
-  if (!devices.length && !browsers.length && !countries.length) {
-    body.innerHTML = `<div class="dev-empty" style="grid-column:1 / -1">${en ? 'No device data yet for this period.' : 'لا توجد بيانات أجهزة لهذه الفترة بعد.'}</div>`;
-    return;
+    if (activeList.length > 1) {
+      tag.textContent = en ? `${labelStr} · All live` : `${labelStr} · معاً`;
+    } else {
+      tag.textContent = firstDevCnt
+        ? (en ? `${labelStr} · ${firstDevCnt} types` : `${labelStr} · ${firstDevCnt} ${firstDevCnt === 1 ? 'نوع' : (firstDevCnt === 2 ? 'نوعان' : (firstDevCnt <= 10 ? 'أنواع' : 'نوع'))}`)
+        : (en ? `${labelStr} · Live` : `${labelStr} · مباشر`);
+    }
   }
 
   const renderList = (title, rows) => {
@@ -1555,16 +1569,25 @@ function renderDevicesBreakdown(ga){
     return `<div class="dev-sec"><h3>${escHtml(title)}</h3>${htmlRows}</div>`;
   };
 
-  const devRows = devices.map(d => ({ label: fmtDeviceLabel(d.category, d.os, en), users: d.users }));
-  const brRows = browsers.map(b => ({ label: b.name === '(not set)' ? (en ? 'Other' : 'أخرى') : b.name, users: b.users }));
-  const coRows = countries.map(c => ({ label: c.name === '(not set)' ? (en ? 'Unknown' : 'غير معروف') : c.name, users: c.users }));
+  let outHtml = '';
+  activeList.forEach((src, idx) => {
+    const d = src.data;
+    const devRows = (Array.isArray(d.devices) ? d.devices : []).map(x => ({ label: fmtDeviceLabel(x.category, x.os, en), users: x.users }));
+    const brRows = (Array.isArray(d.browsers) ? d.browsers : []).map(x => ({ label: x.name === '(not set)' ? (en ? 'Other' : 'أخرى') : x.name, users: x.users }));
+    const coRows = (Array.isArray(d.countries) ? d.countries : []).map(x => ({ label: x.name === '(not set)' ? (en ? 'Unknown' : 'غير معروف') : x.name, users: x.users }));
 
-  let html = renderList(en ? 'Devices & OS' : 'الأجهزة والأنظمة', devRows);
-  html += renderList(en ? 'Browsers' : 'المتصفحات', brRows);
-  if (coRows.length) {
-    html += `<div style="grid-column:1 / -1">${renderList(en ? 'Top Countries' : 'الدول', coRows)}</div>`;
-  }
-  body.innerHTML = html;
+    if (activeList.length > 1) {
+      outHtml += `<div style="grid-column:1 / -1;${idx > 0 ? 'margin-top:8px;padding-top:10px;border-top:1px solid var(--line);' : ''}display:flex;align-items:center;justify-content:space-between">
+        <span class="svc-badge on">${escHtml(src.name)}</span>
+      </div>`;
+    }
+    outHtml += renderList(en ? 'Devices & OS' : 'الأجهزة والأنظمة', devRows);
+    outHtml += renderList(en ? 'Browsers' : 'المتصفحات', brRows);
+    if (coRows.length) {
+      outHtml += `<div style="grid-column:1 / -1">${renderList(en ? 'Top Countries' : 'الدول', coRows)}</div>`;
+    }
+  });
+  body.innerHTML = outHtml;
 }
 
 function renderExternal(ext){
@@ -1597,7 +1620,7 @@ function renderExternal(ext){
       : `مشاهدات اليوم: ${N(cf.pageviews_24h)} · إجمالي الفترة: ${N(cf.requests_total)}${cf.stale ? ' · محفوظة' : ''}`)
     : ((cf && cf.note) || (en ? 'Add CF_API_TOKEN & CF_ZONE_ID in Worker' : 'أضف مفاتيح Cloudflare داخل إعدادات السيرفر')));
 
-  renderDevicesBreakdown(ga);
+  renderDevicesBreakdown(ext);
   badge('extClBadge', !!(cl && cl.connected));
   set('extClVal', (cl && cl.connected) ? N(cl.sessions) : '—');
   set('extClSub', (cl && cl.connected)
