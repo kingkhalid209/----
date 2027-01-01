@@ -1,4 +1,5 @@
 
+
 function baseAppUrl(){
   try{
     return(location.origin&&location.origin!=='null')?(location.origin+location.pathname):location.href.split('#')[0].split('?')[0]
@@ -8731,4 +8732,57 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
       if (s !== null && e !== null) { try { el.setSelectionRange(s, e); } catch(_){} }
     }
   }, true);
+})();
+
+// ===== Complete AR -> EN Button & UI Translations (v12.1 Audit) =====
+(function(){
+  if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
+    Object.assign(JARRES_EN_MAP, {
+      '📋 نسخ JSON': '📋 Copy JSON',
+      'نسخ JSON': 'Copy JSON',
+      '💾 حفظ نوع النشاط وتقييم Google': '💾 Save Business Type & Google Review',
+      'حفظ نوع النشاط وتقييم Google': 'Save Business Type & Google Review',
+      '🧪 تجربة تليجرام': '🧪 Test Telegram',
+      'تجربة تليجرام': 'Test Telegram',
+      '🧪 تجربة ديسكورد': '🧪 Test Discord',
+      'تجربة ديسكورد': 'Test Discord',
+      '🧪 تجربة Webhook': '🧪 Test Webhook',
+      'تجربة Webhook': 'Test Webhook',
+      '💾 حفظ إعدادات الربط': '💾 Save Integration Settings',
+      'حفظ إعدادات الربط': 'Save Integration Settings',
+      'مسح المفاتيح': 'Clear Keys',
+      '🏆 نقاطي وولائي': '🏆 My Loyalty & Points',
+      'نقاطي وولائي': 'My Loyalty & Points',
+      '🔔 الإشعارات': '🔔 Notifications',
+      '🎁 الولاء': '🎁 Loyalty',
+      'الولاء': 'Loyalty',
+      '⏳ بانتظار': '⏳ Waiting',
+      '🟢 متصل': '🟢 Online',
+      '✅ جاهز': '✅ Ready',
+      '🚶 أنا في الطريق للاستلام': '🚶 I am on my way to pick up',
+      'أنا في الطريق للاستلام': 'I am on my way to pick up',
+      '🎮 العب لعبة خفيفة أثناء الانتظار': '🎮 Play a quick game while waiting',
+      'العب لعبة خفيفة أثناء الانتظار': 'Play a quick game while waiting',
+      '🚗 أرسل تفاصيل السيارة / وصلت عند السيارة': '🚗 Send car details / Arrived at car',
+      'أرسل تفاصيل السيارة / وصلت عند السيارة': 'Send car details / Arrived at car',
+      '🔄 إعادة البدء': '🔄 Restart',
+      'إعادة البدء': 'Restart',
+      '🏆 النقاط والرتب': '🏆 Points & Ranks',
+      'النقاط والرتب': 'Points & Ranks',
+      '🧾 الفواتير': '🧾 Receipts',
+      'الفواتير': 'Receipts',
+      '🔗 الإحالات': '🔗 Referrals',
+      'الإحالات': 'Referrals',
+      '💾 حفظ الإعدادات': '💾 Save Settings',
+      'حفظ الإعدادات': 'Save Settings',
+      '➕ منح نقاط طلب مباشرة (بدون فاتورة)': '➕ Grant Order Points Directly (No Receipt)',
+      'منح نقاط طلب مباشرة (بدون فاتورة)': 'Grant Order Points Directly (No Receipt)',
+      '💾 حفظ عرض متجري': '💾 Save My Store Promo',
+      'حفظ عرض متجري': 'Save My Store Promo',
+      '📤 مشاركة الرابط': '📤 Share Link',
+      'مشاركة الرابط': 'Share Link',
+      '🗑️ مسح الإشعارات': '🗑️ Clear Notifications',
+      'مسح الإشعارات': 'Clear Notifications'
+    });
+  }
 })();
