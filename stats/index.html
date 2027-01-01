@@ -157,8 +157,8 @@
 
     /* Table */
     .tbl-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
-    table{width:100%;min-width:480px;border-collapse:collapse;font-size:12px}
-    th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+    table{width:100%;min-width:500px;border-collapse:collapse;font-size:12px}
+    th,td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
     th{color:var(--muted);font-weight:800;font-size:11px}
     td.dt{text-align:start;direction:ltr;color:var(--muted)}
 
@@ -184,7 +184,19 @@
     .step b{color:var(--txt)}
     .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;border:1px solid rgba(16,185,129,.45);color:#d1fae5;padding:9px 16px;border-radius:999px;font-size:12px;font-weight:800;display:none;z-index:120;box-shadow:0 10px 25px rgba(0,0,0,.4);max-width:92vw;text-align:center}
     .toast.on{display:block}
-  </style>
+  
+.tbl-wrap td,.tbl-wrap th{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl-wrap th:first-child,.tbl-wrap td.dt{padding-inline-start:10px}
+.tbl-wrap tr.tot-row td{background:rgba(16,185,129,.16)!important;color:#ecfdf5;font-weight:700;border-bottom:1px solid rgba(16,185,129,.35)}
+
+.tbl-wrap .pct{color:#34d399;font-weight:700}
+
+.tbl-wrap tbody tr:not(.tot-row):nth-child(even){background:rgba(255,255,255,.025)}
+.tbl-wrap tbody tr:not(.tot-row):hover{background:rgba(245,158,11,.08)}
+.tbl-wrap td.zr{color:rgba(148,163,184,.55)}
+.tbl-wrap td.nz{color:var(--txt);font-weight:700}
+.tbl-wrap td.hi{color:#fde68a;font-weight:900}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -324,10 +336,10 @@
     </div>
 
     <div class="card">
-      <div class="card-hd"><h2 id="tLogTitle">السجل اليومي</h2></div>
+      <div class="card-hd"><h2 id="tLogTitle">السجل التفصيلي</h2><span class="sub-tag" id="tSwipeHint">↔ اسحب لعرض كل الأعمدة</span></div>
       <div class="tbl-wrap" tabindex="0" aria-label="Daily log table">
         <table>
-          <thead id="tblHead"><tr><th>التاريخ</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>عرض</th><th>تثبيت</th><th>طلبات</th><th>ولاء</th></tr></thead>
+          <thead id="tblHead"><tr><th>التاريخ / الوقت</th><th>زيارات</th><th>تاجر</th><th>عميل</th><th>طلبات</th><th>جاهز</th><th>تثبيت</th><th>ولاء</th></tr></thead>
           <tbody id="daysBody"></tbody>
         </table>
       </div>
@@ -482,8 +494,8 @@ const I18N = {
     topLinksTitle: 'الروابط الأكثر نقراً',
     noBtns: 'لا توجد نقرات أزرار مسجّلة بعد',
     noLinks: 'لا توجد نقرات روابط مسجّلة بعد',
-    logTitle: 'السجل اليومي',
-    th: ['التاريخ', 'زيارات', 'تاجر', 'عميل', 'عرض', 'تثبيت', 'طلبات', 'ولاء'],
+    logTitle: 'السجل التفصيلي',
+    th: ['التاريخ / الوقت', 'زيارات', 'تاجر', 'عميل', 'طلبات', 'جاهز', 'تثبيت', 'ولاء'],
     noDays: 'لا توجد بيانات بعد',
     emptyBars: 'لا توجد زيارات مسجّلة على هذا الجهاز بعد.<br>افتح تطبيق جرّس ثم ارجع واضغط «تحديث».',
     connTitle: 'ربط الحسابات والبدائل',
@@ -580,8 +592,8 @@ const I18N = {
     topLinksTitle: 'Most Clicked Links',
     noBtns: 'No button clicks recorded yet',
     noLinks: 'No link clicks recorded yet',
-    logTitle: 'Daily Log',
-    th: ['Date', 'Visits', 'Merchant', 'Customer', 'TV', 'Installs', 'Orders', 'Loyalty'],
+    logTitle: 'Detailed Log',
+    th: ['Date / Time', 'Visits', 'Merchant', 'Customer', 'Orders', 'Ready', 'Installs', 'Loyalty'],
     noDays: 'No data yet',
     emptyBars: 'No visits recorded on this device yet.<br>Open Jarres, then come back and tap Refresh.',
     connTitle: 'Connections & Fallbacks',
@@ -689,6 +701,7 @@ function applyLang(){
   set('tTopBtnsTitle', t.topBtnsTitle);
   set('tTopLinksTitle', t.topLinksTitle);
   set('tLogTitle', t.logTitle);
+  set('tSwipeHint', CUR_LANG === 'en' ? '↔ Swipe for all columns' : '↔ اسحب لعرض كل الأعمدة');
   set('tblHead', '<tr>' + t.th.map(h => `<th>${h}</th>`).join('') + '</tr>', true);
   set('tConnTitle', t.connTitle);
   set('tConnDesc', t.connDesc);
@@ -1197,9 +1210,13 @@ function renderAll(days, totals, isLive, remoteClicks){
 
   const tbody = document.getElementById('daysBody');
   if (tbody) {
-    const totRow = `<tr style="background:rgba(16,185,129,.12);font-weight:700"><td class="dt">${escHtml(CUR_LANG === 'en' ? 'Total' : 'الإجمالي')} (${escHtml(rangeLabel(CUR_RANGE))})</td><td><b>${Number(totals.visit)||0}</b></td><td>${Number(totals.merchant)||0}</td><td>${Number(totals.customer)||0}</td><td>${Number(totals.tv)||0}</td><td>${Number(totals.install)||0}</td><td>${Number(totals.order_create)||0}</td><td>${Number(totals.loyalty_point_add)||0}</td></tr>`;
+    const vTot = Number(totals.visit) || 0;
+    const oTot = Number(totals.order_create) || 0;
+    const rTot = Number(totals.order_ready) || 0;
+    const cCell = (n, hi) => `<td class="${n > 0 ? (hi ? 'hi' : 'nz') : 'zr'}">${n}</td>`;
+    const totRow = `<tr class="tot-row"><td class="dt">${escHtml(CUR_LANG === 'en' ? 'Total' : 'الإجمالي')} (${escHtml(rangeLabel(CUR_RANGE))})</td><td><b>${vTot}</b></td><td>${Number(totals.merchant)||0}</td><td>${Number(totals.customer)||0}</td><td><b>${oTot}</b></td><td><b>${rTot}</b></td><td>${Number(totals.install)||0}</td><td>${Number(totals.loyalty_point_add)||0}</td></tr>`;
     const bodyRows = (days || []).slice().reverse().map(d =>
-      `<tr><td class="dt">${escHtml(d.label || d.day)}</td><td><b>${Number(d.visit)||0}</b></td><td>${Number(d.merchant)||0}</td><td>${Number(d.customer)||0}</td><td>${Number(d.tv)||0}</td><td>${Number(d.install)||0}</td><td>${Number(d.order_create)||0}</td><td>${Number(d.loyalty_point_add)||0}</td></tr>`
+      `<tr><td class="dt">${escHtml(d.label || d.day)}</td>${cCell(Number(d.visit)||0, true)}${cCell(Number(d.merchant)||0)}${cCell(Number(d.customer)||0)}${cCell(Number(d.order_create)||0, true)}${cCell(Number(d.order_ready)||0)}${cCell(Number(d.install)||0)}${cCell(Number(d.loyalty_point_add)||0)}</tr>`
     ).join('');
     tbody.innerHTML = totRow + (bodyRows || `<tr><td colspan="8" style="color:#cbd5e1;padding:16px">${escHtml(t.noDays)}</td></tr>`);
   }
