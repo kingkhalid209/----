@@ -1,5 +1,5 @@
 
-// جرّس — Cloudflare Worker للإحصائيات (v11.88)
+// جرّس — Cloudflare Worker للإحصائيات (v11.89)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
 // مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
 // صفر استهلاك D1 عند قراءة الخدمات الخارجية (/external و /ga4)
@@ -28,7 +28,7 @@ const VALID_EVENTS = new Set([
 let schemaReady = false;
 const MEM_CACHE = new Map();
 const INFLIGHT = new Map();
-const EXT_TTL_SEC = { google: 900, cloudflare: 60, clarity: 10800, gaToken: 3000 };
+const EXT_TTL_SEC = { google: 300, cloudflare: 60, clarity: 10800, gaToken: 3000 };
 const CLARITY_KV_KEY = "clarity_live_v1";
 
 // عدّاد أمان يومي وشهري بالذاكرة (بدون أي استهلاك D1 إضافي)
@@ -359,25 +359,48 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
   }
   return dedup(cacheKey, async () => {
     const gql = async (query, variables) => {
-      const res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
-        method: "POST",
-        headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-        body: JSON.stringify({ query, variables })
-      });
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+      let res;
+      try {
+        res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+          body: JSON.stringify({ query, variables }),
+          signal: ctrl ? ctrl.signal : undefined
+        });
+      } finally { if (t) clearTimeout(t); }
       const j = await res.json().catch(() => ({}));
       if (!res.ok || j.errors) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || ("HTTP " + res.status));
       return j;
     };
     try {
       let days = [], req = 0, pv = 0;
+      let pageviews_1h = 0, visits_1h = 0, pageviews_5m = 0, visits_5m = 0;
       if (accountId && siteTag) {
+        const nowMs = Date.now();
         const since = dayKeyOffsetKSA(daysCount - 1) + "T00:00:00Z";
-        const until = new Date().toISOString();
+        const until = new Date(nowMs).toISOString();
         const lim = Math.min(400, Math.max(1, daysCount));
-        const build = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date}}}}}`;
-        let j;
-        try { j = await gql(build(true), { acc: accountId, site: siteTag, since, until }); }
-        catch (_) { j = await gql(build(false), { acc: accountId, site: siteTag, since, until }); }
+        const buildDaily = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date}}}}}`;
+        const fetchWin = async (mins) => {
+          const sinceIso = new Date(nowMs - mins * 60 * 1000).toISOString();
+          const qWin = (withV) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:1,filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withV ? "sum{visits}" : ""}}}}}`;
+          let jw;
+          try { jw = await gql(qWin(true), { acc: accountId, site: siteTag, since: sinceIso, until }); }
+          catch (_) { jw = await gql(qWin(false), { acc: accountId, site: siteTag, since: sinceIso, until }); }
+          const grp = jw.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups?.[0];
+          return { p: Number(grp?.count) || 0, v: Number(grp?.sum?.visits) || 0 };
+        };
+        const dailyPromise = gql(buildDaily(true), { acc: accountId, site: siteTag, since, until })
+          .catch(() => gql(buildDaily(false), { acc: accountId, site: siteTag, since, until }));
+        const [j, w1h, w5m] = await Promise.all([
+          dailyPromise,
+          fetchWin(60).catch(() => ({ p: 0, v: 0 })),
+          fetchWin(5).catch(() => ({ p: 0, v: 0 }))
+        ]);
+        pageviews_1h = w1h.p; visits_1h = w1h.v || w1h.p;
+        pageviews_5m = w5m.p; visits_5m = w5m.v || w5m.p;
         const groups = j.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups || [];
         let visitsTotal = 0;
         days = groups.map(g => {
@@ -400,25 +423,7 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
           return { day: g.dimensions?.date || "", requests: r, pageviews: p };
         });
       }
-      let pageviews_1h = 0, visits_1h = 0, pageviews_5m = 0, visits_5m = 0;
-      if (accountId && siteTag) {
-        const nowMs = Date.now();
-        const untilIso = new Date(nowMs).toISOString();
-        const fetchWindow = async (mins) => {
-          const sinceIso = new Date(nowMs - mins * 60 * 1000).toISOString();
-          const qWin = (withV) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:1,filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withV ? "sum{visits}" : ""}}}}}`;
-          let jw;
-          try { jw = await gql(qWin(true), { acc: accountId, site: siteTag, since: sinceIso, until: untilIso }); }
-          catch (_) { jw = await gql(qWin(false), { acc: accountId, site: siteTag, since: sinceIso, until: untilIso }); }
-          const grp = jw.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups?.[0];
-          return { p: Number(grp?.count) || 0, v: Number(grp?.sum?.visits) || 0 };
-        };
-        try {
-          const [w1h, w5m] = await Promise.all([fetchWindow(60), fetchWindow(5)]);
-          pageviews_1h = w1h.p; visits_1h = w1h.v || w1h.p;
-          pageviews_5m = w5m.p; visits_5m = w5m.v || w5m.p;
-        } catch (_) {}
-      }
+
       const last = days.length ? days[days.length - 1] : { requests: 0, pageviews: 0 };
       const out = {
         connected: true, configured: true,
@@ -512,7 +517,7 @@ export default {
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
-        ok: true, service: "jarres-stats-d1", version: "11.88",
+        ok: true, service: "jarres-stats-d1", version: "11.89",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
         dailyWrites: checkWriteCaps(env).daily,
         monthlyWrites: checkWriteCaps(env).monthly,
