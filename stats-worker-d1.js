@@ -338,39 +338,69 @@ async function fetchGoogle(env, daysCount, forceRefresh = false) {
   }
 }
 
-/* ===== 2) Cloudflare GraphQL Analytics (صفر D1) ===== */
+/* ===== 2) Cloudflare Analytics — Web Analytics (beacon) + Zone احتياطي ===== */
 async function fetchCloudflare(env, daysCount, forceRefresh = false) {
   const token = String(env.CF_API_TOKEN || "").trim();
+  const accountId = String(env.CF_ACCOUNT_ID || "").trim();
+  const siteTag = String(env.CF_SITE_TAG || env.CF_BEACON_TOKEN || "").trim();
   const zoneId = String(env.CF_ZONE_ID || "").trim();
-  if (!token || !zoneId) return { connected: false, configured: false, note: "أضف CF_API_TOKEN و CF_ZONE_ID في Worker" };
-  const cacheKey = `cf_${zoneId.slice(0, 12)}_${daysCount}`;
+  if (!token || (!accountId && !zoneId)) {
+    return { connected: false, configured: false, note: "أضف CF_API_TOKEN + CF_ACCOUNT_ID + CF_SITE_TAG (أو CF_ZONE_ID)" };
+  }
+  if (accountId && !siteTag && !zoneId) {
+    return { connected: false, configured: false, note: "أضف CF_SITE_TAG (نفس توكن البيكون أو siteTag في Web Analytics)" };
+  }
+  const cacheKey = `cf_${(accountId || zoneId).slice(0, 12)}_${siteTag.slice(0, 8)}_${daysCount}`;
   if (!forceRefresh) {
     const cached = memGet(cacheKey, EXT_TTL_SEC.cloudflare);
     if (cached) return cached;
   }
-  try {
-    const start = dayKeyOffsetKSA(daysCount - 1);
-    const lim = Math.min(365, Math.max(1, daysCount));
-    const query = `query($zone:String!,$since:Date!){viewer{zones(filter:{zoneTag:$zone}){httpRequests1dGroups(limit:${lim},filter:{date_geq:$since},orderBy:[date_ASC]){dimensions{date}sum{requests pageViews}}}}}`;
+  const gql = async (query, variables) => {
     const res = await fetch("https://api.cloudflare.com/client/v4/graphql", {
       method: "POST",
       headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
-      body: JSON.stringify({ query, variables: { zone: zoneId, since: start } })
+      body: JSON.stringify({ query, variables })
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok || j.errors) throw new Error((j.errors && j.errors[0] && j.errors[0].message) || ("HTTP " + res.status));
-    const zones = j.data?.viewer?.zones || [];
-    const groups = zones[0]?.httpRequests1dGroups || [];
-    let req = 0, pv = 0;
-    const days = groups.map(g => {
-      const r = Number(g.sum?.requests) || 0;
-      const p = Number(g.sum?.pageViews) || 0;
-      req += r; pv += p;
-      return { day: g.dimensions?.date || "", requests: r, pageviews: p };
-    });
+    return j;
+  };
+  try {
+    let days = [], req = 0, pv = 0;
+    if (accountId && siteTag) {
+      const since = dayKeyOffsetKSA(daysCount - 1) + "T00:00:00Z";
+      const until = new Date().toISOString();
+      const lim = Math.min(400, Math.max(1, daysCount));
+      const build = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date_DAY}}}}}`;
+      let j;
+      try { j = await gql(build(true), { acc: accountId, site: siteTag, since, until }); }
+      catch (_) { j = await gql(build(false), { acc: accountId, site: siteTag, since, until }); }
+      const groups = j.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups || [];
+      let visitsTotal = 0;
+      days = groups.map(g => {
+        const p = Number(g.count) || 0;
+        const v = Number(g.sum?.visits) || 0;
+        pv += p; visitsTotal += v;
+        return { day: g.dimensions?.date_DAY || "", requests: v || p, pageviews: p };
+      }).sort((a, b) => String(a.day).localeCompare(String(b.day)));
+      req = visitsTotal || pv;
+    } else {
+      const start = dayKeyOffsetKSA(daysCount - 1);
+      const lim = Math.min(365, Math.max(1, daysCount));
+      const query = `query($zone:String!,$since:Date!){viewer{zones(filter:{zoneTag:$zone}){httpRequests1dGroups(limit:${lim},filter:{date_geq:$since},orderBy:[date_ASC]){dimensions{date}sum{requests pageViews}}}}}`;
+      const j = await gql(query, { zone: zoneId, since: start });
+      const groups = j.data?.viewer?.zones?.[0]?.httpRequests1dGroups || [];
+      days = groups.map(g => {
+        const r = Number(g.sum?.requests) || 0;
+        const p = Number(g.sum?.pageViews) || 0;
+        req += r; pv += p;
+        return { day: g.dimensions?.date || "", requests: r, pageviews: p };
+      });
+    }
     const last = days.length ? days[days.length - 1] : { requests: 0, pageviews: 0 };
     const out = {
       connected: true, configured: true,
+      source: (accountId && siteTag) ? "web-analytics" : "zone",
       requests_24h: last.requests || 0, pageviews_24h: last.pageviews || 0,
       requests_total: req, pageviews_total: pv,
       days, range_days: daysCount, note: ""
@@ -462,7 +492,7 @@ export default {
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       const g = gaCfg(env);
       const hasGA4 = !!(g.propertyId && (g.accessToken || (g.clientEmail && g.privateKey)));
-      const hasCF = !!(env.CF_API_TOKEN && env.CF_ZONE_ID);
+      const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
         ok: true,
