@@ -1,5 +1,6 @@
+
 /* إحصائيات جرّس — Service Worker مستقل تماماً (v11.84) */
-const CACHE_NAME = 'jarres-stats-v11-84';
+const CACHE_NAME = 'jarres-stats-v11-90';
 const ASSETS = [
   '/stats/',
   '/stats/index.html',
@@ -30,12 +31,36 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (!url.pathname.startsWith('/stats/') && url.pathname !== '/icon-192.png' && url.pathname !== '/icon-512.png') return;
+
+  // كاش سريع للأيقونات المشتركة داخل تطبيق الإحصائيات
+  if (url.pathname === '/icon-192.png' || url.pathname === '/icon-512.png') {
+    event.respondWith(
+      caches.match(req, { ignoreSearch: true }).then((cached) =>
+        cached || fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => cached)
+      )
+    );
+    return;
+  }
+
+  // لا يتدخل إلا في نطاق /stats/ فقط
+  if (!url.pathname.startsWith('/stats/')) return;
 
   event.respondWith(
     fetch(req)
@@ -46,6 +71,12 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((cached) =>
+          cached || (req.mode === 'navigate'
+            ? caches.match('/stats/').then((r) => r || caches.match('/stats/index.html'))
+            : undefined)
+        )
+      )
   );
 });
