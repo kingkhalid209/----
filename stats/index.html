@@ -414,6 +414,8 @@ let EXT_CTRL = null;
 let STATS_CTRL = null;
 const RANGE_CACHE = {};
 const EXT_RANGE_CACHE = {};
+const SUMMARY_CACHE_KEY = 'jarres_stats_summary30_v1';
+let FULL_30D = null;
 const LOCAL_KEY = 'jarres_local_analytics_v1';
 const LANG_KEY = 'jr3:lang';
 
@@ -791,7 +793,7 @@ function saveConn(){
 function clearConn(){
   LAST_HEALTH = null;
   LAST_STATE.external = null;
-  try { localStorage.removeItem(CONN_KEY); localStorage.removeItem(EXT_CACHE_KEY); } catch(_){}
+  try { localStorage.removeItem(CONN_KEY); localStorage.removeItem(EXT_CACHE_KEY); localStorage.removeItem(SUMMARY_CACHE_KEY); } catch(_){}
   ['workerUrl','adminKey','ga4Id','cfBeaconToken','clarityId'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
@@ -924,6 +926,48 @@ function switchTab(id){
     if (p) p.classList.toggle('on', t === id);
   });
 }
+function sliceSummary(full, range){
+  if (!full || !Array.isArray(full.days)) return null;
+  const days = full.days.slice(-range);
+  const totals = {};
+  EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
+  return { days, totals, remoteClicks: full.remoteClicks || null };
+}
+function sliceExternal(ext, range){
+  if (!ext) return null;
+  const out = { ts: ext.ts || Date.now() };
+  if (ext.google) {
+    const g = Object.assign({}, ext.google);
+    if (g.connected && Array.isArray(g.days) && g.days.length) {
+      const gd = g.days.slice(-range);
+      g.page_views = gd.reduce((s, d) => s + (Number(d.page_views) || 0), 0);
+      g.sessions = gd.reduce((s, d) => s + (Number(d.sessions) || 0), 0);
+      g.days = gd;
+    }
+    out.google = g;
+  }
+  if (ext.cloudflare) {
+    const cf = Object.assign({}, ext.cloudflare);
+    if (cf.connected && Array.isArray(cf.days) && cf.days.length) {
+      const cd = cf.days.slice(-range);
+      cf.requests_total = cd.reduce((s, d) => s + (Number(d.requests) || 0), 0);
+      cf.pageviews_total = cd.reduce((s, d) => s + (Number(d.pageviews) || 0), 0);
+      cf.days = cd;
+    }
+    out.cloudflare = cf;
+  }
+  if (ext.clarity) out.clarity = ext.clarity;
+  return out;
+}
+function applyCurrentRangeInstant(){
+  if (FULL_30D) {
+    const s = sliceSummary(FULL_30D, CUR_RANGE);
+    if (s) renderAll(s.days, s.totals, true, s.remoteClicks);
+  }
+  if (LAST_STATE.external) {
+    renderExternal(sliceExternal(LAST_STATE.external, CUR_RANGE));
+  }
+}
 function setRange(n){
   CUR_RANGE = n;
   try { localStorage.setItem(RANGE_KEY, String(n)); } catch(_){}
@@ -931,7 +975,11 @@ function setRange(n){
     const el = document.getElementById('r' + d);
     if (el) el.classList.toggle('on', d === n);
   });
-  loadStats();
+  if (FULL_30D || LAST_STATE.external) {
+    applyCurrentRangeInstant();
+  } else {
+    loadStats();
+  }
 }
 function readLocal(){
   try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}') || {}; } catch(_){ return {}; }
@@ -1181,18 +1229,12 @@ async function loadExternalStats(){
   const c = getConn();
   if (!c.url || !c.key) return;
   const reqId = ++EXT_REQ_ID;
-  const range = CUR_RANGE;
-  if (EXT_RANGE_CACHE[range]) {
-    LAST_STATE.external = mergeExternal(LAST_STATE.external, EXT_RANGE_CACHE[range]);
-    renderExternal(LAST_STATE.external);
-    renderServicesStatus(LAST_STATE.isLive);
-  }
   if (EXT_CTRL) { try { EXT_CTRL.abort(); } catch(_){} }
   const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
   EXT_CTRL = ctrl;
   const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
   try {
-    const res = await fetch(c.url + '/external?days=' + range, {
+    const res = await fetch(c.url + '/external?days=30', {
       cache: 'no-store',
       headers: { 'X-Admin-Key': c.key },
       signal: ctrl ? ctrl.signal : undefined
@@ -1200,10 +1242,9 @@ async function loadExternalStats(){
     const data = await res.json().catch(() => ({}));
     if (reqId !== EXT_REQ_ID) return;
     if (res.ok && data.ok && data.external) {
-      EXT_RANGE_CACHE[range] = data.external;
       LAST_STATE.external = mergeExternal(LAST_STATE.external, data.external);
       try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(LAST_STATE.external)); } catch(_){}
-      renderExternal(LAST_STATE.external);
+      renderExternal(sliceExternal(LAST_STATE.external, CUR_RANGE));
       renderServicesStatus(LAST_STATE.isLive);
     }
   } catch(_){}
@@ -1217,10 +1258,9 @@ async function loadStats(){
   loadExternalStats();
   const c = getConn();
   const reqId = ++STATS_REQ_ID;
-  const range = CUR_RANGE;
-  if (RANGE_CACHE[range]) {
-    const cached = RANGE_CACHE[range];
-    renderAll(cached.days, cached.totals, true, cached.remoteClicks);
+  if (FULL_30D) {
+    const s = sliceSummary(FULL_30D, CUR_RANGE);
+    if (s) renderAll(s.days, s.totals, true, s.remoteClicks);
   }
   if (c.url && c.key) {
     if (STATS_CTRL) { try { STATS_CTRL.abort(); } catch(_){} }
@@ -1228,7 +1268,7 @@ async function loadStats(){
     STATS_CTRL = ctrl;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
     try {
-      const res = await fetch(c.url + '/summary?days=' + range + '&ext=0', {
+      const res = await fetch(c.url + '/summary?days=30&ext=0', {
         cache: 'no-store',
         headers: { 'X-Admin-Key': c.key },
         signal: ctrl ? ctrl.signal : undefined
@@ -1236,22 +1276,19 @@ async function loadStats(){
       if (reqId !== STATS_REQ_ID) return;
       if (res.ok) {
         const data = await res.json();
-        const days = Array.isArray(data.days) ? data.days : [];
-        const totals = data.totals || {};
-        if (!data.totals) EV_ALL.forEach((k) => { totals[k] = days.reduce((s, d) => s + (Number(d[k]) || 0), 0); });
-        if (data.external) {
-          LAST_STATE.external = mergeExternal(LAST_STATE.external, data.external);
-          try { localStorage.setItem(EXT_CACHE_KEY, JSON.stringify(LAST_STATE.external)); } catch(_){}
-        }
+        const days30 = Array.isArray(data.days) ? data.days : [];
         const remoteClicks = { topButtons: data.topButtons, topLinks: data.topLinks };
-        RANGE_CACHE[range] = { days, totals, remoteClicks };
-        renderAll(days, totals, true, remoteClicks);
+        FULL_30D = { days: days30, remoteClicks };
+        try { localStorage.setItem(SUMMARY_CACHE_KEY, JSON.stringify(FULL_30D)); } catch(_){}
+        const s = sliceSummary(FULL_30D, CUR_RANGE);
+        renderAll(s.days, s.totals, true, remoteClicks);
+        if (LAST_STATE.external) renderExternal(sliceExternal(LAST_STATE.external, CUR_RANGE));
         return;
       }
       showToast(T().tServerErr(res.status));
     } catch(e){
       if (e && e.name === 'AbortError') return;
-      if (!RANGE_CACHE[range]) showToast(T().tServerOff);
+      if (!FULL_30D) showToast(T().tServerOff);
     } finally {
       if (timer) clearTimeout(timer);
       if (STATS_CTRL === ctrl) STATS_CTRL = null;
@@ -1309,6 +1346,8 @@ function exportCsv(){
         if (el) el.classList.toggle('on', d === savedRange);
       });
     }
+    const cachedSum = JSON.parse(localStorage.getItem(SUMMARY_CACHE_KEY) || 'null');
+    if (cachedSum && Array.isArray(cachedSum.days)) FULL_30D = cachedSum;
     const cachedExt = JSON.parse(localStorage.getItem(EXT_CACHE_KEY) || 'null');
     if (cachedExt) LAST_STATE.external = cachedExt;
   } catch(_){}
