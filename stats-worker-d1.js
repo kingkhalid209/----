@@ -1,4 +1,5 @@
-// جرّس — Cloudflare Worker للإحصائيات (v11.86)
+
+// جرّس — Cloudflare Worker للإحصائيات (v11.87)
 // يسحب من: Google Analytics 4 + Cloudflare Web Analytics + Microsoft Clarity
 // مع حد أمان يومي (DAILY_WRITE_LIMIT — افتراضياً 80000) وشهري (MONTHLY_WRITE_LIMIT — افتراضياً 2400000)
 // صفر استهلاك D1 عند قراءة الخدمات الخارجية (/external و /ga4)
@@ -373,7 +374,7 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
         const since = dayKeyOffsetKSA(daysCount - 1) + "T00:00:00Z";
         const until = new Date().toISOString();
         const lim = Math.min(400, Math.max(1, daysCount));
-        const build = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date_DAY}}}}}`;
+        const build = (withVisits) => `query($acc:String!,$site:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){rumPageloadEventsAdaptiveGroups(limit:${lim},filter:{siteTag:$site,datetime_geq:$since,datetime_lt:$until}){count ${withVisits ? "sum{visits}" : ""} dimensions{date}}}}}`;
         let j;
         try { j = await gql(build(true), { acc: accountId, site: siteTag, since, until }); }
         catch (_) { j = await gql(build(false), { acc: accountId, site: siteTag, since, until }); }
@@ -383,7 +384,7 @@ async function fetchCloudflare(env, daysCount, forceRefresh = false) {
           const p = Number(g.count) || 0;
           const v = Number(g.sum?.visits) || 0;
           pv += p; visitsTotal += v;
-          return { day: g.dimensions?.date_DAY || "", requests: v || p, pageviews: p };
+          return { day: g.dimensions?.date || "", requests: v || p, pageviews: p };
         }).sort((a, b) => String(a.day).localeCompare(String(b.day)));
         req = visitsTotal || pv;
       } else {
@@ -491,7 +492,7 @@ export default {
       const hasCF = !!(env.CF_API_TOKEN && (env.CF_ZONE_ID || (env.CF_ACCOUNT_ID && (env.CF_SITE_TAG || env.CF_BEACON_TOKEN))));
       const hasClarity = !!env.CLARITY_API_TOKEN;
       return jsonRes({
-        ok: true, service: "jarres-stats-d1", version: "11.86",
+        ok: true, service: "jarres-stats-d1", version: "11.87",
         hasDB: !!env.DB, hasAdminKey: !!env.ADMIN_KEY, hasGA4,
         dailyWrites: checkWriteCaps(env).daily,
         monthlyWrites: checkWriteCaps(env).monthly,
