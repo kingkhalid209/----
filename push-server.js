@@ -1,4 +1,5 @@
 
+
 /**
  * جرّس — Cloudflare Worker (مجاني)
  * يقدّم:
