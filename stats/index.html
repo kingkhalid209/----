@@ -1604,30 +1604,73 @@ function renderExternal(ext){
   const cf = ext && ext.cloudflare;
   const cl = ext && ext.clarity;
 
-  badge('extGaBadge', !!(ga && ga.connected));
-  set('extGaVal', (ga && ga.connected) ? N(ga.active_users) : '—');
-  set('extGaSub', (ga && ga.connected)
-    ? (en
-      ? `Now: ${N(ga.realtime_users)} · Views: ${N(ga.page_views)} · Sessions: ${N(ga.sessions)} · Jarres: ${N(ga.jarres_events)}`
-      : `الآن: ${N(ga.realtime_users)} · مشاهدات: ${N(ga.page_views)} · جلسات: ${N(ga.sessions)} · أحداث جرّس: ${N(ga.jarres_events)}`)
-    : ((ga && ga.note) || (en ? 'Add Google keys in Worker Secrets' : 'أضف مفاتيح جوجل في إعدادات Worker')));
+  const c = effectiveConn();
+  const extLink = (href, lbl) => ` · <a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:none;font-weight:800">${lbl}</a>`;
+  const openLbl = en ? 'Open page ↗' : 'فتح صفحته ↗';
 
-  badge('extCfBadge', !!(cf && cf.connected));
-  set('extCfVal', (cf && cf.connected) ? N(cf.requests_24h) : '—');
-  set('extCfSub', (cf && cf.connected)
-    ? (en
-      ? `Today views: ${N(cf.pageviews_24h)} · Period total: ${N(cf.requests_total)}${cf.stale ? ' · cached' : ''}`
-      : `مشاهدات اليوم: ${N(cf.pageviews_24h)} · إجمالي الفترة: ${N(cf.requests_total)}${cf.stale ? ' · محفوظة' : ''}`)
-    : ((cf && cf.note) || (en ? 'Add CF_API_TOKEN & CF_ZONE_ID in Worker' : 'أضف مفاتيح Cloudflare داخل إعدادات السيرفر')));
+  // Google Analytics 4 — honest status (connected via API / added manually / not linked) + direct link
+  const gaAdded = !!c.ga4Id;
+  const gaLive = !!(ga && ga.connected);
+  const _gaBadge = document.getElementById('extGaBadge');
+  if (_gaBadge) {
+    _gaBadge.textContent = gaLive ? (en ? 'Connected' : 'متصل') : (gaAdded ? (en ? 'Added' : 'مربوط يدوياً') : (en ? 'Not linked' : 'غير مربوط'));
+    _gaBadge.className = 'svc-badge' + ((gaLive || gaAdded) ? ' on' : '');
+  }
+  set('extGaVal', gaLive ? N(ga.active_users) : '—');
+  const _gaSub = document.getElementById('extGaSub');
+  if (_gaSub) {
+    const _base = gaLive
+      ? (en
+        ? `Now: ${N(ga.realtime_users)} · Views: ${N(ga.page_views)} · Sessions: ${N(ga.sessions)} · Jarres: ${N(ga.jarres_events)}`
+        : `الآن: ${N(ga.realtime_users)} · مشاهدات: ${N(ga.page_views)} · جلسات: ${N(ga.sessions)} · أحداث جرّس: ${N(ga.jarres_events)}`)
+      : (gaAdded
+        ? (en ? `ID: ${escHtml(c.ga4Id)}` : `المعرّف: ${escHtml(c.ga4Id)}`)
+        : (en ? 'Add GA4 ID in Connect tab' : 'أضف معرّف GA4 في تبويب «الربط»'));
+    _gaSub.innerHTML = _base + extLink('https://analytics.google.com/', openLbl);
+  }
 
-  renderDevicesBreakdown(ext);
+  // Cloudflare Web Analytics — honest status + direct link
+  const cfAdded = !!c.cfBeaconToken;
+  const cfLive = !!(cf && cf.connected);
+  const _cfBadge = document.getElementById('extCfBadge');
+  if (_cfBadge) {
+    _cfBadge.textContent = cfLive ? (en ? 'Connected' : 'متصل') : (cfAdded ? (en ? 'Added' : 'مربوط يدوياً') : (en ? 'Not linked' : 'غير مربوط'));
+    _cfBadge.className = 'svc-badge' + ((cfLive || cfAdded) ? ' on' : '');
+  }
+  set('extCfVal', cfLive ? N(cf.requests_24h) : '—');
+  const _cfSub = document.getElementById('extCfSub');
+  if (_cfSub) {
+    const _base = cfLive
+      ? (en
+        ? `Today views: ${N(cf.pageviews_24h)} · Period total: ${N(cf.requests_total)}${cf.stale ? ' · cached' : ''}`
+        : `مشاهدات اليوم: ${N(cf.pageviews_24h)} · إجمالي الفترة: ${N(cf.requests_total)}${cf.stale ? ' · محفوظة' : ''}`)
+      : (cfAdded
+        ? (en ? 'Token added manually' : 'تمت إضافة التوكن يدوياً')
+        : (en ? 'Add token in Connect tab' : 'أضف مفاتيح Cloudflare في تبويب «الربط» أو السيرفر'));
+    _cfSub.innerHTML = _base + extLink('https://dash.cloudflare.com/?to=/:account/web-analytics', openLbl);
+  }
+
+    renderDevicesBreakdown(ext);
   badge('extClBadge', !!(cl && cl.connected));
   set('extClVal', (cl && cl.connected) ? N(cl.sessions) : '—');
-  set('extClSub', (cl && cl.connected)
-    ? (en
-      ? `Users: ${N(cl.users)} (last 24h)${cl.stale ? ' · cached' : ''}`
-      : `مستخدمون: ${N(cl.users)} (آخر 24 ساعة دائماً)${cl.stale ? ' · محفوظة' : ''}`)
-    : ((cl && cl.note) || (en ? 'Add CLARITY_API_TOKEN in Worker' : 'أضف مفتاح Clarity داخل إعدادات السيرفر')));
+  const clAdded = !!c.clarityId;
+  const clLive = !!(cl && cl.connected);
+  const _clBadge = document.getElementById('extClBadge');
+  if (_clBadge) {
+    _clBadge.textContent = clLive ? (en ? 'Connected' : 'متصل') : (clAdded ? (en ? 'Added' : 'مربوط يدوياً') : (en ? 'Not linked' : 'غير مربوط'));
+    _clBadge.className = 'svc-badge' + ((clLive || clAdded) ? ' on' : '');
+  }
+  const _clSub = document.getElementById('extClSub');
+  if (_clSub) {
+    const _base = clLive
+      ? (en
+        ? `Users: ${N(cl.users)} (last 24h)${cl.stale ? ' · cached' : ''}`
+        : `مستخدمون: ${N(cl.users)} (آخر 24 ساعة دائماً)${cl.stale ? ' · محفوظة' : ''}`)
+      : (clAdded
+        ? (en ? `Project: ${escHtml(c.clarityId)}` : `المشروع: ${escHtml(c.clarityId)}`)
+        : (en ? 'Add Project ID in Connect tab' : 'أضف معرّف Clarity في تبويب «الربط» أو السيرفر'));
+    _clSub.innerHTML = _base + extLink('https://clarity.microsoft.com/', openLbl);
+  }
 }
 
 function mergeExternal(prev, next){
