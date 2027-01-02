@@ -62,6 +62,117 @@
         workerUrl: "https://royal-silence-beab.a1h2uda.workers.dev" // مطفّي — الزيارات تنعدّ مجاناً في Google Analytics وCloudflare Web Analytics بدون استهلاك حد D1
       };
     </script>
+      <style id="jarres-fixed-integrations-style">
+      /* تثبيت زر تثبيت التطبيق وزر اللغة ومنع التداخل فوق المحتوى */
+      #ibar, #langToggleBtn {
+        position: fixed !important;
+        top: 10px !important;
+        z-index: 1050 !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+      }
+      #ibar { right: 12px !important; }
+      #langToggleBtn { left: 12px !important; }
+      .wrap { padding-top: 64px !important; }
+      html[dir="ltr"] #ibar { left: 12px !important; right: auto !important; }
+      html[dir="ltr"] #langToggleBtn { right: 12px !important; left: auto !important; }
+
+      #integrationsSection .int-card {
+        background: rgba(15,23,42,.55);
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 12px;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+      #integrationsSection .int-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      #integrationsSection .int-title {
+        font-size: 13px;
+        font-weight: 800;
+      }
+      #integrationsSection .mode-switch {
+        display: inline-flex;
+        background: rgba(2,6,23,.8);
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 9px;
+        padding: 2px;
+        gap: 3px;
+      }
+      #integrationsSection .mode-btn {
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        padding: 4px 9px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      #integrationsSection .mode-btn.active.official { background: #10b981; color: #052e16; }
+      #integrationsSection .mode-btn.active.unofficial { background: #ef4444; color: #fff; }
+      #integrationsSection .sub-tabs {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      #integrationsSection .sub-tab {
+        background: rgba(255,255,255,.06);
+        color: #e2e8f0;
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 8px;
+        padding: 5px 8px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #integrationsSection .sub-tab.active {
+        border-color: #f97316;
+        background: rgba(249,115,22,.18);
+      }
+      #integrationsSection .warn-box {
+        background: rgba(239,68,68,.12);
+        border: 1px solid rgba(239,68,68,.45);
+        border-radius: 10px;
+        padding: 9px 10px;
+        margin: 8px 0;
+        font-size: 11.5px;
+        line-height: 1.65;
+        color: #fecaca;
+      }
+      #integrationsSection .warn-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        margin-top: 6px;
+        cursor: pointer;
+        color: #fff;
+        font-weight: 700;
+        font-size: 11.5px;
+      }
+      #integrationsSection .warn-check input { width: 16px; height: 16px; margin-top: 2px; flex: 0 0 auto; }
+      #integrationsSection .int-status {
+        margin-top: 6px;
+        padding: 7px 9px;
+        border-radius: 8px;
+        font-size: 11.5px;
+        font-weight: 700;
+        display: none;
+        line-height: 1.5;
+        word-break: break-word;
+      }
+      #integrationsSection .int-status.ok { display: block; background: rgba(16,185,129,.15); border: 1px solid #10b981; color: #a7f3d0; }
+      #integrationsSection .int-status.err { display: block; background: rgba(239,68,68,.15); border: 1px solid #ef4444; color: #fecaca; }
+      #integrationsSection .int-status.info { display: block; background: rgba(59,130,246,.15); border: 1px solid #3b82f6; color: #bfdbfe; }
+      #integrationsSection .hidden { display: none !important; }
+    </style>
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -514,40 +625,144 @@
         <div style="font-size:11px;color:var(--muted);line-height:1.5">ملاحظة: رمز المالك يعمل محلياً على هذا الجهاز لحماية أزرار الجرد والتصدير والخروج. حسابات الفروع السحابية تتطلب خادماً مستقلاً.</div>
       </div>
       </div>
-        <div class="section" id="integrationsSection">
-          <div class="section-title">🤖 الربط والتنبيهات التلقائية (اختياري — في جهازك فقط)</div>
-          <p class="tiny muted" style="margin:0 0 8px;line-height:1.6">واتساب العادي (wa.me) يعمل مسبقاً بدون أي إعداد. هذه الخيارات اختيارية لإرسال تنبيهات تلقائية عند جاهزية الطلب؛ وتُحفظ المفاتيح محلياً في متصفح التاجر فقط ولا تُرسل لخوادم جرّس أو روابط العملاء.</p>
+                <div class="section" id="integrationsSection">
+          <div class="section-title" data-jr-i18n="secTitle">🤖 الربط والتنبيهات التلقائية (رسمي / غير رسمي — في جهازك فقط)</div>
+          <p class="tiny muted" style="margin:0 0 8px;line-height:1.6" data-jr-i18n="secSub">اختر بين الطريقة الرسمية الآمنة أو الطريقة المباشرة غير الرسمية لكل قناة. تُحفظ المفاتيح محلياً في متصفح التاجر فقط ولا تُرسل لخوادم جرّس أو روابط العملاء.</p>
           <label style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;cursor:pointer">
             <input type="checkbox" id="intAutoReady" style="width:18px;height:18px">
-            <span>إرسال تنبيه تلقائي للقنوات المفعّلة عند جاهزية الطلب</span>
+            <span data-jr-i18n="autoReady">إرسال تنبيه تلقائي للقنوات المفعّلة عند جاهزية الطلب</span>
           </label>
-          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
-            <summary style="cursor:pointer;font-weight:700;font-size:13px">💬 واتساب ميتا (WhatsApp Cloud API)</summary>
-            <input class="inp" id="intWaPhoneId" placeholder="Phone Number ID (مثال: 123456789012345)" style="margin-top:8px" dir="ltr">
-            <input class="inp" id="intWaToken" type="password" placeholder="Meta Access Token (يُحفظ محلياً فقط)" style="margin-top:6px" dir="ltr">
-            <input class="inp" id="intWaTemplate" placeholder="اسم القالب المعتمد (مثال: order_ready)" style="margin-top:6px" dir="ltr">
-            <input class="inp" id="intWaProxy" placeholder="رابط وسيط Cloudflare Worker / Webhook (اختياري لتفادي CORS)" style="margin-top:6px" dir="ltr">
-            <p class="tiny muted" style="margin:6px 0 0;line-height:1.5">تنبيه أمان: لا تشارك لقطات شاشة فيها Access Token، وقد يمنع المتصفح الاتصال المباشر بـ graph.facebook.com إذا لم تستخدم وسيطاً خاصاً بك.</p>
-          </details>
-          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
-            <summary style="cursor:pointer;font-weight:700;font-size:13px">✈️ بوت تليجرام (Telegram Bot)</summary>
-            <input class="inp" id="intTgToken" type="password" placeholder="Bot Token من @BotFather" style="margin-top:8px" dir="ltr">
-            <input class="inp" id="intTgChatId" placeholder="Chat ID (حسابك أو قروب الفريق)" style="margin-top:6px" dir="ltr">
-            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresTelegram()">🧪 تجربة تليجرام</button>
-          </details>
-          <details style="margin-bottom:8px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
-            <summary style="cursor:pointer;font-weight:700;font-size:13px">🎮 ديسكورد (Discord Webhook)</summary>
-            <input class="inp" id="intDiscordUrl" placeholder="https://discord.com/api/webhooks/..." style="margin-top:8px" dir="ltr">
-            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresDiscord()">🧪 تجربة ديسكورد</button>
-          </details>
-          <details style="margin-bottom:10px;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px">
-            <summary style="cursor:pointer;font-weight:700;font-size:13px">🔗 Webhook عام (Make / Zapier / n8n / SMS)</summary>
-            <input class="inp" id="intWebhookUrl" placeholder="https://..." style="margin-top:8px" dir="ltr">
-            <button type="button" class="btn btn-g" style="margin-top:8px" onclick="testJarresWebhook()">🧪 تجربة Webhook</button>
-          </details>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button type="button" class="btn btn-p" style="flex:1" onclick="saveJarresIntegrations()">💾 حفظ إعدادات الربط</button>
-            <button type="button" class="btn btn-d" style="flex:0 0 auto" onclick="clearJarresIntegrations()">مسح المفاتيح</button>
+
+          <!-- WhatsApp -->
+          <div class="int-card" id="int-card-wa">
+            <div class="int-head">
+              <div class="int-title" data-jr-i18n="waTitle">💬 واتساب (WhatsApp)</div>
+              <div class="mode-switch">
+                <button type="button" class="mode-btn active official" id="wa-m-off" onclick="jrSetMode('wa','official')" data-jr-i18n="offSafe">رسمي (آمن)</button>
+                <button type="button" class="mode-btn" id="wa-m-unoff" onclick="jrSetMode('wa','unofficial')" data-jr-i18n="unoff">غير رسمي</button>
+              </div>
+            </div>
+            <div id="wa-official">
+              <input class="inp" id="intWaPhoneId" placeholder="Phone Number ID (مثال: 123456789012345)" style="margin-top:4px" dir="ltr">
+              <input class="inp" id="intWaToken" type="password" placeholder="Meta Access Token (يُحفظ محلياً فقط)" style="margin-top:6px" dir="ltr">
+              <input class="inp" id="intWaTemplate" placeholder="اسم القالب المعتمد (مثال: order_ready)" style="margin-top:6px" dir="ltr">
+              <input class="inp" id="intWaProxy" placeholder="رابط وسيط Cloudflare Worker / Webhook (اختياري لتفادي CORS)" style="margin-top:6px" dir="ltr">
+              <button type="button" class="btn btn-g sm" style="margin-top:8px;width:100%" onclick="jrTestWaOfficial()" data-jr-i18n="testWaOff">🧪 فحص اتصال واتساب الرسمي</button>
+            </div>
+            <div id="wa-unofficial" class="hidden">
+              <div class="warn-box">
+                <strong data-jr-i18n="warnHead">⚠️ تحذير قانوني هام جداً وإخلاء مسؤولية:</strong><br>
+                <span data-jr-i18n="warnWaBody">استخدام الطرق غير الرسمية (رقم شخصي / QR / كود اقتران) قد يخالف شروط الخدمة ويعرّض حسابك للحظر المؤقت أو الدائم. تطبيق جرّس غير مسؤول إطلاقاً عن أي حظر أو خسارة.</span>
+                <label class="warn-check">
+                  <input type="checkbox" id="wa-accept" onchange="jrSyncUnoff('wa')">
+                  <span data-jr-i18n="warnAccept">أقرّ بتحمّلي المسؤولية الكاملة عن حسابي وأوافق على إخلاء مسؤولية جرّس</span>
+                </label>
+              </div>
+              <div class="sub-tabs">
+                <button type="button" class="sub-tab active" id="wa-sub-link" onclick="jrSetWaSub('link')" data-jr-i18n="waPhone">📱 رقم الجوال (wa.me)</button>
+                <button type="button" class="sub-tab" id="wa-sub-qr" onclick="jrSetWaSub('qr')" data-jr-i18n="waQr">🔳 ربط بـ QR Code</button>
+                <button type="button" class="sub-tab" id="wa-sub-pair" onclick="jrSetWaSub('pair')" data-jr-i18n="waPair">🔢 كود اقتران (بدون QR)</button>
+              </div>
+              <div id="wa-subpane-link">
+                <input class="inp" id="intWaPhone" placeholder="رقم الجوال مع رمز الدولة (مثال: 9665XXXXXXXX)" dir="ltr">
+              </div>
+              <div id="wa-subpane-qr" class="hidden">
+                <input class="inp" id="intWaQrBridge" placeholder="رابط خادم الجلسة / الوسيط (https://.../qr)" dir="ltr">
+              </div>
+              <div id="wa-subpane-pair" class="hidden">
+                <input class="inp" id="intWaPairPhone" placeholder="رقم الجوال مع رمز الدولة (9665XXXXXXXX)" dir="ltr">
+                <input class="inp" id="intWaPairCode" placeholder="كود الاقتران أو رابط الوسيط (XXXX-XXXX)" style="margin-top:6px" dir="ltr">
+              </div>
+              <button type="button" class="btn btn-g sm" id="wa-unoff-test" disabled style="margin-top:8px;width:100%" onclick="jrTestWaUnofficial()" data-jr-i18n="testInputs">🧪 فحص المدخلات</button>
+            </div>
+            <div class="int-status" id="st-wa"></div>
+          </div>
+
+          <!-- Telegram -->
+          <div class="int-card" id="int-card-tg">
+            <div class="int-head">
+              <div class="int-title" data-jr-i18n="tgTitle">✈️ تليجرام (Telegram)</div>
+              <div class="mode-switch">
+                <button type="button" class="mode-btn active official" id="tg-m-off" onclick="jrSetMode('tg','official')" data-jr-i18n="offBot">رسمي (بوت)</button>
+                <button type="button" class="mode-btn" id="tg-m-unoff" onclick="jrSetMode('tg','unofficial')" data-jr-i18n="unoff">غير رسمي</button>
+              </div>
+            </div>
+            <div id="tg-official">
+              <input class="inp" id="intTgToken" type="password" placeholder="Bot Token من @BotFather" dir="ltr">
+              <input class="inp" id="intTgChatId" placeholder="Chat ID (حسابك أو قروب الفريق)" style="margin-top:6px" dir="ltr">
+              <button type="button" class="btn btn-g sm" style="margin-top:8px;width:100%" onclick="jrTestTgOfficial()" data-jr-i18n="testTgOff">🧪 فحص تليجرام الرسمي</button>
+            </div>
+            <div id="tg-unofficial" class="hidden">
+              <div class="warn-box">
+                <strong data-jr-i18n="warnHead">⚠️ تحذير قانوني هام جداً:</strong> <span data-jr-i18n="warnShort">استخدام الطرق غير الرسمية قد يعرّض حسابك للحظر. جرّس غير مسؤول إطلاقاً.</span>
+                <label class="warn-check">
+                  <input type="checkbox" id="tg-accept" onchange="jrSyncUnoff('tg')">
+                  <span data-jr-i18n="warnAccept">أقرّ بتحمّلي المسؤولية الكاملة وأوافق على إخلاء مسؤولية جرّس</span>
+                </label>
+              </div>
+              <input class="inp" id="intTgUser" placeholder="@username أو رابط الوسيط المباشر" dir="ltr">
+              <button type="button" class="btn btn-g sm" id="tg-unoff-test" disabled style="margin-top:8px;width:100%" onclick="jrTestSimple('tg','intTgUser')" data-jr-i18n="testBtn">🧪 فحص</button>
+            </div>
+            <div class="int-status" id="st-tg"></div>
+          </div>
+
+          <!-- Discord -->
+          <div class="int-card" id="int-card-dc">
+            <div class="int-head">
+              <div class="int-title" data-jr-i18n="dcTitle">🎮 ديسكورد (Discord)</div>
+              <div class="mode-switch">
+                <button type="button" class="mode-btn active official" id="dc-m-off" onclick="jrSetMode('dc','official')" data-jr-i18n="offWh">رسمي (Webhook)</button>
+                <button type="button" class="mode-btn" id="dc-m-unoff" onclick="jrSetMode('dc','unofficial')" data-jr-i18n="unoff">غير رسمي</button>
+              </div>
+            </div>
+            <div id="dc-official">
+              <input class="inp" id="intDiscordUrl" placeholder="https://discord.com/api/webhooks/..." dir="ltr">
+              <button type="button" class="btn btn-g sm" style="margin-top:8px;width:100%" onclick="jrTestDiscordOfficial()" data-jr-i18n="testDcOff">🧪 فحص ديسكورد الرسمي</button>
+            </div>
+            <div id="dc-unofficial" class="hidden">
+              <div class="warn-box">
+                <strong data-jr-i18n="warnHead">⚠️ تحذير قانوني هام جداً:</strong> <span data-jr-i18n="warnShort">استخدام الطرق غير الرسمية قد يعرّض حسابك للحظر. جرّس غير مسؤول إطلاقاً.</span>
+                <label class="warn-check">
+                  <input type="checkbox" id="dc-accept" onchange="jrSyncUnoff('dc')">
+                  <span data-jr-i18n="warnAccept">أقرّ بتحمّلي المسؤولية الكاملة وأوافق على إخلاء مسؤولية جرّس</span>
+                </label>
+              </div>
+              <input class="inp" id="intDiscordUnoff" placeholder="رابط/معرّف الوسيط المباشر (https://...)" dir="ltr">
+              <button type="button" class="btn btn-g sm" id="dc-unoff-test" disabled style="margin-top:8px;width:100%" onclick="jrTestSimple('dc','intDiscordUnoff')" data-jr-i18n="testBtn">🧪 فحص</button>
+            </div>
+            <div class="int-status" id="st-dc"></div>
+          </div>
+
+          <!-- General Webhook -->
+          <div class="int-card" id="int-card-wh">
+            <div class="int-head">
+              <div class="int-title" data-jr-i18n="whTitle">🔗 Webhook عام (Make / Zapier / n8n)</div>
+              <div class="mode-switch">
+                <button type="button" class="mode-btn active official" id="wh-m-off" onclick="jrSetMode('wh','official')" data-jr-i18n="offSafe">رسمي (آمن)</button>
+                <button type="button" class="mode-btn" id="wh-m-unoff" onclick="jrSetMode('wh','unofficial')" data-jr-i18n="unoff">غير رسمي</button>
+              </div>
+            </div>
+            <div id="wh-official">
+              <input class="inp" id="intWebhookUrl" placeholder="https://..." dir="ltr">
+              <button type="button" class="btn btn-g sm" style="margin-top:8px;width:100%" onclick="jrTestWebhookOfficial()" data-jr-i18n="testWhOff">🧪 فحص Webhook الحقيقي</button>
+            </div>
+            <div id="wh-unofficial" class="hidden">
+              <div class="warn-box">
+                <strong data-jr-i18n="warnHead">⚠️ تحذير قانوني هام جداً:</strong> <span data-jr-i18n="warnWhBody">إرسال البيانات لرابط غير رسمي أو غير موثوق قد يعرّض بياناتك للخطر. جرّس غير مسؤول إطلاقاً.</span>
+                <label class="warn-check">
+                  <input type="checkbox" id="wh-accept" onchange="jrSyncUnoff('wh')">
+                  <span data-jr-i18n="warnAccept">أقرّ بتحمّلي المسؤولية الكاملة وأوافق على إخلاء مسؤولية جرّس</span>
+                </label>
+              </div>
+              <input class="inp" id="intWebhookUnoff" placeholder="http:// or https://..." dir="ltr">
+              <button type="button" class="btn btn-g sm" id="wh-unoff-test" disabled style="margin-top:8px;width:100%" onclick="jrTestSimple('wh','intWebhookUnoff')" data-jr-i18n="testBtn">🧪 فحص</button>
+            </div>
+            <div class="int-status" id="st-wh"></div>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button type="button" class="btn btn-p" style="flex:1" onclick="jrSaveExtra();if(typeof saveJarresIntegrations==='function')saveJarresIntegrations()" data-jr-i18n="saveAll">💾 حفظ إعدادات الربط</button>
+            <button type="button" class="btn btn-d" style="flex:0 0 auto" onclick="jrClearExtra();if(typeof clearJarresIntegrations==='function')clearJarresIntegrations()" data-jr-i18n="clearAll">مسح المفاتيح</button>
           </div>
           <div id="intStatusMsg" class="tiny muted" style="margin-top:6px"></div>
         </div>
@@ -1162,5 +1377,186 @@
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "36de4258ffd64963bc65f0a03c283d14"}'></script>
     <!-- End Cloudflare Web Analytics -->
+      <script id="jarres-integrations-v2-js">
+      var JR_I18N = {
+        ar: {
+          secTitle: '🤖 الربط والتنبيهات التلقائية (رسمي / غير رسمي — في جهازك فقط)',
+          secSub: 'اختر بين الطريقة الرسمية الآمنة أو الطريقة المباشرة غير الرسمية لكل قناة. تُحفظ المفاتيح محلياً في متصفح التاجر فقط ولا تُرسل لخوادم جرّس أو روابط العملاء.',
+          autoReady: 'إرسال تنبيه تلقائي للقنوات المفعّلة عند جاهزية الطلب',
+          waTitle: '💬 واتساب (WhatsApp)', tgTitle: '✈️ تليجرام (Telegram)',
+          dcTitle: '🎮 ديسكورد (Discord)', whTitle: '🔗 Webhook عام (Make / Zapier / n8n)',
+          offSafe: 'رسمي (آمن)', offBot: 'رسمي (بوت)', offWh: 'رسمي (Webhook)', unoff: 'غير رسمي',
+          waPhone: '📱 رقم الجوال (wa.me)', waQr: '🔳 ربط بـ QR Code', waPair: '🔢 كود اقتران (بدون QR)',
+          warnHead: '⚠️ تحذير قانوني هام جداً وإخلاء مسؤولية:',
+          warnWaBody: 'استخدام الطرق غير الرسمية (رقم شخصي / QR / كود اقتران) قد يخالف شروط الخدمة ويعرّض حسابك للحظر المؤقت أو الدائم. تطبيق جرّس غير مسؤول إطلاقاً عن أي حظر أو خسارة.',
+          warnShort: 'استخدام الطرق غير الرسمية قد يعرّض حسابك للحظر. جرّس غير مسؤول إطلاقاً.',
+          warnWhBody: 'إرسال البيانات لرابط غير رسمي أو غير موثوق قد يعرّض بياناتك للخطر. جرّس غير مسؤول إطلاقاً.',
+          warnAccept: 'أقرّ بتحمّلي المسؤولية الكاملة عن حسابي وأوافق على إخلاء مسؤولية جرّس',
+          testWaOff: '🧪 فحص اتصال واتساب الرسمي', testTgOff: '🧪 فحص تليجرام الرسمي',
+          testDcOff: '🧪 فحص ديسكورد الرسمي', testWhOff: '🧪 فحص Webhook الحقيقي',
+          testInputs: '🧪 فحص المدخلات', testBtn: '🧪 فحص',
+          saveAll: '💾 حفظ إعدادات الربط', clearAll: 'مسح المفاتيح'
+        },
+        en: {
+          secTitle: '🤖 Integrations & Alerts (Official / Unofficial — Local Only)',
+          secSub: 'Choose Official (safe) or Unofficial (direct) mode per channel. Keys are saved locally in your browser only and never sent to Jarres servers.',
+          autoReady: 'Send automatic alerts to enabled channels when an order is ready',
+          waTitle: '💬 WhatsApp', tgTitle: '✈️ Telegram',
+          dcTitle: '🎮 Discord', whTitle: '🔗 General Webhook (Make / Zapier / n8n)',
+          offSafe: 'Official (Safe)', offBot: 'Official (Bot)', offWh: 'Official (Webhook)', unoff: 'Unofficial',
+          waPhone: '📱 Phone (wa.me)', waQr: '🔳 QR Code Link', waPair: '🔢 Pairing Code (No QR)',
+          warnHead: '⚠️ Important Legal Warning & Disclaimer:',
+          warnWaBody: 'Using unofficial methods (personal phone / QR / pairing code) may violate ToS and risk account bans. Jarres assumes zero responsibility.',
+          warnShort: 'Using unofficial methods may risk account bans. Jarres assumes zero responsibility.',
+          warnWhBody: 'Sending data to untrusted endpoints may risk your data. Jarres assumes zero responsibility.',
+          warnAccept: 'I accept full responsibility for my account and release Jarres from liability',
+          testWaOff: '🧪 Test Official WhatsApp', testTgOff: '🧪 Test Official Telegram',
+          testDcOff: '🧪 Test Official Discord', testWhOff: '🧪 Test Real Webhook',
+          testInputs: '🧪 Validate Inputs', testBtn: '🧪 Test',
+          saveAll: '💾 Save Integrations', clearAll: 'Clear Keys'
+        }
+      };
+
+      function jrApplyLang() {
+        var lang = (document.documentElement.lang === 'en') ? 'en' : 'ar';
+        var dict = JR_I18N[lang];
+        document.querySelectorAll('[data-jr-i18n]').forEach(function(el){
+          var k = el.getAttribute('data-jr-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+      }
+
+      // Watch documentElement.lang changes triggered by Jarres's native toggleAppLang()
+      try {
+        new MutationObserver(function(){ jrApplyLang(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
+      } catch(e){}
+
+      function jrSetMode(ch, mode) {
+        var isOff = mode === 'official';
+        document.getElementById(ch + '-official').classList.toggle('hidden', !isOff);
+        document.getElementById(ch + '-unofficial').classList.toggle('hidden', isOff);
+        document.getElementById(ch + '-m-off').className = 'mode-btn ' + (isOff ? 'active official' : '');
+        document.getElementById(ch + '-m-unoff').className = 'mode-btn ' + (!isOff ? 'active unofficial' : '');
+        jrStatus(ch, '', '');
+      }
+      function jrSetWaSub(sub) {
+        ['link','qr','pair'].forEach(function(s){
+          document.getElementById('wa-subpane-' + s).classList.toggle('hidden', s !== sub);
+          document.getElementById('wa-sub-' + s).classList.toggle('active', s === sub);
+        });
+      }
+      function jrSyncUnoff(ch) {
+        var ok = document.getElementById(ch + '-accept').checked;
+        var btn = document.getElementById(ch + '-unoff-test');
+        if (btn) btn.disabled = !ok;
+      }
+      function jrStatus(ch, type, msg) {
+        var el = document.getElementById('st-' + ch);
+        if (!el) return;
+        if (!msg) { el.className = 'int-status'; el.textContent = ''; return; }
+        el.className = 'int-status ' + type;
+        el.textContent = msg;
+      }
+      async function jrTestWaOfficial() {
+        var pid = document.getElementById('intWaPhoneId').value.trim();
+        var tok = document.getElementById('intWaToken').value.trim();
+        var px = document.getElementById('intWaProxy').value.trim();
+        if (!pid || !tok) return jrStatus('wa', 'err', 'أدخل Phone Number ID و Meta Access Token أولاً.');
+        jrStatus('wa', 'info', 'جاري الاتصال الفعلي...');
+        try {
+          var url = px ? px : ('https://graph.facebook.com/v20.0/' + encodeURIComponent(pid));
+          var res = await fetch(url, { headers: { Authorization: 'Bearer ' + tok } });
+          if (!res.ok) return jrStatus('wa', 'err', 'فشل الاتصال الحقيقي: HTTP ' + res.status);
+          jrStatus('wa', 'ok', 'نجح الاتصال الفعلي! (HTTP ' + res.status + ')');
+        } catch (e) {
+          jrStatus('wa', 'err', 'تعذر الاتصال المباشر من المتصفح (غالباً CORS) — استخدم رابط وسيط Cloudflare Worker.');
+        }
+      }
+      function jrTestWaUnofficial() {
+        var p = document.getElementById('intWaPhone').value.trim();
+        var q = document.getElementById('intWaQrBridge').value.trim();
+        var c = document.getElementById('intWaPairCode').value.trim();
+        if (!p && !q && !c) return jrStatus('wa', 'err', 'أدخل رقم الجوال أو رابط QR أو كود الاقتران أولاً.');
+        jrStatus('wa', 'ok', 'تم التحقق من المدخلات محلياً (ربط الجلسة الفعلي يتطلب خادم وسيط شغّال).');
+      }
+      async function jrTestTgOfficial() {
+        var tok = document.getElementById('intTgToken').value.trim();
+        if (!tok) return jrStatus('tg', 'err', 'أدخل Bot Token أولاً.');
+        jrStatus('tg', 'info', 'جاري الاتصال بـ Telegram API...');
+        try {
+          var res = await fetch('https://api.telegram.org/bot' + encodeURIComponent(tok) + '/getMe');
+          var d = await res.json();
+          if (!res.ok || !d.ok) return jrStatus('tg', 'err', 'رفض تيليجرام الطلب: ' + (d.description || res.status));
+          jrStatus('tg', 'ok', 'نجح الاتصال الحقيقي! البوت: @' + d.result.username);
+        } catch (e) {
+          jrStatus('tg', 'err', 'تعذر الوصول إلى Telegram API من المتصفح.');
+        }
+      }
+      async function jrTestDiscordOfficial() {
+        var u = document.getElementById('intDiscordUrl').value.trim();
+        if (!u.startsWith('https://')) return jrStatus('dc', 'err', 'أدخل رابط Webhook صحيح يبدأ بـ https://');
+        jrStatus('dc', 'info', 'جاري فحص Discord Webhook...');
+        try {
+          var res = await fetch(u);
+          if (!res.ok) return jrStatus('dc', 'err', 'فشل الفحص: HTTP ' + res.status);
+          jrStatus('dc', 'ok', 'نجح الاتصال الحقيقي بـ Discord! (HTTP ' + res.status + ')');
+        } catch (e) {
+          jrStatus('dc', 'err', 'تعذر الاتصال بالرابط (تحقق من الرابط أو CORS).');
+        }
+      }
+      async function jrTestWebhookOfficial() {
+        var u = document.getElementById('intWebhookUrl').value.trim();
+        if (!u.startsWith('https://')) return jrStatus('wh', 'err', 'أدخل رابطاً يبدأ بـ https://');
+        jrStatus('wh', 'info', 'جاري إرسال طلب فحص فعلي...');
+        try {
+          var res = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ event: 'jarres_test', ts: Date.now() }) });
+          if (!res.ok) return jrStatus('wh', 'err', 'رد الخادم برمز خطأ: HTTP ' + res.status);
+          jrStatus('wh', 'ok', 'نجح الاتصال الحقيقي! (HTTP ' + res.status + ')');
+        } catch (e) {
+          jrStatus('wh', 'err', 'تعذر الاتصال (غالباً CORS أو أن الرابط غير متاح).');
+        }
+      }
+      function jrTestSimple(ch, id) {
+        var v = document.getElementById(id).value.trim();
+        if (!v) return jrStatus(ch, 'err', 'أدخل البيانات المطلوبة أولاً.');
+        jrStatus(ch, 'ok', 'تم التحقق من الحقل محلياً. تأكد من تشغيل الوسيط الخاص بك عند الإرسال.');
+      }
+      function jrSaveExtra() {
+        var extra = {
+          waPhone: document.getElementById('intWaPhone').value,
+          waQrBridge: document.getElementById('intWaQrBridge').value,
+          waPairPhone: document.getElementById('intWaPairPhone').value,
+          waPairCode: document.getElementById('intWaPairCode').value,
+          tgUser: document.getElementById('intTgUser').value,
+          discordUnoff: document.getElementById('intDiscordUnoff').value,
+          webhookUnoff: document.getElementById('intWebhookUnoff').value
+        };
+        localStorage.setItem('jarres_integrations_extra', JSON.stringify(extra));
+        var msg = document.getElementById('intStatusMsg');
+        if (msg) msg.textContent = 'تم حفظ إعدادات الربط محلياً في متصفحك.';
+      }
+      function jrClearExtra() {
+        localStorage.removeItem('jarres_integrations_extra');
+        ['intWaPhone','intWaQrBridge','intWaPairPhone','intWaPairCode','intTgUser','intDiscordUnoff','intWebhookUnoff'].forEach(function(id){
+          var el = document.getElementById(id); if (el) el.value = '';
+        });
+      }
+      (function(){
+        try {
+          var raw = localStorage.getItem('jarres_integrations_extra');
+          if (!raw) return;
+          var d = JSON.parse(raw);
+          Object.keys(d).forEach(function(k){
+            var map = {
+              waPhone:'intWaPhone', waQrBridge:'intWaQrBridge', waPairPhone:'intWaPairPhone',
+              waPairCode:'intWaPairCode', tgUser:'intTgUser', discordUnoff:'intDiscordUnoff', webhookUnoff:'intWebhookUnoff'
+            };
+            var el = document.getElementById(map[k]);
+            if (el && d[k]) el.value = d[k];
+          });
+        } catch(e){}
+        jrApplyLang();
+      })();
+    </script>
   </body>
   </html>
