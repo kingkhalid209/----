@@ -161,13 +161,39 @@ function bucketKeyOffsetKSA(minsAgo) {
   return bucketKeyKSA(new Date(Date.now() - minsAgo * 60 * 1000));
 }
 
+function getAllowedOrigins(env) {
+  const rawAllowed = (env.ALLOWED_ORIGIN || "").trim();
+  if (rawAllowed === "*") return ["*"];
+  if (rawAllowed) {
+    const list = rawAllowed.split(",").map(s => s.trim().replace(/\/+$/, "")).filter(Boolean);
+    if (list.length) return list;
+  }
+  return ["https://jarres.starsworld0.com"];
+}
+function isAllowedWriteOrigin(request, env) {
+  const list = getAllowedOrigins(env);
+  if (list.includes("*")) return true;
+  const origin = (request?.headers?.get("Origin") || "").trim().replace(/\/+$/, "");
+  if (origin) return list.includes(origin);
+  const referer = (request?.headers?.get("Referer") || "").trim();
+  if (referer) {
+    try {
+      const refOrigin = new URL(referer).origin.replace(/\/+$/, "");
+      return list.includes(refOrigin);
+    } catch (_) {
+      return false;
+    }
+  }
+  return String(env.STRICT_ORIGIN || "").trim() !== "1";
+}
 function corsHeaders(env, request) {
   const origin = (request?.headers?.get("Origin") || "").trim().replace(/\/+$/, "");
-  const rawAllowed = (env.ALLOWED_ORIGIN || "*").trim();
-  let allowOrigin = "*";
-  if (rawAllowed && rawAllowed !== "*") {
-    const list = rawAllowed.split(",").map(s => s.trim().replace(/\/+$/, "")).filter(Boolean);
-    allowOrigin = (origin && list.includes(origin)) ? origin : (list[0] || "*");
+  const list = getAllowedOrigins(env);
+  let allowOrigin = list[0] || "https://jarres.starsworld0.com";
+  if (list.includes("*")) {
+    allowOrigin = "*";
+  } else if (origin && list.includes(origin)) {
+    allowOrigin = origin;
   }
   return {
     "Access-Control-Allow-Origin": allowOrigin,
@@ -817,6 +843,7 @@ export default {
     await ensureSchema(env.DB);
 
     if (request.method === "POST" && url.pathname === "/hit") {
+      if (!isAllowedWriteOrigin(request, env)) return jsonRes({ ok: false, error: "forbidden_origin" }, 403, headers);
       const cap = checkWriteCaps(env);
       if (cap.capped) return jsonRes({ ok: false, error: cap.reason, ...cap }, 429, headers);
       let ev = (url.searchParams.get("e") || "").trim().toLowerCase();
@@ -842,6 +869,7 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/click") {
+      if (!isAllowedWriteOrigin(request, env)) return jsonRes({ ok: false, error: "forbidden_origin" }, 403, headers);
       const cap = checkWriteCaps(env);
       if (cap.capped) return jsonRes({ ok: false, error: cap.reason, ...cap }, 429, headers);
       let body = {};
