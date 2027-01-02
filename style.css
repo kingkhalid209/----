@@ -2744,3 +2744,23 @@ html {
 button, a, [role="button"], input, select, textarea {
   touch-action: manipulation;
 }
+
+
+/* ===== Live QA Fix: Clean Loyalty/Notifs Modal Header & Zero Horizontal Overflow ===== */
+.ly-modal-box{overflow-x:hidden!important;box-sizing:border-box!important}
+.ly-modal-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin-bottom:12px!important;width:100%!important;min-width:0!important}
+.ly-modal-head > div{flex:1 1 auto!important;min-width:0!important}
+.ly-modal-head h3{margin:0!important;white-space:normal!important;line-height:1.35!important;word-break:break-word!important}
+.ly-modal-sub{margin:3px 0 0!important;white-space:normal!important;line-height:1.4!important}
+.ly-close-btn{width:auto!important;max-width:none!important;flex:0 0 auto!important;white-space:nowrap!important;padding:7px 14px!important;min-height:34px!important;font-size:12px!important}
+#myLoyaltyModalBody,#notifsList,.ly-wrap{overflow-x:hidden!important;max-width:100%!important}
+/* Prevent Arabic timestamps/symbols from rendering missing glyph boxes */
+.hist-time,.ord-time,[data-time]{font-family:'Tajawal',system-ui,-apple-system,sans-serif!important}
+
+
+/* ===== v12.4 Final Live QA Polish: Customer timestamps, modals & global font safety ===== */
+.cust-time-row .val,.hist-time,.ord-time,.ord-meta,.log-time{font-family:'Tajawal',system-ui,-apple-system,sans-serif!important;font-variant-numeric:tabular-nums!important}
+.modal-box,.ly-modal-box{overflow-x:hidden!important;box-sizing:border-box!important;max-width:calc(100vw - 24px)!important}
+.ly-modal-head{display:flex!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important}
+.ly-modal-head > div{flex:1 1 auto!important;min-width:0!important}
+.ly-close-btn{width:auto!important;flex:0 0 auto!important;max-width:96px!important;min-width:64px!important;white-space:nowrap!important;padding:6px 12px!important}
