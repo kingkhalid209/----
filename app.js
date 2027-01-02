@@ -8531,10 +8531,28 @@ if (typeof JARRES_EN_MAP === 'object' && JARRES_EN_MAP) {
   }
   function bump(key, name){
     if (!name) return;
+    const kind = key === LINK_KEY ? 'link' : 'btn';
     const m = loadMap(key);
     m[name] = (Number(m[name]) || 0) + 1;
     saveMap(key, m);
-    sendClickRemote(key === LINK_KEY ? 'link' : 'btn', name);
+    sendClickRemote(kind, name);
+    const cleanName = String(name).slice(0, 100);
+    // إرسال اسم الزر أو الرابط إلى Google Analytics 4
+    try {
+      if (typeof window.gtag === 'function') {
+        window.gtag('event', kind === 'link' ? 'jarres_link_click' : 'jarres_btn_click', {
+          item_name: cleanName,
+          click_kind: kind
+        });
+      }
+    } catch(_){}
+    // إرسال اسم الزر أو الرابط إلى Microsoft Clarity
+    try {
+      if (typeof window.clarity === 'function') {
+        window.clarity('event', kind === 'link' ? 'jarres_link_click' : 'jarres_btn_click');
+        window.clarity('set', kind === 'link' ? 'clicked_link' : 'clicked_btn', cleanName);
+      }
+    } catch(_){}
   }
 
   document.addEventListener('click', function(ev){
