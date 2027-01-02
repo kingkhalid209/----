@@ -50,7 +50,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
     <style id="critical-guard">.view:not(.on),.modal:not(.on),#tvunlock,#ov:not(.on),#view-tv:not(.on),#custSoundHint{display:none}</style>
-    <link rel="stylesheet" href="./style.css?v=12.3">
+    <link rel="stylesheet" href="./style.css?v=12.4">
     <script>
       /* جرّس — إعدادات الإحصائيات المتعددة (v11.66)
          اترك أي خانة فارغة "" لتعطيلها، أو الصق المعرّف الخاص بك فقط.
@@ -598,7 +598,7 @@
           <button type="button" class="btn btn-g" onclick="show('v-tvcode')">📺 شاشة العرض (تلفزيون)</button>
           <button type="button" class="btn btn-g" onclick="openInstallHelp()">📲 كيف أثبّت التطبيق؟</button>
           <div id="homeAdsBox" class="jarres-ad-slot" data-slot="home" style="display:none"></div>
-          <div style="text-align:center;color:var(--muted);font-size:12px">v12.3 · جوال · آيباد · كمبيوتر · تلفزيون</div>
+          <div style="text-align:center;color:var(--muted);font-size:12px">v12.4 · جوال · آيباد · كمبيوتر · تلفزيون</div>
         </div>
       </div>
       <div class="view" id="v-tvcode">
@@ -965,9 +965,9 @@
 <div class="modal" id="waitGameModal" style="z-index:1300" onclick="if(event.target===this)closeWaitGame()">
   <div class="modal-box" style="max-width:360px;text-align:center">
     <h3 style="margin-bottom:6px">🎮 اصطد حبات القهوة</h3>
-    <div class="tiny muted" style="margin-bottom:8px">لعبة خفيفة أثناء الانتظار — تتوقف تلقائياً فور جاهزية طلبك!</div>
+    <div class="tiny" style="margin-bottom:8px;color:#cbd5e1;line-height:1.5">لعبة خفيفة أثناء الانتظار — تتوقف تلقائياً فور جاهزية طلبك!</div>
     <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px">
-      <span>النقاط: <b id="wgScore" style="color:#6ee7b7">0</b></span>
+      <span style="color:#f8fafc">النقاط: <b id="wgScore" style="color:#6ee7b7">0</b></span>
       <span style="color:#fdba74">حرّك الكوب بإصبعك</span>
     </div>
     <canvas id="waitGameCanvas" width="300" height="260" style="width:100%;max-width:300px;background:#0b1120;border:1px solid rgba(255,255,255,.15);border-radius:14px;touch-action:none"></canvas>
@@ -986,7 +986,7 @@
         <h3>🎁 نقاط الولاء والإحالات</h3>
         <p class="ly-modal-sub">نظام مكافآت مرن — بسيط أو 3 رتب احترافية</p>
       </div>
-      <button type="button" class="btn btn-g sm ly-close-btn" onclick="closeLoyaltyModal()">إغلاق</button>
+      <button type="button" class="btn btn-g sm ly-close-btn" style="width:auto!important;flex:0 0 auto!important;max-width:96px;min-width:64px;white-space:nowrap;padding:6px 12px" onclick="closeLoyaltyModal()">إغلاق</button>
     </div>
 
     <div class="ly-tabs">
@@ -1126,7 +1126,7 @@
         <h3>🏆 نقاطي وولائي</h3>
         <p class="ly-modal-sub">رصيدك، مكافآتك، ومشاركة جرّس</p>
       </div>
-      <button type="button" class="btn btn-g sm ly-close-btn" onclick="closeMyLoyalty()">إغلاق</button>
+      <button type="button" class="btn btn-g sm ly-close-btn" style="width:auto!important;flex:0 0 auto!important;max-width:96px;min-width:64px;white-space:nowrap;padding:6px 12px" onclick="closeMyLoyalty()">إغلاق</button>
     </div>
     <div id="myLoyaltyModalBody" class="ly-wrap" style="margin-top:0"></div>
   </div>
@@ -1139,7 +1139,7 @@
         <h3>🔔 الإشعارات</h3>
         <p class="ly-modal-sub">هدايا الإحالة، الكوبونات، والتنبيهات</p>
       </div>
-      <button type="button" class="btn btn-g sm ly-close-btn" onclick="closeNotifsModal()">إغلاق</button>
+      <button type="button" class="btn btn-g sm ly-close-btn" style="width:auto!important;flex:0 0 auto!important;max-width:96px;min-width:64px;white-space:nowrap;padding:6px 12px" onclick="closeNotifsModal()">إغلاق</button>
     </div>
     <div id="notifsList" class="ly-wrap" style="margin-top:0"></div>
     <div class="ly-actions" style="margin-top:12px">
@@ -1150,7 +1150,7 @@
     <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.js"></script>
     <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
-    <script src="./app.js?v=12.3"></script>
+    <script src="./app.js?v=12.4"></script>
     <script>
       setTimeout(function(){
         if(!document.querySelector('.view.on')){
